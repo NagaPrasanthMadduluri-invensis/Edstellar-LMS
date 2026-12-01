@@ -1,3 +1,5 @@
+import { getTranslations } from "next-intl/server";
+
 import Box from "@/components/ui/box";
 import { PageHeader } from "@/components/shared/page-header";
 import { ChangePasswordContent } from "@/components/shared/change-password-content";
@@ -9,14 +11,15 @@ import { ChangePasswordContent } from "@/components/shared/change-password-conte
  * `POST /api/auth/change-password` was already open to any role; only the page
  * was missing.
  */
-export default function AdminChangePasswordPage() {
+export default async function AdminChangePasswordPage() {
+  const t = await getTranslations("adminOrg.pages.changePassword");
   return (
     <Box className="space-y-6">
       <PageHeader
-        eyebrow="Account"
-        title="Change"
-        emphasis="password"
-        summary="Update the password you use to sign in."
+        eyebrow={t("eyebrow")}
+        title={t("title")}
+        emphasis={t("emphasis")}
+        summary={t("summary")}
       />
       <ChangePasswordContent />
     </Box>

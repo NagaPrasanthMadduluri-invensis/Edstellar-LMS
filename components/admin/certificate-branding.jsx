@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Upload, ShieldCheck, Lock } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -60,6 +61,7 @@ const LOGO_ACCEPT = "image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp";
 const LOGO_MAX_BYTES = 5 * 1024 * 1024;
 
 export function CertificateBranding() {
+  const t = useTranslations("adminEngage.branding");
   const { can } = usePermissions();
   // Saving is PATCH /api/admin/organization; the logo picker posts to the
   // media route, which needs upload_content on top.
@@ -148,7 +150,7 @@ export function CertificateBranding() {
   const chooseLogo = async (file) => {
     if (!file) return;
     if (file.size > LOGO_MAX_BYTES) {
-      setError(`${file.name} is larger than 5 MB.`);
+      setError(t("tooLarge", { file: file.name }));
       return;
     }
     setError(null);
@@ -165,7 +167,7 @@ export function CertificateBranding() {
       setForm((f) => ({ ...f, logo_url: url }));
       setSaved(false);
     } catch (e) {
-      setError(e?.message ?? "The logo could not be uploaded.");
+      setError(e?.message ?? t("uploadFailed"));
     } finally {
       setUploading(false);
     }
@@ -196,7 +198,7 @@ export function CertificateBranding() {
       });
       setSaved(true);
     } catch (e) {
-      setError(e?.message ?? "Could not save.");
+      setError(e?.message ?? t("saveFailed"));
     } finally {
       setSaving(false);
     }
@@ -207,9 +209,9 @@ export function CertificateBranding() {
       <Box className="flex items-center gap-2 border-b border-line px-4 py-3">
         <ShieldCheck className="h-4 w-4 text-accent-blue" />
         <Box className="flex-1">
-          <Text as="h3" className="text-[13px] font-semibold text-ink">Certificate branding</Text>
+          <Text as="h3" className="text-[13px] font-semibold text-ink">{t("title")}</Text>
           <Text as="p" className="text-[11px] text-text-3">
-            What your learners see on the certificate they download.
+            {t("blurb")}
           </Text>
         </Box>
       </Box>
@@ -218,7 +220,7 @@ export function CertificateBranding() {
         <Box className="space-y-4">
           {/* ── Logo ── */}
           <Box className="space-y-1.5">
-            <Label>Logo</Label>
+            <Label>{t("logo")}</Label>
             <input
               ref={fileRef}
               type="file"
@@ -233,7 +235,7 @@ export function CertificateBranding() {
                      arbitrary tenant upload of unknown dimensions. */
                   <img src={form.logo_url} alt="" className="max-h-full max-w-full object-contain" />
                 ) : (
-                  <Text as="span" className="text-[10.5px] text-text-3">No logo</Text>
+                  <Text as="span" className="text-[10.5px] text-text-3">{t("noLogo")}</Text>
                 )}
               </Box>
               <Box className="flex flex-col gap-1.5">
@@ -244,7 +246,7 @@ export function CertificateBranding() {
                     onClick={() => fileRef.current?.click()}
                   >
                     <Upload className="h-3.5 w-3.5" />
-                    {uploading ? "Uploading…" : form.logo_url ? "Replace" : "Upload logo"}
+                    {uploading ? t("uploading") : form.logo_url ? t("replace") : t("uploadLogo")}
                   </Button>
                 )}
                 {form.logo_url && (
@@ -254,64 +256,62 @@ export function CertificateBranding() {
                     onClick={() => { setForm((f) => ({ ...f, logo_url: null })); setSaved(false); }}
                     className="cursor-pointer text-left text-[11px] text-accent-blue underline-offset-2 hover:underline disabled:cursor-not-allowed disabled:text-text-3"
                   >
-                    Remove, use the default mark
+                    {t("removeLogo")}
                   </button>
                 )}
               </Box>
             </Box>
             <Text as="p" className="text-[10.5px] text-text-3">
-              PNG, JPG or WebP, up to 5 MB. Shown at its own proportions, so a wide
-              wordmark is not squashed. SVG is not accepted — it can carry script.
+              {t("logoHelp")}
             </Text>
           </Box>
 
           {/* ── Name ── */}
           <Box className="space-y-1.5">
             <Label>
-              Organisation name <Text as="span" className="text-danger">*</Text>
+              {t("orgName")} <Text as="span" className="text-danger">*</Text>
             </Label>
             <Input
               value={form.name}
               disabled={saving}
               onChange={(e) => { setForm((f) => ({ ...f, name: e.target.value })); setSaved(false); }}
-              placeholder="e.g. Invensis Technologies"
+              placeholder={t("namePlaceholder")}
             />
             <Text as="p" className="text-[10.5px] text-text-3">
-              This is your organisation&apos;s name everywhere in the product, not a
-              certificate-only label — changing it here changes it everywhere.
+              {t("nameHelp")}
             </Text>
           </Box>
 
           {/* ── Signatory ── */}
           <Box className="space-y-1.5">
-            <Label>Signed by</Label>
+            <Label>{t("signedBy")}</Label>
             <Box className="grid gap-2 sm:grid-cols-2">
               <Input
                 value={form.signatory_name}
                 disabled={saving}
                 maxLength={80}
                 onChange={(e) => { setForm((f) => ({ ...f, signatory_name: e.target.value })); setSaved(false); }}
-                placeholder="Name, e.g. Arvind Rongala"
+                placeholder={t("signatoryNamePlaceholder")}
               />
               <Input
                 value={form.signatory_title}
                 disabled={saving}
                 maxLength={120}
                 onChange={(e) => { setForm((f) => ({ ...f, signatory_title: e.target.value })); setSaved(false); }}
-                placeholder="Title, e.g. Chief Executive Officer"
+                placeholder={t("signatoryTitlePlaceholder")}
                 className={cn(titleWithoutName && "border-danger")}
               />
             </Box>
             <Text as="p" className={cn("text-[10.5px]", titleWithoutName ? "text-danger" : "text-text-3")}>
               {titleWithoutName
-                ? "Add the name this title belongs to, or clear the title."
-                : "Printed as the certificate's signature. Leave blank to sign with your organisation's name. Applies to certificates already issued, too — it is read whenever one is opened."}
+                ? t("titleNeedsName")
+                : t("signatoryHelp")}
             </Text>
           </Box>
 
           {/* ── Prefix ── */}
           <Box className="space-y-1.5">
-            <Label>Certificate ID prefix</Label>
+            <Label>{t("prefix")}</Label>
             <Input
               value={form.certificate_prefix}
               disabled={saving}
@@ -325,16 +325,18 @@ export function CertificateBranding() {
             />
             <Text as="p" className={cn("text-[10.5px]", prefixInvalid ? "text-danger" : "text-text-3")}>
               {prefixInvalid
-                ? "2–10 letters or digits, no spaces or punctuation — the hyphen separates the parts of the code."
-                : <>New certificates will read <Text as="span" className="font-mono text-ink">{example}</Text>{prefix === "" && " (the default)"}.</>}
+                ? t("prefixInvalid")
+                : t.rich("prefixExample", {
+                    example,
+                    isDefault: prefix === "" ? "yes" : "no",
+                    code: (chunks) => <Text as="span" dir="ltr" className="font-mono text-ink">{chunks}</Text>,
+                  })}
             </Text>
             {/* The one thing an admin must hear BEFORE pressing Save. */}
             <Box className="mt-1.5 flex items-start gap-2 border border-line bg-surface-2 px-2.5 py-2">
               <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-text-3" />
               <Text as="p" className="text-[10.5px] leading-snug text-text-2">
-                Certificates already issued keep the ID they were printed with. Their
-                codes are on documents learners hold and are what the public
-                verification check looks up, so changing this never rewrites one.
+                {t("lockNote")}
               </Text>
             </Box>
           </Box>
@@ -342,7 +344,7 @@ export function CertificateBranding() {
 
         {/* ── Live preview of the part that changes ── */}
         <Box className="space-y-1.5">
-          <Label className="text-[11px] text-text-2">Preview</Label>
+          <Label className="text-[11px] text-text-2">{t("preview")}</Label>
           <Box className="border border-line bg-white p-4">
             {/* The course design's header: the bar, then the organisation's
                 logo — or its name set as a wordmark — and the kind pill. */}
@@ -387,14 +389,14 @@ export function CertificateBranding() {
             </Text>
           </Box>
           <Text as="p" className="text-[10.5px] text-text-3">
-            The header, signature and ID line of the downloaded certificate.
+            {t("previewCaption")}
           </Text>
         </Box>
       </Box>
 
       <Box className="flex items-center justify-end gap-3 border-t border-line px-4 py-3">
         {saved && !dirty && (
-          <Text as="p" className="text-[11.5px] text-success">Saved.</Text>
+          <Text as="p" className="text-[11.5px] text-success">{t("saved")}</Text>
         )}
         {error && <Text as="p" className="text-[11.5px] text-danger">{error}</Text>}
         <Button
@@ -403,13 +405,13 @@ export function CertificateBranding() {
           onClick={save}
           className="bg-navy text-paper hover:bg-navy-soft"
           title={
-            nameInvalid ? "The organisation needs a name."
-              : prefixInvalid ? "Fix the prefix before saving."
-                : titleWithoutName ? "A signatory title needs a name."
-                : !dirty ? "Nothing has changed." : undefined
+            nameInvalid ? t("nameNeeded")
+              : prefixInvalid ? t("fixPrefix")
+                : titleWithoutName ? t("titleNeedsNameTitle")
+                : !dirty ? t("nothingChanged") : undefined
           }
         >
-          {saving ? "Saving…" : "Save branding"}
+          {saving ? t("saving") : t("save")}
         </Button>
       </Box>
     </Card>

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import {
   ArrowLeft,
   Award,
@@ -54,7 +55,6 @@ import {
 import Text from "@/components/ui/text";
 import Box from "@/components/ui/box";
 import { cn } from "@/lib/utils";
-import { relativeTime } from "@/lib/notifications";
 import {
   COMMUNITY_BODY_MAX,
   COMMUNITY_TITLE_MAX,
@@ -86,7 +86,7 @@ import {
   suggestHashtags,
 } from "@/services/api/learner/community-api";
 import { UserAvatar } from "@/components/shared/user-avatar";
-import { ReactionControls, ReplyThread, StaffChip } from "@/components/shared/community-engagement";
+import { ReactionControls, ReplyThread, StaffChip, useTimeAgo } from "@/components/shared/community-engagement";
 import { Linkify } from "@/components/shared/linkify";
 
 // The learner portal's calls for the shared engagement component. Module
@@ -112,20 +112,22 @@ const LEARNER_ENGAGEMENT = {
     createCommunityReply({ postId, body, parentReplyId }),
 };
 
+// Tab and type names come from messages (community.tabs / community.types),
+// looked up by `key` where they are rendered.
 const TYPE_TABS = [
-  { key: "all", label: "All" },
-  { key: "question", label: "Questions" },
-  { key: "achievement", label: "Achievements" },
-  { key: "discussion", label: "Discussions" },
-  { key: "resource", label: "Resources" },
+  { key: "all" },
+  { key: "question" },
+  { key: "achievement" },
+  { key: "discussion" },
+  { key: "resource" },
 ];
 
 const TYPE_META = {
-  question: { label: "Question", icon: HelpCircle, tone: "bg-accent-tint text-accent-blue", reply: "Contribute", replies: "Contributions" },
-  achievement: { label: "Achievement", icon: Award, tone: "bg-[#FBF3E6] text-[#8A6200]", reply: "Comment", replies: "Comments" },
-  discussion: { label: "Discussion", icon: MessagesSquare, tone: "bg-[#F3EEFC] text-[#6D28D9]", reply: "Comment", replies: "Comments" },
-  kudos: { label: "Kudos", icon: Sparkles, tone: "bg-success/10 text-success", reply: "Comment", replies: "Comments" },
-  resource: { label: "Resource", icon: BookmarkPlus, tone: "bg-accent-tint text-accent-blue", reply: "Comment", replies: "Comments" },
+  question: { icon: HelpCircle, tone: "bg-accent-tint text-accent-blue" },
+  achievement: { icon: Award, tone: "bg-[#FBF3E6] text-[#8A6200]" },
+  discussion: { icon: MessagesSquare, tone: "bg-[#F3EEFC] text-[#6D28D9]" },
+  kudos: { icon: Sparkles, tone: "bg-success/10 text-success" },
+  resource: { icon: BookmarkPlus, tone: "bg-accent-tint text-accent-blue" },
 };
 
 function initials(name = "") {
@@ -134,6 +136,7 @@ function initials(name = "") {
 }
 
 export function CommunityContent() {
+  const t = useTranslations("community");
   const { user } = useAuth();
   const [posts, setPosts] = useState(null);
   const [nextCursor, setNextCursor] = useState(null);
@@ -247,11 +250,10 @@ export function CommunityContent() {
       <Card className="p-10 text-center">
         <MessagesSquare className="mx-auto h-8 w-8 text-ink/30" />
         <Text as="p" className="mt-3 font-semibold text-ink">
-          The learning community is turned off
+          {t("feed.disabledTitle")}
         </Text>
         <Text as="p" className="mt-1 text-sm text-ink/60">
-          Your organization has not enabled the community yet. Ask your admin to
-          switch it on in Organization settings.
+          {t("feed.disabledBody")}
         </Text>
       </Card>
     );
@@ -262,7 +264,7 @@ export function CommunityContent() {
       <Card className="p-8 text-center">
         <Text as="p" className="text-error text-sm">{error}</Text>
         <Button size="sm" variant="outline" className="mt-3" onClick={() => load(true)}>
-          Retry
+          {t("feed.retry")}
         </Button>
       </Card>
     );
@@ -276,7 +278,7 @@ export function CommunityContent() {
       {(groups.length > 0 || activeGroup) && (
         <Box className="flex flex-wrap items-center gap-2">
           <Text as="span" className="inline-flex items-center gap-1 text-xs font-semibold text-ink/50">
-            <UsersRound className="h-3.5 w-3.5" />Spaces
+            <UsersRound className="h-3.5 w-3.5" />{t("feed.spaces")}
           </Text>
           <button
             type="button"
@@ -286,7 +288,7 @@ export function CommunityContent() {
               !activeGroup ? "border-navy/20 bg-navy text-white" : "border-border bg-white text-ink/70 hover:border-navy/20",
             )}
           >
-            Community
+            {t("feed.community")}
           </button>
           {groups.map((g) => (
             <button
@@ -299,7 +301,7 @@ export function CommunityContent() {
               )}
             >
               {g.name}
-              {g.joined && <Text as="span" className="ml-1 text-[10px] opacity-70">· joined</Text>}
+              {g.joined && <Text as="span" className="ms-1 text-[10px] opacity-70">{t("feed.joined")}</Text>}
             </button>
           ))}
         </Box>
@@ -315,7 +317,7 @@ export function CommunityContent() {
                 onClick={backToCommunity}
                 className="mb-1 inline-flex items-center gap-1 text-xs text-ink/50 transition-colors hover:text-ink"
               >
-                <ArrowLeft className="h-3 w-3" />Back to community
+                <ArrowLeft className="h-3 w-3 rtl:-scale-x-100" />{t("feed.backToCommunity")}
               </button>
               <Text as="h2" className="text-lg font-bold text-ink">{activeGroup.name}</Text>
               {activeGroup.description && (
@@ -323,7 +325,7 @@ export function CommunityContent() {
               )}
               <Text as="p" className="mt-1 inline-flex items-center gap-1 text-xs text-ink/50">
                 <Users className="h-3 w-3" />
-                {activeGroup.memberCount} member{activeGroup.memberCount === 1 ? "" : "s"}
+                {t("feed.memberCount", { count: activeGroup.memberCount ?? 0 })}
               </Text>
             </Box>
             <Button
@@ -332,7 +334,7 @@ export function CommunityContent() {
               disabled={groupBusy}
               onClick={toggleJoin}
             >
-              {activeGroup.joined ? "Leave" : "Join"}
+              {activeGroup.joined ? t("feed.leave") : t("feed.join")}
             </Button>
           </Box>
         </Card>
@@ -340,19 +342,19 @@ export function CommunityContent() {
 
       <Box className="flex flex-wrap items-center justify-between gap-3">
         <Box className="flex flex-wrap gap-2">
-          {TYPE_TABS.map((t) => (
+          {TYPE_TABS.map((tabItem) => (
             <button
-              key={t.key}
+              key={tabItem.key}
               type="button"
-              onClick={() => setTab(t.key)}
+              onClick={() => setTab(tabItem.key)}
               className={cn(
                 "rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors",
-                tab === t.key
+                tab === tabItem.key
                   ? "border-navy/20 bg-navy text-white shadow-sm"
                   : "border-border bg-white text-ink/70 hover:border-navy/20 hover:text-navy",
               )}
             >
-              {t.label}
+              {t(`tabs.${tabItem.key}`)}
             </button>
           ))}
         </Box>
@@ -360,18 +362,18 @@ export function CommunityContent() {
           {!activeGroup && (
             <Button size="sm" variant="outline" className="gap-1.5" onClick={() => setKudosOpen(true)}>
               <Sparkles className="h-4 w-4" />
-              Give kudos
+              {t("feed.giveKudos")}
             </Button>
           )}
           <Button
             size="sm"
             className="gap-1.5"
             disabled={!canPost}
-            title={canPost ? undefined : "Join the group to post in it"}
+            title={canPost ? undefined : t("feed.joinToPost")}
             onClick={() => setComposeOpen(true)}
           >
             <Plus className="h-4 w-4" />
-            Share something
+            {t("feed.shareSomething")}
           </Button>
         </Box>
       </Box>
@@ -379,7 +381,7 @@ export function CommunityContent() {
       {/* Trending hashtags — a quick way into popular discussions. */}
       {trending.length > 0 && !hashtag && (
         <Box className="flex flex-wrap items-center gap-2">
-          <Text as="span" className="text-xs font-semibold text-ink/50">Trending</Text>
+          <Text as="span" className="text-xs font-semibold text-ink/50">{t("feed.trending")}</Text>
           {trending.map((h) => (
             <button
               key={h.tag}
@@ -397,14 +399,14 @@ export function CommunityContent() {
       {hashtag && (
         <Box className="flex items-center justify-between gap-3 rounded-lg border border-accent-blue/25 bg-accent-tint px-3 py-2">
           <Text as="span" className="inline-flex items-center gap-1 text-sm font-semibold text-accent-blue">
-            <Hash className="h-4 w-4" />Posts tagged {hashtag}
+            <Hash className="h-4 w-4" />{t("feed.postsTagged", { tag: hashtag })}
           </Text>
           <button
             type="button"
             onClick={() => setHashtag(null)}
             className="inline-flex items-center gap-1 text-xs font-semibold text-ink/60 hover:text-ink"
           >
-            <X className="h-3.5 w-3.5" />Clear
+            <X className="h-3.5 w-3.5" />{t("feed.clear")}
           </button>
         </Box>
       )}
@@ -413,9 +415,9 @@ export function CommunityContent() {
         <FeedSkeleton />
       ) : posts.length === 0 ? (
         <Card className="p-10 text-center">
-          <Text as="p" className="font-semibold text-ink">Nothing here yet</Text>
+          <Text as="p" className="font-semibold text-ink">{t("feed.nothingYet")}</Text>
           <Text as="p" className="mt-1 text-sm text-ink/60">
-            Ask a question or share an achievement. Your admins post discussions.
+            {t("feed.nothingYetBody")}
           </Text>
         </Card>
       ) : (
@@ -426,7 +428,7 @@ export function CommunityContent() {
           {nextCursor && (
             <Box className="flex justify-center pt-1">
               <Button variant="outline" size="sm" disabled={loadingMore} onClick={loadMore}>
-                {loadingMore ? "Loading…" : "Load more"}
+                {loadingMore ? t("feed.loading") : t("feed.loadMore")}
               </Button>
             </Box>
           )}
@@ -446,6 +448,8 @@ export function CommunityContent() {
 }
 
 export function CommunityPostCard({ post, onDeleted, onHashtag }) {
+  const t = useTranslations("community");
+  const timeAgo = useTimeAgo();
   const meta = TYPE_META[post.type] ?? TYPE_META.discussion;
   const TypeIcon = meta.icon;
 
@@ -510,11 +514,11 @@ export function CommunityPostCard({ post, onDeleted, onHashtag }) {
           <Box className="min-w-0 flex-1">
             <Box className="flex flex-wrap items-center gap-2">
               <Text as="span" className="text-sm font-semibold text-ink">
-                {post.author?.name || "Someone"}
+                {post.author?.name || t("post.someone")}
               </Text>
               {post.author?.isStaff && <StaffChip />}
               <Text as="span" className="text-xs text-ink/45">
-                {relativeTime(post.createdAt)}
+                {timeAgo(post.createdAt)}
               </Text>
               <Text
                 as="span"
@@ -524,13 +528,13 @@ export function CommunityPostCard({ post, onDeleted, onHashtag }) {
                 )}
               >
                 <TypeIcon className="h-3 w-3" />
-                {meta.label}
+                {t(`types.${TYPE_META[post.type] ? post.type : "discussion"}`)}
               </Text>
             </Box>
 
             {post.type === "kudos" && post.recipient && (
               <Box className="mt-1.5 inline-flex flex-wrap items-center gap-2">
-                <Text as="span" className="text-sm text-ink/60">gave kudos to</Text>
+                <Text as="span" className="text-sm text-ink/60">{t("post.gaveKudosTo")}</Text>
                 {post.recipient.avatar ? (
                   <UserAvatar src={post.recipient.avatar} name={post.recipient.name} className="size-6 shrink-0" />
                 ) : (
@@ -560,10 +564,10 @@ export function CommunityPostCard({ post, onDeleted, onHashtag }) {
                 <Award className="h-5 w-5 shrink-0 text-success" />
                 <Box className="min-w-0 flex-1">
                   <Text as="p" className="text-sm font-semibold text-ink">
-                    Certificate earned
+                    {t("post.certificateEarned")}
                     {post.certificate.revoked && (
-                      <Text as="span" className="ml-2 text-xs font-bold text-error">
-                        (revoked)
+                      <Text as="span" className="ms-2 text-xs font-bold text-error">
+                        {t("post.revoked")}
                       </Text>
                     )}
                   </Text>
@@ -575,7 +579,7 @@ export function CommunityPostCard({ post, onDeleted, onHashtag }) {
                   href="/certifications"
                   className="shrink-0 text-xs font-semibold text-accent-blue hover:underline"
                 >
-                  View
+                  {t("post.view")}
                 </Link>
               </Box>
             )}
@@ -601,7 +605,7 @@ export function CommunityPostCard({ post, onDeleted, onHashtag }) {
               variant="ghost"
               size="icon-sm"
               className="shrink-0 text-ink/40 hover:text-error"
-              aria-label="Delete post"
+              aria-label={t("post.deletePost")}
               onClick={() => setConfirmDel(true)}
             >
               <Trash2 className="h-4 w-4" />
@@ -617,8 +621,9 @@ export function CommunityPostCard({ post, onDeleted, onHashtag }) {
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink/55 transition-colors hover:text-ink"
           >
             <MessageSquare className="h-4 w-4" />
-            {replyCount > 0 ? `${replyCount} ` : ""}
-            {post.type === "question" ? meta.replies : "Comments"}
+            {post.type === "question"
+              ? (replyCount > 0 ? t("post.contributionsCount", { count: replyCount }) : t("post.contributionsLabel"))
+              : (replyCount > 0 ? t("post.commentsCount", { count: replyCount }) : t("post.commentsLabel"))}
           </button>
         </Box>
       </Box>
@@ -643,16 +648,15 @@ export function CommunityPostCard({ post, onDeleted, onHashtag }) {
       <AlertDialog open={confirmDel} onOpenChange={(o) => { if (!deleting) setConfirmDel(o); }}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete this post</AlertDialogTitle>
+            <AlertDialogTitle>{t("post.deleteTitle")}</AlertDialogTitle>
             <AlertDialogDescription>
-              This removes your post and all of its replies for everyone. This
-              cannot be undone.
+              {t("post.deleteBody")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={deleting}>{t("post.cancel")}</AlertDialogCancel>
             <AlertDialogAction onClick={removePost} disabled={deleting} className="bg-error hover:bg-error text-white">
-              {deleting ? "Deleting…" : "Delete"}
+              {deleting ? t("post.deleting") : t("post.delete")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -665,12 +669,13 @@ export function CommunityPostCard({ post, onDeleted, onHashtag }) {
 // Discussions are admin-curated (§10.41), so the learner composer offers only
 // questions and achievements. Admins start discussion threads.
 const COMPOSE_TYPES = [
-  { key: "question", label: "Ask a question", icon: HelpCircle, hint: "Get help from your peers" },
-  { key: "achievement", label: "Share an achievement", icon: Award, hint: "Show a certificate you earned" },
-  { key: "resource", label: "Share a resource", icon: BookmarkPlus, hint: "A link or file worth keeping" },
+  { key: "question", labelKey: "askQuestion", icon: HelpCircle, hintKey: "askQuestionHint" },
+  { key: "achievement", labelKey: "shareAchievement", icon: Award, hintKey: "shareAchievementHint" },
+  { key: "resource", labelKey: "shareResource", icon: BookmarkPlus, hintKey: "shareResourceHint" },
 ];
 
 function ComposeDialog({ open, onOpenChange, onCreated, groupId = null, groupName = null }) {
+  const t = useTranslations("community.compose");
   const [step, setStep] = useState(1);
   const [type, setType] = useState(null);
   const [title, setTitle] = useState("");
@@ -694,10 +699,10 @@ function ComposeDialog({ open, onOpenChange, onCreated, groupId = null, groupNam
     }
   }, [open]);
 
-  async function pick(t) {
-    setType(t);
+  async function pick(kind) {
+    setType(kind);
     setStep(2);
-    if (t === "achievement" && certs === null) {
+    if (kind === "achievement" && certs === null) {
       try {
         const data = await fetchMyCertificates();
         setCerts((data.certificates || []).filter((c) => !c.isRevoked));
@@ -712,14 +717,14 @@ function ComposeDialog({ open, onOpenChange, onCreated, groupId = null, groupNam
     setSubmitting(true);
     try {
       if (type === "resource") {
-        if (!title.trim()) { setErr("A title is required."); setSubmitting(false); return; }
-        if (resourceMode === "link" && !link.trim()) { setErr("Add a link to share."); setSubmitting(false); return; }
-        if (resourceMode === "file" && !file) { setErr("Choose a file to share."); setSubmitting(false); return; }
-        if (tags.length === 0) { setErr("Add at least one hashtag."); setSubmitting(false); return; }
+        if (!title.trim()) { setErr(t("errTitle")); setSubmitting(false); return; }
+        if (resourceMode === "link" && !link.trim()) { setErr(t("errLink")); setSubmitting(false); return; }
+        if (resourceMode === "file" && !file) { setErr(t("errFile")); setSubmitting(false); return; }
+        if (tags.length === 0) { setErr(t("errHashtag")); setSubmitting(false); return; }
         const { post } = await createCommunityResource({
           title: title.trim(),
           body: body.trim() || undefined,
-          hashtags: tags.map((t) => t.label).join(" "),
+          hashtags: tags.map((tag) => tag.label).join(" "),
           link: resourceMode === "link" ? link.trim() : undefined,
           file: resourceMode === "file" ? file : undefined,
         });
@@ -728,20 +733,20 @@ function ComposeDialog({ open, onOpenChange, onCreated, groupId = null, groupNam
       }
       const payload = { type };
       if (type === "achievement") {
-        if (!certId) { setErr("Choose a certificate to share."); setSubmitting(false); return; }
+        if (!certId) { setErr(t("errCertificate")); setSubmitting(false); return; }
         payload.certificateId = Number(certId);
         payload.body = body.trim() || undefined;
       } else {
-        if (!title.trim()) { setErr("A title is required."); setSubmitting(false); return; }
+        if (!title.trim()) { setErr(t("errTitle")); setSubmitting(false); return; }
         payload.title = title.trim();
         payload.body = body.trim() || undefined;
       }
       if (tags.length === 0) {
-        setErr("Add at least one hashtag.");
+        setErr(t("errHashtag"));
         setSubmitting(false);
         return;
       }
-      payload.hashtags = tags.map((t) => t.label);
+      payload.hashtags = tags.map((tag) => tag.label);
       if (groupId) payload.groupId = groupId;
       const { post } = await createCommunityPost(payload);
       onCreated(post);
@@ -757,14 +762,14 @@ function ComposeDialog({ open, onOpenChange, onCreated, groupId = null, groupNam
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>
-            {step === 1 ? "What would you like to share?" : COMPOSE_TYPES.find((c) => c.key === type)?.label}
+            {step === 1 ? t("step1Title") : t(COMPOSE_TYPES.find((c) => c.key === type)?.labelKey)}
           </DialogTitle>
           <DialogDescription>
             {step === 1
-              ? "Pick a type — it changes how people can respond."
+              ? t("step1Description")
               : groupName
-                ? `Posting in ${groupName}.`
-                : "Posts are visible to everyone in your organization."}
+                ? t("postingIn", { group: groupName })
+                : t("visibleToOrg")}
           </DialogDescription>
         </DialogHeader>
 
@@ -775,14 +780,14 @@ function ComposeDialog({ open, onOpenChange, onCreated, groupId = null, groupNam
                 key={c.key}
                 type="button"
                 onClick={() => pick(c.key)}
-                className="flex items-center gap-3 rounded-xl border border-border p-4 text-left transition-colors hover:border-navy/30 hover:bg-surface-2"
+                className="flex items-center gap-3 rounded-xl border border-border p-4 text-start transition-colors hover:border-navy/30 hover:bg-surface-2"
               >
                 <Box className="flex h-10 w-10 items-center justify-center rounded-full bg-accent-tint text-accent-blue">
                   <c.icon className="h-5 w-5" />
                 </Box>
                 <Box>
-                  <Text as="p" className="font-semibold text-ink">{c.label}</Text>
-                  <Text as="p" className="text-xs text-ink/55">{c.hint}</Text>
+                  <Text as="p" className="font-semibold text-ink">{t(c.labelKey)}</Text>
+                  <Text as="p" className="text-xs text-ink/55">{t(c.hintKey)}</Text>
                 </Box>
               </button>
             ))}
@@ -791,12 +796,12 @@ function ComposeDialog({ open, onOpenChange, onCreated, groupId = null, groupNam
           <Box className="space-y-4">
             {type === "achievement" ? (
               <Box className="space-y-1.5">
-                <Label htmlFor="cert" className="text-sm font-medium text-ink/80">Certificate</Label>
+                <Label htmlFor="cert" className="text-sm font-medium text-ink/80">{t("certificate")}</Label>
                 {certs === null ? (
                   <Skeleton className="h-10 w-full" />
                 ) : certs.length === 0 ? (
                   <Text as="p" className="text-sm text-ink/60">
-                    You have no certificates to share yet.
+                    {t("noCertificates")}
                   </Text>
                 ) : (
                   <select
@@ -805,7 +810,7 @@ function ComposeDialog({ open, onOpenChange, onCreated, groupId = null, groupNam
                     onChange={(e) => setCertId(e.target.value)}
                     className="h-10 w-full rounded-md border border-border bg-paper-warm px-3 text-sm"
                   >
-                    <option value="">Choose a certificate…</option>
+                    <option value="">{t("chooseCertificate")}</option>
                     {certs.map((c) => (
                       <option key={c.id} value={c.id}>
                         {c.courseName || c.journeyName}
@@ -816,15 +821,15 @@ function ComposeDialog({ open, onOpenChange, onCreated, groupId = null, groupNam
               </Box>
             ) : (
               <Box className="space-y-1.5">
-                <Label htmlFor="title" className="text-sm font-medium text-ink/80">Title</Label>
+                <Label htmlFor="title" className="text-sm font-medium text-ink/80">{t("title")}</Label>
                 <Input
                   id="title"
                   value={title}
                   maxLength={COMMUNITY_TITLE_MAX}
                   placeholder={
-                    type === "question" ? "What do you want to ask?"
-                    : type === "resource" ? "Name the resource"
-                    : "What is this about?"
+                    type === "question" ? t("titleQuestion")
+                    : type === "resource" ? t("titleResource")
+                    : t("titleOther")
                   }
                   onChange={(e) => setTitle(e.target.value)}
                 />
@@ -833,11 +838,11 @@ function ComposeDialog({ open, onOpenChange, onCreated, groupId = null, groupNam
 
             {type === "resource" && (
               <Box className="space-y-2">
-                <Label className="text-sm font-medium text-ink/80">What are you sharing?</Label>
+                <Label className="text-sm font-medium text-ink/80">{t("whatSharing")}</Label>
                 <Box className="flex gap-2">
                   {[
-                    { key: "link", label: "A link", icon: Link2 },
-                    { key: "file", label: "A file", icon: Paperclip },
+                    { key: "link", label: t("aLink"), icon: Link2 },
+                    { key: "file", label: t("aFile"), icon: Paperclip },
                   ].map((m) => (
                     <button
                       key={m.key}
@@ -871,15 +876,15 @@ function ComposeDialog({ open, onOpenChange, onCreated, groupId = null, groupNam
                       onChange={(e) => setFile(e.target.files?.[0] ?? null)}
                     />
                     <Button type="button" variant="outline" size="sm" className="gap-1.5" onClick={() => fileRef.current?.click()}>
-                      <Paperclip className="h-4 w-4" />{file ? "Change file" : "Choose a file"}
+                      <Paperclip className="h-4 w-4" />{file ? t("changeFile") : t("chooseFile")}
                     </Button>
                     {file && (
                       <Text as="p" className="text-xs text-ink/70">
-                        {file.name} · {(file.size / 1024 / 1024).toFixed(1)} MB
+                        {t("fileMeta", { name: file.name, size: (file.size / 1024 / 1024).toFixed(1) })}
                       </Text>
                     )}
                     <Text as="p" className="text-[11px] text-ink/45">
-                      PDF or image (PNG, JPG, WebP, GIF), up to 15 MB. For a document, share a link instead.
+                      {t("fileHint")}
                     </Text>
                   </Box>
                 )}
@@ -889,10 +894,10 @@ function ComposeDialog({ open, onOpenChange, onCreated, groupId = null, groupNam
             <Box className="space-y-1.5">
               <Box className="flex items-center justify-between">
                 <Label htmlFor="body" className="text-sm font-medium text-ink/80">
-                  {type === "achievement" ? "Caption (optional)"
-                    : type === "question" ? "Details"
-                    : type === "resource" ? "Why it's useful (optional)"
-                    : "Message"}
+                  {type === "achievement" ? t("captionAchievement")
+                    : type === "question" ? t("captionQuestion")
+                    : type === "resource" ? t("captionResource")
+                    : t("captionOther")}
                 </Label>
                 <EmojiPicker onSelect={(e) => insertEmoji(bodyRef, setBody, e)} />
               </Box>
@@ -902,7 +907,7 @@ function ComposeDialog({ open, onOpenChange, onCreated, groupId = null, groupNam
                 rows={4}
                 value={body}
                 maxLength={COMMUNITY_BODY_MAX}
-                placeholder={type === "achievement" ? "Say a few words…" : "Add some detail…"}
+                placeholder={type === "achievement" ? t("bodyAchievement") : t("bodyOther")}
                 onChange={(e) => setBody(e.target.value)}
                 className="resize-none bg-paper-warm"
               />
@@ -910,7 +915,7 @@ function ComposeDialog({ open, onOpenChange, onCreated, groupId = null, groupNam
 
             <Box className="space-y-1.5">
               <Label className="text-sm font-medium text-ink/80">
-                Hashtags <Text as="span" className="text-ink/45">(at least one)</Text>
+                {t("hashtags")} <Text as="span" className="text-ink/45">{t("atLeastOne")}</Text>
               </Label>
               <HashtagInput value={tags} onChange={setTags} />
             </Box>
@@ -922,12 +927,12 @@ function ComposeDialog({ open, onOpenChange, onCreated, groupId = null, groupNam
         <DialogFooter>
           {step === 2 && (
             <Button variant="outline" onClick={() => setStep(1)} disabled={submitting}>
-              Back
+              {t("back")}
             </Button>
           )}
           {step === 2 && (
             <Button onClick={submit} disabled={submitting}>
-              {submitting ? "Posting…" : "Post"}
+              {submitting ? t("posting") : t("post")}
             </Button>
           )}
         </DialogFooter>
@@ -938,6 +943,7 @@ function ComposeDialog({ open, onOpenChange, onCreated, groupId = null, groupNam
 
 /* A chip-style hashtag input with reuse-the-existing autocomplete. */
 function HashtagInput({ value, onChange }) {
+  const t = useTranslations("community.hashtagInput");
   const [input, setInput] = useState("");
   const [suggestions, setSuggestions] = useState([]);
   const atMax = value.length >= COMMUNITY_HASHTAGS_PER_POST_MAX;
@@ -950,7 +956,7 @@ function HashtagInput({ value, onChange }) {
       suggestHashtags({ q })
         .then((d) => {
           if (!live) return;
-          const have = new Set(value.map((t) => t.tag));
+          const have = new Set(value.map((v) => v.tag));
           setSuggestions((d.hashtags || []).filter((h) => !have.has(h.tag)));
         })
         .catch(() => live && setSuggestions([]));
@@ -963,17 +969,17 @@ function HashtagInput({ value, onChange }) {
     setInput("");
     setSuggestions([]);
     if (!n || atMax) return;
-    if (!value.some((t) => t.tag === n.tag)) onChange([...value, n]);
+    if (!value.some((v) => v.tag === n.tag)) onChange([...value, n]);
   }
-  function removeTag(tag) { onChange(value.filter((t) => t.tag !== tag)); }
+  function removeTag(tag) { onChange(value.filter((v) => v.tag !== tag)); }
 
   return (
     <Box className="space-y-1.5">
       <Box className="flex flex-wrap items-center gap-1.5 rounded-md border border-border bg-paper-warm p-2">
-        {value.map((t) => (
-          <Text as="span" key={t.tag} className="inline-flex items-center gap-1 rounded-full bg-accent-tint px-2 py-0.5 text-xs font-medium text-accent-blue">
-            <Hash className="h-3 w-3" />{t.label}
-            <button type="button" onClick={() => removeTag(t.tag)} aria-label={`Remove ${t.label}`} className="text-accent-blue/60 hover:text-accent-blue">
+        {value.map((v) => (
+          <Text as="span" key={v.tag} className="inline-flex items-center gap-1 rounded-full bg-accent-tint px-2 py-0.5 text-xs font-medium text-accent-blue">
+            <Hash className="h-3 w-3" />{v.label}
+            <button type="button" onClick={() => removeTag(v.tag)} aria-label={t("remove", { label: v.label })} className="text-accent-blue/60 hover:text-accent-blue">
               <X className="h-3 w-3" />
             </button>
           </Text>
@@ -986,7 +992,7 @@ function HashtagInput({ value, onChange }) {
               if (e.key === "Enter" || e.key === "," || e.key === " ") { e.preventDefault(); addTag(input); }
               else if (e.key === "Backspace" && !input && value.length) removeTag(value[value.length - 1].tag);
             }}
-            placeholder={value.length ? "Add another…" : "e.g. Renewables, AdvancedAI"}
+            placeholder={value.length ? t("addAnother") : t("example")}
             className="min-w-[8rem] flex-1 bg-transparent px-1 py-0.5 text-sm outline-none"
           />
         )}
@@ -1001,13 +1007,13 @@ function HashtagInput({ value, onChange }) {
               className="inline-flex items-center gap-0.5 rounded-full border border-border bg-white px-2 py-0.5 text-xs text-ink/70 transition-colors hover:border-accent-blue/40 hover:text-accent-blue"
             >
               <Hash className="h-3 w-3" />{h.label}
-              <Text as="span" className="ml-0.5 text-ink/40">{h.count}</Text>
+              <Text as="span" className="ms-0.5 text-ink/40">{h.count}</Text>
             </button>
           ))}
         </Box>
       )}
       <Text as="p" className="text-[11px] text-ink/45">
-        Press Enter or comma to add. {value.length}/{COMMUNITY_HASHTAGS_PER_POST_MAX}
+        {t("hint", { count: value.length, max: COMMUNITY_HASHTAGS_PER_POST_MAX })}
       </Text>
     </Box>
   );
@@ -1015,6 +1021,7 @@ function HashtagInput({ value, onChange }) {
 
 /* Give kudos: pick a colleague, write a message. */
 function KudosDialog({ open, onOpenChange, onCreated }) {
+  const t = useTranslations("community.kudos");
   const [q, setQ] = useState("");
   const [results, setResults] = useState([]);
   const [recipient, setRecipient] = useState(null);
@@ -1039,8 +1046,8 @@ function KudosDialog({ open, onOpenChange, onCreated }) {
   }, [q, recipient, open]);
 
   async function submit() {
-    if (!recipient) { setErr("Choose who to recognise."); return; }
-    if (!message.trim()) { setErr("Add a short message."); return; }
+    if (!recipient) { setErr(t("errRecipient")); return; }
+    if (!message.trim()) { setErr(t("errMessage")); return; }
     setErr(null);
     setSubmitting(true);
     try {
@@ -1058,9 +1065,9 @@ function KudosDialog({ open, onOpenChange, onCreated }) {
     <Dialog open={open} onOpenChange={(o) => { if (!submitting) onOpenChange(o); }}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Give kudos</DialogTitle>
+          <DialogTitle>{t("title")}</DialogTitle>
           <DialogDescription>
-            Recognise a colleague — for teamwork, support, or sharing knowledge. It appears in the community feed.
+            {t("description")}
           </DialogDescription>
         </DialogHeader>
         <Box className="space-y-4">
@@ -1075,25 +1082,25 @@ function KudosDialog({ open, onOpenChange, onCreated }) {
                 <Text as="p" className="text-sm font-semibold text-ink">{recipient.name}</Text>
                 {recipient.department && <Text as="p" className="text-xs text-ink/55">{recipient.department}</Text>}
               </Box>
-              <button type="button" onClick={() => setRecipient(null)} className="text-xs font-semibold text-accent-blue hover:underline">Change</button>
+              <button type="button" onClick={() => setRecipient(null)} className="text-xs font-semibold text-accent-blue hover:underline">{t("change")}</button>
             </Box>
           ) : (
             <Box className="space-y-1.5">
-              <Label className="text-sm font-medium text-ink/80">Who do you want to recognise?</Label>
+              <Label className="text-sm font-medium text-ink/80">{t("who")}</Label>
               <Box className="relative">
-                <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/40" />
-                <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name" className="pl-8" />
+                <Search className="pointer-events-none absolute start-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/40" />
+                <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("searchPlaceholder")} className="ps-8" />
               </Box>
               <Box className="max-h-52 overflow-y-auto rounded-md border border-border">
                 {results.length === 0 ? (
-                  <Text as="p" className="p-3 text-center text-xs text-ink/50">No matching colleagues.</Text>
+                  <Text as="p" className="p-3 text-center text-xs text-ink/50">{t("noMatch")}</Text>
                 ) : (
                   results.map((p) => (
                     <button
                       key={p.id}
                       type="button"
                       onClick={() => { setRecipient(p); requestAnimationFrame(() => msgRef.current?.focus()); }}
-                      className="flex w-full items-center gap-3 border-b border-border p-2.5 text-left last:border-0 hover:bg-surface-2"
+                      className="flex w-full items-center gap-3 border-b border-border p-2.5 text-start last:border-0 hover:bg-surface-2"
                     >
                       {p.avatar ? (
                         <UserAvatar src={p.avatar} name={p.name} className="size-8" />
@@ -1113,7 +1120,7 @@ function KudosDialog({ open, onOpenChange, onCreated }) {
 
           <Box className="space-y-1.5">
             <Box className="flex items-center justify-between">
-              <Label htmlFor="kudos-msg" className="text-sm font-medium text-ink/80">Message</Label>
+              <Label htmlFor="kudos-msg" className="text-sm font-medium text-ink/80">{t("message")}</Label>
               <EmojiPicker onSelect={(e) => insertEmoji(msgRef, setMessage, e)} />
             </Box>
             <Textarea
@@ -1122,7 +1129,7 @@ function KudosDialog({ open, onOpenChange, onCreated }) {
               rows={3}
               value={message}
               maxLength={KUDOS_MESSAGE_MAX}
-              placeholder="What are you recognising them for?"
+              placeholder={t("messagePlaceholder")}
               onChange={(e) => setMessage(e.target.value)}
               className="resize-none bg-paper-warm"
             />
@@ -1132,7 +1139,7 @@ function KudosDialog({ open, onOpenChange, onCreated }) {
         </Box>
         <DialogFooter>
           <Button onClick={submit} disabled={submitting || !recipient || !message.trim()} className="gap-1.5">
-            <Sparkles className="h-4 w-4" />{submitting ? "Sending…" : "Give kudos"}
+            <Sparkles className="h-4 w-4" />{submitting ? t("sending") : t("title")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -1149,6 +1156,7 @@ function formatBytes(n) {
 
 /* A resource post's attachment: an external link, an inline image, or a file. */
 function ResourceBlock({ post }) {
+  const t = useTranslations("community.resource");
   const r = post.resource;
   if (r.kind === "link") {
     return (
@@ -1161,7 +1169,7 @@ function ResourceBlock({ post }) {
         <Link2 className="h-5 w-5 shrink-0 text-accent-blue" />
         <Box className="min-w-0 flex-1">
           <Text as="p" className="truncate text-sm font-semibold text-accent-blue">{r.url}</Text>
-          <Text as="p" className="text-[11px] text-ink/50">External link</Text>
+          <Text as="p" className="text-[11px] text-ink/50">{t("externalLink")}</Text>
         </Box>
         <ExternalLink className="h-4 w-4 shrink-0 text-accent-blue" />
       </a>
@@ -1175,7 +1183,7 @@ function ResourceBlock({ post }) {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={url}
-          alt={r.name || "Resource"}
+          alt={r.name || t("altDefault")}
           className="max-h-72 w-auto rounded-lg border border-border object-contain"
         />
       </a>
@@ -1190,8 +1198,8 @@ function ResourceBlock({ post }) {
     >
       <FileText className="h-5 w-5 shrink-0 text-accent-blue" />
       <Box className="min-w-0 flex-1">
-        <Text as="p" className="truncate text-sm font-semibold text-ink">{r.name || "File"}</Text>
-        <Text as="p" className="text-[11px] text-ink/50">{formatBytes(r.size)} · Open</Text>
+        <Text as="p" className="truncate text-sm font-semibold text-ink">{r.name || t("fileDefault")}</Text>
+        <Text as="p" className="text-[11px] text-ink/50">{formatBytes(r.size)} · {t("open")}</Text>
       </Box>
       <ExternalLink className="h-4 w-4 shrink-0 text-ink/50" />
     </a>

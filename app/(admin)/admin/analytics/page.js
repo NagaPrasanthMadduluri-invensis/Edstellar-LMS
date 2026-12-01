@@ -1,3 +1,5 @@
+import { getTranslations } from "next-intl/server";
+
 import Box from "@/components/ui/box";
 import { PageHeader } from "@/components/shared/page-header";
 import { AdminAnalyticsContent } from "@/components/admin/admin-analytics-content";
@@ -9,14 +11,15 @@ import { AdminDashboardAiInsights } from "@/components/admin/dashboard-ai-insigh
  * The AI briefing is the same self-gated button used on the dashboard: it stays
  * a compact entry point and only calls the model on a deliberate click.
  */
-export default function AdminAnalyticsPage() {
+export default async function AdminAnalyticsPage() {
+  const t = await getTranslations("adminInsights.pages.analytics");
   return (
     <Box className="space-y-6">
       <PageHeader
-        eyebrow="Admin · Analytics"
-        title="Historical"
-        emphasis="performance"
-        summary="Learners, courses, hours and engagement over time — by mode and type of learning."
+        eyebrow={t("eyebrow")}
+        title={t("title")}
+        emphasis={t("emphasis")}
+        summary={t("summary")}
       />
       <AdminDashboardAiInsights />
       <AdminAnalyticsContent />

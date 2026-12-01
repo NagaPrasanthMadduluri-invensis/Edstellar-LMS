@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import Box from "@/components/ui/box";
 import { PageHeader } from "@/components/shared/page-header";
 import { ChangePasswordContent } from "@/components/shared/change-password-content";
@@ -8,14 +9,15 @@ import { ChangePasswordContent } from "@/components/shared/change-password-conte
  * forbids one portal importing another's components, and this used to sit
  * under `components/learner/`.
  */
-export default function TrainerChangePasswordPage() {
+export default async function TrainerChangePasswordPage() {
+  const t = await getTranslations("trainer.pages.changePassword");
   return (
     <Box className="space-y-6">
       <PageHeader
-        eyebrow="Trainer"
-        title="Change"
-        emphasis="password"
-        summary="Update the password you use to sign in."
+        eyebrow={t("eyebrow")}
+        title={t("title")}
+        emphasis={t("emphasis")}
+        summary={t("summary")}
       />
       <ChangePasswordContent />
     </Box>

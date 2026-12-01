@@ -1,0 +1,355 @@
+{
+  "account": {
+    "profile": {
+      "title": "Mon profil",
+      "accountDetails": "Détails du compte",
+      "emailField": "E-mail",
+      "department": "Département",
+      "jobRole": "Poste",
+      "level": "Niveau",
+      "location": "Lieu",
+      "phone": "Téléphone",
+      "joined": "Date d'arrivée",
+      "lastActivity": "Dernière activité",
+      "setByAdmin": "Défini par votre administrateur",
+      "noActivityYet": "Aucune leçon ni tentative pour le moment",
+      "employeeId": "ID employé",
+      "editProfile": "Modifier le profil",
+      "changePassword": "Changer le mot de passe",
+      "kudos": {
+        "title": "Kudos reçus",
+        "empty": "Aucun kudos pour le moment. Les marques de reconnaissance de vos collègues apparaîtront ici."
+      },
+      "leaderboard": {
+        "title": "Classement",
+        "show": "M'afficher dans les classements",
+        "help": "Si cette option est désactivée, vos collègues ne vous voient pas dans le classement, sur le podium de l'accueil ni sur le tableau des kudos, et vous n'êtes pas classé. Vous gagnez toujours des points et des badges, et votre administrateur peut toujours voir votre progression.",
+        "failed": "L'enregistrement a échoué. Veuillez réessayer."
+      },
+      "email": {
+        "title": "E-mail",
+        "intro": "Ces options ne concernent que les annonces. Ce qui vous est assigné directement, ainsi que tout ce qui touche à votre compte ou à votre mot de passe, est toujours envoyé.",
+        "allOff": "Désactiver tous les e-mails",
+        "allOffHelp": "Vous verrez toujours tout dans la cloche de notifications. Seules les réinitialisations de mot de passe sont encore envoyées, car il n'y a aucun autre moyen de retrouver l'accès à un compte verrouillé.",
+        "groups": {
+          "learning": {
+            "label": "Apprentissage",
+            "hint": "Cours ouverts à l'inscription libre"
+          },
+          "sessions": {
+            "label": "Sessions",
+            "hint": "Sessions en direct ouvertes à la réservation"
+          },
+          "recognition": {
+            "label": "Reconnaissance",
+            "hint": "Badges et évolution du classement"
+          },
+          "people": {
+            "label": "Personnes",
+            "hint": "Changements d'équipe et de compte"
+          },
+          "commercial": {
+            "label": "Compte",
+            "hint": "Demandes et facturation"
+          }
+        }
+      },
+      "form": {
+        "badImageType": "Utilisez une image JPG, PNG, WebP ou GIF.",
+        "imageTooBig": "L'image doit faire 2 Mo ou moins.",
+        "uploading": "Téléversement…",
+        "changePhoto": "Changer la photo",
+        "uploadPhoto": "Téléverser une photo",
+        "remove": "Supprimer",
+        "photoHelp": "Facultatif. JPG, PNG, WebP ou GIF, jusqu'à 2 Mo.",
+        "firstName": "Prénom",
+        "lastName": "Nom",
+        "jobRole": "Poste",
+        "jobRolePlaceholder": "p. ex. Responsable formation",
+        "phone": "Téléphone",
+        "level": "Niveau",
+        "location": "Lieu",
+        "notSet": "Non défini",
+        "lockedNote": "Votre e-mail, votre département et votre rôle sont définis par l'administrateur de votre organisation. Le département, en particulier, détermine qui peut voir votre progression, il ne vous appartient donc pas de le modifier.",
+        "cancel": "Annuler",
+        "saving": "Enregistrement…",
+        "save": "Enregistrer les modifications"
+      }
+    },
+    "avatar": {
+      "profilePicture": "Photo de profil"
+    },
+    "twoFactor": {
+      "title": "Connexion en deux étapes",
+      "setupProgress": "Progression de la configuration",
+      "steps": {
+        "choose": "Choisir une méthode",
+        "confirm": "Confirmer le code",
+        "save": "Enregistrer les codes de récupération"
+      },
+      "method": {
+        "totp": "Application d'authentification",
+        "email": "Code par e-mail"
+      },
+      "methodDetail": {
+        "totp": "Utilisez Google Authenticator, Microsoft Authenticator, 1Password ou équivalent. Fonctionne sans e-mail.",
+        "email": "Nous vous envoyons un code à 6 chiffres par e-mail à chaque connexion."
+      },
+      "recommended": "Recommandé",
+      "setUp": "Configurer",
+      "chooseHow": "Choisissez comment recevoir votre code",
+      "loadFailed": "Impossible de charger la connexion en deux étapes. Actualisez la page pour réessayer.",
+      "newCodeSent": "Un nouveau code est en route.",
+      "emailedCodeTo": "Nous avons envoyé un code à {address}.",
+      "unavailable": "La connexion en deux étapes n'est pas disponible sur ce serveur.",
+      "saveCodesTitle": "Enregistrez ces codes de récupération dès maintenant.",
+      "saveCodesHelp": "Ils ne s'affichent qu'une seule fois. Chacun fonctionne une fois si vous perdez l'accès à votre application d'authentification ou à votre e-mail.",
+      "copy": "Copier",
+      "download": "Télécharger",
+      "savedThem": "Je les ai enregistrés",
+      "emailSetupHelp": "Nous avons envoyé un code à 6 chiffres à {address}. Saisissez-le ci-dessous. Il expire dans 10 minutes.",
+      "sendAgain": "Renvoyer",
+      "scanHelp": "Scannez ce code QR avec une application d'authentification, puis saisissez le code à 6 chiffres qu'elle affiche.",
+      "qrAlt": "Code QR d'authentification",
+      "manualKey": "Ou saisissez cette clé manuellement",
+      "sixDigitCode": "Code à 6 chiffres",
+      "cancel": "Annuler",
+      "confirming": "Confirmation…",
+      "switch": "Changer",
+      "enable": "Activer",
+      "disableHelpEmail": "Saisissez un code que nous vous envoyons par e-mail (ou un code de récupération) pour désactiver la connexion en deux étapes.",
+      "disableHelpApp": "Saisissez un code de votre application d'authentification (ou un code de récupération) pour désactiver la connexion en deux étapes.",
+      "emailMeCode": "M'envoyer un code par e-mail",
+      "code": "Code",
+      "disabling": "Désactivation…",
+      "turnOff": "Désactiver",
+      "on": "Activé · {method}",
+      "requiredAdmin": "Obligatoire pour les comptes administrateur",
+      "switchTo": {
+        "totp": "Passer à l'application d'authentification",
+        "email": "Passer au code par e-mail"
+      },
+      "introRequired": "Obligatoire pour les comptes administrateur. Choisissez comment recevoir votre code de connexion.",
+      "introOptional": "Facultatif : ajoutez une seconde étape à votre connexion. Choisissez comment recevoir le code."
+    },
+    "changePassword": {
+      "hidePassword": "Masquer le mot de passe",
+      "showPassword": "Afficher le mot de passe",
+      "genericError": "Une erreur s'est produite. Veuillez réessayer.",
+      "changedTitle": "Mot de passe modifié",
+      "changedBody": "Votre mot de passe a bien été mis à jour. Utilisez-le lors de votre prochaine connexion.",
+      "changeAgain": "Modifier à nouveau",
+      "current": "Mot de passe actuel",
+      "currentPlaceholder": "Saisissez votre mot de passe actuel",
+      "new": "Nouveau mot de passe",
+      "newPlaceholder": "Créez un nouveau mot de passe robuste",
+      "strength": {
+        "weak": "Faible",
+        "fair": "Moyen",
+        "good": "Bon",
+        "strong": "Fort"
+      },
+      "requirementsMet": "{score}/{total} critères remplis",
+      "rules": {
+        "minLength": "Au moins 8 caractères",
+        "uppercase": "Au moins une lettre majuscule",
+        "number": "Au moins un chiffre",
+        "special": "Au moins un caractère spécial"
+      },
+      "confirm": "Confirmer le nouveau mot de passe",
+      "confirmPlaceholder": "Saisissez à nouveau votre nouveau mot de passe",
+      "match": "Les mots de passe correspondent",
+      "noMatch": "Les mots de passe ne correspondent pas",
+      "updating": "Mise à jour…",
+      "update": "Mettre à jour le mot de passe",
+      "page": {
+        "eyebrow": "Compte",
+        "title": "Changer le",
+        "emphasis": "mot de passe",
+        "summary": "Choisissez quelque chose de long et qui n'appartient qu'à vous."
+      }
+    },
+    "privacyPage": {
+      "title": "Politique de confidentialité",
+      "versionLine": "Version {version} · En vigueur le {version}",
+      "backToSignIn": "Retour à la connexion",
+      "goToMyData": "Aller à Mes données"
+    },
+    "notFound": {
+      "title": "Page introuvable",
+      "body": "La page que vous cherchez n'existe pas.",
+      "back": "Retour au tableau de bord"
+    },
+    "menu": {
+      "account": "Compte",
+      "myAccount": "Mon compte",
+      "myProfile": "Mon profil",
+      "organizationSettings": "Paramètres de l'organisation",
+      "changePassword": "Changer le mot de passe",
+      "theme": "Thème",
+      "logout": "Se déconnecter"
+    },
+    "themeToggle": {
+      "colourful": "Thème coloré",
+      "onTitle": "Thème activé : appuyez pour le mode uni",
+      "offTitle": "Thème désactivé : appuyez pour la couleur",
+      "label": "Thème"
+    },
+    "theme": {
+      "label": "Thème",
+      "swatchLabel": "Thème {name}",
+      "by": "par Edstellar",
+      "groups": {
+        "Colours": "Couleurs",
+        "Scenes": "Ambiances"
+      },
+      "names": {
+        "violet": "Violet",
+        "indigo": "Indigo",
+        "blue": "Bleu",
+        "green": "Vert",
+        "yellow": "Ambre",
+        "orange": "Orange",
+        "red": "Rouge",
+        "aurora": "Aurore",
+        "sunrise": "Lever de soleil",
+        "ocean": "Océan",
+        "meadow": "Prairie"
+      }
+    },
+    "supportBanner": {
+      "prefix": "Session de support : vous êtes connecté à",
+      "warning": "Tout ce que vous modifiez ici concerne leurs données réelles, et leur journal d'activité indique que {name} a ouvert cette session.",
+      "leaving": "Sortie…",
+      "exit": "Retourner à la plateforme"
+    },
+    "bell": {
+      "title": "Notifications",
+      "labelUnread": "Notifications, {count} non lues",
+      "unread": "{count} non lues",
+      "total": "{count} au total",
+      "emptyTitle": "Rien pour le moment",
+      "emptyBody": "Les cours assignés, les résultats et les réponses d'Edstellar arrivent ici.",
+      "justNow": "à l'instant",
+      "minutesAgo": "il y a {count} min",
+      "hoursAgo": "il y a {count} h",
+      "daysAgo": "il y a {count} j"
+    },
+    "myData": {
+      "page": {
+        "eyebrow": "Confidentialité",
+        "title": "Mes données et",
+        "emphasis": "confidentialité",
+        "summary": "Consultez les données que nous détenons sur vous, téléchargez-en une copie, consultez l'historique de votre consentement et demandez une correction, une suppression ou le retrait de votre consentement. Ces droits vous sont reconnus par la loi sur la protection des données."
+      },
+      "requests": {
+        "title": "Vos demandes",
+        "help": "Les corrections, suppressions et retraits de consentement sont examinés par un administrateur. Ils ne sont pas appliqués instantanément.",
+        "new": "Nouvelle demande",
+        "emptyTitle": "Aucune demande pour le moment",
+        "emptyBody": "Si une information que nous détenons sur vous est erronée, ou si vous souhaitez la faire supprimer, déposez une demande et un administrateur l'examinera."
+      },
+      "export": {
+        "title": "Téléchargez vos données",
+        "help": "Obtenez une copie de tout ce que nous détenons sur vous sous forme de fichier JSON.",
+        "policy": "Consultez notre <link>Politique de confidentialité</link> pour savoir comment nous traitons vos données.",
+        "preparing": "Préparation…",
+        "download": "Télécharger mes données"
+      },
+      "record": {
+        "title": "Votre registre de confidentialité",
+        "acknowledged": "Vous avez pris connaissance de l'avis de confidentialité {version} le {date}.",
+        "notAcknowledged": "Vous n'avez pas encore pris connaissance d'un avis de confidentialité.",
+        "newer": "Un avis plus récent ({version}) s'affichera lors de votre prochaine connexion.",
+        "choices": "Modifiez à tout moment vos choix de classement et d'e-mail dans Mon profil.",
+        "upToDate": "À jour",
+        "pending": "Nouvel avis en attente",
+        "history": "Historique du consentement"
+      },
+      "consentEvents": {
+        "acknowledged": "A pris connaissance de l'avis de confidentialité",
+        "choice_changed": "A modifié un choix de confidentialité",
+        "withdrawal_requested": "A demandé le retrait du consentement",
+        "withdrawal_resolved": "Demande de retrait traitée",
+        "withdrawal_rejected": "Demande de retrait refusée"
+      },
+      "consentSources": {
+        "notice_screen": "Écran de l'avis de confidentialité",
+        "profile": "Mon profil",
+        "email_preferences": "Préférences d'e-mail",
+        "unsubscribe_link": "Lien de désabonnement dans un e-mail",
+        "my_data": "Mes données",
+        "admin_data_requests": "Votre administrateur",
+        "backfill": "Enregistré avant l'existence du journal de consentement"
+      },
+      "describe": {
+        "version": "version {version}",
+        "onLeaderboards": "dans les classements",
+        "hiddenFromLeaderboards": "masqué des classements",
+        "shownOnLeaderboards": "affiché dans les classements",
+        "recognitionOn": "e-mails de reconnaissance activés",
+        "recognitionOff": "e-mails de reconnaissance désactivés",
+        "allOff": "tous les e-mails facultatifs désactivés",
+        "offFor": "e-mails désactivés pour : {groups}",
+        "allOn": "tous les e-mails activés"
+      },
+      "holding": {
+        "title": "Ce que nous détenons",
+        "help": "Le nombre d'enregistrements liés à votre compte, par type."
+      },
+      "counts": {
+        "course_assignments": "Cours assignés",
+        "lesson_completions": "Leçons terminées",
+        "video_progress": "Enregistrements de progression vidéo",
+        "assessment_attempts": "Tentatives d'évaluation",
+        "scorm_assignments": "Assignations SCORM",
+        "scorm_attempts": "Tentatives SCORM",
+        "certificates": "Certificats",
+        "journey_enrollments": "Inscriptions à des parcours d'apprentissage",
+        "badges": "Badges",
+        "external_certifications": "Certifications externes",
+        "session_roster": "Réservations de sessions",
+        "session_attendance": "Enregistrements de présence aux sessions",
+        "session_feedback": "Avis sur les sessions",
+        "course_feedback": "Avis sur les cours",
+        "community_posts": "Publications de la communauté",
+        "community_replies": "Réponses de la communauté",
+        "direct_messages": "Messages directs",
+        "notifications": "Notifications",
+        "emails": "E-mails qui vous ont été envoyés",
+        "consent_events": "Entrées de l'historique du consentement"
+      },
+      "types": {
+        "correction": "Correction",
+        "deletion": "Suppression",
+        "withdrawal": "Retrait du consentement"
+      },
+      "statuses": {
+        "open": "Ouverte",
+        "in_progress": "En cours",
+        "resolved": "Résolue",
+        "rejected": "Rejetée"
+      },
+      "request": {
+        "titled": "Demande de {type}",
+        "adminNote": "Note de l'administrateur",
+        "filed": "Déposée le {date}",
+        "handled": "Traitée le {date}"
+      },
+      "dialog": {
+        "title": "Nouvelle demande de données",
+        "intro": "Un administrateur examinera votre demande. Rien n'est modifié ni supprimé tant qu'il ne l'a pas fait.",
+        "type": "Type de demande",
+        "chooseType": "Choisissez un type",
+        "withdrawalNote": "Deux parties de vos données fonctionnent différemment. Vos choix facultatifs, apparaître dans les classements et recevoir les e-mails de reconnaissance, vous pouvez les désactiver vous-même immédiatement dans Mon profil, sans demande. Vos dossiers de formation sont conservés par votre organisation pour assurer la formation en entreprise ; se retirer de cette partie est donc examiné par votre administrateur et peut entraîner la fermeture de votre compte. Cette demande et son issue sont consignées dans votre historique de consentement.",
+        "details": "Détails",
+        "placeholderDeletion": "Que souhaitez-vous supprimer, et pourquoi ? (facultatif)",
+        "placeholderWithdrawal": "Qu'aimeriez-vous arrêter, et pourquoi ? (facultatif)",
+        "placeholderCorrection": "Qu'est-ce qui est erroné, et que devrait-il être ? (facultatif)",
+        "cancel": "Annuler",
+        "sending": "Envoi…",
+        "submit": "Envoyer la demande"
+      }
+    }
+  }
+}

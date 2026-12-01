@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback, useRef } from "react";
 import { useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -32,7 +33,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import Text from "@/components/ui/text";
 import Box from "@/components/ui/box";
 import { cn } from "@/lib/utils";
-import { SESSION_TYPE_LABEL, sessionTypeLabel } from "@/lib/session-types";
+import { sessionTypeLabel } from "@/lib/session-types";
 import { useAuth } from "@/hooks/use-auth";
 import { usePermissions } from "@/hooks/use-permissions";
 import { apiClient } from "@/lib/api-client";
@@ -43,8 +44,9 @@ import {
   fetchSessionSchedule, saveSessionSchedule, setRosterBatch,
 } from "@/services/api/admin/admin-api";
 import { SessionScheduleEditor } from "@/components/admin/session-schedule-editor";
-import { DateChangeChip, SessionDateList, sessionDatesText } from "@/components/shared/session-dates";
-import { datesInRange, formatDayDate, seatsText } from "@/lib/sittings";
+import { DateChangeChip, useSessionDatesText } from "@/components/shared/session-dates";
+import { datesInRange } from "@/lib/sittings";
+import { useSessionFormat } from "@/lib/use-session-format";
 import { ThumbnailField } from "@/components/admin/thumbnail-field";
 import { DescriptionField } from "@/components/shared/description-field";
 import { CourseArt } from "@/components/shared/course-art";
@@ -79,10 +81,10 @@ const EMPTY_FORM = {
    hue with white on it, because a 12% tint has nothing to sit against there
    (§10.3 says the chips go muddy off a light field). */
 const STATUS_CFG = {
-  upcoming:    { label: "Upcoming",    cls: "bg-paper-warm text-ink/60 border-border", chip: "chip-idle",     solid: "bg-warning" },
-  in_progress: { label: "In progress", cls: "bg-paper-cream text-ink border-navy/25",  chip: "chip-progress", solid: "bg-accent-blue" },
-  completed:   { label: "Completed",   cls: "bg-navy text-paper border-navy",          chip: "chip-complete", solid: "bg-success" },
-  cancelled:   { label: "Cancelled",   cls: "bg-error/10 text-error border-error/30",  chip: "chip-error",    solid: "bg-danger" },
+  upcoming:    { key: "upcoming",   cls: "bg-paper-warm text-ink/60 border-border", chip: "chip-idle",     solid: "bg-warning" },
+  in_progress: { key: "inProgress", cls: "bg-paper-cream text-ink border-navy/25",  chip: "chip-progress", solid: "bg-accent-blue" },
+  completed:   { key: "completed",  cls: "bg-navy text-paper border-navy",          chip: "chip-complete", solid: "bg-success" },
+  cancelled:   { key: "cancelled",  cls: "bg-error/10 text-error border-error/30",  chip: "chip-error",    solid: "bg-danger" },
 };
 
 /** The status to show. Falls back to the stored one if the API is older. */
@@ -96,17 +98,17 @@ function displayOf(session) {
    colours a card by delivery mode. Three values, all already in the palette
    (§10.1): no new hue is introduced to carry this. */
 const TYPE_CFG = {
-  ILT:     { label: SESSION_TYPE_LABEL.ILT,     cls: "bg-paper-cream text-navy border-0", chip: "chip-idle", icon: MapPin, border: "border-t-accent-blue", text: "text-accent-blue" },
-  Virtual: { label: SESSION_TYPE_LABEL.Virtual, cls: "bg-paper-cream text-navy border-0", chip: "chip-idle", icon: Video,  border: "border-t-navy",        text: "text-navy" },
-  Webinar: { label: SESSION_TYPE_LABEL.Webinar, cls: "bg-paper-cream text-navy border-0", chip: "chip-idle", icon: Video,  border: "border-t-success",     text: "text-success" },
+  ILT:     { cls: "bg-paper-cream text-navy border-0", chip: "chip-idle", icon: MapPin, border: "border-t-accent-blue", text: "text-accent-blue" },
+  Virtual: { cls: "bg-paper-cream text-navy border-0", chip: "chip-idle", icon: Video,  border: "border-t-navy",        text: "text-navy" },
+  Webinar: { cls: "bg-paper-cream text-navy border-0", chip: "chip-idle", icon: Video,  border: "border-t-success",     text: "text-success" },
 };
 
 const ATTENDANCE_STATUS_CFG = {
-  present:  { label: "Present",  cls: "bg-navy text-paper border-navy", triggerCls: "border-navy/20 bg-paper-cream text-navy" },
-  absent:   { label: "Absent",   cls: "bg-error/10 text-error border-error/30",     triggerCls: "border-error/30 bg-error/10 text-error"             },
-  late:     { label: "Late",     cls: "bg-paper-cream text-ink border-navy/25",    triggerCls: "border-navy/20 bg-paper-cream text-navy"           },
-  partial:  { label: "Partial",  cls: "bg-paper-cream text-ink border-navy/25",  triggerCls: "border-navy/20 bg-paper-cream text-navy"    },
-  excused:  { label: "Excused",  cls: "bg-paper-warm text-ink/60 border-border",  triggerCls: "border-border bg-paper-cream text-ink/70"    },
+  present:  { cls: "bg-navy text-paper border-navy", triggerCls: "border-navy/20 bg-paper-cream text-navy" },
+  absent:   { cls: "bg-error/10 text-error border-error/30",     triggerCls: "border-error/30 bg-error/10 text-error"             },
+  late:     { cls: "bg-paper-cream text-ink border-navy/25",    triggerCls: "border-navy/20 bg-paper-cream text-navy"           },
+  partial:  { cls: "bg-paper-cream text-ink border-navy/25",  triggerCls: "border-navy/20 bg-paper-cream text-navy"    },
+  excused:  { cls: "bg-paper-warm text-ink/60 border-border",  triggerCls: "border-border bg-paper-cream text-ink/70"    },
 };
 
 const AVATAR_COLORS = [
@@ -122,20 +124,6 @@ const TILE = {
 };
 
 /* ── helpers ── */
-
-function formatDate(iso) {
-  if (!iso) return "—";
-  const [y, m, d] = iso.split("-");
-  return new Date(y, m - 1, d).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
-}
-
-function formatTime(t) {
-  if (!t) return "";
-  const [h, min] = t.split(":").map(Number);
-  const ampm = h >= 12 ? "PM" : "AM";
-  const h12 = h % 12 || 12;
-  return `${h12}:${String(min).padStart(2, "0")} ${ampm}`;
-}
 
 function avatarInitials(first, last) {
   return `${(first || "")[0] || ""}${(last || "")[0] || ""}`.toUpperCase();
@@ -180,6 +168,7 @@ function LoadingSkeleton() {
 ══════════════════════════════════════════ */
 
 function RosterDialog({ sessionId, sessionTitle, open, onClose, onRosterSaved }) {
+  const t = useTranslations("adminSessions");
   const { can } = usePermissions();
   const canRoster = can("manage_session_roster");
   const [enrolled,    setEnrolled]    = useState([]);
@@ -228,7 +217,7 @@ function RosterDialog({ sessionId, sessionTitle, open, onClose, onRosterSaved })
     <Dialog open={open} onOpenChange={(o) => { if (!o) onClose(); }}>
       <DialogContent className="sm:max-w-xl max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Session Roster</DialogTitle>
+          <DialogTitle>{t("roster.title")}</DialogTitle>
           <Text as="p" className="text-xs text-muted-foreground mt-0.5">{sessionTitle}</Text>
         </DialogHeader>
 
@@ -242,7 +231,7 @@ function RosterDialog({ sessionId, sessionTitle, open, onClose, onRosterSaved })
             {/* ── ENROLLED section ── */}
             <Box>
               <Text as="p" className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground mb-3">
-                Enrolled by Department
+                {t("roster.enrolledByDept")}
               </Text>
 
               {/* Dept chips */}
@@ -261,24 +250,24 @@ function RosterDialog({ sessionId, sessionTitle, open, onClose, onRosterSaved })
                         variant="outline" size="sm"
                         className="h-7 text-xs px-2 text-navy border-navy/20 hover:bg-paper-cream"
                         onClick={() => handleEnrollAll(dept)}
-                        title={`Enroll all ${dept}`}
+                        title={t("roster.enrollAllTitle", { dept })}
                       >
-                        + All
+                        {t("roster.allBtn")}
                       </Button>
                     )}
                   </Box>
                 ))}
                 {canRoster && enrolledDepts.length === 0 && available.length > 0 && (
-                  <Text as="span" className="text-xs text-muted-foreground">No departments yet — add learners below</Text>
+                  <Text as="span" className="text-xs text-muted-foreground">{t("roster.noDepartments")}</Text>
                 )}
               </Box>
 
               {filteredEnrolled.length === 0 ? (
                 <Box className="py-4 text-center border border-dashed rounded-lg">
-                  <Text as="p" className="text-sm text-muted-foreground">No learners enrolled yet.</Text>
+                  <Text as="p" className="text-sm text-muted-foreground">{t("roster.noneEnrolled")}</Text>
                 </Box>
               ) : (
-                <Box className="space-y-2 max-h-48 overflow-y-auto pr-1">
+                <Box className="space-y-2 max-h-48 overflow-y-auto pe-1">
                   {filteredEnrolled.map((u) => (
                     <Box key={u.id} className="flex items-center gap-3 p-2.5 rounded-lg border bg-paper-warm">
                       <Avatar className="h-8 w-8 shrink-0">
@@ -299,7 +288,7 @@ function RosterDialog({ sessionId, sessionTitle, open, onClose, onRosterSaved })
                           className="h-7 text-xs text-error hover:bg-error/10 hover:text-error shrink-0"
                           onClick={() => handleRemove(u.id)}
                         >
-                          Remove
+                          {t("common.remove")}
                         </Button>
                       )}
                     </Box>
@@ -312,15 +301,15 @@ function RosterDialog({ sessionId, sessionTitle, open, onClose, onRosterSaved })
             {canRoster && (
               <Box>
                 <Text as="p" className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground mb-3">
-                  Add Individual Learners
+                  {t("roster.addIndividual")}
                 </Text>
 
                 <Select value={addDept} onValueChange={setAddDept}>
                   <SelectTrigger className="h-8 text-xs w-[180px] mb-3">
-                    <SelectValue>{addDept === "all" ? "All Departments" : addDept}</SelectValue>
+                    <SelectValue>{addDept === "all" ? t("common.allDepartments") : addDept}</SelectValue>
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All Departments</SelectItem>
+                    <SelectItem value="all">{t("common.allDepartments")}</SelectItem>
                     {availableDepts.map((d) => <SelectItem key={d} value={d}>{d}</SelectItem>)}
                   </SelectContent>
                 </Select>
@@ -328,11 +317,11 @@ function RosterDialog({ sessionId, sessionTitle, open, onClose, onRosterSaved })
                 {filteredAvailable.length === 0 ? (
                   <Box className="py-4 text-center border border-dashed rounded-lg">
                     <Text as="p" className="text-sm text-muted-foreground">
-                      {available.length === 0 ? "All learners are already enrolled." : "No learners in this department."}
+                      {available.length === 0 ? t("roster.allEnrolled") : t("roster.noneInDept")}
                     </Text>
                   </Box>
                 ) : (
-                  <Box className="space-y-2 max-h-52 overflow-y-auto pr-1">
+                  <Box className="space-y-2 max-h-52 overflow-y-auto pe-1">
                     {filteredAvailable.map((u) => (
                       <Box key={u.id} className="flex items-center gap-3 p-2.5 rounded-lg border hover:bg-paper-warm transition-colors">
                         <Avatar className="h-8 w-8 shrink-0">
@@ -352,7 +341,7 @@ function RosterDialog({ sessionId, sessionTitle, open, onClose, onRosterSaved })
                           className="h-7 text-xs text-navy border-navy/20 hover:bg-paper-cream shrink-0"
                           onClick={() => handleAdd(u.id)}
                         >
-                          <UserPlus className="h-3 w-3 mr-1" />+ Add
+                          <UserPlus className="h-3 w-3 me-1" />{t("roster.add")}
                         </Button>
                       </Box>
                     ))}
@@ -364,9 +353,9 @@ function RosterDialog({ sessionId, sessionTitle, open, onClose, onRosterSaved })
         )}
 
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button variant="outline" onClick={onClose}>{t("common.cancel")}</Button>
           <Button className="bg-navy hover:bg-navy-soft text-paper" onClick={() => { onRosterSaved(); onClose(); }}>
-            Done — Save Roster
+            {t("roster.done")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -387,6 +376,9 @@ function SessionsTab({
   showArchived, setShowArchived, archivedCount,
   setBatchTarget, setWaitlistTarget,
 }) {
+  const t = useTranslations("adminSessions");
+  const tStatus = useTranslations("sessions.status");
+  const tTypes = useTranslations("sessions.types");
   const { can } = usePermissions();
   const canManage = can("manage_sessions");
   const canComplete = can("complete_session");
@@ -466,11 +458,7 @@ function SessionsTab({
     try {
       const res = await bulkSessionAction({ ids, action });
       if (res.affected < res.requested) {
-        setBulkError(
-          `${res.affected} of ${res.requested} updated — the rest were already ` +
-          `cancelled, or completed (a completed session cannot be cancelled, ` +
-          `because its attendance has already credited people).`,
-        );
+        setBulkError(t("list.bulkPartial", { affected: res.affected, requested: res.requested }));
       }
       setSelected(new Set());
       setBulkConfirm(null);
@@ -513,13 +501,13 @@ function SessionsTab({
   ).length;
 
   const statCards = [
-    { icon: CalendarCheck, value: sessions.length,      label: "Total sessions",   tone: "accent"  },
-    { icon: Clock,         value: countOf("upcoming"),  label: "Upcoming",         tone: "warning" },
-    { icon: CheckCircle2,  value: countOf("completed"), label: "Completed",        tone: "success" },
-    { icon: Users,         value: totalRegistered,      label: "Total registered", tone: "accent"  },
+    { icon: CalendarCheck, value: sessions.length,      label: t("list.totalSessions"),   tone: "accent"  },
+    { icon: Clock,         value: countOf("upcoming"),  label: tStatus("upcoming"),       tone: "warning" },
+    { icon: CheckCircle2,  value: countOf("completed"), label: tStatus("completed"),      tone: "success" },
+    { icon: Users,         value: totalRegistered,      label: t("list.totalRegistered"), tone: "accent"  },
     { icon: TrendingUp,    value: avgAttendance === null ? "—" : `${avgAttendance}%`,
-      label: "Avg attendance", tone: "success" },
-    { icon: AlertCircle,   value: needsAttention,       label: "Need attention",
+      label: t("list.avgAttendance"), tone: "success" },
+    { icon: AlertCircle,   value: needsAttention,       label: t("list.needAttention"),
       tone: "rust", alert: needsAttention > 0 },
   ];
 
@@ -593,48 +581,48 @@ function SessionsTab({
       {/* Toolbar */}
       <Box className="flex items-center gap-3 flex-wrap">
         <Box className="relative min-w-[200px] flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-text-3" />
+          <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-text-3" />
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search title, trainer, type, venue…"
-            className="h-10 bg-white pl-9 text-sm"
+            placeholder={t("list.searchPlaceholder")}
+            className="h-10 bg-white ps-9 text-sm"
           />
         </Box>
         <Select value={filterType} onValueChange={setFilterType}>
           <SelectTrigger className="h-10 w-[140px] text-sm bg-white border-border shadow-sm">
-            <SelectValue>{filterType === "all" ? "All Types" : sessionTypeLabel(filterType)}</SelectValue>
+            <SelectValue>{filterType === "all" ? t("list.allTypes") : sessionTypeLabel(filterType, tTypes)}</SelectValue>
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All Types</SelectItem>
-            <SelectItem value="ILT">{SESSION_TYPE_LABEL.ILT}</SelectItem>
-            <SelectItem value="Virtual">{SESSION_TYPE_LABEL.Virtual}</SelectItem>
-            <SelectItem value="Webinar">{SESSION_TYPE_LABEL.Webinar}</SelectItem>
+            <SelectItem value="all">{t("list.allTypes")}</SelectItem>
+            <SelectItem value="ILT">{sessionTypeLabel("ILT", tTypes)}</SelectItem>
+            <SelectItem value="Virtual">{sessionTypeLabel("Virtual", tTypes)}</SelectItem>
+            <SelectItem value="Webinar">{sessionTypeLabel("Webinar", tTypes)}</SelectItem>
           </SelectContent>
         </Select>
         <Select value={filterStatus} onValueChange={setFilterStatus}>
           <SelectTrigger className="h-10 w-[150px] text-sm bg-white border-border shadow-sm">
-            <SelectValue>{filterStatus === "all" ? "All Status" : (STATUS_CFG[filterStatus]?.label || filterStatus)}</SelectValue>
+            <SelectValue>{filterStatus === "all" ? t("list.allStatus") : (STATUS_CFG[filterStatus] ? tStatus(STATUS_CFG[filterStatus].key) : filterStatus)}</SelectValue>
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All Status</SelectItem>
-            <SelectItem value="upcoming">Upcoming</SelectItem>
-            <SelectItem value="in_progress">In progress</SelectItem>
-            <SelectItem value="completed">Completed</SelectItem>
-            <SelectItem value="cancelled">Cancelled</SelectItem>
+            <SelectItem value="all">{t("list.allStatus")}</SelectItem>
+            <SelectItem value="upcoming">{tStatus("upcoming")}</SelectItem>
+            <SelectItem value="in_progress">{tStatus("inProgress")}</SelectItem>
+            <SelectItem value="completed">{tStatus("completed")}</SelectItem>
+            <SelectItem value="cancelled">{tStatus("cancelled")}</SelectItem>
           </SelectContent>
         </Select>
         <Select value={sortOrder} onValueChange={setSortOrder}>
           <SelectTrigger className="h-10 w-[170px] bg-white text-sm">
             <SelectValue>
-              {sortOrder === "alpha" ? "A → Z"
-                : sortOrder === "registered" ? "Most registered" : "Newest first"}
+              {sortOrder === "alpha" ? t("list.sortAlpha")
+                : sortOrder === "registered" ? t("list.sortRegistered") : t("list.sortNewest")}
             </SelectValue>
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="newest">Newest first</SelectItem>
-            <SelectItem value="alpha">A → Z</SelectItem>
-            <SelectItem value="registered">Most registered</SelectItem>
+            <SelectItem value="newest">{t("list.sortNewest")}</SelectItem>
+            <SelectItem value="alpha">{t("list.sortAlpha")}</SelectItem>
+            <SelectItem value="registered">{t("list.sortRegistered")}</SelectItem>
           </SelectContent>
         </Select>
 
@@ -647,7 +635,7 @@ function SessionsTab({
           )}
         >
           {showArchived ? <ArchiveRestore className="size-4" /> : <Archive className="size-4" />}
-          {showArchived ? "Active" : `Archived${archivedCount ? ` (${archivedCount})` : ""}`}
+          {showArchived ? t("list.active") : archivedCount ? t("list.archivedCount", { count: archivedCount }) : t("list.archived")}
         </Button>
 
         {canManage && (
@@ -656,7 +644,7 @@ function SessionsTab({
             onClick={openCreate}
             disabled={showArchived}
           >
-            <Plus className="h-4 w-4" />New Session
+            <Plus className="h-4 w-4" />{t("list.newSession")}
           </Button>
         )}
       </Box>
@@ -671,7 +659,7 @@ function SessionsTab({
         <Box role="status" className="flex items-start justify-between gap-3 border border-success/30 bg-success/10 px-3 py-2">
           <Text as="p" className="text-[12.5px] text-success">{completeNotice}</Text>
           <Button variant="ghost" size="sm" className="h-6 px-2 text-[11px]" onClick={() => setCompleteNotice(null)}>
-            Dismiss
+            {t("common.dismiss")}
           </Button>
         </Box>
       )}
@@ -680,26 +668,26 @@ function SessionsTab({
       {canManage && selected.size > 0 && (
         <Box className="flex flex-wrap items-center gap-2 bg-navy px-4 py-2.5">
           <Text as="span" className="text-[12.5px] font-semibold text-white">
-            {selected.size} selected
+            {t("list.selected", { count: selected.size })}
           </Text>
           <Box className="flex-1" />
           {!showArchived ? (
             <>
-              <BulkBtn onClick={() => runBulk("cancel")} disabled={bulkBusy}>Cancel</BulkBtn>
-              <BulkBtn onClick={() => runBulk("archive")} disabled={bulkBusy}>Archive</BulkBtn>
+              <BulkBtn onClick={() => runBulk("cancel")} disabled={bulkBusy}>{t("list.cancel")}</BulkBtn>
+              <BulkBtn onClick={() => runBulk("archive")} disabled={bulkBusy}>{t("list.archive")}</BulkBtn>
             </>
           ) : (
-            <BulkBtn onClick={() => runBulk("restore")} disabled={bulkBusy}>Restore</BulkBtn>
+            <BulkBtn onClick={() => runBulk("restore")} disabled={bulkBusy}>{t("list.restore")}</BulkBtn>
           )}
           <BulkBtn danger onClick={() => setBulkConfirm(selected.size)} disabled={bulkBusy}>
-            Delete
+            {t("common.delete")}
           </BulkBtn>
           <button
             type="button"
             onClick={() => setSelected(new Set())}
             className="cursor-pointer px-2 text-[11.5px] text-white/80 hover:text-white"
           >
-            Clear
+            {t("list.clear")}
           </button>
         </Box>
       )}
@@ -710,41 +698,37 @@ function SessionsTab({
           <Checkbox
             checked={allVisibleSelected}
             onCheckedChange={toggleAll}
-            aria-label="Select all sessions"
+            aria-label={t("list.selectAll")}
             className="cursor-pointer"
           />
         )}
         <Text as="p" className="text-[12px] text-text-3">
-          {filtered.length} {showArchived ? "archived " : ""}session{filtered.length !== 1 ? "s" : ""}
+          {showArchived ? t("list.countArchived", { count: filtered.length }) : t("list.count", { count: filtered.length })}
         </Text>
       </Box>
 
       <AlertDialog open={bulkConfirm !== null} onOpenChange={(o) => { if (!o) setBulkConfirm(null); }}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete {bulkConfirm} session{bulkConfirm === 1 ? "" : "s"}</AlertDialogTitle>
+            <AlertDialogTitle>{t("list.bulkDeleteTitle", { count: bulkConfirm })}</AlertDialogTitle>
             <AlertDialogDescription>
               {/* The warning is the point. A session IS a course assignment
                   (§10.7), so deleting one takes real learning history with
                   it — the archive is the reversible alternative and the
                   dialog has to say so. */}
-              This permanently deletes each session, its companion training
-              course, its roster, its attendance record and every completion
-              those sessions credited. Learning hours already earned from them
-              go too, and none of it can be undone.
+              {t("list.bulkDeleteBody")}
               <br /><br />
-              To clear finished sessions off this list without losing any of
-              that, <strong>archive</strong> them instead.
+              {t.rich("list.bulkDeleteHint", { b: (chunks) => <strong>{chunks}</strong> })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={bulkBusy}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={bulkBusy}>{t("common.cancel")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={() => runBulk("delete")}
               disabled={bulkBusy}
               className="bg-danger text-white hover:bg-danger/90"
             >
-              {bulkBusy ? "Deleting…" : `Delete ${bulkConfirm}`}
+              {bulkBusy ? t("common.deleting") : t("list.deleteCount", { count: bulkConfirm })}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -755,7 +739,7 @@ function SessionsTab({
         <Card className="p-14 text-center">
           <CalendarCheck className="h-10 w-10 mx-auto text-muted-foreground/25 mb-3" />
           <Text as="p" className="text-sm text-muted-foreground">
-            {filterType !== "all" || filterStatus !== "all" ? "No sessions match your filters." : "No sessions yet."}
+            {filterType !== "all" || filterStatus !== "all" ? t("list.noMatch") : t("list.noSessions")}
           </Text>
         </Card>
       ) : (
@@ -798,24 +782,19 @@ function SessionsTab({
       <AlertDialog open={!!completeTarget} onOpenChange={(o) => { if (!o) { setCompleteTarget(null); setCompleteError(null); } }}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Mark session completed</AlertDialogTitle>
+            <AlertDialogTitle>{t("list.completeTitle")}</AlertDialogTitle>
             <AlertDialogDescription>
-              <strong>{completeTarget?.title}</strong> will be credited to the
-              learners recorded as present, late or partial. Their training is
-              marked complete and the session&apos;s duration counts toward their
-              learning hours. Each of them is also issued a session certificate
-              (once; anyone who already has one keeps it) and is told in the app
-              and by email. Learners marked absent or excused are not credited.
+              {t.rich("list.completeBody", { title: completeTarget?.title ?? "", b: (chunks) => <strong>{chunks}</strong> })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           {completeError && (
             <Text as="p" className="text-sm text-error">{completeError}</Text>
           )}
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={completing}>Back</AlertDialogCancel>
+            <AlertDialogCancel disabled={completing}>{t("common.back")}</AlertDialogCancel>
             <AlertDialogAction onClick={(e) => { e.preventDefault(); handleComplete(); }} disabled={completing}
               className="bg-navy hover:bg-navy-soft text-paper">
-              {completing ? "Completing…" : "Mark Completed"}
+              {completing ? t("list.completing") : t("list.markCompleted")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -825,15 +804,15 @@ function SessionsTab({
       <AlertDialog open={!!cancelTarget} onOpenChange={(o) => { if (!o) setCancelTarget(null); }}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Cancel Session</AlertDialogTitle>
+            <AlertDialogTitle>{t("list.cancelTitle")}</AlertDialogTitle>
             <AlertDialogDescription>
-              Mark <strong>{cancelTarget?.title}</strong> as cancelled? This can be undone via Edit.
+              {t.rich("list.cancelBody", { title: cancelTarget?.title ?? "", b: (chunks) => <strong>{chunks}</strong> })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={cancelling}>Back</AlertDialogCancel>
+            <AlertDialogCancel disabled={cancelling}>{t("common.back")}</AlertDialogCancel>
             <AlertDialogAction onClick={handleCancel} disabled={cancelling} className="bg-error hover:bg-error text-white">
-              {cancelling ? "Cancelling…" : "Cancel Session"}
+              {cancelling ? t("list.cancelling") : t("list.cancelTitle")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -863,6 +842,11 @@ function SessionCard({
   onToggle, onRoster, onBatches, onWaitlist, onAttendance, onEdit,
   onComplete, onCancel,
 }) {
+  const t = useTranslations("adminSessions");
+  const tStatus = useTranslations("sessions.status");
+  const tTypes = useTranslations("sessions.types");
+  const datesText = useSessionDatesText();
+  const { dayDate: formatDayDate } = useSessionFormat();
   const typeCfg = TYPE_CFG[s.session_type] || TYPE_CFG.ILT;
   const view = displayOf(s);
   const statusCfg = STATUS_CFG[view] || STATUS_CFG.upcoming;
@@ -899,15 +883,15 @@ function SessionCard({
   const batchCaps = batches.map((b) => Number(b.capacity || capacity || 0));
   const sameCap = batchCaps.length > 0 && batchCaps.every((c) => c === batchCaps[0]);
   const batchCapacityLabel = sameCap
-    ? `${batchCaps[0]} per batch`
-    : `${batchCaps.reduce((a, c) => a + c, 0)} seats across ${batches.length} batches`;
+    ? t("card.perBatch", { count: batchCaps[0] })
+    : t("card.seatsAcross", { seats: batchCaps.reduce((a, c) => a + c, 0), batches: batches.length });
 
   /** How the enrolment mode reads. Only ever one of three, so it is a map. */
   const modeChip = isSelf
-    ? { label: "Self-enrol", cls: "bg-success/10 text-success" }
+    ? { label: t("card.modeSelf"), cls: "bg-success/10 text-success" }
     : s.session_type === "Webinar"
-      ? { label: "Webinar", cls: "bg-success/10 text-success" }
-      : { label: "Admin-assigned", cls: "bg-accent-blue/10 text-accent-blue" };
+      ? { label: t("card.modeWebinar"), cls: "bg-success/10 text-success" }
+      : { label: t("card.modeAdmin"), cls: "bg-accent-blue/10 text-accent-blue" };
 
   const isVirtual = s.session_type !== "ILT";
   const joinUrl =
@@ -936,11 +920,11 @@ function SessionCard({
           className="h-full w-full"
         />
         {canManage && (
-          <Box className="absolute left-2 top-2 z-10 flex size-[22px] items-center justify-center border border-line bg-white">
+          <Box className="absolute start-2 top-2 z-10 flex size-[22px] items-center justify-center border border-line bg-white">
             <Checkbox
               checked={selected}
               onCheckedChange={onToggle}
-              aria-label={`Select ${s.title}`}
+              aria-label={t("list.selectOne", { title: s.title })}
               className="size-3.5 cursor-pointer"
             />
           </Box>
@@ -948,21 +932,21 @@ function SessionCard({
         <Text
           as="span"
           className={cn(
-            "absolute left-[38px] top-2 inline-flex items-center gap-1 bg-white/92 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide",
+            "absolute start-[38px] top-2 inline-flex items-center gap-1 bg-white/92 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide",
             typeCfg.text ?? "text-accent-blue",
           )}
         >
           <TypeIcon className="size-3" />
-          {typeCfg.label}
+          {sessionTypeLabel(s.session_type, tTypes)}
         </Text>
         <Text
           as="span"
           className={cn(
-            "absolute right-2 top-2 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white",
+            "absolute end-2 top-2 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white",
             statusCfg.solid ?? "bg-text-3",
           )}
         >
-          {statusCfg.label}
+          {tStatus(statusCfg.key)}
         </Text>
       </Box>
 
@@ -978,7 +962,7 @@ function SessionCard({
             </Text>
             {isMultiBatch && (
               <Text as="span" className="chip chip-idle text-[10px]">
-                {dateCount} date{dateCount === 1 ? "" : "s"} · {batches.length} batches
+                {t("card.datesBatches", { dates: dateCount, batches: batches.length })}
               </Text>
             )}
           </Box>
@@ -1005,8 +989,8 @@ function SessionCard({
                   naming one would name whichever sitting happened to be
                   first. */}
               {/* Every date in words (0076): "5th, 6th November and 2nd December 2026". */}
-              <Text as="span" className="truncate" data-testid={`session-dates-${s.id}`} title={sessionDatesText(s)}>
-                {sessionDatesText(s)} · {s.start_time}–{s.end_time} IST
+              <Text as="span" className="truncate" data-testid={`session-dates-${s.id}`} title={datesText(s)}>
+                {datesText(s)} · {s.start_time}–{s.end_time} IST
               </Text>
             </Box>
             {s.rescheduled && (
@@ -1031,7 +1015,7 @@ function SessionCard({
                   onClick={(e) => e.stopPropagation()}
                   className="shrink-0 bg-accent-blue/10 px-2 py-0.5 text-[10.5px] font-bold text-accent-blue"
                 >
-                  Join →
+                  {t("card.join")}
                 </a>
               )}
             </Box>
@@ -1042,7 +1026,7 @@ function SessionCard({
           <Box className="mt-auto border-t border-line pt-2.5">
             <Box className="mb-1.5 flex items-baseline justify-between gap-2">
               <Text as="span" className="shrink-0 text-[11px] text-text-3">
-                {isSelf ? "Registered" : "Assigned"}
+                {isSelf ? t("card.registered") : t("card.assigned")}
               </Text>
               <Text as="span" className="text-right text-[12.5px] font-bold text-ink">
                 {roster}
@@ -1054,7 +1038,7 @@ function SessionCard({
                     as="span"
                     className={cn("font-semibold", attendancePct >= 70 ? "text-success" : "text-danger")}
                   >
-                    {" "}· {attendancePct}% attended
+                    {" "}· {t("card.attendedPct", { pct: attendancePct })}
                   </Text>
                 )}
               </Text>
@@ -1062,14 +1046,14 @@ function SessionCard({
             <BatchMeter batches={isMultiBatch ? batches : []} roster={roster} capacity={capacity} />
             {pending.length > 0 && (
               <Text as="p" className="mt-1 text-[10.5px] text-warning">
-                {pending.length} batch{pending.length === 1 ? "" : "es"} awaiting a date
+                {t("card.awaitingDate", { count: pending.length })}
               </Text>
             )}
             {!isCompleted && !isCancelled && roster > 0 && (
               <Text as="p" className="mt-1 text-[10.5px] text-text-3">
                 {marked > 0
-                  ? `Attendance marked for ${marked} of ${roster}`
-                  : "Attendance not marked yet"}
+                  ? t("card.marked", { marked, roster })
+                  : t("card.notMarkedYet")}
               </Text>
             )}
             {waiting > 0 && (
@@ -1078,7 +1062,7 @@ function SessionCard({
                 onClick={onWaitlist}
                 className="mt-1 cursor-pointer text-[10.5px] font-semibold text-warning underline-offset-2 hover:underline"
               >
-                {waiting} waiting
+                {t("card.waiting", { count: waiting })}
               </button>
             )}
           </Box>
@@ -1092,24 +1076,24 @@ function SessionCard({
           {canManage && !isCancelled && (
             <CardAction
               icon={Layers}
-              label={pending.length ? `Dates and batches: ${pending.length} need a date` : "Dates and batches"}
+              label={pending.length ? t("card.datesAndBatchesNeed", { count: pending.length }) : t("card.datesAndBatches")}
               badge={pending.length || null}
               onClick={onBatches}
             />
           )}
-          {!isCompleted && <CardAction icon={Users} label="Roster" onClick={onRoster} />}
+          {!isCompleted && <CardAction icon={Users} label={t("card.roster")} onClick={onRoster} />}
           {!isCancelled && (
             <CardAction
               icon={UserCheck}
-              label={isCompleted ? "View attendance" : "Mark attendance"}
+              label={isCompleted ? t("card.viewAttendance") : t("card.markAttendance")}
               onClick={onAttendance}
             />
           )}
-          {canManage && !isCompleted && <CardAction icon={Pencil} label="Edit session" onClick={onEdit} />}
+          {canManage && !isCompleted && <CardAction icon={Pencil} label={t("card.editSession")} onClick={onEdit} />}
           {canComplete && !isCompleted && !isCancelled && (
-            <CardAction icon={CheckCircle2} label="Mark completed" onClick={onComplete} accent />
+            <CardAction icon={CheckCircle2} label={t("card.markCompleted")} onClick={onComplete} accent />
           )}
-          {canManage && isUpcoming && <CardAction icon={X} label="Cancel session" onClick={onCancel} danger />}
+          {canManage && isUpcoming && <CardAction icon={X} label={t("card.cancelSession")} onClick={onCancel} danger />}
         </Box>
       </Box>
     </Card>
@@ -1125,6 +1109,8 @@ function SessionCard({
  * proportional bar would read as a scheduled sitting that is partly full.
  */
 function BatchMeter({ batches, roster, capacity }) {
+  const t = useTranslations("adminSessions");
+  const { dayDate: formatDayDate } = useSessionFormat();
   if (batches.length === 0) {
     const pct = capacity ? Math.min(100, Math.round((roster / capacity) * 100)) : 0;
     return (
@@ -1138,9 +1124,11 @@ function BatchMeter({ batches, roster, capacity }) {
       {batches.map((b) => {
         const cap = Number(b.capacity || capacity || 0);
         const pct = cap ? Math.min(100, Math.round((Number(b.roster_count) / cap) * 100)) : 0;
-        const label = `${b.date ? `${formatDayDate(b.date)} · ` : ""}Batch ${b.batch_no} · ${b.roster_count}/${cap}${
-          b.display_status === "pending" ? " · awaiting date" : ""
-        }`;
+        const label = [
+          b.date ? formatDayDate(b.date) : null,
+          t("card.batchTitle", { no: b.batch_no, registered: b.roster_count, cap }),
+          b.display_status === "pending" ? t("card.awaitingDateShort") : null,
+        ].filter(Boolean).join(" · ");
         return (
           <Box key={b.id} title={label} className="relative flex-1 overflow-hidden bg-surface-3">
             {b.display_status === "pending" ? (
@@ -1148,7 +1136,7 @@ function BatchMeter({ batches, roster, capacity }) {
             ) : (
               <Box
                 className={cn(
-                  "absolute inset-y-0 left-0",
+                  "absolute inset-y-0 start-0",
                   b.display_status === "completed" ? "bg-success" : "bg-accent-blue",
                 )}
                 style={{ width: `${pct}%` }}
@@ -1231,6 +1219,9 @@ function CardBtn({ children, onClick, icon: Icon, primary = false, danger = fals
 const EMPTY_BATCH = { label: "", start_time: "", end_time: "", capacity: "" };
 
 function BatchesDialog({ session, onClose, onChanged }) {
+  const t = useTranslations("adminSessions");
+  const tDates = useTranslations("sessions.dates");
+  const { dayDate: formatDayDate, seats: seatsText } = useSessionFormat();
   const { can } = usePermissions();
   const canRoster = can("manage_session_roster");
   const [schedule, setSchedule] = useState(null);
@@ -1270,7 +1261,7 @@ function BatchesDialog({ session, onClose, onChanged }) {
   const locked = session.status === "completed" || session.status === "cancelled";
   const dates = schedule?.dates || [];
 
-  const saveDates = () => run(() => saveSessionSchedule({ sessionId: session.id, dates: wanted }), "Dates saved. Enrolled learners and the trainer have been told.");
+  const saveDates = () => run(() => saveSessionSchedule({ sessionId: session.id, dates: wanted }), t("batches.datesSaved"));
 
   const saveBatch = () => {
     if (!target) return;
@@ -1294,31 +1285,30 @@ function BatchesDialog({ session, onClose, onChanged }) {
     <Dialog open onOpenChange={(o) => { if (!o) onClose(); }}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
         <DialogHeader>
-          <DialogTitle>Dates and batches: {session.title}</DialogTitle>
+          <DialogTitle>{t("batches.title", { title: session.title })}</DialogTitle>
         </DialogHeader>
 
         {schedule === null ? (
-          <Text as="p" className="py-6 text-center text-[12.5px] text-text-3">Loading…</Text>
+          <Text as="p" className="py-6 text-center text-[12.5px] text-text-3">{t("common.loading")}</Text>
         ) : (
           <Box className="space-y-5">
             <Box className="border-l-2 border-accent-blue bg-accent-tint px-3 py-2">
               <Text as="p" className="text-[11.5px] leading-relaxed text-text-2">
-                Every learner attends every date and is in one batch on each date. A batch is
-                one time slot on one date, with its own seats. Everyone earns the same training.
+                {t("batches.intro")}
               </Text>
             </Box>
 
             <Box className="space-y-2 rounded-md border border-line p-3.5">
               <SessionScheduleEditor saved={dates} value={wanted} onChange={setWanted} disabled={busy || locked} />
               {locked && (
-                <Text as="p" className="text-[11px] text-text-3">This session is {session.status}, so its dates no longer change.</Text>
+                <Text as="p" className="text-[11px] text-text-3">{session.status === "completed" ? t("batches.lockedCompleted") : t("batches.lockedCancelled")}</Text>
               )}
               <Button
                 onClick={saveDates}
                 disabled={busy || locked || [...wanted].sort().join() === dates.map((d) => d.date).join()}
                 className="h-8 cursor-pointer bg-navy text-[12.5px] text-accent-soft hover:bg-accent-blue hover:text-white"
               >
-                {busy ? "Saving…" : "Save dates"}
+                {busy ? t("common.saving") : t("batches.saveDates")}
               </Button>
             </Box>
 
@@ -1330,11 +1320,11 @@ function BatchesDialog({ session, onClose, onChanged }) {
                     <Text as="p" className="text-[13px] font-semibold text-ink">{formatDayDate(d.date)}</Text>
                     <DateChangeChip change={d.change} />
                     {d.change && d.previous_date && (
-                      <Text as="span" className="text-[11px] text-text-3">moved from {formatDayDate(d.previous_date)}</Text>
+                      <Text as="span" className="text-[11px] text-text-3">{tDates("movedFrom", { date: formatDayDate(d.previous_date) })}</Text>
                     )}
                     {!locked && (
                       <CardBtn icon={Plus} onClick={() => { setTarget({ dateId: d.id }); setForm(EMPTY_BATCH); }}>
-                        Add batch
+                        {t("batches.addBatch")}
                       </CardBtn>
                     )}
                   </Box>
@@ -1357,10 +1347,10 @@ function BatchesDialog({ session, onClose, onChanged }) {
                             <CardBtn icon={Pencil} onClick={() => {
                               setTarget({ dateId: d.id, batch: b });
                               setForm({ label: b.label ?? "", start_time: b.start_time ?? "", end_time: b.end_time ?? "", capacity: b.capacity ? String(b.capacity) : "" });
-                            }}>Edit</CardBtn>
+                            }}>{t("common.edit")}</CardBtn>
                             <CardBtn danger icon={Trash2} disabled={busy || d.batches.length <= 1}
                               onClick={() => run(() => deleteSessionBatch({ batchId: b.batch_id }))}>
-                              Delete
+                              {t("common.delete")}
                             </CardBtn>
                           </Box>
                         )}
@@ -1371,28 +1361,28 @@ function BatchesDialog({ session, onClose, onChanged }) {
                   {target?.dateId === d.id && (
                     <Box className="space-y-2 border border-line bg-surface-2 p-3">
                       <Text as="p" className="font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-text-3">
-                        {target.batch ? `Edit ${target.batch.name}` : `Add a batch on ${formatDayDate(d.date)}`}
+                        {target.batch ? t("batches.editTitle", { name: target.batch.name }) : t("batches.addOn", { date: formatDayDate(d.date) })}
                       </Text>
                       <Box className="grid gap-2 sm:grid-cols-4">
-                        <Input aria-label="Batch label" placeholder="Label, e.g. Afternoon" maxLength={80} value={form.label}
+                        <Input aria-label={t("batches.labelAria")} placeholder={t("batches.labelPlaceholder")} maxLength={80} value={form.label}
                           onChange={(e) => setForm((p) => ({ ...p, label: e.target.value }))} className="h-8 text-xs" />
-                        <Input aria-label="Batch start" type="time" value={form.start_time}
+                        <Input aria-label={t("batches.startAria")} type="time" value={form.start_time}
                           onChange={(e) => setForm((p) => ({ ...p, start_time: e.target.value }))} className="h-8 text-xs" />
-                        <Input aria-label="Batch end" type="time" value={form.end_time}
+                        <Input aria-label={t("batches.endAria")} type="time" value={form.end_time}
                           onChange={(e) => setForm((p) => ({ ...p, end_time: e.target.value }))} className="h-8 text-xs" />
-                        <Input aria-label="Batch capacity" type="number" min="1" placeholder={`${session.capacity} seats`} value={form.capacity}
+                        <Input aria-label={t("batches.capacityAria")} type="number" min="1" placeholder={t("batches.capacityPlaceholder", { count: session.capacity })} value={form.capacity}
                           onChange={(e) => setForm((p) => ({ ...p, capacity: e.target.value }))} className="h-8 text-xs" />
                       </Box>
                       <Text as="p" className="text-[10.5px] text-text-3">
-                        Blank times and capacity follow the session&apos;s. Nobody can be booked or moved into a full batch.
+                        {t("batches.blankHelp")}
                       </Text>
                       <Box className="flex gap-2">
                         <Button onClick={saveBatch} disabled={busy}
                           className="h-8 cursor-pointer bg-navy text-[12.5px] text-accent-soft hover:bg-accent-blue hover:text-white">
-                          {busy ? "Saving…" : target.batch ? "Save batch" : "Add batch"}
+                          {busy ? t("common.saving") : target.batch ? t("batches.saveBatch") : t("batches.addBatch")}
                         </Button>
                         <Button variant="outline" className="h-8 text-[12.5px]" onClick={() => { setTarget(null); setForm(EMPTY_BATCH); }}>
-                          Cancel
+                          {t("common.cancel")}
                         </Button>
                       </Box>
                     </Box>
@@ -1400,7 +1390,7 @@ function BatchesDialog({ session, onClose, onChanged }) {
 
                   {choice && people.length > 0 && (
                     <Box className="space-y-1.5" data-testid={`placements-${d.date}`}>
-                      <Text as="p" className="text-[11px] font-semibold text-text-2">Who is in which batch on this date</Text>
+                      <Text as="p" className="text-[11px] font-semibold text-text-2">{t("batches.whoIn")}</Text>
                       {people.map((p) => {
                         const day = (p.days || []).find((x) => x.session_date_id === d.id);
                         return (
@@ -1411,11 +1401,11 @@ function BatchesDialog({ session, onClose, onChanged }) {
                               onValueChange={(v) => placeIn(p.user_id, d.id, v === "none" ? null : Number(v))}
                               disabled={busy || locked || !canRoster}
                             >
-                              <SelectTrigger aria-label={`Batch for ${p.first_name} ${p.last_name} on ${formatDayDate(d.date)}`} className="h-8 w-56 text-xs">
-                                <SelectValue>{day?.batch_name || "Not placed yet"}</SelectValue>
+                              <SelectTrigger aria-label={t("batches.batchFor", { name: `${p.first_name} ${p.last_name}`, date: formatDayDate(d.date) })} className="h-8 w-56 text-xs">
+                                <SelectValue>{day?.batch_name || t("batches.notPlaced")}</SelectValue>
                               </SelectTrigger>
                               <SelectContent>
-                                <SelectItem value="none">Not placed yet</SelectItem>
+                                <SelectItem value="none">{t("batches.notPlaced")}</SelectItem>
                                 {d.batches.filter((b) => b.status !== "cancelled").map((b) => (
                                   <SelectItem key={b.batch_id} value={String(b.batch_id)}>{b.name} · {seatsText(b)}</SelectItem>
                                 ))}
@@ -1444,7 +1434,7 @@ function BatchesDialog({ session, onClose, onChanged }) {
         )}
 
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>Close</Button>
+          <Button variant="outline" onClick={onClose}>{t("common.close")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -1458,6 +1448,7 @@ function BatchesDialog({ session, onClose, onChanged }) {
 ────────────────────────────────────────────────────────────────────────────*/
 
 function WaitlistDialog({ session, onClose, onChanged }) {
+  const t = useTranslations("adminSessions");
   const { can } = usePermissions();
   const canRoster = can("manage_session_roster");
   const [rows, setRows] = useState(null);
@@ -1489,14 +1480,11 @@ function WaitlistDialog({ session, onClose, onChanged }) {
     <Dialog open onOpenChange={(o) => { if (!o) onClose(); }}>
       <DialogContent className="max-h-[80vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Waitlist — {session.title}</DialogTitle>
+          <DialogTitle>{t("waitlist.title", { title: session.title })}</DialogTitle>
         </DialogHeader>
 
         <Text as="p" className="-mt-2 text-[12px] text-text-2">
-          {session.roster_count}/{session.capacity} places taken.
-          {full
-            ? " The session is full, so new self-enrolments queue here."
-            : " There is room — promoting somebody enrols them straight away."}
+          {t(full ? "waitlist.full" : "waitlist.room", { taken: session.roster_count, capacity: session.capacity })}
         </Text>
 
         {error && (
@@ -1506,10 +1494,10 @@ function WaitlistDialog({ session, onClose, onChanged }) {
         )}
 
         {rows === null ? (
-          <Text as="p" className="py-6 text-center text-[12.5px] text-text-3">Loading…</Text>
+          <Text as="p" className="py-6 text-center text-[12.5px] text-text-3">{t("common.loading")}</Text>
         ) : rows.length === 0 ? (
           <Box className="border border-dashed border-line-strong bg-surface-2 px-4 py-10 text-center">
-            <Text as="p" className="text-[12.5px] text-text-2">Nobody is waiting.</Text>
+            <Text as="p" className="text-[12.5px] text-text-2">{t("waitlist.nobody")}</Text>
           </Box>
         ) : (
           <Box className="divide-y divide-line border border-line">
@@ -1527,10 +1515,10 @@ function WaitlistDialog({ session, onClose, onChanged }) {
                 {canRoster && (
                   <Box className="flex shrink-0 gap-1">
                     <CardBtn primary disabled={busy} onClick={() => act(promoteFromWaitlist, r.user_id)}>
-                      Enrol
+                      {t("waitlist.enrol")}
                     </CardBtn>
                     <CardBtn danger disabled={busy} onClick={() => act(dropFromWaitlist, r.user_id)}>
-                      Remove
+                      {t("common.remove")}
                     </CardBtn>
                   </Box>
                 )}
@@ -1540,7 +1528,7 @@ function WaitlistDialog({ session, onClose, onChanged }) {
         )}
 
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>Close</Button>
+          <Button variant="outline" onClick={onClose}>{t("common.close")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -1548,6 +1536,11 @@ function WaitlistDialog({ session, onClose, onChanged }) {
 }
 
 function MarkAttendanceTab({ sessions, initialSessionId }) {
+  const t = useTranslations("adminSessions");
+  const tStatus = useTranslations("sessions.status");
+  const tAtt = useTranslations("sessions.attendance");
+  const datesText = useSessionDatesText();
+  const { dayDate: formatDayDate } = useSessionFormat();
   const [selectedId,     setSelectedId]     = useState(initialSessionId || "");
   const [records,        setRecords]        = useState([]);
   const [dates,          setDates]          = useState([]);
@@ -1637,7 +1630,7 @@ function MarkAttendanceTab({ sessions, initialSessionId }) {
   // used to read "Scheduled" for anything that was not completed, including a
   // cancelled session.
   const statusCfg   = STATUS_CFG[displayOf(selectedSession)] || STATUS_CFG.upcoming;
-  const statusLabel = selectedSession ? statusCfg.label : "";
+  const statusLabel = selectedSession ? tStatus(statusCfg.key) : "";
   const statusCls   = statusCfg.cls;
 
   return (
@@ -1645,19 +1638,19 @@ function MarkAttendanceTab({ sessions, initialSessionId }) {
 
       {/* Session selector row */}
       <Box className="flex items-center gap-3 flex-wrap">
-        <Text as="label" className="text-sm font-semibold whitespace-nowrap">Select Session:</Text>
+        <Text as="label" className="text-sm font-semibold whitespace-nowrap">{t("attendance.selectSession")}</Text>
         <Select value={selectedId} onValueChange={setSelectedId}>
           <SelectTrigger className="h-10 flex-1 min-w-[300px] max-w-xl text-sm bg-white">
-            <SelectValue placeholder="— Choose a session —">
+            <SelectValue placeholder={t("attendance.chooseSession")}>
               {selectedSession
-                ? `${selectedSession.date} — ${selectedSession.title} (${selectedSession.session_type})`
-                : "— Choose a session —"}
+                ? `${selectedSession.date} · ${selectedSession.title} (${selectedSession.session_type})`
+                : t("attendance.chooseSession")}
             </SelectValue>
           </SelectTrigger>
           <SelectContent>
             {sessions.map((s) => (
               <SelectItem key={s.id} value={String(s.id)}>
-                {s.date} — {s.title} ({s.session_type})
+                {s.date} · {s.title} ({s.session_type})
               </SelectItem>
             ))}
           </SelectContent>
@@ -1673,28 +1666,28 @@ function MarkAttendanceTab({ sessions, initialSessionId }) {
           <CardContent className="p-4">
             <Box className="grid grid-cols-2 lg:grid-cols-6 gap-4">
               <Box className="lg:col-span-2">
-                <Text as="p" className="text-[10px] text-muted-foreground uppercase tracking-wide">Session</Text>
+                <Text as="p" className="text-[10px] text-muted-foreground uppercase tracking-wide">{t("attendance.session")}</Text>
                 <Text as="p" className="text-sm font-semibold leading-tight">{selectedSession.title}</Text>
               </Box>
               <Box>
-                <Text as="p" className="text-[10px] text-muted-foreground uppercase tracking-wide">Date</Text>
-                <Text as="p" className="text-sm font-semibold">{sessionDatesText(selectedSession)}</Text>
+                <Text as="p" className="text-[10px] text-muted-foreground uppercase tracking-wide">{t("common.date")}</Text>
+                <Text as="p" className="text-sm font-semibold">{datesText(selectedSession)}</Text>
               </Box>
               <Box>
-                <Text as="p" className="text-[10px] text-muted-foreground uppercase tracking-wide">Time</Text>
+                <Text as="p" className="text-[10px] text-muted-foreground uppercase tracking-wide">{t("common.time")}</Text>
                 <Text as="p" className="text-sm font-semibold">{selectedSession.start_time}–{selectedSession.end_time}</Text>
               </Box>
               <Box>
-                <Text as="p" className="text-[10px] text-muted-foreground uppercase tracking-wide">Trainer</Text>
+                <Text as="p" className="text-[10px] text-muted-foreground uppercase tracking-wide">{t("common.trainer")}</Text>
                 <Text as="p" className="text-sm font-semibold">{selectedSession.trainer}</Text>
               </Box>
               <Box className="flex gap-4">
                 <Box>
-                  <Text as="p" className="text-[10px] text-muted-foreground uppercase tracking-wide">Registered</Text>
+                  <Text as="p" className="text-[10px] text-muted-foreground uppercase tracking-wide">{t("common.registered")}</Text>
                   <Text as="p" className="text-sm font-semibold">{selectedSession.roster_count}</Text>
                 </Box>
                 <Box>
-                  <Text as="p" className="text-[10px] text-muted-foreground uppercase tracking-wide">Marked</Text>
+                  <Text as="p" className="text-[10px] text-muted-foreground uppercase tracking-wide">{t("attendance.marked")}</Text>
                   <Text as="p" className={cn("text-sm font-semibold", markedCount === 0 ? "text-ink/70" : markedCount === localRows.length ? "text-navy" : "text-navy")}>
                     {markedCount}/{localRows.length}
                   </Text>
@@ -1715,7 +1708,7 @@ function MarkAttendanceTab({ sessions, initialSessionId }) {
 
       {/* One tab per date: attendance is marked for each day (0076). */}
       {selectedSession && dates.length > 1 && (
-        <Box className="flex flex-wrap gap-2" role="tablist" aria-label="Session dates">
+        <Box className="flex flex-wrap gap-2" role="tablist" aria-label={t("attendance.datesAria")}>
           {dates.map((d) => (
             <button
               key={d.id}
@@ -1730,7 +1723,7 @@ function MarkAttendanceTab({ sessions, initialSessionId }) {
               )}
             >
               {formatDayDate(d.date)}
-              <DateChangeChip change={d.change} />
+              <DateChangeChip change={d.change} onDark={d.id === dateId} />
             </button>
           ))}
         </Box>
@@ -1741,10 +1734,11 @@ function MarkAttendanceTab({ sessions, initialSessionId }) {
         <Box className="flex items-center gap-2 px-4 py-3 rounded-lg bg-paper-cream border border-navy/20">
           <Lock className="h-4 w-4 text-navy shrink-0" />
           <Text as="p" className="text-sm text-navy font-medium">
-            Attendance locked ·{" "}
-            {localRows.filter((r) => r.status === "present").length} present ·{" "}
-            {localRows.filter((r) => r.status === "absent").length} absent ·{" "}
-            {localRows.filter((r) => r.status === "late").length} late
+            {t("attendance.locked", {
+              present: localRows.filter((r) => r.status === "present").length,
+              absent: localRows.filter((r) => r.status === "absent").length,
+              late: localRows.filter((r) => r.status === "late").length,
+            })}
           </Text>
         </Box>
       )}
@@ -1752,14 +1746,14 @@ function MarkAttendanceTab({ sessions, initialSessionId }) {
       {/* Quick mark all */}
       {canMark && !isLocked && localRows.length > 0 && (
         <Box className="flex items-center gap-3 flex-wrap">
-          <Text as="span" className="text-sm font-medium">Quick mark all:</Text>
+          <Text as="span" className="text-sm font-medium">{t("attendance.quickMarkAll")}</Text>
           {Object.entries(ATTENDANCE_STATUS_CFG).map(([key, cfg]) => (
             <button
               key={key}
               className={`text-sm font-semibold cursor-pointer hover:underline ${cfg.cls}`}
               onClick={() => quickMarkAll(key)}
             >
-              {cfg.label}
+              {tAtt(key)}
             </button>
           ))}
         </Box>
@@ -1769,21 +1763,21 @@ function MarkAttendanceTab({ sessions, initialSessionId }) {
       {!selectedId ? (
         <Card className="p-12 text-center">
           <CalendarCheck className="h-10 w-10 mx-auto text-muted-foreground/25 mb-3" />
-          <Text as="p" className="text-sm text-muted-foreground">Select a session to mark attendance.</Text>
+          <Text as="p" className="text-sm text-muted-foreground">{t("attendance.selectToMark")}</Text>
         </Card>
       ) : loadingAtt ? (
         <Box className="space-y-2">{[...Array(4)].map((_, i) => <Skeleton key={i} className="h-14 rounded-lg" />)}</Box>
       ) : localRows.length === 0 ? (
         <Card className="p-12 text-center">
           <Users className="h-10 w-10 mx-auto text-muted-foreground/25 mb-3" />
-          <Text as="p" className="text-sm text-muted-foreground">No learners enrolled in this session yet. Add them via Roster.</Text>
+          <Text as="p" className="text-sm text-muted-foreground">{t("attendance.noLearners")}</Text>
         </Card>
       ) : (
         <Card className="overflow-x-auto">
           {/* Table header */}
           <Box className="grid min-w-[52rem] grid-cols-[40px_1fr_130px_160px_110px_1fr_120px] gap-0 px-5 py-2.5 border-b bg-muted/30">
-            {["#","LEARNER","DEPARTMENT","STATUS","JOIN TIME","NOTES","MARKED BY"].map((h) => (
-              <Text key={h} as="span" className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{h}</Text>
+            {["#", t("attendance.colLearner"), t("attendance.colDepartment"), t("attendance.colStatus"), t("attendance.colJoinTime"), t("attendance.colNotes"), t("attendance.colMarkedBy")].map((h, i) => (
+              <Text key={i} as="span" className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{h}</Text>
             ))}
           </Box>
 
@@ -1816,14 +1810,14 @@ function MarkAttendanceTab({ sessions, initialSessionId }) {
                 {/* Status select */}
                 <Select value={row.status || ""} onValueChange={(v) => updateRow(row.user_id, "status", v)} disabled={isLocked || !canMark}>
                   <SelectTrigger className={cn("h-8 text-xs w-[140px]", statusCfgItem ? statusCfgItem.triggerCls : "")}>
-                    <SelectValue placeholder="— Select —">
-                      {statusCfgItem ? statusCfgItem.label : "— Select —"}
+                    <SelectValue placeholder={t("attendance.select")}>
+                      {row.status && statusCfgItem ? tAtt(row.status) : t("attendance.select")}
                     </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">— Select —</SelectItem>
-                    {Object.entries(ATTENDANCE_STATUS_CFG).map(([k, v]) => (
-                      <SelectItem key={k} value={k}>{v.label}</SelectItem>
+                    <SelectItem value="">{t("attendance.select")}</SelectItem>
+                    {Object.keys(ATTENDANCE_STATUS_CFG).map((k) => (
+                      <SelectItem key={k} value={k}>{tAtt(k)}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
@@ -1844,7 +1838,7 @@ function MarkAttendanceTab({ sessions, initialSessionId }) {
                   onChange={(e) => updateRow(row.user_id, "notes", e.target.value)}
                   className="h-8 text-xs"
                   disabled={isLocked || !canMark}
-                  placeholder="Optional notes"
+                  placeholder={t("attendance.notesPlaceholder")}
                 />
 
                 {/* Marked by, and the overall status across every date */}
@@ -1854,7 +1848,7 @@ function MarkAttendanceTab({ sessions, initialSessionId }) {
                   </Text>
                   {dates.length > 1 && (
                     <Text as="span" className="block text-[10.5px] text-text-3">
-                      Overall: {ATTENDANCE_STATUS_CFG[rec.status]?.label || "Not marked"}
+                      {t("attendance.overall", { status: ATTENDANCE_STATUS_CFG[rec.status] ? tAtt(rec.status) : t("common.notMarked") })}
                     </Text>
                   )}
                   {(() => {
@@ -1872,10 +1866,10 @@ function MarkAttendanceTab({ sessions, initialSessionId }) {
       {canMark && !isLocked && localRows.length > 0 && (
         <Box className="flex items-center justify-end gap-3">
           <Button variant="outline" className="gap-2" onClick={() => handleSave(false)} disabled={saving}>
-            <Save className="h-4 w-4" />{saving ? "Saving…" : "Save Draft"}
+            <Save className="h-4 w-4" />{saving ? t("common.saving") : t("attendance.saveDraft")}
           </Button>
           <Button className="bg-navy hover:bg-navy-soft text-paper gap-2" onClick={() => handleSave(true)} disabled={saving}>
-            <CheckCircle2 className="h-4 w-4" />{saving ? "Locking…" : "Save & Lock Attendance"}
+            <CheckCircle2 className="h-4 w-4" />{saving ? t("attendance.locking") : t("attendance.saveLock")}
           </Button>
         </Box>
       )}
@@ -1894,6 +1888,10 @@ function MarkAttendanceTab({ sessions, initialSessionId }) {
 ══════════════════════════════════════════ */
 
 function AttendanceReportsTab({ sessions }) {
+  const t = useTranslations("adminSessions");
+  const tTypes = useTranslations("sessions.types");
+  const tStatus = useTranslations("sessions.status");
+  const { shortDate } = useSessionFormat();
   /**
    * Reads the counts the sessions endpoint already returns — `roster_count`,
    * `attendance_marked_count` and `credited_count` — rather than fetching each
@@ -1944,10 +1942,10 @@ function AttendanceReportsTab({ sessions }) {
       : 0;
 
   const reportStatCards = [
-    { icon: CalendarCheck, value: sessions.length,     label: "Total Sessions",     circle: "bg-paper-cream" },
-    { icon: Users,         value: totalRegistered,     label: "Total Registered",   circle: "bg-paper-cream" },
-    { icon: CheckCircle2,  value: `${overallPct}%`,    label: "Overall Attendance", circle: "bg-paper-cream" },
-    { icon: BarChart3,     value: `${avgPerSession}%`, label: "Avg per Session",    circle: "bg-paper-cream" },
+    { icon: CalendarCheck, value: sessions.length,     label: t("reports.totalSessions"),     circle: "bg-paper-cream" },
+    { icon: Users,         value: totalRegistered,     label: t("reports.totalRegistered"),   circle: "bg-paper-cream" },
+    { icon: CheckCircle2,  value: `${overallPct}%`,    label: t("reports.overall"), circle: "bg-paper-cream" },
+    { icon: BarChart3,     value: `${avgPerSession}%`, label: t("reports.avgPerSession"),    circle: "bg-paper-cream" },
   ];
 
   return (
@@ -1972,7 +1970,7 @@ function AttendanceReportsTab({ sessions }) {
       {/* Breakdown */}
       <Box>
         <Text as="h3" className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground mb-3">
-          Session Attendance Breakdown
+          {t("reports.breakdown")}
         </Text>
         <Box className="space-y-2">
           {rows.map(({ session: s, roster, credited, notCredited, unmarked, marked, pct }) => {
@@ -1983,7 +1981,7 @@ function AttendanceReportsTab({ sessions }) {
                   <Box className="flex flex-wrap items-start justify-between gap-4">
                     <Box className="min-w-0 flex-1 basis-[12rem]">
                       <Box className="flex flex-wrap items-center gap-2 mb-1">
-                        <Badge className={`text-[10px] font-medium border-0 ${typeCfg.cls}`}>{typeCfg.label}</Badge>
+                        <Badge className={`text-[10px] font-medium border-0 ${typeCfg.cls}`}>{sessionTypeLabel(s.session_type, tTypes)}</Badge>
                         <Text as="p" className="text-sm font-semibold leading-snug">{s.title}</Text>
                       </Box>
                       {marked > 0 ? (
@@ -1992,13 +1990,13 @@ function AttendanceReportsTab({ sessions }) {
                             {/* "Credited" rather than "Present": late and partial
                                 earn the training too, so counting only present
                                 would disagree with the learner's own record. */}
-                            <Text as="span" className="text-navy font-medium">✓ Credited: {credited}</Text>
+                            <Text as="span" className="text-navy font-medium">{t("reports.credited", { n: credited })}</Text>
                             {"  "}
-                            <Text as="span" className="text-error font-medium">✗ Not credited: {notCredited}</Text>
+                            <Text as="span" className="text-error font-medium">{t("reports.notCredited", { n: notCredited })}</Text>
                             {"  "}
-                            <Text as="span" className="text-muted-foreground">○ Unmarked: {unmarked}</Text>
+                            <Text as="span" className="text-muted-foreground">{t("reports.unmarked", { n: unmarked })}</Text>
                             {"  "}
-                            Total registered: {roster}
+                            {t("reports.totalRegisteredLine", { n: roster })}
                           </Text>
                           <Box className="h-1.5 bg-muted rounded-full overflow-hidden">
                             <Box className="h-full rounded-full bg-navy" style={{ width: `${pct ?? 0}%` }} />
@@ -2008,13 +2006,13 @@ function AttendanceReportsTab({ sessions }) {
                         <Box className="flex items-center gap-1.5">
                           <CalendarCheck className="h-3.5 w-3.5 text-muted-foreground/40" />
                           <Text as="p" className="text-xs text-muted-foreground">
-                            No attendance recorded yet
+                            {t("reports.noneRecorded")}
                           </Text>
                         </Box>
                       )}
                     </Box>
                     <Box className="ml-auto shrink-0 text-right">
-                      <Text as="p" className="text-xs text-muted-foreground">{formatDate(s.date)}</Text>
+                      <Text as="p" className="text-xs text-muted-foreground">{shortDate(s.date) || "—"}</Text>
                       <Text
                         as="p"
                         className={pct !== null ? "text-base font-extrabold text-navy" : "text-base font-bold text-muted-foreground"}
@@ -2038,6 +2036,9 @@ function AttendanceReportsTab({ sessions }) {
 ══════════════════════════════════════════ */
 
 export function AdminSessionsContent() {
+  const t = useTranslations("adminSessions");
+  const tStatus = useTranslations("sessions.status");
+  const tTypes = useTranslations("sessions.types");
   // Set when the admin arrived from a training card in the Content Library.
   // Landing on an unfiltered list of every session would make them hunt for
   // the one they just clicked.
@@ -2159,14 +2160,14 @@ export function AdminSessionsContent() {
   };
 
   const handleSave = async () => {
-    if (!form.title?.trim())      { setFormError("Session title is required");         return; }
-    if (!form.trainer?.trim())    { setFormError("Trainer / Facilitator is required"); return; }
-    if (!form.venue_url?.trim())  { setFormError("Venue / Platform URL is required");  return; }
-    if (editTarget ? form.dates.length === 0 : !form.date?.trim()) { setFormError("Date is required"); return; }
-    if (!form.start_time?.trim()) { setFormError("Start time is required");            return; }
-    if (!form.end_time?.trim())   { setFormError("End time is required");              return; }
-    if (!editTarget && form.end_date && form.end_date < form.date) { setFormError("The end date cannot be before the start date"); return; }
-    if (!editTarget && form.slots.some((x) => !x.start_time || !x.end_time)) { setFormError("Every time slot needs a start and an end time"); return; }
+    if (!form.title?.trim())      { setFormError(t("form.errTitle"));   return; }
+    if (!form.trainer?.trim())    { setFormError(t("form.errTrainer")); return; }
+    if (!form.venue_url?.trim())  { setFormError(t("form.errVenue"));   return; }
+    if (editTarget ? form.dates.length === 0 : !form.date?.trim()) { setFormError(t("form.errDate")); return; }
+    if (!form.start_time?.trim()) { setFormError(t("form.errStart"));   return; }
+    if (!form.end_time?.trim())   { setFormError(t("form.errEnd"));     return; }
+    if (!editTarget && form.end_date && form.end_date < form.date) { setFormError(t("form.errEndBeforeStart")); return; }
+    if (!editTarget && form.slots.some((x) => !x.start_time || !x.end_time)) { setFormError(t("form.errSlots")); return; }
 
     setSaving(true); setFormError(null);
 
@@ -2238,7 +2239,7 @@ export function AdminSessionsContent() {
   if (error) return (
     <Card className="p-8 text-center">
       <Text as="p" className="text-error text-sm">{error}</Text>
-      <Button size="sm" variant="outline" className="mt-3" onClick={load}>Retry</Button>
+      <Button size="sm" variant="outline" className="mt-3" onClick={load}>{t("common.retry")}</Button>
     </Card>
   );
   if (!sessions) return <LoadingSkeleton />;
@@ -2258,8 +2259,8 @@ export function AdminSessionsContent() {
           onClick={() => setView("sessions")}
           className="inline-flex cursor-pointer items-center gap-1.5 text-[12px] text-text-3 transition-colors hover:text-accent-blue"
         >
-          <ArrowLeft className="size-3.5" />
-          Back to sessions
+          <ArrowLeft className="size-3.5 rtl:-scale-x-100" />
+          {t("form.backToSessions")}
         </button>
       )}
 
@@ -2316,18 +2317,18 @@ export function AdminSessionsContent() {
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="sm:max-w-2xl max-h-[90dvh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>{editTarget ? "Edit Session" : "Create New Session"}</DialogTitle>
+            <DialogTitle>{editTarget ? t("form.editTitle") : t("form.createTitle")}</DialogTitle>
           </DialogHeader>
 
           <Box className="space-y-5 py-2">
             <Box className="space-y-2">
-              <Label className="text-sm font-medium">Session Title <Text as="span" className="text-error">*</Text></Label>
-              <Input placeholder="e.g. Leadership Bootcamp — Batch 1" value={form.title} onChange={set("title")} className="h-10" />
+              <Label className="text-sm font-medium">{t("form.sessionTitle")} <Text as="span" className="text-error">*</Text></Label>
+              <Input placeholder={t("form.titlePlaceholder")} value={form.title} onChange={set("title")} className="h-10" />
             </Box>
 
             <Box className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Box className="space-y-2">
-                <Label className="text-sm font-medium">Session Type</Label>
+                <Label className="text-sm font-medium">{t("form.sessionType")}</Label>
                 <Box className="flex gap-2">
                   {["ILT", "Virtual", "Webinar"].map((type) => (
                     <Button key={type} type="button" variant="outline" size="sm"
@@ -2335,20 +2336,20 @@ export function AdminSessionsContent() {
                         ? "bg-paper-cream border-navy/20 text-navy"
                         : "bg-white text-muted-foreground")}
                       onClick={() => setForm((p) => ({ ...p, session_type: type }))}>
-                      {type === "ILT" ? <MapPin className="h-3.5 w-3.5 mr-1" /> : <Video className="h-3.5 w-3.5 mr-1" />}
-                      {sessionTypeLabel(type)}
+                      {type === "ILT" ? <MapPin className="h-3.5 w-3.5 me-1" /> : <Video className="h-3.5 w-3.5 me-1" />}
+                      {sessionTypeLabel(type, tTypes)}
                     </Button>
                   ))}
                 </Box>
               </Box>
               <Box className="space-y-2">
-                <Label className="text-sm font-medium">Department</Label>
+                <Label className="text-sm font-medium">{t("form.department")}</Label>
                 <Select value={form.department || "all"} onValueChange={(v) => setForm((p) => ({ ...p, department: v === "all" ? "" : v }))}>
                   <SelectTrigger className="h-10">
-                    <SelectValue placeholder="All Departments" />
+                    <SelectValue placeholder={t("common.allDepartments")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All Departments</SelectItem>
+                    <SelectItem value="all">{t("common.allDepartments")}</SelectItem>
                     {allDepts.map((d) => <SelectItem key={d} value={d}>{d}</SelectItem>)}
                   </SelectContent>
                 </Select>
@@ -2356,13 +2357,13 @@ export function AdminSessionsContent() {
             </Box>
 
             <Box className="space-y-2">
-              <Label className="text-sm font-medium">Linked Course</Label>
+              <Label className="text-sm font-medium">{t("form.linkedCourse")}</Label>
               <Select value={form.course_id || "none"} onValueChange={(v) => setForm((p) => ({ ...p, course_id: v === "none" ? "" : v }))}>
                 <SelectTrigger className="h-10">
-                  <SelectValue placeholder="None — Standalone session" />
+                  <SelectValue placeholder={t("form.standalone")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="none">None — Standalone session</SelectItem>
+                  <SelectItem value="none">{t("form.standalone")}</SelectItem>
                   {/* Session trainings are generated from sessions, so they are
                       not catalog courses a session can be linked to. */}
                   {courses.filter((c) => !c.session_id).map((c) => (
@@ -2374,7 +2375,7 @@ export function AdminSessionsContent() {
 
             <Box className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Box className="space-y-2">
-                <Label className="text-sm font-medium">Trainer / Facilitator <Text as="span" className="text-error">*</Text></Label>
+                <Label className="text-sm font-medium">{t("form.trainerFacilitator")} <Text as="span" className="text-error">*</Text></Label>
                 {/* A picker, with free text still available.
                     Choosing a trainer account is what puts this session in that
                     trainer's portal — it sets `trainer_user_id`, and the server
@@ -2391,17 +2392,16 @@ export function AdminSessionsContent() {
                      portal, which is where attendance is marked. */
                   <Box className="border border-dashed border-line-strong bg-surface-2 px-3 py-2.5">
                     <Text as="p" className="text-[11.5px] font-semibold text-ink">
-                      No trainer accounts in this organization yet
+                      {t("form.noTrainers")}
                     </Text>
                     <Text as="p" className="mt-0.5 text-[11px] text-muted-foreground">
-                      A session needs one — it is what puts the session in the
-                      trainer&apos;s portal, where attendance is marked.
+                      {t("form.noTrainersBody")}
                     </Text>
                     <Link
                       href="/admin/users"
                       className="mt-1.5 inline-block text-[11.5px] font-semibold text-accent-blue underline-offset-2 hover:underline"
                     >
-                      Add a trainer from Manage Users →
+                      {t("form.addTrainerLink")}
                     </Link>
                   </Box>
                 ) : (
@@ -2412,7 +2412,7 @@ export function AdminSessionsContent() {
                         setForm((f) => ({ ...f, trainer_user_id: "" }));
                         return;
                       }
-                      const picked = trainers.find((t) => String(t.id) === v);
+                      const picked = trainers.find((tr) => String(tr.id) === v);
                       setForm((f) => ({
                         ...f,
                         trainer_user_id: v,
@@ -2423,21 +2423,21 @@ export function AdminSessionsContent() {
                     <SelectTrigger className="h-10 w-full text-sm bg-white">
                       <SelectValue>
                         {form.trainer_user_id
-                          ? trainers.find((t) => String(t.id) === String(form.trainer_user_id))?.name
-                            ?? "Trainer account"
+                          ? trainers.find((tr) => String(tr.id) === String(form.trainer_user_id))?.name
+                            ?? t("form.trainerAccount")
                           : editTarget
-                            ? "Someone else (type a name)"
-                            : "Select a trainer"}
+                            ? t("form.someoneElse")
+                            : t("form.selectTrainer")}
                       </SelectValue>
                     </SelectTrigger>
                     <SelectContent>
-                      {trainers.map((t) => (
-                        <SelectItem key={t.id} value={String(t.id)}>{t.name}</SelectItem>
+                      {trainers.map((tr) => (
+                        <SelectItem key={tr.id} value={String(tr.id)}>{tr.name}</SelectItem>
                       ))}
                       {/* Only offered while editing a session that already
                           has no linked account. A NEW session must name one. */}
                       {editTarget && (
-                        <SelectItem value="none">Someone else (type a name)</SelectItem>
+                        <SelectItem value="none">{t("form.someoneElse")}</SelectItem>
                       )}
                     </SelectContent>
                   </Select>
@@ -2448,27 +2448,24 @@ export function AdminSessionsContent() {
                 {editTarget && !form.trainer_user_id && (
                   <>
                     <Input
-                      placeholder="Full name"
+                      placeholder={t("form.fullName")}
                       value={form.trainer}
                       onChange={set("trainer")}
                       className="h-10"
                     />
                     <Text as="p" className="text-[11px] text-warning">
-                      This session predates trainer accounts. It stays
-                      admin-only until you link one — nobody can mark its
-                      attendance from a trainer portal.
+                      {t("form.predates")}
                     </Text>
                   </>
                 )}
                 {form.trainer_user_id && (
                   <Text as="p" className="text-[11px] text-muted-foreground">
-                    This trainer will see the session, its participants and
-                    attendance in their own portal.
+                    {t("form.trainerSees")}
                   </Text>
                 )}
               </Box>
               <Box className="space-y-2">
-                <Label className="text-sm font-medium">Capacity</Label>
+                <Label className="text-sm font-medium">{t("form.capacity")}</Label>
                 <Input type="number" min={1} max={500} value={form.capacity} onChange={set("capacity")} className="h-10" />
               </Box>
             </Box>
@@ -2481,11 +2478,10 @@ export function AdminSessionsContent() {
               <Box className="flex items-center justify-between px-3 py-2.5">
                 <Box>
                   <Text as="p" className="text-[13px] font-semibold text-ink">
-                    Open to self-enrolment
+                    {t("form.selfEnrol")}
                   </Text>
                   <Text as="p" className="text-[11px] text-text-3">
-                    Learners book their own place from the Course Catalogue.
-                    You can still add people to the roster yourself.
+                    {t("form.selfEnrolHelp")}
                   </Text>
                 </Box>
                 <Switch
@@ -2498,18 +2494,15 @@ export function AdminSessionsContent() {
               {form.enroll_mode === "self" && (
                 <Box className="border-t border-line px-3 py-2">
                   <Text as="p" className="text-[11px] text-text-2">
-                    Saving notifies every learner who is not already on this
-                    roster — once, not on every edit. Past the {form.capacity || 0}
-                    {" "}places they join a waitlist, and you promote them from the
-                    roster screen.
+                    {t("form.selfEnrolNotice", { capacity: form.capacity || 0 })}
                   </Text>
                 </Box>
               )}
             </Box>
 
             <Box className="space-y-2">
-              <Label className="text-sm font-medium">Venue / Platform URL <Text as="span" className="text-error">*</Text></Label>
-              <Input placeholder="Room name / Address — or paste Zoom/Teams/Meet URL" value={form.venue_url} onChange={set("venue_url")} className="h-10" />
+              <Label className="text-sm font-medium">{t("form.venue")} <Text as="span" className="text-error">*</Text></Label>
+              <Input placeholder={t("form.venuePlaceholder")} value={form.venue_url} onChange={set("venue_url")} className="h-10" />
             </Box>
 
             {editTarget ? (
@@ -2522,11 +2515,11 @@ export function AdminSessionsContent() {
             ) : (
               <Box className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Box className="space-y-2">
-                  <Label htmlFor="session-start-date" className="text-sm font-medium">Start date <Text as="span" className="text-error">*</Text></Label>
+                  <Label htmlFor="session-start-date" className="text-sm font-medium">{t("form.startDate")} <Text as="span" className="text-error">*</Text></Label>
                   <Input id="session-start-date" type="date" value={form.date} onChange={set("date")} className="h-10" />
                 </Box>
                 <Box className="space-y-2">
-                  <Label htmlFor="session-end-date" className="text-sm font-medium">End date <Text as="span" className="text-text-3">(multi-day)</Text></Label>
+                  <Label htmlFor="session-end-date" className="text-sm font-medium">{t("form.endDate")} <Text as="span" className="text-text-3">{t("form.multiDay")}</Text></Label>
                   <Input id="session-end-date" type="date" value={form.end_date} min={form.date || undefined} onChange={set("end_date")} className="h-10" />
                 </Box>
               </Box>
@@ -2535,18 +2528,18 @@ export function AdminSessionsContent() {
             <Box className="space-y-2">
               <Box className="grid grid-cols-1 sm:grid-cols-[1fr_1fr] gap-4">
                 <Box className="space-y-2">
-                  <Label htmlFor="session-start-time" className="text-sm font-medium">Start Time <Text as="span" className="text-error">*</Text></Label>
+                  <Label htmlFor="session-start-time" className="text-sm font-medium">{t("form.startTime")} <Text as="span" className="text-error">*</Text></Label>
                   <Input id="session-start-time" type="time" value={form.start_time} onChange={set("start_time")} className="h-10" />
                 </Box>
                 <Box className="space-y-2">
-                  <Label htmlFor="session-end-time" className="text-sm font-medium">End Time <Text as="span" className="text-error">*</Text></Label>
+                  <Label htmlFor="session-end-time" className="text-sm font-medium">{t("form.endTime")} <Text as="span" className="text-error">*</Text></Label>
                   <Input id="session-end-time" type="time" value={form.end_time} onChange={set("end_time")} className="h-10" />
                 </Box>
               </Box>
               {!editTarget && form.slots.length > 0 && (
                 <Input
-                  aria-label="Time slot 1 label"
-                  placeholder="Label for this time slot, e.g. Morning"
+                  aria-label={t("form.slot1Aria")}
+                  placeholder={t("form.slot1Placeholder")}
                   value={form.slot1_label || ""}
                   maxLength={80}
                   onChange={set("slot1_label")}
@@ -2559,16 +2552,16 @@ export function AdminSessionsContent() {
               <Box className="space-y-2" data-testid="time-slots">
                 {form.slots.map((slot, i) => (
                   <Box key={i} className="grid grid-cols-2 gap-2 rounded-md border border-line bg-surface-2 p-2.5 sm:grid-cols-[1.4fr_1fr_1fr_0.8fr_auto]">
-                    <Input aria-label={`Time slot ${i + 2} label`} placeholder="Label, e.g. Afternoon" maxLength={80} value={slot.label}
+                    <Input aria-label={t("form.slotLabelAria", { n: i + 2 })} placeholder={t("batches.labelPlaceholder")} maxLength={80} value={slot.label}
                       onChange={(e) => setForm((p) => ({ ...p, slots: p.slots.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)) }))} className="h-9 text-xs" />
-                    <Input aria-label={`Time slot ${i + 2} start`} type="time" value={slot.start_time}
+                    <Input aria-label={t("form.slotStartAria", { n: i + 2 })} type="time" value={slot.start_time}
                       onChange={(e) => setForm((p) => ({ ...p, slots: p.slots.map((x, j) => (j === i ? { ...x, start_time: e.target.value } : x)) }))} className="h-9 text-xs" />
-                    <Input aria-label={`Time slot ${i + 2} end`} type="time" value={slot.end_time}
+                    <Input aria-label={t("form.slotEndAria", { n: i + 2 })} type="time" value={slot.end_time}
                       onChange={(e) => setForm((p) => ({ ...p, slots: p.slots.map((x, j) => (j === i ? { ...x, end_time: e.target.value } : x)) }))} className="h-9 text-xs" />
-                    <Input aria-label={`Time slot ${i + 2} capacity`} type="number" min={1} placeholder={`${form.capacity || 20} seats`} value={slot.capacity}
+                    <Input aria-label={t("form.slotCapacityAria", { n: i + 2 })} type="number" min={1} placeholder={t("batches.capacityPlaceholder", { count: form.capacity || 20 })} value={slot.capacity}
                       onChange={(e) => setForm((p) => ({ ...p, slots: p.slots.map((x, j) => (j === i ? { ...x, capacity: e.target.value } : x)) }))} className="h-9 text-xs" />
                     <Button type="button" variant="outline" size="sm" className="h-9"
-                      aria-label={`Remove time slot ${i + 2}`} title="Remove this time slot"
+                      aria-label={t("form.removeSlotAria", { n: i + 2 })} title={t("form.removeSlotTitle")}
                       onClick={() => setForm((p) => ({ ...p, slots: p.slots.filter((_, j) => j !== i) }))}>
                       <Trash2 className="h-3.5 w-3.5" />
                     </Button>
@@ -2576,31 +2569,33 @@ export function AdminSessionsContent() {
                 ))}
                 <Button type="button" variant="outline" size="sm" className="h-8 text-xs"
                   onClick={() => setForm((p) => ({ ...p, slots: [...p.slots, { label: "", start_time: "", end_time: "", capacity: "" }] }))}>
-                  + Add another time slot
+                  {t("form.addSlot")}
                 </Button>
               </Box>
             )}
             <Text as="p" className="-mt-2 text-[11px] text-text-3" data-testid="schedule-summary">
               {editTarget
-                ? "The times apply to every date. Each date keeps its own batches; manage them, and who is in which, from Batches on the session card."
+                ? t("form.summaryEdit")
                 : (() => {
                     const days = datesInRange(form.date, form.end_date).length;
                     const slots = 1 + form.slots.length;
                     return days
-                      ? `Runs on ${days} date${days === 1 ? "" : "s"}${slots > 1 ? ` in ${slots} time slots: ${days * slots} batches, each with its own seats` : ""}. You can change single dates after creating it.`
-                      : "Pick a start date. Each date and time slot becomes its own batch.";
+                      ? (slots > 1
+                        ? t("form.runsOnSlots", { days, slots, batches: days * slots })
+                        : t("form.runsOn", { days }))
+                      : t("form.pickStart");
                   })()}
             </Text>
 
             <Box className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Box className="space-y-2">
-                <Label className="text-sm font-medium">Status</Label>
+                <Label className="text-sm font-medium">{t("form.status")}</Label>
                 <Select value={form.status} onValueChange={set("status")}>
-                  <SelectTrigger className="h-10"><SelectValue /></SelectTrigger>
+                  <SelectTrigger className="h-10"><SelectValue>{tStatus(form.status === "in_progress" ? "inProgress" : form.status)}</SelectValue></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="upcoming">Upcoming</SelectItem>
-                    <SelectItem value="completed">Completed</SelectItem>
-                    <SelectItem value="cancelled">Cancelled</SelectItem>
+                    <SelectItem value="upcoming">{tStatus("upcoming")}</SelectItem>
+                    <SelectItem value="completed">{tStatus("completed")}</SelectItem>
+                    <SelectItem value="cancelled">{tStatus("cancelled")}</SelectItem>
                   </SelectContent>
                 </Select>
               </Box>
@@ -2620,7 +2615,7 @@ export function AdminSessionsContent() {
             />
 
             <DescriptionField
-              placeholder="Brief summary of what this session covers..."
+              placeholder={t("form.descriptionPlaceholder")}
               value={form.description}
               onChange={set("description")}
             />
@@ -2633,7 +2628,7 @@ export function AdminSessionsContent() {
           </Box>
 
           <DialogFooter>
-            <Button variant="outline" onClick={() => setDialogOpen(false)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setDialogOpen(false)}>{t("common.cancel")}</Button>
             {/* A NEW session needs a trainer account; the API returns 422
                 without one, so the button disables and its title says why
                 rather than letting the admin fill the form and be refused
@@ -2645,13 +2640,13 @@ export function AdminSessionsContent() {
               title={
                 !editTarget && !form.trainer_user_id
                   ? trainers.length === 0
-                    ? "This organization has no trainer accounts yet. Add one from Manage Users."
-                    : "Pick a trainer — a session has to name one."
+                    ? t("form.noTrainersTitle")
+                    : t("form.pickTrainerTitle")
                   : undefined
               }
               className="bg-navy hover:bg-navy-soft text-paper"
             >
-              {saving ? "Saving…" : editTarget ? "Save Changes" : "Create Session"}
+              {saving ? t("common.saving") : editTarget ? t("form.saveChanges") : t("form.createSession")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -2661,15 +2656,15 @@ export function AdminSessionsContent() {
       <AlertDialog open={!!deleteTarget} onOpenChange={(o) => { if (!o) setDeleteTarget(null); }}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete Session</AlertDialogTitle>
+            <AlertDialogTitle>{t("form.deleteTitle")}</AlertDialogTitle>
             <AlertDialogDescription>
-              This will permanently delete <strong>{deleteTarget?.title}</strong>. This cannot be undone.
+              {t.rich("form.deleteBody", { title: deleteTarget?.title ?? "", b: (chunks) => <strong>{chunks}</strong> })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={deleting}>{t("common.cancel")}</AlertDialogCancel>
             <AlertDialogAction onClick={handleDelete} disabled={deleting} className="bg-error hover:bg-error text-white">
-              {deleting ? "Deleting…" : "Delete Session"}
+              {deleting ? t("common.deleting") : t("form.deleteTitle")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

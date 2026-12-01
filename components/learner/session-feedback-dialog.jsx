@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Check, Loader2, Star } from "lucide-react";
 
 import Box from "@/components/ui/box";
@@ -30,6 +31,7 @@ import { cn } from "@/lib/utils";
  */
 
 function StarRow({ value, onChange, label, help }) {
+  const t = useTranslations("sessions.feedbackDialog");
   const [hover, setHover] = useState(0);
   const shown = hover || value;
 
@@ -46,8 +48,8 @@ function StarRow({ value, onChange, label, help }) {
               type="button"
               onClick={() => onChange(n)}
               onMouseEnter={() => setHover(n)}
-              aria-label={`${label}: ${n} out of ${RATING_MAX}`}
-              title={`${n} out of ${RATING_MAX}`}
+              aria-label={t("ratingAria", { label, n, max: RATING_MAX })}
+              title={t("ratingTitle", { n, max: RATING_MAX })}
               className="cursor-pointer p-0.5"
             >
               <Star
@@ -59,8 +61,8 @@ function StarRow({ value, onChange, label, help }) {
             </button>
           );
         })}
-        <Text as="span" className="ml-1.5 text-[11px] text-text-3">
-          {value ? `${value} / ${RATING_MAX}` : "Not rated"}
+        <Text as="span" className="ms-1.5 text-[11px] text-text-3">
+          {value ? t("ratingValue", { n: value, max: RATING_MAX }) : t("notRated")}
         </Text>
       </Box>
     </Box>
@@ -68,6 +70,8 @@ function StarRow({ value, onChange, label, help }) {
 }
 
 export function SessionFeedbackDialog({ session, open, onOpenChange, onSaved }) {
+  const t = useTranslations("sessions.feedbackDialog");
+  const tDim = useTranslations("sessions.dimensions");
   const existing = session?.feedback ?? null;
 
   const [ratings, setRatings] = useState({});
@@ -120,8 +124,8 @@ export function SessionFeedbackDialog({ session, open, onOpenChange, onSaved }) 
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle className="pr-6 text-[15px] leading-snug">
-            {existing ? "Update your feedback" : "How was this session?"}
+          <DialogTitle className="pe-6 text-[15px] leading-snug">
+            {existing ? t("titleUpdate") : t("titleNew")}
           </DialogTitle>
         </DialogHeader>
 
@@ -134,19 +138,17 @@ export function SessionFeedbackDialog({ session, open, onOpenChange, onSaved }) 
           <Box className="border border-line bg-surface-2 px-3 py-2">
             <Text as="p" className="text-[11px] leading-snug text-text-2">
               <Text as="span" className="font-semibold text-ink">
-                Your trainer will not see your name.
+                {t("anonymousLead")}
               </Text>{" "}
-              They see the ratings and anything you write, never who wrote it.
-              Say what you actually think — that is the only version worth
-              having.
+              {t("anonymousBody")}
             </Text>
           </Box>
 
           {FEEDBACK_DIMENSIONS.map((d) => (
             <StarRow
               key={d.key}
-              label={d.label}
-              help={d.help}
+              label={tDim(`${d.key}.label`)}
+              help={tDim(`${d.key}.help`)}
               value={ratings[d.key] ?? 0}
               onChange={(n) => setRatings((r) => ({ ...r, [d.key]: n }))}
             />
@@ -155,7 +157,7 @@ export function SessionFeedbackDialog({ session, open, onOpenChange, onSaved }) 
           <Box className="space-y-1">
             <Box className="flex items-baseline justify-between">
               <Text as="p" className="text-[12px] font-semibold text-ink">
-                Anything you would like to add?
+                {t("addComment")}
               </Text>
               <Text as="span" className="text-[10.5px] text-text-3">
                 {comment.length} / {DESCRIPTION_MAX_LENGTH}
@@ -166,7 +168,7 @@ export function SessionFeedbackDialog({ session, open, onOpenChange, onSaved }) 
               onChange={(e) => setComment(e.target.value)}
               maxLength={DESCRIPTION_MAX_LENGTH}
               rows={3}
-              placeholder="Optional. What worked, and what would you change?"
+              placeholder={t("commentPlaceholder")}
               className="text-[12px]"
             />
           </Box>
@@ -180,9 +182,9 @@ export function SessionFeedbackDialog({ session, open, onOpenChange, onSaved }) 
             <Text as="p" className="text-[10.5px] text-text-3">
               {complete
                 ? existing
-                  ? "This replaces your earlier answer."
-                  : "You can change this later."
-                : "Rate all three to save."}
+                  ? t("replacesEarlier")
+                  : t("changeLater")
+                : t("rateAll")}
             </Text>
             <Button
               size="sm"
@@ -195,7 +197,7 @@ export function SessionFeedbackDialog({ session, open, onOpenChange, onSaved }) 
               ) : (
                 <Check className="size-3.5" />
               )}
-              {existing ? "Update feedback" : "Send feedback"}
+              {existing ? t("update") : t("send")}
             </Button>
           </Box>
         </Box>

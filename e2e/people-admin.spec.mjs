@@ -7,7 +7,7 @@
 import { test, expect, fx, signIn, db } from './support.mjs';
 import { choose, uniq } from './helpers-2.mjs';
 
-const SEAT_RE = /Seat Licence — (\d+) of (\d+) seats used/;
+const SEAT_RE = /Seat Licence: (\d+) of (\d+) seats used/;
 
 async function seatsUsed(page) {
   const panel = page.getByText(SEAT_RE);

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Plus, RotateCcw, Save, Trash2, TriangleAlert } from "lucide-react";
 
 import { apiClient } from "@/lib/api-client";
@@ -26,8 +27,7 @@ import {
   RoleMatrix,
   dirtyRoles as computeDirtyRoles,
   draftFromRoles,
-  portalLabel,
-  scopeLabel,
+  useRoleText,
 } from "@/components/shared/role-editor";
 
 /**
@@ -68,6 +68,8 @@ function LoadingState() {
 }
 
 export function AdminRolesContent() {
+  const t = useTranslations("adminPeople.roles");
+  const text = useRoleText();
   const [catalogue, setCatalogue] = useState(null);
   const [roles, setRoles] = useState(null);
   const [draft, setDraft] = useState({});
@@ -194,13 +196,12 @@ export function AdminRolesContent() {
         {/* The page header already says what this screen is for; this line
             adds only the consequence, which is the part that surprises people. */}
         <Text as="p" className="text-sm text-muted-foreground">
-          Changes take effect immediately and sign everyone in your organization
-          back in.
+          {t("intro")}
         </Text>
         <Box className="flex shrink-0 flex-wrap items-center gap-2">
           <Button variant="outline" size="sm" className="h-9 gap-2" onClick={() => setCreateOpen(true)}>
             <Plus className="h-3.5 w-3.5" />
-            Add role
+            {t("addRole")}
           </Button>
           <Button
             variant="outline"
@@ -210,7 +211,7 @@ export function AdminRolesContent() {
             disabled={dirtyRoles.length === 0}
           >
             <RotateCcw className="h-3.5 w-3.5" />
-            Discard
+            {t("discard")}
           </Button>
           <Button
             size="sm"
@@ -219,7 +220,7 @@ export function AdminRolesContent() {
             onClick={() => setConfirmSave(true)}
           >
             <Save className="h-3.5 w-3.5" />
-            {saving ? "Saving…" : `Save${dirtyRoles.length ? ` (${dirtyRoles.length})` : ""}`}
+            {saving ? t("saving") : `${t("save")}${dirtyRoles.length ? ` (${dirtyRoles.length})` : ""}`}
           </Button>
         </Box>
       </Box>
@@ -238,8 +239,7 @@ export function AdminRolesContent() {
       {signedOut && (
         <Card className="gap-0 border-navy/20 bg-paper-cream p-4">
           <Text as="p" className="text-sm font-medium text-ink">
-            Saved. Everyone in your organization — including you — needs to sign
-            in again for the new permissions to load.
+            {t("savedNotice")}
           </Text>
           <Button
             size="sm"
@@ -248,7 +248,7 @@ export function AdminRolesContent() {
               window.location.href = "/login";
             }}
           >
-            Sign in again
+            {t("signInAgain")}
           </Button>
         </Card>
       )}
@@ -260,10 +260,10 @@ export function AdminRolesContent() {
             <Box className="flex flex-wrap items-start justify-between gap-2">
               <Box className="min-w-0">
                 <Text as="h3" className="text-base font-bold">
-                  {role.label}
+                  {text.role(role.label)}
                 </Text>
                 <Text as="p" className="text-[11px] text-muted-foreground">
-                  {role.key} · {portalLabel(role.portal)}
+                  {role.key} · {text.portal(role.portal)}
                 </Text>
               </Box>
               <Box className="flex shrink-0 items-center gap-1.5">
@@ -272,7 +272,7 @@ export function AdminRolesContent() {
                     variant="secondary"
                     className="border-navy/20 bg-paper-cream px-1.5 text-[10px] text-navy"
                   >
-                    custom
+                    {t("custom")}
                   </Badge>
                 )}
                 {!role.isSystem && role.users === 0 && (
@@ -280,7 +280,7 @@ export function AdminRolesContent() {
                     variant="ghost"
                     size="icon"
                     className="h-7 w-7 text-error hover:bg-error/10"
-                    title="Delete role"
+                    title={t("deleteRole")}
                     onClick={() => setDeleteTarget(role)}
                   >
                     <Trash2 className="h-3.5 w-3.5" />
@@ -293,13 +293,15 @@ export function AdminRolesContent() {
                 {role.users}
               </Text>
               <Text as="p" className="text-xs text-muted-foreground">
-                {role.users === 1 ? "user" : "users"}
+                {t("users", { count: role.users })}
               </Text>
             </Box>
             <Text as="p" className="mt-1 text-[11px] text-muted-foreground">
-              Sees {scopeLabel(role.scope).toLowerCase()}
-              {" · "}
-              {(draft[role.id] ?? new Set()).size} of {catalogue.length} permissions
+              {t("seesSummary", {
+                scope: text.scopeLower(role.scope),
+                granted: (draft[role.id] ?? new Set()).size,
+                total: catalogue.length,
+              })}
             </Text>
           </Card>
         ))}
@@ -310,29 +312,28 @@ export function AdminRolesContent() {
         catalogue={catalogue}
         draft={draft}
         onToggle={toggle}
-        title="Permission Matrix"
+        title={t("matrixTitle")}
       />
 
       {/* ── Save confirmation: the sign-out is the surprise worth warning about ── */}
       <AlertDialog open={confirmSave} onOpenChange={setConfirmSave}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Apply permission changes?</AlertDialogTitle>
+            <AlertDialogTitle>{t("applyTitle")}</AlertDialogTitle>
             <AlertDialogDescription>
               {dirtyRoles.length === 1
-                ? `"${dirtyRoles[0].label}" will change.`
-                : `${dirtyRoles.length} roles will change.`}{" "}
-              Everyone in your organization will be signed out and will need to
-              sign in again — including you.
+                ? t("willChangeOne", { name: text.role(dirtyRoles[0].label) })
+                : t("willChangeMany", { count: dirtyRoles.length })}{" "}
+              {t("applyBody")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
             <AlertDialogAction
               className="bg-navy text-paper hover:bg-navy-soft"
               onClick={save}
             >
-              Save &amp; apply
+              {t("saveApply")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -342,19 +343,18 @@ export function AdminRolesContent() {
       <AlertDialog open={!!deleteTarget} onOpenChange={(o) => !o && setDeleteTarget(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete &ldquo;{deleteTarget?.label}&rdquo;?</AlertDialogTitle>
+            <AlertDialogTitle>{t("deleteTitle", { name: deleteTarget?.label ?? "" })}</AlertDialogTitle>
             <AlertDialogDescription>
-              This cannot be undone. Everyone in your organization will be signed
-              out.
+              {t("deleteBody")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
             <AlertDialogAction
               className="bg-error text-paper hover:bg-error/90"
               onClick={remove}
             >
-              Delete role
+              {t("deleteRole")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

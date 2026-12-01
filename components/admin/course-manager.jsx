@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import {
   ArrowLeft, BookOpen, Eye, ChevronDown, ChevronUp, ClipboardList, Clock,
   FileText, Image as ImageIcon, Layers, Link2, Package, Pencil, PlayCircle,
@@ -42,18 +43,13 @@ import {
 } from "@/services/api/admin/admin-api";
 import { documentMimeFor, formatBytes } from "@/components/admin/lesson-resources-fields";
 import {
-  CONTENT_TYPE_ICON, LESSON_CONTENT_TYPES, OFFICE_GUIDANCE, contentTypeOf,
+  CONTENT_TYPE_ICON, LESSON_CONTENT_TYPES, contentTypeOf,
   durationRequiredFor,
 } from "@/lib/lesson-content";
 import { cn } from "@/lib/utils";
+import { categoryKey } from "@/lib/course-taxonomy";
 
-const TABS = [
-  { key: "modules", label: "Modules" },
-  { key: "lessons", label: "Lessons" },
-  { key: "assessments", label: "Assessments" },
-  { key: "skills", label: "Skills" },
-  { key: "outline", label: "Outline" },
-];
+const TABS = ["modules", "lessons", "assessments", "skills", "outline"];
 
 const ICONS = {
   video: PlayCircle, file: FileText, image: ImageIcon,
@@ -65,13 +61,19 @@ function LessonIcon({ contentType, className }) {
   return <Icon className={className} />;
 }
 
-function formatDuration(minutes) {
+/** `t` is the `adminCourses.common` translator. */
+function formatDuration(minutes, t) {
   if (!minutes) return null;
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;
-  if (h && m) return `${h}h ${m}m`;
-  if (h) return `${h}h`;
-  return `${m}m`;
+  if (h && m) return t("durationHM", { h, m });
+  if (h) return t("durationH", { h });
+  return t("durationM", { m });
+}
+
+/** A lesson's content type label: translated when known, else as the API sent it. */
+function typeLabel(t, key) {
+  return contentTypeOf(key) ? t(`contentTypes.${key}`) : key;
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -79,6 +81,9 @@ function formatDuration(minutes) {
    ══════════════════════════════════════════════════════════════════════════ */
 
 export function CourseManager({ courseId }) {
+  const t = useTranslations("adminCourses.manager");
+  const tc = useTranslations("adminCourses.common");
+  const tCat = useTranslations("courses.categories");
   const { user } = useAuth();
   const { can } = usePermissions();
   const canManage = can("manage_courses");
@@ -126,7 +131,7 @@ export function CourseManager({ courseId }) {
     return (
       <Box className="border border-line bg-surface px-4 py-10 text-center">
         <Text as="p" className="text-sm text-danger">{error}</Text>
-        <Button size="sm" variant="outline" className="mt-3" onClick={load}>Retry</Button>
+        <Button size="sm" variant="outline" className="mt-3" onClick={load}>{t("retry")}</Button>
       </Box>
     );
   }
@@ -157,13 +162,15 @@ export function CourseManager({ courseId }) {
               as="span"
               className={course.is_active ? "chip chip-complete" : "chip chip-warning"}
             >
-              {course.is_active ? "Published" : "Draft"}
+              {course.is_active ? tc("published") : tc("draft")}
             </Text>
             {course.category && (
-              <Text as="span" className="chip chip-idle">{course.category}</Text>
+              <Text as="span" className="chip chip-idle">
+                {categoryKey(course.category) ? tCat(categoryKey(course.category)) : course.category}
+              </Text>
             )}
             {isSessionTraining && (
-              <Text as="span" className="chip chip-progress">Session training</Text>
+              <Text as="span" className="chip chip-progress">{t("sessionTraining")}</Text>
             )}
           </Box>
           {course.description && (
@@ -171,19 +178,19 @@ export function CourseManager({ courseId }) {
           )}
           <Box className="mt-2.5 flex flex-wrap gap-4 text-[12px] text-text-3">
             <Text as="span" className="inline-flex items-center gap-1.5">
-              <Layers className="size-3.5" />{modules.length} modules
+              <Layers className="size-3.5" />{tc("moduleCount", { count: modules.length })}
             </Text>
             <Text as="span" className="inline-flex items-center gap-1.5">
-              <PlayCircle className="size-3.5" />{placed.length} lessons
+              <PlayCircle className="size-3.5" />{tc("lessonCount", { count: placed.length })}
               {staged.length > 0 && (
-                <Text as="span" className="text-warning">· {staged.length} staged</Text>
+                <Text as="span" className="text-warning">· {tc("stagedCount", { count: staged.length })}</Text>
               )}
             </Text>
             <Text as="span" className="inline-flex items-center gap-1.5">
-              <ClipboardList className="size-3.5" />{assessments.length} assessment{assessments.length === 1 ? "" : "s"}
+              <ClipboardList className="size-3.5" />{tc("assessmentCount", { count: assessments.length })}
             </Text>
             <Text as="span" className="inline-flex items-center gap-1.5">
-              <Users className="size-3.5" />{course.enrolled_count ?? 0} enrolled
+              <Users className="size-3.5" />{t("enrolled", { count: course.enrolled_count ?? 0 })}
             </Text>
           </Box>
         </Box>
@@ -198,7 +205,7 @@ export function CourseManager({ courseId }) {
             className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 border border-line-strong bg-surface px-3.5 py-2 text-[12.5px] font-semibold text-ink transition-colors hover:bg-accent-blue hover:text-white"
           >
             <Eye className="size-3.5" />
-            Preview as learner
+            {t("previewAsLearner")}
           </Link>
           {canManage && (
             <Link
@@ -206,7 +213,7 @@ export function CourseManager({ courseId }) {
               className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 border border-line-strong bg-surface px-3.5 py-2 text-[12.5px] font-semibold text-ink transition-colors hover:bg-accent-blue hover:text-white"
             >
               <Pencil className="size-3.5" />
-              Edit course
+              {t("editCourse")}
             </Link>
           )}
         </Box>
@@ -216,28 +223,26 @@ export function CourseManager({ courseId }) {
         <Box className="flex items-start gap-2.5 border border-line bg-surface-2 px-4 py-3">
           <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" />
           <Text as="p" className="text-[12px] leading-relaxed text-text-2">
-            This course is generated from a live session and is kept in step with
-            it. Editing its modules or lessons here is refused — change the
-            session instead, in Sessions &amp; Attendance.
+            {t("sessionLocked")}
           </Text>
         </Box>
       )}
 
       {/* ── Tabs ── */}
       <Box className="flex border border-line bg-surface-2">
-        {TABS.filter((t) => canManage || t.key !== "skills").map((t) => (
+        {TABS.filter((key) => canManage || key !== "skills").map((key) => (
           <button
-            key={t.key}
+            key={key}
             type="button"
-            onClick={() => setTab(t.key)}
+            onClick={() => setTab(key)}
             className={cn(
               "flex-1 cursor-pointer border-b-2 px-3 py-2.5 text-[13px] transition-colors",
-              tab === t.key
+              tab === key
                 ? "border-navy bg-surface font-bold text-ink"
                 : "border-transparent font-semibold text-text-3 hover:bg-surface hover:text-ink",
             )}
           >
-            {t.label}
+            {t(`tabs.${key}`)}
           </button>
         ))}
       </Box>
@@ -275,6 +280,8 @@ export function CourseManager({ courseId }) {
    ══════════════════════════════════════════════════════════════════════════ */
 
 function ModulesTab({ courseId, modules, lessons, locked, canManage, onChanged }) {
+  const t = useTranslations("adminCourses.modulesTab");
+  const tc = useTranslations("adminCourses.common");
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState({ title: "", description: "", is_active: true });
@@ -299,7 +306,7 @@ function ModulesTab({ courseId, modules, lessons, locked, canManage, onChanged }
   }
 
   async function save() {
-    if (!form.title.trim()) { setFormError("Module title is required"); return; }
+    if (!form.title.trim()) { setFormError(t("titleRequired")); return; }
     setSaving(true); setFormError(null);
     try {
       const data = {
@@ -356,7 +363,7 @@ function ModulesTab({ courseId, modules, lessons, locked, canManage, onChanged }
     <Box className="space-y-3">
       <Box className="flex items-center justify-between">
         <Text as="p" className="text-[12px] text-text-3">
-          {modules.length} module{modules.length === 1 ? "" : "s"}
+          {tc("moduleCount", { count: modules.length })}
         </Text>
         {canManage && (
           <Button
@@ -364,7 +371,7 @@ function ModulesTab({ courseId, modules, lessons, locked, canManage, onChanged }
             disabled={locked}
             className="h-8 gap-1.5 rounded-none bg-navy px-3 text-[12.5px] font-bold text-accent-soft hover:bg-accent-blue hover:text-white"
           >
-            <Plus className="size-3.5" />Add module
+            <Plus className="size-3.5" />{t("add")}
           </Button>
         )}
       </Box>
@@ -372,8 +379,8 @@ function ModulesTab({ courseId, modules, lessons, locked, canManage, onChanged }
       {modules.length === 0 ? (
         <EmptyState
           icon={Layers}
-          title="No modules yet"
-          body="Modules group the lessons in this course. Add one, then link lessons to it from the Lessons tab."
+          title={t("emptyTitle")}
+          body={t("emptyBody")}
         />
       ) : (
         <Box className="space-y-2">
@@ -389,12 +396,12 @@ function ModulesTab({ courseId, modules, lessons, locked, canManage, onChanged }
                   {canManage && (
                     <Box className="mt-0.5 flex shrink-0 flex-col">
                       <IconBtn
-                        icon={ChevronUp} label="Move up" small
+                        icon={ChevronUp} label={t("moveUp")} small
                         onClick={() => move(index, -1)}
                         disabled={locked || busy || index === 0}
                       />
                       <IconBtn
-                        icon={ChevronDown} label="Move down" small
+                        icon={ChevronDown} label={t("moveDown")} small
                         onClick={() => move(index, 1)}
                         disabled={locked || busy || index === modules.length - 1}
                       />
@@ -406,7 +413,7 @@ function ModulesTab({ courseId, modules, lessons, locked, canManage, onChanged }
                   <Box className="min-w-0 flex-1">
                     <Box className="flex flex-wrap items-center gap-2">
                       <Text as="p" className="text-[13.5px] font-bold text-ink">{m.title}</Text>
-                      {m.is_active === 0 && <Text as="span" className="chip chip-idle">Hidden</Text>}
+                      {m.is_active === 0 && <Text as="span" className="chip chip-idle">{t("hidden")}</Text>}
                     </Box>
                     {m.description && (
                       <Text as="p" className="mt-0.5 line-clamp-2 text-[12px] text-text-2">
@@ -414,14 +421,14 @@ function ModulesTab({ courseId, modules, lessons, locked, canManage, onChanged }
                       </Text>
                     )}
                     <Text as="p" className="mt-1 text-[11.5px] text-text-3">
-                      {inside.length} lesson{inside.length === 1 ? "" : "s"}
-                      {minutes > 0 && ` · ${formatDuration(minutes)}`}
+                      {tc("lessonCount", { count: inside.length })}
+                      {minutes > 0 && ` · ${formatDuration(minutes, tc)}`}
                     </Text>
                   </Box>
                   {canManage && (
                     <Box className="flex shrink-0 items-center gap-1">
-                      <IconBtn icon={Pencil} label="Edit module" onClick={() => openEdit(m)} disabled={locked} />
-                      <IconBtn icon={Trash2} label="Delete module" danger onClick={() => setConfirm(m)} disabled={locked} />
+                      <IconBtn icon={Pencil} label={t("edit")} onClick={() => openEdit(m)} disabled={locked} />
+                      <IconBtn icon={Trash2} label={t("delete")} danger onClick={() => setConfirm(m)} disabled={locked} />
                     </Box>
                   )}
                 </Box>
@@ -434,7 +441,7 @@ function ModulesTab({ courseId, modules, lessons, locked, canManage, onChanged }
                           {l.title}
                         </Text>
                         <Text as="span" className="shrink-0 text-[11px] text-text-3">
-                          {formatDuration(l.duration_minutes) ?? "—"}
+                          {formatDuration(l.duration_minutes, tc) ?? "—"}
                         </Text>
                       </Box>
                     ))}
@@ -449,15 +456,15 @@ function ModulesTab({ courseId, modules, lessons, locked, canManage, onChanged }
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>{editing ? "Edit module" : "Add module"}</DialogTitle>
+            <DialogTitle>{editing ? t("edit") : t("add")}</DialogTitle>
           </DialogHeader>
           <Box className="space-y-4">
             <Box className="space-y-1.5">
-              <Label>Title <Text as="span" className="text-danger">*</Text></Label>
+              <Label>{tc("titleLabel")} <Text as="span" className="text-danger">*</Text></Label>
               <Input
                 value={form.title} maxLength={80}
                 onChange={(e) => setForm((p) => ({ ...p, title: e.target.value }))}
-                placeholder="e.g. Planning & Scheduling"
+                placeholder={t("titlePlaceholder")}
               />
               <Text as="p" className="text-right text-[10.5px] text-text-3">{form.title.length}/80</Text>
             </Box>
@@ -467,9 +474,9 @@ function ModulesTab({ courseId, modules, lessons, locked, canManage, onChanged }
             />
             <Box className="flex items-center justify-between border border-line bg-surface-2 px-3 py-2.5">
               <Box>
-                <Text as="p" className="text-[13px] font-semibold text-ink">Visible</Text>
+                <Text as="p" className="text-[13px] font-semibold text-ink">{t("visible")}</Text>
                 <Text as="p" className="text-[11px] text-text-3">
-                  A hidden module stays in the course but is not shown to learners.
+                  {t("visibleHint")}
                 </Text>
               </Box>
               <Switch
@@ -484,9 +491,9 @@ function ModulesTab({ courseId, modules, lessons, locked, canManage, onChanged }
             )}
           </Box>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setOpen(false)} disabled={saving}>Cancel</Button>
+            <Button variant="outline" onClick={() => setOpen(false)} disabled={saving}>{tc("cancel")}</Button>
             <Button onClick={save} disabled={saving} className="bg-navy text-accent-soft hover:bg-accent-blue hover:text-white">
-              {saving ? "Saving…" : editing ? "Save changes" : "Add module"}
+              {saving ? tc("saving") : editing ? tc("saveChanges") : t("add")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -495,23 +502,21 @@ function ModulesTab({ courseId, modules, lessons, locked, canManage, onChanged }
       <AlertDialog open={!!confirm} onOpenChange={(o) => { if (!o) setConfirm(null); }}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete module</AlertDialogTitle>
+            <AlertDialogTitle>{t("delete")}</AlertDialogTitle>
             <AlertDialogDescription>
               {/* The reassurance is the point: this used to cascade. */}
-              <strong>{confirm?.title}</strong> will be removed.
+              {t.rich("deleteRemoved", { title: confirm?.title ?? "", strong: (c) => <strong>{c}</strong> })}
               {confirm && lessonsIn(confirm.id).length > 0 && (
-                lessonsIn(confirm.id).length === 1
-                  ? <> Its lesson is <strong>not</strong> deleted — it goes back to
-                      staged, and you can link it to another module.</>
-                  : <> Its {lessonsIn(confirm.id).length} lessons are <strong>not</strong> deleted
-                      — they go back to staged, and you can link them to another module.</>
+                <>{" "}{lessonsIn(confirm.id).length === 1
+                  ? t.rich("deleteKeptOne", { strong: (c) => <strong>{c}</strong> })
+                  : t.rich("deleteKeptMany", { count: lessonsIn(confirm.id).length, strong: (c) => <strong>{c}</strong> })}</>
               )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={busy}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={busy}>{tc("cancel")}</AlertDialogCancel>
             <AlertDialogAction onClick={remove} disabled={busy} className="bg-danger text-white hover:bg-danger/90">
-              {busy ? "Deleting…" : "Delete module"}
+              {busy ? tc("deleting") : t("delete")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -525,6 +530,8 @@ function ModulesTab({ courseId, modules, lessons, locked, canManage, onChanged }
    ══════════════════════════════════════════════════════════════════════════ */
 
 function LessonsTab({ courseId, modules, lessons, locked, canManage, onChanged }) {
+  const t = useTranslations("adminCourses.lessonsTab");
+  const tc = useTranslations("adminCourses.common");
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [confirm, setConfirm] = useState(null);
@@ -557,10 +564,10 @@ function LessonsTab({ courseId, modules, lessons, locked, canManage, onChanged }
       <Box className="min-w-0 flex-1">
         <Text as="p" className="truncate text-[13px] font-semibold text-ink">{l.title}</Text>
         <Text as="p" className="text-[11px] text-text-3">
-          {contentTypeOf(l.content_type)?.label ?? l.content_type}
-          {l.duration_minutes ? ` · ${formatDuration(l.duration_minutes)}` : ""}
-          {l.resource_count > 0 ? ` · ${l.resource_count} resource${l.resource_count === 1 ? "" : "s"}` : ""}
-          {l.assessment_count > 0 ? ` · ${l.assessment_count} assessment` : ""}
+          {typeLabel(tc, l.content_type)}
+          {l.duration_minutes ? ` · ${formatDuration(l.duration_minutes, tc)}` : ""}
+          {l.resource_count > 0 ? ` · ${tc("resourceCount", { count: l.resource_count })}` : ""}
+          {l.assessment_count > 0 ? ` · ${tc("assessmentCount", { count: l.assessment_count })}` : ""}
         </Text>
       </Box>
 
@@ -578,16 +585,16 @@ function LessonsTab({ courseId, modules, lessons, locked, canManage, onChanged }
               id instead of its title. */}
           <SelectTrigger
             className="h-8 w-[210px] shrink-0 text-[12px]"
-            title={l.module_id ? (modules.find((m) => m.id === l.module_id)?.title ?? "") : "Not placed (staged)"}
+            title={l.module_id ? (modules.find((m) => m.id === l.module_id)?.title ?? "") : tc("notPlaced")}
           >
             <SelectValue>
               {l.module_id
-                ? (modules.find((m) => m.id === l.module_id)?.title ?? "Unknown module")
-                : "Not placed (staged)"}
+                ? (modules.find((m) => m.id === l.module_id)?.title ?? t("unknownModule"))
+                : tc("notPlaced")}
             </SelectValue>
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="none">Not placed (staged)</SelectItem>
+            <SelectItem value="none">{tc("notPlaced")}</SelectItem>
             {modules.map((m) => (
               <SelectItem key={m.id} value={String(m.id)}>{m.title}</SelectItem>
             ))}
@@ -597,8 +604,8 @@ function LessonsTab({ courseId, modules, lessons, locked, canManage, onChanged }
 
       {canManage && (
         <Box className="flex shrink-0 items-center gap-1">
-          <IconBtn icon={Pencil} label="Edit lesson" onClick={() => { setEditing(l); setOpen(true); }} disabled={locked} />
-          <IconBtn icon={Trash2} label="Delete lesson" danger onClick={() => setConfirm(l)} disabled={locked} />
+          <IconBtn icon={Pencil} label={t("edit")} onClick={() => { setEditing(l); setOpen(true); }} disabled={locked} />
+          <IconBtn icon={Trash2} label={t("delete")} danger onClick={() => setConfirm(l)} disabled={locked} />
         </Box>
       )}
     </Box>
@@ -608,8 +615,8 @@ function LessonsTab({ courseId, modules, lessons, locked, canManage, onChanged }
     <Box className="space-y-4">
       <Box className="flex items-center justify-between">
         <Text as="p" className="text-[12px] text-text-3">
-          {lessons.length} lesson{lessons.length === 1 ? "" : "s"}
-          {staged.length > 0 && ` · ${staged.length} staged`}
+          {tc("lessonCount", { count: lessons.length })}
+          {staged.length > 0 && ` · ${tc("stagedCount", { count: staged.length })}`}
         </Text>
         {canManage && (
           <Button
@@ -617,7 +624,7 @@ function LessonsTab({ courseId, modules, lessons, locked, canManage, onChanged }
             disabled={locked}
             className="h-8 gap-1.5 rounded-none bg-navy px-3 text-[12.5px] font-bold text-accent-soft hover:bg-accent-blue hover:text-white"
           >
-            <Plus className="size-3.5" />Add lesson
+            <Plus className="size-3.5" />{t("add")}
           </Button>
         )}
       </Box>
@@ -636,12 +643,10 @@ function LessonsTab({ courseId, modules, lessons, locked, canManage, onChanged }
             <Unlink className="mt-0.5 size-4 shrink-0 text-warning" />
             <Box>
               <Text as="p" className="text-[12.5px] font-bold text-ink">
-                Staged — not in the course yet
+                {t("stagedHeading")}
               </Text>
               <Text as="p" className="text-[11.5px] text-text-2">
-                These are written but not placed in a module, so learners cannot
-                see them and they count for no learning hours. Pick a module to
-                put one live.
+                {t("stagedBody")}
               </Text>
             </Box>
           </Box>
@@ -652,13 +657,13 @@ function LessonsTab({ courseId, modules, lessons, locked, canManage, onChanged }
       {placed.length === 0 && staged.length === 0 ? (
         <EmptyState
           icon={PlayCircle}
-          title="No lessons yet"
-          body="Add a lesson, then place it in a module. Lessons are written at course level, so you can reorganise them without losing anything."
+          title={t("emptyTitle")}
+          body={t("emptyBody")}
         />
       ) : placed.length > 0 && (
         <Box className="border border-line bg-surface">
           <Box className="border-b border-line bg-surface-2 px-4 py-2.5">
-            <Text as="p" className="text-[12.5px] font-bold text-ink">In the course</Text>
+            <Text as="p" className="text-[12.5px] font-bold text-ink">{t("inCourse")}</Text>
           </Box>
           {placed.map(row)}
         </Box>
@@ -676,17 +681,19 @@ function LessonsTab({ courseId, modules, lessons, locked, canManage, onChanged }
       <AlertDialog open={!!confirm} onOpenChange={(o) => { if (!o) setConfirm(null); }}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete lesson</AlertDialogTitle>
+            <AlertDialogTitle>{t("delete")}</AlertDialogTitle>
             <AlertDialogDescription>
-              <strong>{confirm?.title}</strong> and every learner&apos;s progress on
-              it will be permanently deleted. To take it out of the course without
-              losing it, set its module to <em>Not placed</em> instead.
+              {t.rich("deleteBody", {
+                title: confirm?.title ?? "",
+                strong: (c) => <strong>{c}</strong>,
+                em: (c) => <em>{c}</em>,
+              })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={busy}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={busy}>{tc("cancel")}</AlertDialogCancel>
             <AlertDialogAction onClick={remove} disabled={busy} className="bg-danger text-white hover:bg-danger/90">
-              {busy ? "Deleting…" : "Delete lesson"}
+              {busy ? tc("deleting") : t("delete")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -723,6 +730,8 @@ const EMPTY_LESSON = {
 };
 
 function LessonDialog({ open, onOpenChange, courseId, modules, editing, onSaved }) {
+  const t = useTranslations("adminCourses.lessonDialog");
+  const tc = useTranslations("adminCourses.common");
   const [form, setForm] = useState(EMPTY_LESSON);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
@@ -757,6 +766,8 @@ function LessonDialog({ open, onOpenChange, courseId, modules, editing, onSaved 
   }, [open, editing]);
 
   const type = contentTypeOf(form.content_type);
+  // The translated name of the chosen type, or "file" before one is known.
+  const typeName = type ? tc(`contentTypes.${type.key}`) : tc("fileNoun");
   const needsDuration = durationRequiredFor(form.content_type);
 
   /**
@@ -796,10 +807,10 @@ function LessonDialog({ open, onOpenChange, courseId, modules, editing, onSaved 
   const [uploading, setUploading] = useState(null);
 
   const uploadName = isScorm
-    ? (form.scorm_file?.name ?? (form.scorm_package_id ? "A package is attached" : null))
+    ? (form.scorm_file?.name ?? (form.scorm_package_id ? t("scormAttached") : null))
     : isVideo
       ? (form.video_file?.name
-          ?? ((form.has_video || form.video_key_pending) ? "A video is attached" : null))
+          ?? ((form.has_video || form.video_key_pending) ? t("videoAttached") : null))
       : (form.document_name || null);
 
   const uploadSize = isScorm
@@ -849,7 +860,7 @@ function LessonDialog({ open, onOpenChange, courseId, modules, editing, onSaved 
     // URL gets signed with.
     const mime = documentMimeFor(file);
     if (!mime) {
-      setError(`${file.name} is not a supported ${type?.label ?? "file"}.`);
+      setError(t("errUnsupported", { name: file.name, type: typeName }));
       return;
     }
     setForm((f) => ({
@@ -861,7 +872,7 @@ function LessonDialog({ open, onOpenChange, courseId, modules, editing, onSaved 
   };
 
   async function save() {
-    if (!form.title.trim()) { setError("Lesson title is required"); return; }
+    if (!form.title.trim()) { setError(t("errTitle")); return; }
 
     /**
      * SCORM needs a package, every other type needs a URL.
@@ -873,15 +884,15 @@ function LessonDialog({ open, onOpenChange, courseId, modules, editing, onSaved 
       // Either half satisfies it. Naming only the upload would have the form
       // refuse something the API accepts.
       if (!hasUpload && !hasLink) {
-        setError(`Upload the ${type?.label ?? "file"}, or paste a link to it.`);
+        setError(t("errUploadOrLink", { type: typeName }));
         return;
       }
     } else if (!form.content_url.trim()) {
-      setError("Enter the URL this lesson links to.");
+      setError(t("errEnterUrl"));
       return;
     }
     if (needsDuration && !(Number(form.duration_minutes) > 0)) {
-      setError("Enter how long this lesson takes, in minutes — it counts toward learning hours.");
+      setError(t("errDuration"));
       return;
     }
     setSaving(true); setError(null);
@@ -911,10 +922,10 @@ function LessonDialog({ open, onOpenChange, courseId, modules, editing, onSaved 
         });
         scormPackageId = res?.package?.id ?? res?.id ?? null;
         uploadedNow = scormPackageId;
-        if (!scormPackageId) throw new Error("The server did not return a package id.");
+        if (!scormPackageId) throw new Error(t("errNoPackageId"));
       } catch (e) {
         setUploading(null); setSaving(false);
-        setError(e?.message ?? "The SCORM package could not be uploaded.");
+        setError(e?.message ?? t("errScormUpload"));
         return;
       }
       setUploading(null);
@@ -948,7 +959,7 @@ function LessonDialog({ open, onOpenChange, courseId, modules, editing, onSaved 
         pendingVideo = { key, durationSeconds };
       } catch (e) {
         setUploading(null); setSaving(false);
-        setError(e?.message ?? "The video could not be uploaded.");
+        setError(e?.message ?? t("errVideoUpload"));
         return;
       }
       setUploading(null);
@@ -979,7 +990,7 @@ function LessonDialog({ open, onOpenChange, courseId, modules, editing, onSaved 
         documentKey = key;
       } catch (e) {
         setUploading(null); setSaving(false);
-        setError(e?.message ?? "The document could not be uploaded.");
+        setError(e?.message ?? t("errDocumentUpload"));
         return;
       }
       setUploading(null);
@@ -1058,17 +1069,17 @@ function LessonDialog({ open, onOpenChange, courseId, modules, editing, onSaved 
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[88vh] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>{editing ? "Edit lesson" : "Add lesson"}</DialogTitle>
+          <DialogTitle>{editing ? t("editTitle") : t("addTitle")}</DialogTitle>
         </DialogHeader>
 
         <Box className="space-y-4">
-          <SectionLabel>Basic info</SectionLabel>
+          <SectionLabel>{t("sectionBasic")}</SectionLabel>
           <Box className="space-y-1.5">
-            <Label>Title <Text as="span" className="text-danger">*</Text></Label>
+            <Label>{tc("titleLabel")} <Text as="span" className="text-danger">*</Text></Label>
             <Input
               value={form.title} maxLength={100}
               onChange={(e) => setForm((p) => ({ ...p, title: e.target.value }))}
-              placeholder="e.g. Introduction to phishing"
+              placeholder={t("titlePlaceholder")}
             />
             <Text as="p" className="text-right text-[10.5px] text-text-3">{form.title.length}/100</Text>
           </Box>
@@ -1077,29 +1088,29 @@ function LessonDialog({ open, onOpenChange, courseId, modules, editing, onSaved 
             onChange={(v) => setForm((p) => ({ ...p, description: v }))}
           />
 
-          <SectionLabel>Content</SectionLabel>
+          <SectionLabel>{t("sectionContent")}</SectionLabel>
           <Box className="grid gap-3 sm:grid-cols-2">
             <Box className="space-y-1.5">
-              <Label>Content type <Text as="span" className="text-danger">*</Text></Label>
+              <Label>{t("contentType")} <Text as="span" className="text-danger">*</Text></Label>
               <Select
                 value={form.content_type}
                 onValueChange={(v) => setForm((p) => ({ ...p, content_type: v }))}
               >
                 <SelectTrigger>
-                  <SelectValue>{type?.label ?? form.content_type}</SelectValue>
+                  <SelectValue>{typeLabel(tc, form.content_type)}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
-                  {LESSON_CONTENT_TYPES.map((t) => (
-                    <SelectItem key={t.key} value={t.key}>{t.label}</SelectItem>
+                  {LESSON_CONTENT_TYPES.map((ct) => (
+                    <SelectItem key={ct.key} value={ct.key}>{tc(`contentTypes.${ct.key}`)}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
-              {type && <Text as="p" className="text-[10.5px] text-text-3">{type.hint}</Text>}
+              {type && <Text as="p" className="text-[10.5px] text-text-3">{tc(`contentHints.${type.key}`)}</Text>}
             </Box>
 
             <Box className="space-y-1.5">
               <Label>
-                Duration (minutes)
+                {t("duration")}
                 {/* A required star with no explanation reads as the form being
                     inconsistent between types, so the reason is stated. */}
                 {needsDuration && <Text as="span" className="text-danger"> *</Text>}
@@ -1107,12 +1118,12 @@ function LessonDialog({ open, onOpenChange, courseId, modules, editing, onSaved 
               <Input
                 type="number" min="0" value={form.duration_minutes}
                 onChange={(e) => setForm((p) => ({ ...p, duration_minutes: e.target.value }))}
-                placeholder="e.g. 10"
+                placeholder={t("durationPlaceholder")}
               />
               <Text as="p" className="text-[10.5px] text-text-3">
                 {needsDuration
-                  ? "Required — this type has no runtime to measure, so this is what it contributes to learning hours."
-                  : "Optional — measured watch time counts until the lesson is complete."}
+                  ? t("durationRequired")
+                  : t("durationOptional")}
               </Text>
             </Box>
           </Box>
@@ -1130,7 +1141,7 @@ function LessonDialog({ open, onOpenChange, courseId, modules, editing, onSaved 
           {canUpload && mayUpload && (
             <Box className="space-y-2">
               <Label>
-                {type?.label ?? "File"}
+                {typeName}
                 <Text as="span" className="text-danger"> *</Text>
               </Label>
 
@@ -1157,7 +1168,7 @@ function LessonDialog({ open, onOpenChange, courseId, modules, editing, onSaved 
                 <Box className="text-center">
                   {hasLink ? (
                     <Text as="p" className="text-[12.5px] text-text-3">
-                      A link is set — clear it to upload a file instead
+                      {t("linkSet")}
                     </Text>
                   ) : hasUpload ? (
                     <>
@@ -1165,16 +1176,18 @@ function LessonDialog({ open, onOpenChange, courseId, modules, editing, onSaved 
                         {uploadName}
                       </Text>
                       <Text as="p" className="text-[11px] text-text-3">
-                        {formatBytes(uploadSize) ?? "attached"} · click to replace
+                        {formatBytes(uploadSize)
+                          ? t("replaceSize", { size: formatBytes(uploadSize) })
+                          : t("replaceAttached")}
                       </Text>
                     </>
                   ) : (
                     <>
                       <Text as="p" className="text-[13px] font-medium text-ink">
-                        Click to choose a file
+                        {t("chooseFile")}
                       </Text>
                       <Text as="p" className="text-[11px] text-text-3">
-                        {type?.hint} · uploaded to Cloudflare when you save
+                        {t("uploadedOnSave", { hint: type ? tc(`contentHints.${type.key}`) : "" })}
                       </Text>
                     </>
                   )}
@@ -1188,12 +1201,12 @@ function LessonDialog({ open, onOpenChange, courseId, modules, editing, onSaved 
                   disabled={saving}
                   className="cursor-pointer text-[11px] text-accent-blue underline-offset-2 hover:underline disabled:cursor-not-allowed disabled:text-text-3"
                 >
-                  Remove this file
+                  {t("removeFile")}
                 </button>
               )}
 
               <Box className="space-y-1.5 pt-1">
-                <Label className="text-[11px] text-text-2">Or link to it instead</Label>
+                <Label className="text-[11px] text-text-2">{t("orLink")}</Label>
                 <Input
                   value={form.content_url}
                   disabled={hasUpload}
@@ -1202,14 +1215,14 @@ function LessonDialog({ open, onOpenChange, courseId, modules, editing, onSaved 
                 />
                 <Text as="p" className="text-[10.5px] text-text-3">
                   {hasUpload
-                    ? "Remove the uploaded file to link to one instead."
+                    ? t("removeToLink")
                     : isVideo
                       // Named explicitly because "paste a link to the file" is
                       // wrong for a YouTube URL, and a watch-page link is what
                       // somebody will actually paste — the learner page
                       // translates it to the player URL.
-                      ? "A YouTube, Vimeo, Loom or direct video URL. It plays from that host, so this product cannot protect it."
-                      : "A linked file is served from wherever it is hosted, so this product cannot protect it."}
+                      ? t("videoLinkHint")
+                      : t("fileLinkHint")}
                 </Text>
               </Box>
 
@@ -1218,8 +1231,8 @@ function LessonDialog({ open, onOpenChange, courseId, modules, editing, onSaved 
                   <Box className="flex items-center justify-between text-[11px] text-text-2">
                     <Text as="span">
                       {uploading.extracting
-                        ? "Extracting the package on the server…"
-                        : `Uploading ${uploadName ?? "file"}…`}
+                        ? t("extracting")
+                        : t("uploadingFile", { name: uploadName ?? tc("fileNoun") })}
                     </Text>
                     {!uploading.extracting && (
                       <Text as="span" className="font-mono">{uploading.percent}%</Text>
@@ -1243,7 +1256,7 @@ function LessonDialog({ open, onOpenChange, courseId, modules, editing, onSaved 
           {(!canUpload || !mayUpload) && (
             <Box className="space-y-1.5">
               <Label>
-                URL<Text as="span" className="text-danger"> *</Text>
+                {t("url")}<Text as="span" className="text-danger"> *</Text>
               </Label>
               <Input
                 value={form.content_url}
@@ -1251,7 +1264,7 @@ function LessonDialog({ open, onOpenChange, courseId, modules, editing, onSaved 
                 placeholder="https://…"
               />
               <Text as="p" className="text-[10.5px] text-text-3">
-                Opens in a new tab for the learner.
+                {t("opensNewTab")}
               </Text>
             </Box>
           )}
@@ -1263,24 +1276,24 @@ function LessonDialog({ open, onOpenChange, courseId, modules, editing, onSaved 
           */}
           <Box className="border border-line bg-surface-2 px-3 py-2.5">
             <Text as="p" className="text-[11.5px] font-semibold text-ink">
-              {OFFICE_GUIDANCE.title}
+              {t("officeTitle")}
             </Text>
             <ul className="mt-1 list-disc space-y-0.5 pl-4">
-              {OFFICE_GUIDANCE.lines.map((line) => (
-                <li key={line} className="text-[10.5px] leading-snug text-text-2">{line}</li>
+              {["officeLine1", "officeLine2", "officeLine3"].map((line) => (
+                <li key={line} className="text-[10.5px] leading-snug text-text-2">{t(line)}</li>
               ))}
             </ul>
             <Text as="p" className="mt-1.5 text-[10.5px] leading-snug text-text-3">
-              {OFFICE_GUIDANCE.why}
+              {t("officeWhy")}
             </Text>
           </Box>
 
 
           {!editing && (
             <>
-              <SectionLabel>Placement</SectionLabel>
+              <SectionLabel>{t("sectionPlacement")}</SectionLabel>
               <Box className="space-y-1.5">
-                <Label>Module</Label>
+                <Label>{tc("moduleLabel")}</Label>
                 <Select
                   value={form.module_id}
                   onValueChange={(v) => setForm((p) => ({ ...p, module_id: v }))}
@@ -1288,36 +1301,35 @@ function LessonDialog({ open, onOpenChange, courseId, modules, editing, onSaved 
                   <SelectTrigger>
                     <SelectValue>
                       {form.module_id === "none"
-                        ? "Not placed (staged)"
+                        ? tc("notPlaced")
                         : (modules.find((m) => String(m.id) === form.module_id)?.title ?? "")}
                     </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="none">Not placed (staged)</SelectItem>
+                    <SelectItem value="none">{tc("notPlaced")}</SelectItem>
                     {modules.map((m) => (
                       <SelectItem key={m.id} value={String(m.id)}>{m.title}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
                 <Text as="p" className="text-[10.5px] text-text-3">
-                  Staged lessons are invisible to learners and count for no
-                  learning hours until you place them.
+                  {t("stagedHint")}
                 </Text>
               </Box>
             </>
           )}
 
-          <SectionLabel>Settings</SectionLabel>
+          <SectionLabel>{t("sectionSettings")}</SectionLabel>
           <Box className="grid gap-3 sm:grid-cols-2">
             <Toggle
-              label="Free preview"
-              hint="Visible before enrolling."
+              label={t("freePreview")}
+              hint={t("freePreviewHint")}
               checked={form.is_preview}
               onChange={(v) => setForm((p) => ({ ...p, is_preview: v }))}
             />
             <Toggle
-              label="Active"
-              hint="Inactive lessons stay in the module but are hidden."
+              label={t("active")}
+              hint={t("activeHint")}
               checked={form.is_active}
               onChange={(v) => setForm((p) => ({ ...p, is_active: v }))}
             />
@@ -1331,9 +1343,9 @@ function LessonDialog({ open, onOpenChange, courseId, modules, editing, onSaved 
         </Box>
 
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={saving}>Cancel</Button>
+          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={saving}>{tc("cancel")}</Button>
           <Button onClick={save} disabled={saving} className="bg-navy text-accent-soft hover:bg-accent-blue hover:text-white">
-            {saving ? "Saving…" : editing ? "Save changes" : "Add lesson"}
+            {saving ? tc("saving") : editing ? tc("saveChanges") : t("addTitle")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -1346,6 +1358,9 @@ function LessonDialog({ open, onOpenChange, courseId, modules, editing, onSaved 
    ══════════════════════════════════════════════════════════════════════════ */
 
 function OutlineTab({ modules, lessons, assessments }) {
+  const t = useTranslations("adminCourses.outline");
+  const tc = useTranslations("adminCourses.common");
+  const bold = { b: (c) => <strong className="text-ink">{c}</strong> };
   const staged = lessons.filter((l) => l.staged);
   const final = assessments.find((a) => a.link_type === "course");
   const unplaced = assessments.filter((a) => a.link_type === "none");
@@ -1360,8 +1375,8 @@ function OutlineTab({ modules, lessons, assessments }) {
     return (
       <EmptyState
         icon={BookOpen}
-        title="Nothing to outline yet"
-        body="Add a module and some lessons, and the shape of the course appears here."
+        title={t("emptyTitle")}
+        body={t("emptyBody")}
       />
     );
   }
@@ -1369,12 +1384,10 @@ function OutlineTab({ modules, lessons, assessments }) {
   return (
     <Box className="space-y-3">
       <Box className="flex flex-wrap items-center gap-4 border border-line bg-surface px-4 py-3 text-[12px] text-text-2">
-        <Text as="span"><strong className="text-ink">{modules.length}</strong> modules</Text>
-        <Text as="span"><strong className="text-ink">{lessons.length - staged.length}</strong> lessons live</Text>
-        <Text as="span">
-          <strong className="text-ink">{assessments.length}</strong> assessment{assessments.length === 1 ? "" : "s"}
-        </Text>
-        <Text as="span"><strong className="text-ink">{formatDuration(totalMinutes) ?? "0m"}</strong> total</Text>
+        <Text as="span">{t.rich("modules", { count: modules.length, ...bold })}</Text>
+        <Text as="span">{t.rich("lessonsLive", { count: lessons.length - staged.length, ...bold })}</Text>
+        <Text as="span">{t.rich("assessments", { count: assessments.length, ...bold })}</Text>
+        <Text as="span">{t.rich("total", { duration: formatDuration(totalMinutes, tc) ?? tc("durationM", { m: 0 }), ...bold })}</Text>
       </Box>
 
       {modules.map((m, i) => {
@@ -1387,14 +1400,14 @@ function OutlineTab({ modules, lessons, assessments }) {
               </Text>
               <Text as="p" className="min-w-0 flex-1 truncate text-[13px] font-bold text-ink">{m.title}</Text>
               <Text as="span" className="shrink-0 text-[11px] text-text-3">
-                {inside.length} lesson{inside.length === 1 ? "" : "s"}
+                {tc("lessonCount", { count: inside.length })}
               </Text>
             </Box>
 
             <Box className="space-y-1.5 p-3">
               {inside.length === 0 ? (
                 <Text as="p" className="px-1 py-2 text-[12px] italic text-text-3">
-                  No lessons placed in this module yet.
+                  {t("noLessonsInModule")}
                 </Text>
               ) : inside.map((l) => (
                 <Box key={l.id}>
@@ -1404,7 +1417,7 @@ function OutlineTab({ modules, lessons, assessments }) {
                       {l.title}
                     </Text>
                     <Text as="span" className="shrink-0 text-[10.5px] text-text-3">
-                      {formatDuration(l.duration_minutes) ?? ""}
+                      {formatDuration(l.duration_minutes, tc) ?? ""}
                     </Text>
                   </Box>
                   {forLesson(l.id).map((a) => (
@@ -1412,7 +1425,7 @@ function OutlineTab({ modules, lessons, assessments }) {
                       <ClipboardList className="size-3 shrink-0 text-accent-blue" />
                       <Text as="span" className="truncate text-[11.5px] text-ink">{a.title}</Text>
                       <Text as="span" className="ml-auto shrink-0 text-[10.5px] text-text-3">
-                        {a.questions_count} q
+                        {t("questionsShort", { count: a.questions_count })}
                       </Text>
                     </Box>
                   ))}
@@ -1424,7 +1437,7 @@ function OutlineTab({ modules, lessons, assessments }) {
                   <ClipboardList className="size-3.5 shrink-0 text-accent-blue" />
                   <Text as="span" className="truncate text-[12px] font-semibold text-ink">{a.title}</Text>
                   <Text as="span" className="ml-auto shrink-0 text-[10.5px] text-text-3">
-                    Module assessment · {a.questions_count} q
+                    {t("moduleAssessment", { count: a.questions_count })}
                   </Text>
                 </Box>
               ))}
@@ -1439,7 +1452,7 @@ function OutlineTab({ modules, lessons, assessments }) {
           <Box className="min-w-0 flex-1">
             <Text as="p" className="text-[13px] font-bold text-ink">{final.title}</Text>
             <Text as="p" className="text-[11px] text-text-3">
-              Final assessment · {final.questions_count} questions · pass mark {final.passing_score}%
+              {t("finalAssessment", { questions: final.questions_count, score: final.passing_score })}
             </Text>
           </Box>
         </Box>
@@ -1448,21 +1461,21 @@ function OutlineTab({ modules, lessons, assessments }) {
       {(staged.length > 0 || unplaced.length > 0) && (
         <Box className="border border-dashed border-line-strong bg-surface-2 px-4 py-3">
           <Text as="p" className="mb-2 font-mono text-[10px] uppercase tracking-[0.12em] text-text-3">
-            Not in the course
+            {t("notInCourse")}
           </Text>
           <Box className="space-y-1.5">
             {staged.map((l) => (
               <Box key={`l${l.id}`} className="flex items-center gap-2.5 border border-line bg-surface px-3 py-1.5 opacity-70">
                 <LessonIcon contentType={l.content_type} className="size-3.5 shrink-0 text-text-3" />
                 <Text as="span" className="truncate text-[12px] text-text-2">{l.title}</Text>
-                <Text as="span" className="ml-auto shrink-0 text-[10.5px] text-warning">Staged</Text>
+                <Text as="span" className="ml-auto shrink-0 text-[10.5px] text-warning">{t("staged")}</Text>
               </Box>
             ))}
             {unplaced.map((a) => (
               <Box key={`a${a.id}`} className="flex items-center gap-2.5 border border-line bg-surface px-3 py-1.5 opacity-70">
                 <ClipboardList className="size-3.5 shrink-0 text-text-3" />
                 <Text as="span" className="truncate text-[12px] text-text-2">{a.title}</Text>
-                <Text as="span" className="ml-auto shrink-0 text-[10.5px] text-warning">Not placed</Text>
+                <Text as="span" className="ml-auto shrink-0 text-[10.5px] text-warning">{t("notPlaced")}</Text>
               </Box>
             ))}
           </Box>

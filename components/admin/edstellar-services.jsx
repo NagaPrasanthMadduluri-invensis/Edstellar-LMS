@@ -1,6 +1,8 @@
 "use client";
 
+import { useAppFormatter } from "@/lib/use-app-formatter";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import {
   ArrowRight, BarChart3, BookOpen, Building2, CheckCircle2, ClipboardList,
   Crown, Handshake, Layers, Monitor, Paperclip, Search, Settings2, ShieldCheck,
@@ -25,7 +27,7 @@ import {
   createServiceRequest, fetchServiceRequests,
 } from "@/services/api/admin/admin-api";
 import {
-  BADGE_CHIP, SERVICE_GROUPS, formFor, statusOf,
+  BADGE_CHIP, SERVICE_GROUPS, catalogueKey, formFor, statusOf,
 } from "@/lib/edstellar-services";
 import { cn } from "@/lib/utils";
 
@@ -55,24 +57,40 @@ const Glyph = ({ name, className }) => {
 const TONE = {
   accent: {
     text: "text-accent-blue", border: "border-accent-blue", bg: "bg-accent-blue",
-    tint: "bg-accent-tint", rule: "border-l-accent-blue",
+    tint: "bg-accent-tint", rule: "border-s-accent-blue",
   },
   success: {
     text: "text-success", border: "border-success", bg: "bg-success",
-    tint: "bg-success/10", rule: "border-l-success",
+    tint: "bg-success/10", rule: "border-s-success",
   },
   warning: {
     text: "text-warning", border: "border-warning", bg: "bg-warning",
-    tint: "bg-warning/10", rule: "border-l-warning",
+    tint: "bg-warning/10", rule: "border-s-warning",
   },
   rust: {
     text: "text-rust", border: "border-rust", bg: "bg-rust",
-    tint: "bg-rust/10", rule: "border-l-rust",
+    tint: "bg-rust/10", rule: "border-s-rust",
   },
 };
 
+/**
+ * Translates a catalogue string at render. The catalogue keeps its English
+ * source text (it is also what the API stores), so the English is the lookup
+ * key and the fallback when a locale has no entry.
+ */
+function useCatalogueText() {
+  const tc = useTranslations("adminOrg.catalogue");
+  return useCallback((text) => {
+    if (!text) return text;
+    const key = catalogueKey(text);
+    return tc.has(key) ? tc(key) : text;
+  }, [tc]);
+}
+
 export function EdstellarServices() {
   const { user } = useAuth();
+  const t = useTranslations("adminOrg.services");
+  const tr = useCatalogueText();
 
   const [mainTab, setMainTab] = useState(0);
   const [subTab, setSubTab] = useState(0);
@@ -111,13 +129,13 @@ export function EdstellarServices() {
       {/* ── What this page is, and what has been asked for so far ── */}
       <Box className="flex flex-wrap items-center gap-px border border-line bg-line">
         {[
-          ["Services offered", totalServices],
-          ["Requests raised", data?.counts?.total],
-          ["Pending", data?.counts?.pending],
-          ["In discussion", data?.counts?.in_discussion],
-          ["Proposal sent", data?.counts?.proposal_sent],
-        ].map(([label, value]) => (
-          <Box key={label} className="min-w-[128px] flex-1 bg-surface px-4 py-3">
+          ["offered", totalServices],
+          ["raised", data?.counts?.total],
+          ["pending", data?.counts?.pending],
+          ["inDiscussion", data?.counts?.in_discussion],
+          ["proposalSent", data?.counts?.proposal_sent],
+        ].map(([labelKey, value]) => (
+          <Box key={labelKey} className="min-w-[128px] flex-1 bg-surface px-4 py-3">
             {/* The placeholder sits OUTSIDE the paragraph, not inside it:
                 Skeleton renders a <div>, and a <div> inside a <p> is invalid
                 HTML that the browser silently reparents — which shows up as a
@@ -130,7 +148,7 @@ export function EdstellarServices() {
               <Skeleton className="h-5 w-8" />
             )}
             <Text as="p" className="mt-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-text-3">
-              {label}
+              {t(`stats.${labelKey}`)}
             </Text>
           </Box>
         ))}
@@ -154,13 +172,13 @@ export function EdstellarServices() {
               )}
             >
               <Glyph name={g.icon} className="size-4" />
-              {g.group}
+              {tr(g.group)}
             </button>
           );
         })}
       </Box>
 
-      <Text as="p" className="text-[12.5px] text-text-2">{group.groupDesc}</Text>
+      <Text as="p" className="text-[12.5px] text-text-2">{tr(group.groupDesc)}</Text>
 
       {/* ── Level 2: sub-groups within the chosen group ── */}
       <Box className="flex flex-wrap gap-2">
@@ -179,7 +197,7 @@ export function EdstellarServices() {
               )}
             >
               <Glyph name={sg.icon} className="size-3.5" />
-              {sg.sub}
+              {tr(sg.sub)}
               <Text as="span" className={cn("text-[10.5px]", active ? "text-white/70" : "text-text-3")}>
                 {sg.items.length}
               </Text>
@@ -188,7 +206,7 @@ export function EdstellarServices() {
         })}
       </Box>
 
-      <Text as="p" className="text-[12px] text-text-3">{sub.subDesc}</Text>
+      <Text as="p" className="text-[12px] text-text-3">{tr(sub.subDesc)}</Text>
 
       {/* ── The services themselves ── */}
       <Box className="grid gap-2 lg:grid-cols-2">
@@ -196,21 +214,21 @@ export function EdstellarServices() {
           <Box
             key={item.name}
             className={cn(
-              "flex items-start gap-3 border border-l-[3px] border-line bg-surface px-4 py-3 transition-colors hover:bg-surface-2",
+              "flex items-start gap-3 border border-s-[3px] border-line bg-surface px-4 py-3 transition-colors hover:bg-surface-2",
               tone.rule,
             )}
           >
             <Box className="min-w-0 flex-1">
               <Box className="flex flex-wrap items-center gap-2">
-                <Text as="h3" className="text-[13px] font-bold text-ink">{item.name}</Text>
+                <Text as="h3" className="text-[13px] font-bold text-ink">{tr(item.name)}</Text>
                 {item.badge && (
                   <Text as="span" className={cn("chip", BADGE_CHIP[item.badge])}>
-                    {item.badge}
+                    {tr(item.badge)}
                   </Text>
                 )}
               </Box>
               <Text as="p" className="mt-1 text-[11.5px] leading-relaxed text-text-2">
-                {item.desc}
+                {tr(item.desc)}
               </Text>
             </Box>
             <Button
@@ -220,8 +238,8 @@ export function EdstellarServices() {
                 tone.bg, "hover:bg-navy",
               )}
             >
-              Request
-              <ArrowRight className="size-3" />
+              {t("request")}
+              <ArrowRight className="size-3 rtl:-scale-x-100" />
             </Button>
           </Box>
         ))}
@@ -244,11 +262,14 @@ export function EdstellarServices() {
 /* ── Past requests ─────────────────────────────────────────────────────── */
 
 function RequestHistory({ data, error }) {
+  const t = useTranslations("adminOrg.services");
+  const tr = useCatalogueText();
+  const format = useAppFormatter();
   if (error) {
     return (
       <Box className="border border-danger/30 bg-danger/10 px-3 py-2">
         <Text as="p" className="text-[12.5px] text-danger">
-          Could not load your past requests: {error}
+          {t("historyError", { error })}
         </Text>
       </Box>
     );
@@ -259,19 +280,19 @@ function RequestHistory({ data, error }) {
     <Box className="mt-2 space-y-2">
       <Box className="flex items-center gap-2">
         <ClipboardList className="size-4 text-text-3" />
-        <Text as="h2" className="text-[14px] font-bold text-ink">Your requests</Text>
+        <Text as="h2" className="text-[14px] font-bold text-ink">{t("yourRequests")}</Text>
       </Box>
 
       <Box className="overflow-x-auto border border-line bg-surface">
         <table className="w-full min-w-[720px] border-collapse">
           <thead>
             <tr className="border-b border-line bg-surface-2">
-              {["Ref no.", "Service", "Submitted", "Timeline", "Budget", "Status"].map((h) => (
+              {["refNo", "service", "submitted", "timeline", "budget", "status"].map((h) => (
                 <th
                   key={h}
-                  className="px-3.5 py-2.5 text-left font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-text-3"
+                  className="px-3.5 py-2.5 text-start font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-text-3"
                 >
-                  {h}
+                  {t(`cols.${h}`)}
                 </th>
               ))}
             </tr>
@@ -285,7 +306,7 @@ function RequestHistory({ data, error }) {
                     {r.ref_no}
                   </td>
                   <td className="px-3.5 py-2.5 text-[12.5px] font-semibold text-ink">
-                    {r.service}
+                    {tr(r.service)}
                     {r.response_note && (
                       <Text as="p" className="mt-0.5 text-[11px] font-normal text-text-2">
                         {r.response_note}
@@ -293,12 +314,12 @@ function RequestHistory({ data, error }) {
                     )}
                   </td>
                   <td className="px-3.5 py-2.5 text-[11.5px] text-text-3">
-                    {r.created_at?.slice(0, 10) ?? "—"}
+                    {dateOnly(r.created_at, format)}
                   </td>
-                  <td className="px-3.5 py-2.5 text-[11.5px] text-text-2">{r.timeline ?? "—"}</td>
-                  <td className="px-3.5 py-2.5 text-[11.5px] text-text-2">{r.budget ?? "—"}</td>
+                  <td className="px-3.5 py-2.5 text-[11.5px] text-text-2">{r.timeline ? tr(r.timeline) : "—"}</td>
+                  <td className="px-3.5 py-2.5 text-[11.5px] text-text-2">{r.budget ? tr(r.budget) : "—"}</td>
                   <td className="px-3.5 py-2.5">
-                    <Text as="span" className={cn("chip", status.chip)}>{status.label}</Text>
+                    <Text as="span" className={cn("chip", status.chip)}>{t(`status.${status.key}`)}</Text>
                   </td>
                 </tr>
               );
@@ -310,6 +331,15 @@ function RequestHistory({ data, error }) {
   );
 }
 
+/** A stored timestamp shows as a date only, written in the reader's locale. */
+function dateOnly(value, format) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(value ?? "");
+  if (!m) return "—";
+  return format.dateTime(new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])), {
+    day: "numeric", month: "short", year: "numeric",
+  });
+}
+
 /* ── The request form ──────────────────────────────────────────────────────
    Rendered from the service's question set, not written per service. Fourteen
    sets cover the 42 services, and a service without one falls back to the
@@ -318,6 +348,8 @@ function RequestHistory({ data, error }) {
 ──────────────────────────────────────────────────────────────────────────── */
 
 function RequestDialog({ service, tone, user, onOpenChange, onSubmitted }) {
+  const t = useTranslations("adminOrg.services.dialog");
+  const tr = useCatalogueText();
   const [answers, setAnswers] = useState({});
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
@@ -360,7 +392,7 @@ function RequestDialog({ service, tone, user, onOpenChange, onSubmitted }) {
       setDone(res.request);
       await onSubmitted();
     } catch (e) {
-      setError(e.message || "Could not submit that request");
+      setError(e.message || t("submitFailed"));
     } finally {
       setSaving(false);
     }
@@ -373,29 +405,31 @@ function RequestDialog({ service, tone, user, onOpenChange, onSubmitted }) {
           <Box className="space-y-4 py-4 text-center">
             <CheckCircle2 className="mx-auto size-10 text-success" />
             <Box>
-              <Text as="h2" className="text-[16px] font-bold text-ink">Request submitted</Text>
+              <Text as="h2" className="text-[16px] font-bold text-ink">{t("submittedTitle")}</Text>
               <Text as="p" className="mx-auto mt-1.5 max-w-md text-[12.5px] leading-relaxed text-text-2">
-                Your reference is{" "}
-                <Text as="span" className="font-mono font-bold text-accent-blue">{done.ref_no}</Text>.
-                Edstellar follows up within 2 business days. You can track it in
-                Your requests below.
+                {t.rich("submittedBody", {
+                  refNo: done.ref_no,
+                  ref: (chunks) => (
+                    <Text as="span" className="font-mono font-bold text-accent-blue">{chunks}</Text>
+                  ),
+                })}
               </Text>
             </Box>
             <Button
               onClick={() => onOpenChange(false)}
               className="rounded-none bg-navy text-accent-soft hover:bg-accent-blue hover:text-white"
             >
-              Done
+              {t("done")}
             </Button>
           </Box>
         ) : (
           <>
             <DialogHeader>
-              <DialogTitle>{config?.headline ?? service?.name}</DialogTitle>
+              <DialogTitle>{tr(config?.headline ?? service?.name)}</DialogTitle>
             </DialogHeader>
 
             {config?.intro && (
-              <Text as="p" className="-mt-2 text-[12px] text-text-2">{config.intro}</Text>
+              <Text as="p" className="-mt-2 text-[12px] text-text-2">{tr(config.intro)}</Text>
             )}
 
             {/* Who this goes out as. Read from the session, not editable — the
@@ -404,13 +438,13 @@ function RequestDialog({ service, tone, user, onOpenChange, onSubmitted }) {
             <Box className="grid gap-px border border-line bg-line sm:grid-cols-2">
               <Box className="bg-surface-2 px-3.5 py-2.5">
                 <Text as="p" className="font-mono text-[10px] uppercase tracking-[0.1em] text-text-3">
-                  Service
+                  {t("service")}
                 </Text>
-                <Text as="p" className="mt-1 text-[12.5px] font-semibold text-ink">{service?.name}</Text>
+                <Text as="p" className="mt-1 text-[12.5px] font-semibold text-ink">{tr(service?.name)}</Text>
               </Box>
               <Box className="bg-surface-2 px-3.5 py-2.5">
                 <Text as="p" className="font-mono text-[10px] uppercase tracking-[0.1em] text-text-3">
-                  Submitted by
+                  {t("submittedBy")}
                 </Text>
                 <Text as="p" className="mt-1 truncate text-[12.5px] font-semibold text-ink">
                   {[user?.firstName, user?.lastName].filter(Boolean).join(" ") || user?.email}
@@ -422,7 +456,7 @@ function RequestDialog({ service, tone, user, onOpenChange, onSubmitted }) {
               {config?.sections.map((section) => (
                 <Box key={section.heading} className="space-y-3.5">
                   <Text as="p" className="border-b border-line pb-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-text-3">
-                    {section.heading}
+                    {tr(section.heading)}
                   </Text>
                   {section.fields.map((field) => (
                     <Field
@@ -446,18 +480,18 @@ function RequestDialog({ service, tone, user, onOpenChange, onSubmitted }) {
 
             <DialogFooter className="items-center sm:justify-between">
               <Text as="p" className="text-[11px] text-text-3">
-                Edstellar follows up within 2 business days.
+                {t("followUp")}
               </Text>
               <Box className="flex gap-2">
                 <Button variant="outline" onClick={() => onOpenChange(false)} disabled={saving}>
-                  Cancel
+                  {t("cancel")}
                 </Button>
                 <Button
                   onClick={submit}
                   disabled={saving}
                   className={cn("rounded-none text-white hover:bg-navy", tone?.bg)}
                 >
-                  {saving ? "Submitting…" : "Submit request"}
+                  {saving ? t("submitting") : t("submit")}
                 </Button>
               </Box>
             </DialogFooter>
@@ -476,13 +510,15 @@ function RequestDialog({ service, tone, user, onOpenChange, onSubmitted }) {
 ──────────────────────────────────────────────────────────────────────────── */
 
 function Field({ field, value, answers, onChange, onToggle }) {
+  const t = useTranslations("adminOrg.services.dialog");
+  const tr = useCatalogueText();
   // A `note` is guidance, not a question — it has no id and collects nothing.
   if (field.type === "note") {
     return (
-      <Box className="flex items-start gap-2 border-l-2 border-accent-blue bg-accent-tint px-3 py-2">
+      <Box className="flex items-start gap-2 border-s-2 border-accent-blue bg-accent-tint px-3 py-2">
         <Paperclip className="mt-0.5 size-3.5 shrink-0 text-accent-blue" />
         <Text as="p" className="text-[11.5px] leading-relaxed text-text-2">
-          {field.label ?? field.text}
+          {tr(field.label ?? field.text)}
         </Text>
       </Box>
     );
@@ -494,12 +530,12 @@ function Field({ field, value, answers, onChange, onToggle }) {
 
   return (
     <Box className="space-y-1.5">
-      <Label className="text-[12.5px] leading-snug">{field.label}</Label>
+      <Label className="text-[12.5px] leading-snug">{tr(field.label)}</Label>
 
       {field.type === "text" && (
         <Input
           value={value ?? ""}
-          placeholder={field.placeholder}
+          placeholder={tr(field.placeholder)}
           onChange={(e) => onChange(field.id, e.target.value)}
         />
       )}
@@ -508,7 +544,7 @@ function Field({ field, value, answers, onChange, onToggle }) {
         <Textarea
           rows={field.rows ?? 3}
           value={value ?? ""}
-          placeholder={field.placeholder}
+          placeholder={tr(field.placeholder)}
           onChange={(e) => onChange(field.id, e.target.value)}
         />
       )}
@@ -517,11 +553,11 @@ function Field({ field, value, answers, onChange, onToggle }) {
         <Select value={value ?? ""} onValueChange={(v) => onChange(field.id, v)}>
           <SelectTrigger>
             {/* This Select renders the raw value unless given children. */}
-            <SelectValue placeholder="Choose one">{value}</SelectValue>
+            <SelectValue placeholder={t("chooseOne")}>{value ? tr(value) : value}</SelectValue>
           </SelectTrigger>
           <SelectContent>
             {field.opts.map((opt) => (
-              <SelectItem key={opt} value={opt}>{opt}</SelectItem>
+              <SelectItem key={opt} value={opt}>{tr(opt)}</SelectItem>
             ))}
           </SelectContent>
         </Select>
@@ -535,7 +571,7 @@ function Field({ field, value, answers, onChange, onToggle }) {
               type="button"
               onClick={() => onChange(field.id, opt)}
               className={cn(
-                "flex w-full cursor-pointer items-center gap-2.5 border px-3 py-2 text-left text-[12px] transition-colors",
+                "flex w-full cursor-pointer items-center gap-2.5 border px-3 py-2 text-start text-[12px] transition-colors",
                 value === opt
                   ? "border-accent-blue bg-accent-tint font-semibold text-ink"
                   : "border-line bg-surface-2 text-text-2 hover:border-line-strong",
@@ -547,7 +583,7 @@ function Field({ field, value, answers, onChange, onToggle }) {
                   value === opt ? "border-accent-blue bg-accent-blue" : "border-line-strong",
                 )}
               />
-              {opt}
+              {tr(opt)}
             </button>
           ))}
         </Box>
@@ -563,7 +599,7 @@ function Field({ field, value, answers, onChange, onToggle }) {
                 type="button"
                 onClick={() => onToggle(field.id, opt)}
                 className={cn(
-                  "flex cursor-pointer items-center gap-2.5 border px-3 py-2 text-left text-[12px] transition-colors",
+                  "flex cursor-pointer items-center gap-2.5 border px-3 py-2 text-start text-[12px] transition-colors",
                   on
                     ? "border-accent-blue bg-accent-tint font-semibold text-ink"
                     : "border-line bg-surface-2 text-text-2 hover:border-line-strong",
@@ -577,7 +613,7 @@ function Field({ field, value, answers, onChange, onToggle }) {
                 >
                   {on && <CheckCircle2 className="size-2.5 text-white" />}
                 </Box>
-                {opt}
+                {tr(opt)}
               </button>
             );
           })}
@@ -585,7 +621,7 @@ function Field({ field, value, answers, onChange, onToggle }) {
       )}
 
       {triggered && field.condField && (
-        <Box className="mt-2 border-l-2 border-accent-blue pl-3">
+        <Box className="mt-2 border-s-2 border-accent-blue ps-3">
           <Field
             field={field.condField}
             value={answers[field.condField.id]}

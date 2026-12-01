@@ -1,15 +1,18 @@
+import { getTranslations } from "next-intl/server";
+
 import Box from "@/components/ui/box";
 import { PageHeader } from "@/components/shared/page-header";
 import { CourseCatalogueContent } from "@/components/learner/course-catalogue-content";
 
-export default function CataloguePage() {
+export default async function CataloguePage() {
+  const t = await getTranslations("courses.catalogue.header");
   return (
     <Box className="space-y-6">
       <PageHeader
-        eyebrow="My Learning"
-        title="Course"
-        emphasis="catalogue"
-        summary="Courses and live sessions your organization has opened to everyone. Add one and it moves straight into My Courses or My Sessions, and its hours count like any other training."
+        eyebrow={t("eyebrow")}
+        title={t("title")}
+        emphasis={t("emphasis")}
+        summary={t("summary")}
       />
       <CourseCatalogueContent />
     </Box>

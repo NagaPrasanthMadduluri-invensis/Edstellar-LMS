@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Lock } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Card } from "@/components/ui/card";
 import Box from "@/components/ui/box";
@@ -28,6 +29,7 @@ export function AdminPageGate({ children }) {
   const pathname = usePathname();
   const router = useRouter();
   const { user } = useAuth();
+  const t = useTranslations("nav.gate");
 
   const rule = adminPageRule(pathname, adminNav.sections);
   const allowed = !rule || itemAllowed(user, rule);
@@ -52,18 +54,17 @@ export function AdminPageGate({ children }) {
         <Lock className="h-5 w-5 text-muted-foreground" />
       </Box>
       <Text as="h2" className="text-base font-bold">
-        You don&apos;t have access to this page
+        {t("title")}
       </Text>
       <Text as="p" className="mt-1 text-sm text-muted-foreground">
-        Your role does not include the permission this page needs. Ask an admin
-        to add it on Roles &amp; Permissions.
+        {t("body")}
       </Text>
       {fallback && (
         <Link
           href={fallback}
           className="mt-4 inline-flex h-9 items-center rounded-md bg-navy px-4 text-sm font-medium text-paper hover:bg-navy-soft"
         >
-          Go to a page you can open
+          {t("goElsewhere")}
         </Link>
       )}
     </Card>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import { useTranslations } from "next-intl";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -35,13 +36,14 @@ const VERSION_CFG = {
   "2004": { label: "SCORM 2004", cls: "bg-paper-cream text-navy border-0" },
 };
 
+/** `labelKey` is a key under adminContent.scorm.status. */
 const STATUS_CFG = {
-  "not attempted": { label: "Not Started",  cls: "bg-paper-warm text-ink/60 border-border"    },
-  incomplete:      { label: "In Progress",  cls: "bg-navy text-paper border-navy"    },
-  completed:       { label: "Completed",    cls: "bg-navy text-paper border-navy" },
-  passed:          { label: "Passed",       cls: "bg-navy text-paper border-navy" },
-  failed:          { label: "Failed",       cls: "bg-error/10 text-error border-error/30"      },
-  unknown:         { label: "Unknown",      cls: "bg-paper-warm text-ink/60 border-border"    },
+  "not attempted": { labelKey: "notStarted", cls: "bg-paper-warm text-ink/60 border-border"    },
+  incomplete:      { labelKey: "inProgress", cls: "bg-navy text-paper border-navy"    },
+  completed:       { labelKey: "completed",  cls: "bg-navy text-paper border-navy" },
+  passed:          { labelKey: "passed",     cls: "bg-navy text-paper border-navy" },
+  failed:          { labelKey: "failed",     cls: "bg-error/10 text-error border-error/30"      },
+  unknown:         { labelKey: "unknown",    cls: "bg-paper-warm text-ink/60 border-border"    },
 };
 
 function StatCard({ icon: Icon, iconBg, value, label }) {
@@ -59,6 +61,7 @@ function StatCard({ icon: Icon, iconBg, value, label }) {
 }
 
 export function AdminScormContent() {
+  const t = useTranslations("adminContent.scorm");
   const { user } = useAuth();
   const { can } = usePermissions();
   const canUpload = can("upload_content");
@@ -221,18 +224,18 @@ export function AdminScormContent() {
 
       {/* ── Stats ── */}
       <Box className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <StatCard icon={Package}      iconBg="bg-paper-cream text-navy"  value={packages.length} label="Packages"         />
-        <StatCard icon={Users}        iconBg="bg-paper-cream text-navy"      value={totalAssigned}   label="Learners Assigned" />
-        <StatCard icon={CheckCircle2} iconBg="bg-paper-cream text-navy" value={totalCompleted} label="Completions"       />
-        <StatCard icon={Clock}        iconBg="bg-paper-cream text-ink/70"    value={packages.filter(p => p.is_active).length} label="Active Packages" />
+        <StatCard icon={Package}      iconBg="bg-paper-cream text-navy"  value={packages.length} label={t("stats.packages")} />
+        <StatCard icon={Users}        iconBg="bg-paper-cream text-navy"      value={totalAssigned} label={t("stats.learnersAssigned")} />
+        <StatCard icon={CheckCircle2} iconBg="bg-paper-cream text-navy" value={totalCompleted} label={t("stats.completions")} />
+        <StatCard icon={Clock}        iconBg="bg-paper-cream text-ink/70"    value={packages.filter(p => p.is_active).length} label={t("stats.activePackages")} />
       </Box>
 
       {/* ── Header ── */}
       <Box className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <Text as="h2" className="text-base font-bold">SCORM Packages</Text>
+        <Text as="h2" className="text-base font-bold">{t("heading")}</Text>
         {canUpload && (
           <Button size="sm" className="gap-1.5 h-9" onClick={() => setUploadOpen(true)}>
-            <Upload className="h-4 w-4" />Upload SCORM Package
+            <Upload className="h-4 w-4" />{t("upload")}
           </Button>
         )}
       </Box>
@@ -244,14 +247,14 @@ export function AdminScormContent() {
             <FileArchive className="h-7 w-7 text-navy/70" />
           </Box>
           <Box className="text-center">
-            <Text as="h3" className="text-sm font-semibold">No SCORM packages yet</Text>
+            <Text as="h3" className="text-sm font-semibold">{t("empty.title")}</Text>
             <Text as="p" className="text-xs text-muted-foreground mt-1">
-              {canUpload ? "Upload a .zip SCORM package to get started." : "Packages uploaded by your team will appear here."}
+              {canUpload ? t("empty.uploadHint") : t("empty.viewerHint")}
             </Text>
           </Box>
           {canUpload && (
             <Button size="sm" onClick={() => setUploadOpen(true)} className="gap-1.5">
-              <Upload className="h-4 w-4" />Upload your first package
+              <Upload className="h-4 w-4" />{t("empty.uploadFirst")}
             </Button>
           )}
         </Card>
@@ -277,21 +280,21 @@ export function AdminScormContent() {
                       </Badge>
                     )}
                     {!pkg.is_active && (
-                      <Badge className="text-[11px] border-0 bg-paper-cream text-ink/60">Inactive</Badge>
+                      <Badge className="text-[11px] border-0 bg-paper-cream text-ink/60">{t("inactive")}</Badge>
                     )}
                   </Box>
                   <Text as="h3" className="text-[15px] font-bold">{pkg.title}</Text>
                   <Text as="p" className="text-xs text-muted-foreground truncate">
-                    Entry: {pkg.entry_point}
+                    {t("entry", { entry: pkg.entry_point })}
                   </Text>
                   <Box className="flex items-center gap-4 text-xs text-muted-foreground flex-wrap">
                     <Box className="flex items-center gap-1">
                       <Users className="h-3.5 w-3.5" />
-                      {pkg.assigned_count ?? 0} learners assigned
+                      {t("learnersAssignedCount", { count: pkg.assigned_count ?? 0 })}
                     </Box>
                     <Box className="flex items-center gap-1">
                       <CheckCircle2 className="h-3.5 w-3.5" />
-                      {pkg.completed_count ?? 0} completed
+                      {t("completedCount", { count: pkg.completed_count ?? 0 })}
                     </Box>
                     {pkg.assigned_count > 0 && (
                       <Box className="flex items-center gap-1.5">
@@ -314,12 +317,14 @@ export function AdminScormContent() {
                       variant="outline" size="sm" className="h-8 gap-1.5 text-xs"
                       onClick={() => openAssign(pkg)}
                     >
-                      <Users className="h-3.5 w-3.5" />Assign
+                      <Users className="h-3.5 w-3.5" />{t("assign")}
                     </Button>
                   )}
                   {canUpload && (
                     <Button
                       variant="ghost" size="icon" className="h-8 w-8 text-error hover:text-error hover:bg-error/10"
+                      title={t("deletePackageAria")}
+                      aria-label={t("deletePackageAria")}
                       onClick={() => setDeletePkg(pkg)}
                     >
                       <Trash2 className="h-4 w-4" />
@@ -336,7 +341,7 @@ export function AdminScormContent() {
       <Dialog open={uploadOpen} onOpenChange={(o) => { if (!uploading) setUploadOpen(o); }}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Upload SCORM Package</DialogTitle>
+            <DialogTitle>{t("uploadDialog.title")}</DialogTitle>
           </DialogHeader>
           <Box className="space-y-4 py-2">
 
@@ -364,7 +369,7 @@ export function AdminScormContent() {
                   <Box className="text-center">
                     <Text as="p" className="text-sm font-semibold text-navy">{uploadFile.name}</Text>
                     <Text as="p" className="text-xs text-muted-foreground mt-0.5">
-                      {(uploadFile.size / 1024 / 1024).toFixed(1)} MB · Click to change
+                      {t("uploadDialog.sizeChange", { size: (uploadFile.size / 1024 / 1024).toFixed(1) })}
                     </Text>
                   </Box>
                 </>
@@ -372,8 +377,8 @@ export function AdminScormContent() {
                 <>
                   <Upload className="h-8 w-8 text-muted-foreground/40" />
                   <Box className="text-center">
-                    <Text as="p" className="text-sm font-medium">Click to browse or drag & drop</Text>
-                    <Text as="p" className="text-xs text-muted-foreground mt-0.5">.zip SCORM packages only</Text>
+                    <Text as="p" className="text-sm font-medium">{t("uploadDialog.browse")}</Text>
+                    <Text as="p" className="text-xs text-muted-foreground mt-0.5">{t("uploadDialog.zipOnly")}</Text>
                   </Box>
                 </>
               )}
@@ -381,22 +386,28 @@ export function AdminScormContent() {
 
             {/* Title override */}
             <Box className="space-y-1.5">
-              <Label htmlFor="upload-title">Package Title <Text as="span" className="text-muted-foreground">(optional — auto-detected from manifest)</Text></Label>
+              <Label htmlFor="upload-title">{t("uploadDialog.packageTitle")} <Text as="span" className="text-muted-foreground">{t("uploadDialog.packageTitleHint")}</Text></Label>
               <Input
                 id="upload-title"
                 value={uploadTitle}
                 onChange={(e) => setUploadTitle(e.target.value)}
-                placeholder="Leave blank to use title from imsmanifest.xml"
+                placeholder={t("uploadDialog.packageTitlePlaceholder")}
               />
             </Box>
 
             {/* Link to course */}
             <Box className="space-y-1.5">
-              <Label>Link to Course <Text as="span" className="text-muted-foreground">(optional)</Text></Label>
+              <Label>{t("uploadDialog.linkCourse")} <Text as="span" className="text-muted-foreground">{t("uploadDialog.optional")}</Text></Label>
               <Select value={uploadCourse} onValueChange={setUploadCourse}>
-                <SelectTrigger><SelectValue placeholder="Select a course" /></SelectTrigger>
+                <SelectTrigger>
+                  <SelectValue placeholder={t("uploadDialog.selectCourse")}>
+                    {uploadCourse === "none"
+                      ? t("uploadDialog.none")
+                      : courses.find((c) => String(c.id) === uploadCourse)?.name}
+                  </SelectValue>
+                </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="none">None</SelectItem>
+                  <SelectItem value="none">{t("uploadDialog.none")}</SelectItem>
                   {courses.map((c) => (
                     <SelectItem key={c.id} value={String(c.id)}>{c.name}</SelectItem>
                   ))}
@@ -412,15 +423,15 @@ export function AdminScormContent() {
             )}
           </Box>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setUploadOpen(false)} disabled={uploading}>Cancel</Button>
+            <Button variant="outline" onClick={() => setUploadOpen(false)} disabled={uploading}>{t("uploadDialog.cancel")}</Button>
             <Button onClick={handleUpload} disabled={!uploadFile || uploading} className="gap-1.5">
               {uploading ? (
                 <>
                   <Box className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                  {uploading.extracting ? "Extracting…" : `Uploading… ${uploading.percent}%`}
+                  {uploading.extracting ? t("uploadDialog.extracting") : t("uploadDialog.uploading", { percent: uploading.percent })}
                 </>
               ) : (
-                <><Upload className="h-4 w-4" />Upload & Process</>
+                <><Upload className="h-4 w-4" />{t("uploadDialog.uploadProcess")}</>
               )}
             </Button>
           </DialogFooter>
@@ -431,7 +442,7 @@ export function AdminScormContent() {
       <Dialog open={!!assignPkg} onOpenChange={(o) => { if (!o) setAssignPkg(null); }}>
         <DialogContent className="sm:max-w-lg max-h-[85dvh] flex flex-col">
           <DialogHeader>
-            <DialogTitle>Assign — {assignPkg?.title}</DialogTitle>
+            <DialogTitle>{t("assignDialog.title", { title: assignPkg?.title ?? "" })}</DialogTitle>
           </DialogHeader>
           <Box className="flex-1 overflow-y-auto space-y-4 pr-1">
 
@@ -439,11 +450,11 @@ export function AdminScormContent() {
             {assigned && assigned.length > 0 && (
               <Box className="space-y-2">
                 <Text as="p" className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
-                  Currently Assigned ({assigned.length})
+                  {t("assignDialog.currentlyAssigned", { count: assigned.length })}
                 </Text>
                 <Box className="space-y-1.5">
                   {assigned.map((a) => {
-                    const sc  = STATUS_CFG[a.lesson_status ?? a.completion_status ?? "not attempted"];
+                    const sc  = STATUS_CFG[a.lesson_status ?? a.completion_status ?? "not attempted"] ?? STATUS_CFG.unknown;
                     return (
                       <Box key={a.user_id} className="flex items-center justify-between gap-2 rounded-lg border px-3 py-2">
                         <Box className="min-w-0">
@@ -451,7 +462,7 @@ export function AdminScormContent() {
                           <Text as="p" className="text-xs text-muted-foreground">{a.department}</Text>
                         </Box>
                         <Box className="flex items-center gap-2 shrink-0">
-                          <Badge className={`text-[10px] ${sc.cls} border-0`}>{sc.label}</Badge>
+                          <Badge className={`text-[10px] ${sc.cls} border-0`}>{t(`status.${sc.labelKey}`)}</Badge>
                           {a.score_raw !== null && (
                             <Text as="span" className="text-xs font-semibold">{Math.round(a.score_raw)}%</Text>
                           )}
@@ -463,10 +474,12 @@ export function AdminScormContent() {
                               onClick={() => setAttemptsFor(a)}
                             >
                               <History className="h-3 w-3 mr-1" />
-                              {a.attempt_count} {Number(a.attempt_count) === 1 ? "attempt" : "attempts"}
+                              {t("assignDialog.attempts", { count: Number(a.attempt_count) })}
                             </Button>
                           )}
                           <Button variant="ghost" size="icon" className="h-6 w-6 text-muted-foreground hover:text-error"
+                            title={t("assignDialog.unassignAria")}
+                            aria-label={t("assignDialog.unassignAria")}
                             onClick={() => handleUnassign(a.user_id)}>
                             <Trash2 className="h-3.5 w-3.5" />
                           </Button>
@@ -480,17 +493,17 @@ export function AdminScormContent() {
 
             {/* Add learners */}
             <Box className="space-y-2">
-              <Text as="p" className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Add Learners</Text>
+              <Text as="p" className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{t("assignDialog.addLearners")}</Text>
               <Box className="flex flex-col gap-2 sm:flex-row">
                 <Select value={assignDept} onValueChange={setAssignDept}>
-                  <SelectTrigger className="w-full sm:w-[160px]"><SelectValue /></SelectTrigger>
+                  <SelectTrigger className="w-full sm:w-[160px]"><SelectValue>{assignDept === "all" ? t("assignDialog.allDepartments") : assignDept}</SelectValue></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All Departments</SelectItem>
+                    <SelectItem value="all">{t("assignDialog.allDepartments")}</SelectItem>
                     {departments.map((d) => <SelectItem key={d} value={d}>{d}</SelectItem>)}
                   </SelectContent>
                 </Select>
                 <Input
-                  placeholder="Search learners…"
+                  placeholder={t("assignDialog.searchLearners")}
                   value={learnerSearch}
                   onChange={(e) => setLearnerSearch(e.target.value)}
                   className="flex-1"
@@ -519,20 +532,20 @@ export function AdminScormContent() {
                 ))}
                 {filteredLearners.filter((l) => !assignedIds.has(l.id)).length === 0 && (
                   <Text as="p" className="text-xs text-muted-foreground text-center py-4">
-                    All learners already assigned or no matches
+                    {t("assignDialog.noneLeft")}
                   </Text>
                 )}
               </Box>
             </Box>
           </Box>
           <DialogFooter className="pt-3 border-t">
-            <Button variant="outline" onClick={() => setAssignPkg(null)}>Close</Button>
+            <Button variant="outline" onClick={() => setAssignPkg(null)}>{t("assignDialog.close")}</Button>
             <Button
               onClick={handleAssign}
               disabled={assignIds.length === 0 || assigning}
               className="gap-1.5"
             >
-              {assigning ? "Assigning…" : `Assign ${assignIds.length > 0 ? assignIds.length : ""} Learner${assignIds.length !== 1 ? "s" : ""}`}
+              {assigning ? t("assignDialog.assigning") : t("assignDialog.assignCount", { count: assignIds.length })}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -542,19 +555,22 @@ export function AdminScormContent() {
       <AlertDialog open={!!deletePkg} onOpenChange={(o) => { if (!o) setDeletePkg(null); }}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete SCORM Package?</AlertDialogTitle>
+            <AlertDialogTitle>{t("deleteDialog.title")}</AlertDialogTitle>
             <AlertDialogDescription>
-              <strong>{deletePkg?.title}</strong> will be permanently deleted along with all files, assignments, and tracking data. This cannot be undone.
+              {t.rich("deleteDialog.body", {
+                title: deletePkg?.title ?? "",
+                b: (chunks) => <strong>{chunks}</strong>,
+              })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={deleting}>{t("deleteDialog.cancel")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDelete}
               disabled={deleting}
               className="bg-error hover:bg-error"
             >
-              {deleting ? "Deleting…" : "Delete Package"}
+              {deleting ? t("deleteDialog.deleting") : t("deleteDialog.delete")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

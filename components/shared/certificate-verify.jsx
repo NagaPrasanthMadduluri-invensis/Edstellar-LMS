@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import {
   BadgeCheck,
   ShieldCheck,
@@ -27,23 +28,23 @@ function toDate(value) {
   const d = new Date(String(value).trim().replace(" ", "T").replace(/([+-]\d{2})$/, "$1:00"));
   return Number.isNaN(d.getTime()) ? null : d;
 }
-function longDate(value) {
+function longDate(value, locale) {
   const d = toDate(value);
-  return d ? d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : "—";
+  return d ? d.toLocaleDateString(locale === "en" ? "en-GB" : locale, { day: "numeric", month: "long", year: "numeric" }) : "—";
 }
-function duration(minutes) {
+function duration(minutes, t) {
   if (minutes === null || minutes === undefined) return null;
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;
-  if (h && m) return `${h}h ${m}m`;
-  if (h) return `${h}h`;
-  return `${m}m`;
+  if (h && m) return t("duration.hm", { h, m });
+  if (h) return t("duration.h", { h });
+  return t("duration.min", { m });
 }
 
 const KIND_META = {
-  course: { label: "Certificate of Completion", icon: GraduationCap },
-  path: { label: "Certificate of Achievement", icon: Route },
-  session: { label: "Certificate of Participation", icon: Users },
+  course: { icon: GraduationCap },
+  path: { icon: Route },
+  session: { icon: Users },
 };
 
 function DetailRow({ icon: Icon, label, value }) {
@@ -62,6 +63,7 @@ function DetailRow({ icon: Icon, label, value }) {
 }
 
 export function CertificateVerify({ code }) {
+  const t = useTranslations("progress.verify");
   const [data, setData] = useState(null);
   const [failed, setFailed] = useState(false);
 
@@ -83,13 +85,13 @@ export function CertificateVerify({ code }) {
         <Text as="p" className="mt-1.5 text-[11px] font-medium uppercase tracking-[0.2em] text-text-3">
           {PRODUCT_BY}
         </Text>
-        <Text as="p" className="mt-4 text-sm font-semibold text-ink">Certificate verification</Text>
+        <Text as="p" className="mt-4 text-sm font-semibold text-ink">{t("heading")}</Text>
       </Box>
 
       {failed ? (
         <Card className="p-6 text-center">
           <Text as="p" className="text-sm text-danger">
-            We could not check this certificate right now. Please try again shortly.
+            {t("failed")}
           </Text>
         </Card>
       ) : data === null ? (
@@ -104,15 +106,18 @@ export function CertificateVerify({ code }) {
       )}
 
       <Text as="p" className="mt-6 text-center text-[11px] text-text-3">
-        This page confirms a certificate issued through {PRODUCT_NAME}. The certificate ID is
-        printed on the document and encoded in its QR code.
+        {t("footer", { product: PRODUCT_NAME })}
       </Text>
     </Box>
   );
 }
 
 function Result({ code, data }) {
-  const kind = KIND_META[data.kind] || KIND_META.course;
+  const t = useTranslations("progress.verify");
+  const tp = useTranslations("progress.print");
+  const locale = useLocale();
+  const kindKey = KIND_META[data.kind] ? data.kind : "course";
+  const kind = KIND_META[kindKey];
 
   // Three states: not found, revoked, valid — each with its own banner.
   let banner;
@@ -120,22 +125,22 @@ function Result({ code, data }) {
     banner = {
       tone: "bg-surface-2 text-text-2",
       icon: ShieldX,
-      title: "No certificate found",
-      sub: `No certificate matches the ID ${code}. Check the ID and try again.`,
+      title: t("notFoundTitle"),
+      sub: t("notFoundSub", { code }),
     };
   } else if (data.isRevoked) {
     banner = {
       tone: "bg-danger/10 text-danger",
       icon: ShieldAlert,
-      title: "This certificate has been revoked",
-      sub: "It was issued but is no longer valid. Contact the issuing organisation.",
+      title: t("revokedTitle"),
+      sub: t("revokedSub"),
     };
   } else {
     banner = {
       tone: "bg-success/10 text-success",
       icon: ShieldCheck,
-      title: "Verified — this certificate is genuine",
-      sub: `Issued through ${PRODUCT_NAME}.`,
+      title: t("verifiedTitle"),
+      sub: t("verifiedSub", { product: PRODUCT_NAME }),
     };
   }
 
@@ -156,7 +161,7 @@ function Result({ code, data }) {
           <Box className="flex items-center gap-2">
             <kind.icon className="h-4 w-4 text-accent-blue" />
             <Text as="p" className="text-[11px] font-semibold uppercase tracking-wide text-accent-blue">
-              {kind.label}
+              {tp(`label.${kindKey}`)}
             </Text>
           </Box>
           <Text as="h1" className="mt-1 text-xl font-bold leading-snug text-ink">
@@ -164,27 +169,27 @@ function Result({ code, data }) {
           </Text>
 
           <Box className="mt-3 divide-y divide-line border-t border-line">
-            <DetailRow icon={BadgeCheck} label="Awarded to" value={data.learnerName} />
-            <DetailRow icon={Building2} label="Issued by" value={data.organizationName} />
-            <DetailRow icon={Calendar} label="Issued on" value={longDate(data.issuedAt)} />
-            <DetailRow icon={Clock} label="Duration" value={duration(data.durationMinutes)} />
-            {data.kind === "course" && <DetailRow icon={GraduationCap} label="Category" value={data.category} />}
-            {data.kind === "path" && <DetailRow icon={Route} label="Path" value={data.pathTag} />}
+            <DetailRow icon={BadgeCheck} label={t("awardedTo")} value={data.learnerName} />
+            <DetailRow icon={Building2} label={t("issuedBy")} value={data.organizationName} />
+            <DetailRow icon={Calendar} label={t("issuedOn")} value={longDate(data.issuedAt, locale)} />
+            <DetailRow icon={Clock} label={t("durationLabel")} value={duration(data.durationMinutes, tp)} />
+            {data.kind === "course" && <DetailRow icon={GraduationCap} label={t("category")} value={data.category} />}
+            {data.kind === "path" && <DetailRow icon={Route} label={t("path")} value={data.pathTag} />}
             {data.kind === "session" && (
               <>
-                <DetailRow icon={Users} label="Format" value={data.session?.format} />
+                <DetailRow icon={Users} label={t("format")} value={data.session?.format} />
                 <DetailRow
                   icon={Calendar}
-                  label={data.session?.dates_text && (data.session?.dates?.length ?? 2) > 1 ? "Session dates" : "Session date"}
-                  value={data.session?.dates_text || longDate(data.session?.date)}
+                  label={data.session?.dates_text && (data.session?.dates?.length ?? 2) > 1 ? t("sessionDates") : t("sessionDate")}
+                  value={data.session?.dates_text || longDate(data.session?.date, locale)}
                 />
-                <DetailRow icon={BadgeCheck} label="Trainer" value={data.session?.trainer} />
+                <DetailRow icon={BadgeCheck} label={t("trainer")} value={data.session?.trainer} />
               </>
             )}
           </Box>
 
           <Box className="mt-4 rounded-lg bg-surface-2 px-3 py-2">
-            <Text as="p" className="text-[11px] uppercase tracking-wide text-text-3">Certificate ID</Text>
+            <Text as="p" className="text-[11px] uppercase tracking-wide text-text-3">{t("certificateId")}</Text>
             <Text as="p" className="font-mono text-sm font-semibold tracking-wider text-ink">
               {data.certificateCode}
             </Text>

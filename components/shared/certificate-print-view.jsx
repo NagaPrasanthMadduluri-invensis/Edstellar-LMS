@@ -1,6 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createTranslator, useTranslations } from "next-intl";
+import enProgress from "@/messages/en/progress.json";
+
+/*
+ * The certificate DOCUMENT is always English (owner decision 2026-11-30): it
+ * is an issued credential, shown and printed the same for everyone. Only the
+ * dialog around it (title fallback, revoked note, buttons) follows the
+ * viewer's language.
+ */
+const docT = createTranslator({ locale: "en", messages: enProgress, namespace: "progress.print" });
+const DOC_LOCALE = "en";
 import {
   Dialog,
   DialogContent,
@@ -110,25 +121,28 @@ function toDate(value) {
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
+/** English keeps its day-first en-GB form; every other language uses its own locale. */
+const docLocale = (locale) => (locale === "en" ? "en-GB" : locale);
+
 /** "12 Jun 2026" — the course and session designs. */
-function shortDate(value) {
+function shortDate(value, locale) {
   const d = toDate(value);
-  return d ? d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : null;
+  return d ? d.toLocaleDateString(docLocale(locale), { day: "numeric", month: "short", year: "numeric" }) : null;
 }
 
 /** "6 October 2026" — the learning path design. */
-function longDate(value) {
+function longDate(value, locale) {
   const d = toDate(value);
-  return d ? d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : null;
+  return d ? d.toLocaleDateString(docLocale(locale), { day: "numeric", month: "long", year: "numeric" }) : null;
 }
 
 /** "45 min" under the hour, "3h 30m" over it. Null when nothing is declared. */
-function formatDuration(minutes) {
+function formatDuration(minutes, t) {
   if (!minutes || minutes <= 0) return null;
-  if (minutes < 60) return `${minutes} min`;
+  if (minutes < 60) return t("duration.min", { m: minutes });
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;
-  return m ? `${h}h ${m}m` : `${h}h`;
+  return m ? t("duration.hm", { h, m }) : t("duration.h", { h });
 }
 
 /** Escape anything interpolated into the document's HTML. */
@@ -162,23 +176,23 @@ function logoSrc(cert) {
  * A detail with nothing behind it is OMITTED rather than printed as an em
  * dash: on a formal document a dash reads as a mistake, not an absence.
  */
-function documentContent(cert) {
+function documentContent(cert, t, locale) {
   if (cert.kind === "path") {
     const courses = cert.path?.courses ?? [];
     return {
       theme: THEMES.path,
-      pill: "Learning path · Multi-course",
-      label: "Certificate of Achievement",
-      seal: { emoji: "🌟", l1: "Pathway", l2: "Certified" },
+      pill: t("pill.path"),
+      label: t("label.path"),
+      seal: { emoji: "🌟", l1: t("seal.path.l1"), l2: t("seal.path.l2") },
       metaWidth: 680,
-      lead: "has successfully completed the structured learning path",
+      lead: t("lead.path"),
       subject: cert.journeyName,
       tag: cert.path?.tag || null,
       courses,
       meta: [
-        ["Courses Completed", courses.length ? `${courses.length} course${courses.length === 1 ? "" : "s"}` : null],
-        ["Total Duration", formatDuration(cert.path?.durationMinutes)],
-        ["Completion Date", longDate(cert.path?.completedAt || cert.issuedAt)],
+        [t("meta.coursesCompleted"), courses.length ? t("meta.courseCount", { count: courses.length }) : null],
+        [t("meta.totalDuration"), formatDuration(cert.path?.durationMinutes, t)],
+        [t("meta.completionDate"), longDate(cert.path?.completedAt || cert.issuedAt, locale)],
       ].filter(([, value]) => value),
     };
   }
@@ -186,41 +200,41 @@ function documentContent(cert) {
     const virtual = cert.session?.mode === "virtual";
     return {
       theme: THEMES.session,
-      pill: virtual ? "Virtual · Live, instructor-led" : "ILT · Live, instructor-led",
-      label: "Certificate of Participation",
-      seal: { emoji: "🎓", l1: "Session", l2: "Attended" },
+      pill: virtual ? t("pill.virtual") : t("pill.ilt"),
+      label: t("label.session"),
+      seal: { emoji: "🎓", l1: t("seal.session.l1"), l2: t("seal.session.l2") },
       metaWidth: 520,
-      lead: "attended and actively participated in the live training session",
+      lead: t("lead.session"),
       subject: cert.session?.title || cert.courseName,
       tag: null,
       courses: [],
       meta: [
-        ["Delivery Mode", virtual ? "Virtual (Live Online)" : "Instructor-Led (Classroom)"],
-        ["Trainer", cert.session?.trainer],
+        [t("meta.deliveryMode"), virtual ? t("meta.virtualMode") : t("meta.iltMode")],
+        [t("meta.trainer"), cert.session?.trainer],
         /* The actual dates, across months when need be ("5th, 6th November and
            2nd December 2026"); a single-date payload keeps the old rendering. */
         cert.session?.dates_text
-          ? [(cert.session.dates?.length ?? 2) > 1 ? "Dates" : "Date", cert.session.dates_text]
-          : ["Date", shortDate(cert.session?.date || cert.issuedAt)],
-        ["Duration", formatDuration(cert.durationMinutes)],
-        ["Venue", cert.session?.venue],
+          ? [(cert.session.dates?.length ?? 2) > 1 ? t("meta.dates") : t("meta.date"), cert.session.dates_text]
+          : [t("meta.date"), shortDate(cert.session?.date || cert.issuedAt, locale)],
+        [t("meta.duration"), formatDuration(cert.durationMinutes, t)],
+        [t("meta.venue"), cert.session?.venue],
       ].filter(([, value]) => value),
     };
   }
   return {
     theme: THEMES.course,
-    pill: "E-learning · Self-paced",
-    label: "Certificate of Completion",
-    seal: { emoji: "🏆", l1: "Course", l2: "Certified" },
+    pill: t("pill.course"),
+    label: t("label.course"),
+    seal: { emoji: "🏆", l1: t("seal.course.l1"), l2: t("seal.course.l2") },
     metaWidth: 680,
-    lead: "has successfully completed the e-learning course",
+    lead: t("lead.course"),
     subject: cert.courseName,
     tag: null,
     courses: [],
     meta: [
-      ["Category", cert.category],
-      ["Issue Date", shortDate(cert.issuedAt)],
-      ["Duration", formatDuration(cert.durationMinutes)],
+      [t("meta.category"), cert.category],
+      [t("meta.issueDate"), shortDate(cert.issuedAt, locale)],
+      [t("meta.duration"), formatDuration(cert.durationMinutes, t)],
     ].filter(([, value]) => value),
   };
 }
@@ -231,8 +245,8 @@ function documentContent(cert) {
  * `forPrint` adds the Download / Print button and the screen backdrop; the
  * preview leaves both off and is otherwise byte-for-byte the same page.
  */
-function certificateHtml(cert, { forPrint = false } = {}) {
-  const c = documentContent(cert);
+function certificateHtml(cert, { forPrint = false, t: tx, locale = "en" } = {}) {
+  const c = documentContent(cert, tx, locale);
   const t = c.theme;
   const issuer = cert.organizationName || PRODUCT_BY.replace(/^By\s+/i, "");
   const logo = logoSrc(cert);
@@ -241,7 +255,7 @@ function certificateHtml(cert, { forPrint = false } = {}) {
   // the organisation — exactly what every earlier certificate said.
   const signed = cert.signatoryName
     ? { script: cert.signatoryName, name: cert.signatoryName, title: cert.signatoryTitle || issuer }
-    : { script: issuer, name: null, title: "Issuing organisation" };
+    : { script: issuer, name: null, title: tx("issuingOrg") };
 
   const meta = c.meta
     .map(([label, value]) => `
@@ -251,12 +265,12 @@ function certificateHtml(cert, { forPrint = false } = {}) {
       </div>`)
     .join("");
 
-  const s = c.seal || { emoji: "🏆", l1: "Course", l2: "Certified" };
+  const s = c.seal;
   const seal = `<div class="seal"><div class="seal-emoji">${s.emoji}</div><div class="seal-l1">${escapeHtml(s.l1)}</div><div class="seal-l2">${escapeHtml(s.l2)}</div></div>`;
 
   const pathBox = c.courses.length
     ? `<div class="path">
-        <div class="path-title">Courses completed in this path</div>
+        <div class="path-title">${escapeHtml(tx("pathTitle"))}</div>
         <div class="path-grid">${c.courses
           .map((name, i) => `<div class="path-item"><span class="num">${i + 1}</span><span>${escapeHtml(name)}</span></div>`)
           .join("")}</div>
@@ -264,7 +278,7 @@ function certificateHtml(cert, { forPrint = false } = {}) {
     : "";
 
   return `<!doctype html>
-<html>
+<html lang="${escapeHtml(locale)}">
 <head>
 <meta charset="utf-8" />
 <title>${escapeHtml(c.label)} — ${escapeHtml(c.subject || "")}</title>
@@ -338,7 +352,7 @@ function certificateHtml(cert, { forPrint = false } = {}) {
 </style>
 </head>
 <body>
-${forPrint ? `<button class="print-btn" onclick="window.print()">Download / Print</button>` : ""}
+${forPrint ? `<button class="print-btn" onclick="window.print()">${escapeHtml(tx("printBtn"))}</button>` : ""}
 <div class="page">
   <div class="bar"></div>
   <div class="frame"></div>
@@ -354,8 +368,8 @@ ${forPrint ? `<button class="print-btn" onclick="window.print()">Download / Prin
 
   <div class="body">
     <div class="eyebrow">${escapeHtml(c.label)}</div>
-    <div class="certify">This is to certify that</div>
-    <div class="name">${escapeHtml(cert.learnerName || "Learner")}</div>
+    <div class="certify">${escapeHtml(tx("certify"))}</div>
+    <div class="name">${escapeHtml(cert.learnerName || tx("learnerFallback"))}</div>
     <div class="rule"></div>
     <div class="lead">${escapeHtml(c.lead)}</div>
     <div class="subject">${escapeHtml(c.subject || "")}</div>
@@ -375,22 +389,22 @@ ${forPrint ? `<button class="print-btn" onclick="window.print()">Download / Prin
   </div>
   ${
     cert.qrDataUrl
-      ? `<div class="qr"><img src="${escapeHtml(cert.qrDataUrl)}" alt="Scan to verify" /><div class="qr-cap">Scan to verify</div></div>`
+      ? `<div class="qr"><img src="${escapeHtml(cert.qrDataUrl)}" alt="${escapeHtml(tx("scan"))}" /><div class="qr-cap">${escapeHtml(tx("scan"))}</div></div>`
       : ""
   }
-  <div class="disclaimer">This certificate is digitally generated and does not require a signature.${
-    cert.qrDataUrl ? " Scan the QR code to verify its authenticity." : ""
+  <div class="disclaimer">${escapeHtml(tx("disclaimer"))}${
+    cert.qrDataUrl ? ` ${escapeHtml(tx("disclaimerQr"))}` : ""
   }</div>
-  <div class="code">Certificate ID: ${escapeHtml(cert.certificateCode || "—")}</div>
+  <div class="code">${escapeHtml(tx("certId", { code: cert.certificateCode || "—" }))}</div>
 </div>
 </body>
 </html>`;
 }
 
-function printCertificate(cert) {
+function printCertificate(cert, t, locale) {
   const win = window.open("", "_blank", "width=1200,height=900");
   if (!win) return;
-  win.document.write(certificateHtml(cert, { forPrint: true }));
+  win.document.write(certificateHtml(cert, { forPrint: true, t, locale }));
   win.document.close();
 }
 
@@ -400,7 +414,7 @@ function printCertificate(cert) {
  * `sandbox` with no allowances: the document has no script, and an iframe
  * fed our own HTML should not be given the ability to run any.
  */
-function CertificatePreview({ cert }) {
+function CertificatePreview({ cert, t, locale }) {
   const wrapRef = useRef(null);
   const [scale, setScale] = useState(0.6);
 
@@ -417,14 +431,15 @@ function CertificatePreview({ cert }) {
   return (
     <Box
       ref={wrapRef}
+      dir="ltr"
       className="relative w-full overflow-hidden border border-line"
       style={{ height: PAGE_H * scale }}
     >
       <Box
         as="iframe"
-        title="Certificate preview"
+        title={t("previewTitle")}
         sandbox=""
-        srcDoc={certificateHtml(cert)}
+        srcDoc={certificateHtml(cert, { t, locale })}
         className="absolute left-0 top-0 border-0"
         style={{ width: PAGE_W, height: PAGE_H, transform: `scale(${scale})`, transformOrigin: "0 0" }}
       />
@@ -432,7 +447,14 @@ function CertificatePreview({ cert }) {
   );
 }
 
-export function CertificatePrintView({ certificateId, open, onClose }) {
+/**
+ * `endpoint` is where the document is read: the learner's own
+ * (`/api/learner/certificates`, default) or the admin's
+ * (`/api/admin/certificates`, any certificate in the organization). Both
+ * return the same payload, so the preview is the same document either way.
+ */
+export function CertificatePrintView({ certificateId, open, onClose, endpoint = "/api/learner/certificates" }) {
+  const t = useTranslations("progress.print");
   const [cert, setCert] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -442,17 +464,17 @@ export function CertificatePrintView({ certificateId, open, onClose }) {
     setCert(null);
     setError(null);
     setLoading(true);
-    apiClient(`/api/learner/certificates/${certificateId}`)
+    apiClient(`${endpoint}/${certificateId}`)
       .then((d) => setCert(d.certificate))
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false));
-  }, [certificateId, open]);
+  }, [certificateId, open, endpoint]);
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) onClose(); }}>
       <DialogContent className="sm:max-w-4xl">
         <DialogHeader>
-          <DialogTitle>{cert ? documentContent(cert).label : "Certificate"}</DialogTitle>
+          <DialogTitle>{cert ? documentContent(cert, docT, DOC_LOCALE).label : t("dialogFallbackTitle")}</DialogTitle>
         </DialogHeader>
 
         {loading && (
@@ -469,17 +491,25 @@ export function CertificatePrintView({ certificateId, open, onClose }) {
           </Box>
         )}
 
-        {!loading && cert && <CertificatePreview cert={cert} />}
+        {!loading && cert?.isRevoked && (
+          <Box className="border border-danger/30 bg-danger/10 px-3 py-2" role="status">
+            <Text as="p" className="text-[12.5px] text-danger">
+              {t("revokedNote")}
+            </Text>
+          </Box>
+        )}
+
+        {!loading && cert && <CertificatePreview cert={cert} t={docT} locale={DOC_LOCALE} />}
 
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>Close</Button>
+          <Button variant="outline" onClick={onClose}>{t("close")}</Button>
           <Button
             disabled={!cert}
-            onClick={() => cert && printCertificate(cert)}
+            onClick={() => cert && printCertificate(cert, docT, DOC_LOCALE)}
             className="gap-1.5 bg-navy hover:bg-navy-soft text-paper"
           >
             <Download className="h-4 w-4" />
-            Download PDF
+            {t("downloadPdf")}
           </Button>
         </DialogFooter>
       </DialogContent>

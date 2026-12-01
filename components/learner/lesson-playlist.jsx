@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import {
   CheckCircle2,
   PlayCircle,
@@ -18,19 +19,19 @@ import Text from "@/components/ui/text";
 import { cn } from "@/lib/utils";
 import { lessonPath } from "@/lib/course-preview";
 
-const TYPE_LABEL = {
-  scorm: "SCORM",
-  session: "Session",
-  document: "Doc",
-  pdf: "Doc",
-  ppt: "Doc",
-  doc: "Doc",
-  word: "Doc",
-  xls: "Doc",
-  image: "Doc",
-  quiz: "Quiz",
+const TYPE_LABEL_KEY = {
+  session: "typeSession",
+  document: "typeDoc",
+  pdf: "typeDoc",
+  ppt: "typeDoc",
+  doc: "typeDoc",
+  word: "typeDoc",
+  xls: "typeDoc",
+  image: "typeDoc",
+  quiz: "typeQuiz",
 };
-const typeLabel = (t) => TYPE_LABEL[t] || "Video";
+const typeLabel = (type, t) =>
+  type === "scorm" ? "SCORM" : t(TYPE_LABEL_KEY[type] || "typeVideo");
 
 /**
  * The lesson playlist — every lesson in the course, grouped by module, with a
@@ -44,6 +45,7 @@ const typeLabel = (t) => TYPE_LABEL[t] || "Video";
  * can never disagree.
  */
 export function LessonPlaylist({ playlist = [], courseId, preview = false }) {
+  const t = useTranslations("lessons.playlist");
   const [open, setOpen] = useState(true);
   useEffect(() => {
     try {
@@ -68,7 +70,7 @@ export function LessonPlaylist({ playlist = [], courseId, preview = false }) {
   // Group by module, preserving the server's order.
   const groups = [];
   for (const l of playlist) {
-    const key = l.module_title || "Lessons";
+    const key = l.module_title || t("moduleFallback");
     let g = groups[groups.length - 1];
     if (!g || g.title !== key) {
       g = { title: key, items: [] };
@@ -83,14 +85,14 @@ export function LessonPlaylist({ playlist = [], courseId, preview = false }) {
         type="button"
         onClick={toggle}
         aria-expanded={open}
-        className="flex w-full items-center justify-between gap-2 border-b border-line/60 px-4 py-3 text-left transition-colors hover:bg-surface-2/60"
+        className="flex w-full items-center justify-between gap-2 border-b border-line/60 px-4 py-3 text-start transition-colors hover:bg-surface-2/60"
       >
         <Box className="flex items-center gap-2 min-w-0">
           <ListVideo className="h-4 w-4 shrink-0 text-navy" />
           <Box className="min-w-0">
-            <Text as="p" className="text-sm font-semibold leading-none">Course content</Text>
+            <Text as="p" className="text-sm font-semibold leading-none">{t("courseContent")}</Text>
             <Text as="p" className="mt-1 text-[11px] text-text-3">
-              {doneCount} of {playlist.length} complete
+              {t("progressCount", { done: doneCount, total: playlist.length })}
             </Text>
           </Box>
         </Box>
@@ -123,6 +125,7 @@ export function LessonPlaylist({ playlist = [], courseId, preview = false }) {
 }
 
 function LessonRow({ lesson, courseId, preview }) {
+  const t = useTranslations("lessons.playlist");
   const { status } = lesson;
   const locked = status === "locked";
   const current = status === "current";
@@ -142,9 +145,9 @@ function LessonRow({ lesson, courseId, preview }) {
     <Box
       className={cn(
         "flex items-center gap-2.5 px-4 py-2 text-sm",
-        current && "bg-accent-tint/70 border-l-2 border-accent-blue",
-        !current && !locked && "border-l-2 border-transparent hover:bg-surface-2/60",
-        locked && "border-l-2 border-transparent opacity-55",
+        current && "bg-accent-tint/70 border-s-2 border-accent-blue",
+        !current && !locked && "border-s-2 border-transparent hover:bg-surface-2/60",
+        locked && "border-s-2 border-transparent opacity-55",
       )}
     >
       {icon}
@@ -159,8 +162,8 @@ function LessonRow({ lesson, courseId, preview }) {
           {lesson.title}
         </Text>
         <Text as="p" className="mt-0.5 text-[10.5px] text-text-3">
-          {typeLabel(lesson.content_type)}
-          {lesson.duration_minutes ? ` · ${lesson.duration_minutes} min` : ""}
+          {typeLabel(lesson.content_type, t)}
+          {lesson.duration_minutes ? ` · ${t("minutes", { count: lesson.duration_minutes })}` : ""}
         </Text>
       </Box>
     </Box>
@@ -172,7 +175,7 @@ function LessonRow({ lesson, courseId, preview }) {
     return (
       <Box
         aria-current={current ? "true" : undefined}
-        title={locked ? "Finish the previous lesson to unlock this." : undefined}
+        title={locked ? t("lockedHint") : undefined}
       >
         {inner}
       </Box>

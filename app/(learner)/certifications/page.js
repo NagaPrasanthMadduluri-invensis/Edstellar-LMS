@@ -1,16 +1,18 @@
+import { getTranslations } from "next-intl/server";
 import Box from "@/components/ui/box";
 import { PageHeader } from "@/components/shared/page-header";
 import { CertificationsContent } from "@/components/learner/certifications-content";
 import { ExternalCertifications } from "@/components/learner/external-certifications";
 
-export default function CertificationsPage() {
+export default async function CertificationsPage() {
+  const t = await getTranslations("progress.certificates");
   return (
     <Box className="space-y-6">
       <PageHeader
-        eyebrow="My achievements"
-        title="My"
-        emphasis="certificates"
-        summary="Every course you have completed, verified and ready to share."
+        eyebrow={t("eyebrow")}
+        title={t("title")}
+        emphasis={t("emphasis")}
+        summary={t("summary")}
       />
       <CertificationsContent />
       {/* Certifications earned ELSEWHERE, under the ones earned here. They

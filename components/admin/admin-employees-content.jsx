@@ -2,6 +2,7 @@
 
 import { SERVER_URL } from "@/lib/api-client";
 import { useEffect, useState, useCallback, useRef, useMemo } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -45,6 +46,7 @@ import { apiClient } from "@/lib/api-client";
 import { usePermissions } from "@/hooks/use-permissions";
 import { createUser, updateUser, bulkCreateUsers, toggleUserStatus, deleteUser, fetchSeatState, fetchOrgRoles, assignUserRole, ensureTrainerRole } from "@/services/api/admin/admin-api";
 import { SeatUsagePanel } from "@/components/admin/seat-usage-panel";
+import { useRoleText } from "@/components/shared/role-editor";
 // The lists are per-tenant data now, curated by Edstellar at onboarding
 // (`0031`), so they are FETCHED rather than imported. `lib/workforce.js` is
 // gone — a constant could not describe a customer with an office in Dubai.
@@ -52,8 +54,11 @@ import { fetchMyOrgOptions } from "@/services/api/profile-api";
 import { cn } from "@/lib/utils";
 import { progressFill } from "@/lib/brand";
 
-/** How a role's portal reads in a picker. One place, so it cannot drift. */
-const PORTAL_WORD = { admin: "Admin portal", learner: "Learner portal", trainer: "Trainer portal" };
+/** The locale dates are written in. English keeps the en-IN day-month-year order it always had. */
+function useDateLocale() {
+  const locale = useLocale();
+  return locale === "en" ? "en-IN" : locale;
+}
 
 /* Sentinel value for the Add User role dropdown's "create the trainer role"
    option, shown only when the org has no trainer role yet. Not a role id, so it
@@ -146,7 +151,7 @@ function managerPreview(rows, people) {
     const own = String(row.email ?? "").trim().toLowerCase();
     const email = String(row.manager ?? "").trim().toLowerCase();
     if (!email) return { state: "none", label: "—" };
-    if (email === own) return { state: "self", label: "Cannot be their own manager" };
+    if (email === own) return { state: "self", label: null };
     const existing = byEmail.get(email);
     if (existing) return { state: "found", label: existing };
     const fileName = inFile.get(email);
@@ -195,17 +200,17 @@ function triggerBlobDownload(blob, filename) {
   URL.revokeObjectURL(url);
 }
 
-function formatDate(iso) {
+function formatDate(iso, locale) {
   if (!iso) return "—";
-  return new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+  return new Date(iso).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" });
 }
 
 /** Date plus time — a SCORM retake often happens the same day as the first go. */
-function formatDateTime(iso) {
+function formatDateTime(iso, locale) {
   if (!iso) return "—";
   const d = new Date(iso);
   if (isNaN(d)) return "—";
-  return d.toLocaleString("en-IN", {
+  return d.toLocaleString(locale, {
     day: "numeric", month: "short", year: "numeric",
     hour: "2-digit", minute: "2-digit",
   });
@@ -219,6 +224,8 @@ function formatDateTime(iso) {
  * "not graded" must not look like "failed".
  */
 function ScormBlock({ scorm }) {
+  const t = useTranslations("adminPeople.users");
+  const dl = useDateLocale();
   const [expanded, setExpanded] = useState(false);
   const { title, version, attempt_count, best_score, has_passed, attempts } = scorm;
   const attempted = attempt_count > 0;
@@ -242,7 +249,7 @@ function ScormBlock({ scorm }) {
             <Text as="p" className="text-sm font-semibold leading-tight truncate">{title}</Text>
             <Text as="span" className="text-xs text-muted-foreground">
               SCORM {version}
-              {best_score !== null && <> &nbsp;·&nbsp; Best: {best_score}%</>}
+              {best_score !== null && <> &nbsp;·&nbsp; {t("best", { score: best_score })}</>}
             </Text>
           </Box>
         </Box>
@@ -252,16 +259,16 @@ function ScormBlock({ scorm }) {
               has_passed === false ? "bg-error/10 text-error" : "bg-paper-cream text-navy"
             }`}>
               {best_score !== null
-                ? `Best: ${best_score}%`
-                : has_passed === true ? "Passed" : "Completed"}
+                ? t("best", { score: best_score })
+                : has_passed === true ? t("passed") : t("completed")}
             </Badge>
           ) : (
             <Badge variant="secondary" className="text-xs px-2.5 py-1 bg-paper-cream text-ink/60">
-              Not attempted
+              {t("notAttempted")}
             </Badge>
           )}
           <Text as="span" className="text-xs text-muted-foreground whitespace-nowrap">
-            {attempt_count} attempt{attempt_count !== 1 ? "s" : ""}
+            {t("attempts", { count: attempt_count })}
           </Text>
           {attempted && (
             <Button
@@ -271,7 +278,7 @@ function ScormBlock({ scorm }) {
               className="h-7 px-2.5 text-xs gap-1.5"
             >
               {expanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
-              History
+              {t("history")}
             </Button>
           )}
         </Box>
@@ -280,7 +287,7 @@ function ScormBlock({ scorm }) {
       {expanded && attempts.length > 0 && (
         <Box className="border-t bg-muted/20 px-4 py-3 space-y-2">
           <Text as="p" className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">
-            Attempt History
+            {t("attemptHistory")}
           </Text>
           {attempts.map((att) => (
             <Box key={att.id} className="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-background border flex-wrap">
@@ -302,12 +309,12 @@ function ScormBlock({ scorm }) {
               <Text as="span" className="text-xs text-muted-foreground">
                 {att.score_max !== null
                   ? `${att.score_raw ?? 0}/${att.score_max}`
-                  : att.lesson_status || "no score reported"}
+                  : att.lesson_status || t("noScore")}
               </Text>
-              <Box className="flex items-center gap-1.5 ml-auto shrink-0">
+              <Box className="flex items-center gap-1.5 ms-auto shrink-0">
                 <Clock className="h-3.5 w-3.5 text-muted-foreground" />
                 <Text as="span" className="text-xs text-muted-foreground">
-                  {formatDateTime(att.submitted_at)}
+                  {formatDateTime(att.submitted_at, dl)}
                 </Text>
               </Box>
             </Box>
@@ -319,6 +326,8 @@ function ScormBlock({ scorm }) {
 }
 
 function AssessmentBlock({ assessment }) {
+  const t = useTranslations("adminPeople.users");
+  const dl = useDateLocale();
   const [expanded, setExpanded] = useState(false);
   const { title, passing_score, questions_count, attempt_count, best_score, has_passed, attempts } = assessment;
 
@@ -339,7 +348,7 @@ function AssessmentBlock({ assessment }) {
           <Box className="min-w-0">
             <Text as="p" className="text-sm font-semibold leading-tight truncate">{title}</Text>
             <Text as="span" className="text-xs text-muted-foreground">
-              Pass mark: {passing_score}% &nbsp;·&nbsp; {questions_count} questions
+              {t("passMarkLine", { score: passing_score, count: questions_count })}
             </Text>
           </Box>
         </Box>
@@ -348,15 +357,15 @@ function AssessmentBlock({ assessment }) {
             <Badge variant="secondary" className={`text-xs font-semibold px-2.5 py-1 ${
               has_passed ? "bg-paper-cream text-navy" : "bg-error/10 text-error"
             }`}>
-              Best: {best_score}%
+              {t("best", { score: best_score })}
             </Badge>
           ) : (
             <Badge variant="secondary" className="text-xs px-2.5 py-1 bg-paper-cream text-ink/60">
-              Not attempted
+              {t("notAttempted")}
             </Badge>
           )}
           <Text as="span" className="text-xs text-muted-foreground whitespace-nowrap">
-            {attempt_count} attempt{attempt_count !== 1 ? "s" : ""}
+            {t("attempts", { count: attempt_count })}
           </Text>
           {attempt_count > 0 && (
             <Button
@@ -366,7 +375,7 @@ function AssessmentBlock({ assessment }) {
               className="h-7 px-2.5 text-xs gap-1.5"
             >
               {expanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
-              History
+              {t("history")}
             </Button>
           )}
         </Box>
@@ -374,7 +383,7 @@ function AssessmentBlock({ assessment }) {
       {expanded && attempts.length > 0 && (
         <Box className="border-t bg-muted/20 px-4 py-3 space-y-2">
           <Text as="p" className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">
-            Attempt History
+            {t("attemptHistory")}
           </Text>
           {attempts.map((att, i) => (
             <Box key={att.id} className="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-background border">
@@ -391,11 +400,11 @@ function AssessmentBlock({ assessment }) {
                 {att.percentage}%
               </Badge>
               <Text as="span" className="text-xs text-muted-foreground">
-                {att.score}/{att.total_questions} correct
+                {t("correctOf", { score: att.score, total: att.total_questions })}
               </Text>
-              <Box className="flex items-center gap-1.5 ml-auto shrink-0">
+              <Box className="flex items-center gap-1.5 ms-auto shrink-0">
                 <Clock className="h-3.5 w-3.5 text-muted-foreground" />
-                <Text as="span" className="text-xs text-muted-foreground">{formatDate(att.submitted_at)}</Text>
+                <Text as="span" className="text-xs text-muted-foreground">{formatDate(att.submitted_at, dl)}</Text>
               </Box>
             </Box>
           ))}
@@ -406,6 +415,8 @@ function AssessmentBlock({ assessment }) {
 }
 
 function UserDetailModal({ userId, open, onClose }) {
+  const t = useTranslations("adminPeople.users");
+  const dl = useDateLocale();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(false);
 
@@ -426,17 +437,17 @@ function UserDetailModal({ userId, open, onClose }) {
   const initials = user ? `${(user.first_name || "")[0]}${(user.last_name || "")[0]}`.toUpperCase() : "?";
 
   const summaryCards = summary ? [
-    { label: "Courses Assigned",    value: summary.coursesAssigned,                                          color: "text-navy",  bg: "bg-paper-cream"  },
-    { label: "Completed",           value: summary.coursesCompleted,                                          color: "text-navy", bg: "bg-paper-cream" },
-    { label: "Assessment Attempts", value: summary.totalAttempts,                                             color: "text-ink/70",   bg: "bg-paper-cream"   },
-    { label: "Best Score",          value: summary.bestScore != null ? `${summary.bestScore}%` : "—",         color: summary.bestScore >= 60 ? "text-navy" : "text-error", bg: summary.bestScore >= 60 ? "bg-paper-cream" : "bg-error/10" },
+    { labelKey: "coursesAssigned",    value: summary.coursesAssigned,                                          color: "text-navy",  bg: "bg-paper-cream"  },
+    { labelKey: "completed",           value: summary.coursesCompleted,                                          color: "text-navy", bg: "bg-paper-cream" },
+    { labelKey: "assessmentAttempts", value: summary.totalAttempts,                                             color: "text-ink/70",   bg: "bg-paper-cream"   },
+    { labelKey: "bestScore",          value: summary.bestScore != null ? `${summary.bestScore}%` : "—",         color: summary.bestScore >= 60 ? "text-navy" : "text-error", bg: summary.bestScore >= 60 ? "bg-paper-cream" : "bg-error/10" },
   ] : [];
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-3xl max-h-[85dvh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Learner Details</DialogTitle>
+          <DialogTitle>{t("detailsTitle")}</DialogTitle>
         </DialogHeader>
 
         {loading && (
@@ -465,7 +476,7 @@ function UserDetailModal({ userId, open, onClose }) {
                 <Box className="flex items-center gap-2 flex-wrap">
                   <Text as="h2" className="text-lg font-bold">{user.first_name} {user.last_name}</Text>
                   <Badge variant="secondary" className={`text-xs ${user.is_active ? "bg-paper-cream text-navy" : "bg-paper-cream text-ink/60"}`}>
-                    {user.is_active ? "Active" : "Inactive"}
+                    {user.is_active ? t("active") : t("inactive")}
                   </Badge>
                 </Box>
                 <Text as="p" className="text-sm text-muted-foreground">{user.email}</Text>
@@ -481,7 +492,7 @@ function UserDetailModal({ userId, open, onClose }) {
                   )}
                   <Box className="flex items-center gap-1.5">
                     <CalendarDays className="h-3.5 w-3.5 text-muted-foreground" />
-                    <Text as="span" className="text-xs text-muted-foreground">Joined {formatDate(user.created_at)}</Text>
+                    <Text as="span" className="text-xs text-muted-foreground">{t("joined", { date: formatDate(user.created_at, dl) })}</Text>
                   </Box>
                 </Box>
               </Box>
@@ -489,9 +500,9 @@ function UserDetailModal({ userId, open, onClose }) {
 
             <Box className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {summaryCards.map((s) => (
-                <Box key={s.label} className={`${s.bg} rounded-xl p-3 text-center border`}>
+                <Box key={s.labelKey} className={`${s.bg} rounded-xl p-3 text-center border`}>
                   <Text as="p" className={`text-2xl font-bold ${s.color}`}>{s.value}</Text>
-                  <Text as="p" className="text-[11px] text-muted-foreground mt-0.5 leading-tight">{s.label}</Text>
+                  <Text as="p" className="text-[11px] text-muted-foreground mt-0.5 leading-tight">{t(s.labelKey)}</Text>
                 </Box>
               ))}
             </Box>
@@ -499,18 +510,18 @@ function UserDetailModal({ userId, open, onClose }) {
             {courses.length === 0 ? (
               <Box className="text-center py-10">
                 <BookOpen className="h-10 w-10 mx-auto text-muted-foreground/30 mb-2" />
-                <Text as="p" className="text-sm text-muted-foreground">No courses assigned yet.</Text>
+                <Text as="p" className="text-sm text-muted-foreground">{t("noCourses")}</Text>
               </Box>
             ) : (
               <Box className="space-y-4">
                 <Text as="h3" className="text-sm font-bold text-muted-foreground uppercase tracking-wide">
-                  Course Breakdown
+                  {t("courseBreakdown")}
                 </Text>
                 {courses.map((c) => {
                   const isComplete   = c.progress === 100;
                   const isInProgress = !isComplete && c.completedLessons > 0;
                   const accentBar    = isComplete ? "bg-navy" : isInProgress ? "bg-navy" : "bg-paper-cream";
-                  const statusLabel  = isComplete ? "Completed" : isInProgress ? "In Progress" : "Not Started";
+                  const statusLabel  = isComplete ? t("completed") : isInProgress ? t("inProgress") : t("notStarted");
                   const statusClass  = isComplete
                     ? "bg-paper-cream text-navy"
                     : isInProgress
@@ -528,7 +539,7 @@ function UserDetailModal({ userId, open, onClose }) {
                             </Box>
                             <Box className="min-w-0">
                               <Text as="h4" className="text-sm font-bold leading-snug">{c.course_name}</Text>
-                              <Text as="span" className="text-xs text-muted-foreground">Enrolled {formatDate(c.assigned_at)}</Text>
+                              <Text as="span" className="text-xs text-muted-foreground">{t("enrolled", { date: formatDate(c.assigned_at, dl) })}</Text>
                             </Box>
                           </Box>
                           <Badge variant="secondary" className={`text-xs shrink-0 px-2.5 py-1 ${statusClass}`}>
@@ -539,20 +550,20 @@ function UserDetailModal({ userId, open, onClose }) {
                           <Box className="flex items-center justify-between">
                             <Text as="span" className="text-xs font-semibold flex items-center gap-1.5">
                               <TrendingUp className="h-3.5 w-3.5 text-navy" />
-                              Lesson Progress
+                              {t("lessonProgress")}
                             </Text>
                             <Text as="span" className="text-sm font-bold">{c.progress}%</Text>
                           </Box>
                           <Progress value={c.progress} className="h-2" />
                           <Text as="span" className="text-xs text-muted-foreground">
-                            {c.completedLessons} of {c.totalLessons} lessons completed
+                            {t("lessonsCompleted", { done: c.completedLessons, total: c.totalLessons })}
                           </Text>
                         </Box>
                         {c.assessments.length > 0 && (
                           <Box className="space-y-2.5">
                             <Text as="p" className="text-xs font-bold text-muted-foreground uppercase tracking-wide flex items-center gap-1.5">
                               <ClipboardList className="h-3.5 w-3.5" />
-                              Assessments
+                              {t("assessments")}
                             </Text>
                             {c.assessments.map((a) => (
                               <AssessmentBlock key={a.id} assessment={a} />
@@ -598,10 +609,10 @@ const ROLE_BADGE = {
 };
 
 /** `2026-09-15T…` -> `15 Sept 2026`. */
-function formatDay(value) {
+function formatDay(value, locale) {
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return "—";
-  return d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+  return d.toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" });
 }
 
 /**
@@ -679,6 +690,8 @@ function FormSection({ title, hint, children }) {
 }
 
 function ManagerField({ value, onChange, people, excludeId }) {
+  const t = useTranslations("adminPeople.users");
+  const text = useRoleText();
   const options = (people ?? []).filter(
     (p) => p.is_active && String(p.id) !== String(excludeId),
   );
@@ -686,30 +699,30 @@ function ManagerField({ value, onChange, people, excludeId }) {
 
   return (
     <Box className="space-y-1.5">
-      <Label>Manager</Label>
+      <Label>{t("manager")}</Label>
       <Select
         value={value ? String(value) : "none"}
         onValueChange={(v) => onChange(v === "none" ? "" : v)}
       >
         <SelectTrigger className="w-full text-sm">
           <SelectValue>
-            {picked ? `${picked.first_name} ${picked.last_name}` : "No manager"}
+            {picked ? `${picked.first_name} ${picked.last_name}` : t("noManager")}
           </SelectValue>
         </SelectTrigger>
         <SelectContent className="max-h-72">
-          <SelectItem value="none">No manager</SelectItem>
+          <SelectItem value="none">{t("noManager")}</SelectItem>
           {options.map((p) => (
             <SelectItem key={p.id} value={String(p.id)}>
               {p.first_name} {p.last_name}
-              <Text as="span" className="ml-1.5 text-[10.5px] text-text-3">
-                {p.role_label}
+              <Text as="span" className="ms-1.5 text-[10.5px] text-text-3">
+                {text.role(p.role_label)}
               </Text>
             </SelectItem>
           ))}
         </SelectContent>
       </Select>
       <Text as="p" className="text-[11px] text-text-3">
-        Their manager sees this person&apos;s progress in Team Learning.
+        {t("managerHint")}
       </Text>
     </Box>
   );
@@ -740,6 +753,9 @@ function IconAction({ icon: Icon, label, onClick, disabled = false, danger = fal
 }
 
 export function AdminEmployeesContent() {
+  const t = useTranslations("adminPeople.users");
+  const text = useRoleText();
+  const dl = useDateLocale();
   const { user } = useAuth();
   const { can } = usePermissions();
   const canCreate = can("manage_users");
@@ -894,8 +910,8 @@ export function AdminEmployeesContent() {
   // first page whenever the query narrows — a filtered result shorter than the
   // current offset would otherwise show an empty page the admin did not ask for.
   useEffect(() => {
-    const t = setTimeout(() => { setAppliedSearch(search.trim()); setOffset(0); }, 350);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => { setAppliedSearch(search.trim()); setOffset(0); }, 350);
+    return () => clearTimeout(timer);
   }, [search]);
 
   // Any dropdown filter change also returns to the first page. Batched with the
@@ -938,19 +954,19 @@ export function AdminEmployeesContent() {
      cannot describe different things. Order matches reading order, so the
      message points at the first field they have not filled. */
   const createBlockedReason = !form.first_name.trim()
-    ? "First name is required."
+    ? t("blocked.firstName")
     : !form.last_name.trim()
-      ? "Last name is required."
+      ? t("blocked.lastName")
       : !form.email.trim()
-        ? "Email is required."
+        ? t("blocked.email")
         : !EMAIL_RE.test(form.email.trim())
-          ? "That does not look like an email address."
+          ? t("blocked.emailInvalid")
           : null;
 
   const handleCreate = async () => {
-    if (!form.first_name.trim()) { setFormError("First name is required"); return; }
-    if (!form.last_name.trim())  { setFormError("Last name is required");  return; }
-    if (!form.email.trim())      { setFormError("Email is required");       return; }
+    if (!form.first_name.trim()) { setFormError(t("required.firstName")); return; }
+    if (!form.last_name.trim())  { setFormError(t("required.lastName"));  return; }
+    if (!form.email.trim())      { setFormError(t("required.email"));       return; }
     setSaving(true); setFormError(null);
     try {
       await createUser({
@@ -971,7 +987,7 @@ export function AdminEmployeesContent() {
   };
 
   const handleAssignRole = async () => {
-    if (!roleChoice) { setRoleError("Pick a role"); return; }
+    if (!roleChoice) { setRoleError(t("pickRole")); return; }
     setRoleSaving(true); setRoleError(null);
     try {
       await assignUserRole({ userId: roleTarget.id, roleId: Number(roleChoice) });
@@ -988,9 +1004,9 @@ export function AdminEmployeesContent() {
   };
 
   const handleEditSave = async () => {
-    if (!editForm.first_name.trim()) { setEditError("First name is required"); return; }
-    if (!editForm.last_name.trim())  { setEditError("Last name is required");  return; }
-    if (!editForm.email.trim())      { setEditError("Email is required");       return; }
+    if (!editForm.first_name.trim()) { setEditError(t("required.firstName")); return; }
+    if (!editForm.last_name.trim())  { setEditError(t("required.lastName"));  return; }
+    if (!editForm.email.trim())      { setEditError(t("required.email"));       return; }
     setEditSaving(true); setEditError(null);
     try {
       await updateUser({
@@ -1043,12 +1059,12 @@ export function AdminEmployeesContent() {
     try {
       const rows = await parseXlsx(file);
       if (rows.length === 0) {
-        setParseError("No data rows found. Make sure the file has a header row and data.");
+        setParseError(t("bulk.noRows"));
         return;
       }
       setBulkRows(rows);
     } catch {
-      setParseError("Could not read the file. Make sure it is a valid .xlsx file.");
+      setParseError(t("bulk.unreadable"));
     }
   };
 
@@ -1133,7 +1149,7 @@ export function AdminEmployeesContent() {
         const trainer = roles.find((r) => r.portal === "trainer");
         setForm((p) => ({ ...p, role_id: trainer ? String(trainer.id) : "" }));
       } catch (e) {
-        setTrainerSetupError(e?.message || "Could not set up the trainer role.");
+        setTrainerSetupError(e?.message || t("trainerSetupFailed"));
       } finally {
         setSettingUpTrainer(false);
       }
@@ -1187,13 +1203,13 @@ export function AdminEmployeesContent() {
       {stats && (
         <Box className="mb-4 grid grid-cols-2 gap-px border border-line bg-line sm:grid-cols-3 xl:grid-cols-5">
           {[
-            { label: "Total users",   value: stats.total,    hint: `${stats.active} active`,                    icon: Users,     tone: "tile-accent"  },
-            { label: "Admins",        value: stats.admins,   hint: `${stats.trainers} trainer${stats.trainers === 1 ? "" : "s"}`, icon: ShieldCheck, tone: "tile-accent" },
-            { label: "Learners",      value: stats.learners, hint: stats.managers ? `${stats.managers} manager${stats.managers === 1 ? "" : "s"}` : "Across the org", icon: GraduationCap, tone: "tile-success" },
-            { label: "Trainers",      value: stats.trainers, hint: "Deliver live sessions",                     icon: Presentation, tone: "tile-warning" },
-            { label: "Inactive users",value: stats.inactive, hint: stats.inactive ? "Needs review" : "None",    icon: UserX,     tone: stats.inactive ? "tile-rust" : "tile-accent" },
+            { key: "totalUsers",    label: t("tiles.totalUsers"),    value: stats.total,    hint: t("tiles.activeCount", { count: stats.active }), icon: Users,     tone: "tile-accent"  },
+            { key: "admins",        label: t("tiles.admins"),        value: stats.admins,   hint: t("tiles.trainersCount", { count: stats.trainers }), icon: ShieldCheck, tone: "tile-accent" },
+            { key: "learners",      label: t("tiles.learners"),      value: stats.learners, hint: stats.managers ? t("tiles.managersCount", { count: stats.managers }) : t("tiles.acrossOrg"), icon: GraduationCap, tone: "tile-success" },
+            { key: "trainers",      label: t("tiles.trainers"),      value: stats.trainers, hint: t("tiles.deliverSessions"),                     icon: Presentation, tone: "tile-warning" },
+            { key: "inactive",      label: t("tiles.inactiveUsers"), value: stats.inactive, hint: stats.inactive ? t("tiles.needsReview") : t("tiles.none"),    icon: UserX,     tone: stats.inactive ? "tile-rust" : "tile-accent" },
           ].map((tile) => (
-            <Box key={tile.label} className="bg-surface px-3.5 py-3">
+            <Box key={tile.key} className="bg-surface px-3.5 py-3">
               <Box className={`mb-2 flex size-7 items-center justify-center ${tile.tone}`}>
                 <tile.icon className="size-[15px]" />
               </Box>
@@ -1210,11 +1226,11 @@ export function AdminEmployeesContent() {
         {/* ── Header ── */}
         <Box className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between px-6 py-4 border-b">
           <Box>
-            <Text as="h2" className="text-base font-bold">All Users</Text>
+            <Text as="h2" className="text-base font-bold">{t("allUsers")}</Text>
             <Text as="p" className="text-xs text-muted-foreground mt-0.5">
               {total === 0
-                ? "No users match"
-                : `Showing ${offset + 1}–${Math.min(offset + PAGE, total)} of ${total}${pageLoading ? " · loading…" : ""}`}
+                ? t("noMatch")
+                : `${t("showing", { from: offset + 1, to: Math.min(offset + PAGE, total), total })}${pageLoading ? ` · ${t("loading")}` : ""}`}
             </Text>
           </Box>
           <Box className="flex items-center gap-2">
@@ -1224,11 +1240,11 @@ export function AdminEmployeesContent() {
               size="sm"
               className="h-8 text-xs gap-1.5"
               disabled={seatsFull}
-              title={seatsFull ? "All licensed seats are in use — free one or request more above" : undefined}
+              title={seatsFull ? t("seatsFullTitle") : undefined}
               onClick={() => { setBulkResult(null); setBulkRows(null); setParseError(null); setBulkOpen(true); }}
             >
               <Upload className="h-3.5 w-3.5" />
-              Bulk Upload
+              {t("bulkUpload")}
             </Button>
             )}
             {canExport && (
@@ -1240,7 +1256,7 @@ export function AdminEmployeesContent() {
               disabled={exporting}
             >
               <Download className="h-3.5 w-3.5" />
-              {exporting ? "Exporting…" : "Export"}
+              {exporting ? t("exporting") : t("export")}
             </Button>
             )}
             {/* Disabled at the cap rather than enabled-and-refused: this form
@@ -1251,12 +1267,12 @@ export function AdminEmployeesContent() {
             <Button
               size="sm"
               disabled={seatsFull}
-              title={seatsFull ? "All licensed seats are in use — free one or request more above" : undefined}
+              title={seatsFull ? t("seatsFullTitle") : undefined}
               className="h-8 text-xs gap-1.5 bg-navy hover:bg-navy-soft text-paper"
               onClick={() => { setForm(EMPTY_FORM); setFormError(null); setTrainerSetupError(null); setDialogOpen(true); }}
             >
               <UserPlus className="h-3.5 w-3.5" />
-              + Add User
+              {t("addUser")}
             </Button>
             )}
           </Box>
@@ -1266,90 +1282,90 @@ export function AdminEmployeesContent() {
         <Box className="px-6 py-3 border-b space-y-2.5">
           {/* Search row */}
           <Box className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink/45" />
+            <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink/45" />
             <Input
-              placeholder="Search by name or email…"
+              placeholder={t("searchPlaceholder")}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               autoComplete="off"
-              className="pl-10 h-10 text-sm bg-paper-cream border-border placeholder:text-ink/45 focus-visible:ring-1 focus-visible:ring-navy focus-visible:bg-white transition-colors"
+              className="ps-10 h-10 text-sm bg-paper-cream border-border placeholder:text-ink/45 focus-visible:ring-1 focus-visible:ring-navy focus-visible:bg-white transition-colors"
             />
           </Box>
           {/* Filters row */}
           <Box className="flex flex-wrap items-center gap-2">
-            <Text as="span" className="text-xs font-medium text-ink/45 mr-1">Filter by:</Text>
+            <Text as="span" className="text-xs font-medium text-ink/45 me-1">{t("filterBy")}</Text>
             <Select value={filterRole} onValueChange={withFirstPage(setFilterRole)}>
               <SelectTrigger className={`h-8 text-xs w-[150px] bg-paper-cream border-border hover:bg-paper-cream transition-colors ${filterRole === "all" ? "text-ink/45" : "text-ink font-medium"}`}>
-                <SelectValue>{filterRole === "all" ? "All Roles" : filterRole}</SelectValue>
+                <SelectValue>{filterRole === "all" ? t("filters.allRoles") : text.role(filterRole)}</SelectValue>
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Roles</SelectItem>
-                {roleOptions.map((r) => <SelectItem key={r} value={r}>{r}</SelectItem>)}
+                <SelectItem value="all">{t("filters.allRoles")}</SelectItem>
+                {roleOptions.map((r) => <SelectItem key={r} value={r}>{text.role(r)}</SelectItem>)}
               </SelectContent>
             </Select>
             <Select value={filterLevel} onValueChange={withFirstPage(setFilterLevel)}>
               <SelectTrigger className={`h-8 text-xs w-[150px] bg-paper-cream border-border hover:bg-paper-cream transition-colors ${filterLevel === "all" ? "text-ink/45" : "text-ink font-medium"}`}>
-                <SelectValue>{filterLevel === "all" ? "All Levels" : filterLevel}</SelectValue>
+                <SelectValue>{filterLevel === "all" ? t("filters.allLevels") : filterLevel}</SelectValue>
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Levels</SelectItem>
+                <SelectItem value="all">{t("filters.allLevels")}</SelectItem>
                 {levelOptions.map((l) => <SelectItem key={l} value={l}>{l}</SelectItem>)}
               </SelectContent>
             </Select>
             <Select value={filterDept} onValueChange={withFirstPage(setFilterDept)}>
               <SelectTrigger className={`h-8 text-xs w-[150px] bg-paper-cream border-border hover:bg-paper-cream transition-colors ${filterDept === "all" ? "text-ink/45" : "text-ink font-medium"}`}>
-                <SelectValue>{filterDept === "all" ? "All Departments" : filterDept}</SelectValue>
+                <SelectValue>{filterDept === "all" ? t("filters.allDepartments") : filterDept}</SelectValue>
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Departments</SelectItem>
+                <SelectItem value="all">{t("filters.allDepartments")}</SelectItem>
                 {depts.map((d) => <SelectItem key={d} value={d}>{d}</SelectItem>)}
               </SelectContent>
             </Select>
             <Select value={filterStatus} onValueChange={withFirstPage(setFilterStatus)}>
               <SelectTrigger className={`h-8 text-xs w-[130px] bg-paper-cream border-border hover:bg-paper-cream transition-colors ${filterStatus === "all" ? "text-ink/45" : "text-ink font-medium"}`}>
                 <SelectValue>
-                  {filterStatus === "all" ? "All Statuses" : filterStatus === "active" ? "Active" : "Inactive"}
+                  {filterStatus === "all" ? t("filters.allStatuses") : filterStatus === "active" ? t("active") : t("inactive")}
                 </SelectValue>
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Statuses</SelectItem>
-                <SelectItem value="active">Active</SelectItem>
-                <SelectItem value="inactive">Inactive</SelectItem>
+                <SelectItem value="all">{t("filters.allStatuses")}</SelectItem>
+                <SelectItem value="active">{t("active")}</SelectItem>
+                <SelectItem value="inactive">{t("inactive")}</SelectItem>
               </SelectContent>
             </Select>
             <Select value={filterProgress} onValueChange={withFirstPage(setFilterProgress)}>
               <SelectTrigger className={`h-8 text-xs w-[140px] bg-paper-cream border-border hover:bg-paper-cream transition-colors ${filterProgress === "all" ? "text-ink/45" : "text-ink font-medium"}`}>
                 <SelectValue>
-                  {filterProgress === "all" ? "All Progress"
-                    : filterProgress === "completed" ? "Completed"
-                    : filterProgress === "in-progress" ? "In Progress"
-                    : filterProgress === "not-started" ? "Not Started"
-                    : "Failed"}
+                  {filterProgress === "all" ? t("filters.allProgress")
+                    : filterProgress === "completed" ? t("completed")
+                    : filterProgress === "in-progress" ? t("inProgress")
+                    : filterProgress === "not-started" ? t("notStarted")
+                    : t("failed")}
                 </SelectValue>
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Progress</SelectItem>
-                <SelectItem value="completed">Completed</SelectItem>
-                <SelectItem value="in-progress">In Progress</SelectItem>
-                <SelectItem value="not-started">Not Started</SelectItem>
-                <SelectItem value="failed">Failed</SelectItem>
+                <SelectItem value="all">{t("filters.allProgress")}</SelectItem>
+                <SelectItem value="completed">{t("completed")}</SelectItem>
+                <SelectItem value="in-progress">{t("inProgress")}</SelectItem>
+                <SelectItem value="not-started">{t("notStarted")}</SelectItem>
+                <SelectItem value="failed">{t("failed")}</SelectItem>
               </SelectContent>
             </Select>
             <Select value={filterLocation} onValueChange={withFirstPage(setFilterLocation)}>
               <SelectTrigger className={`h-8 text-xs w-[140px] bg-paper-cream border-border hover:bg-paper-cream transition-colors ${filterLocation === "all" ? "text-ink/45" : "text-ink font-medium"}`}>
-                <SelectValue>{filterLocation === "all" ? "All Locations" : filterLocation}</SelectValue>
+                <SelectValue>{filterLocation === "all" ? t("filters.allLocations") : filterLocation}</SelectValue>
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Locations</SelectItem>
+                <SelectItem value="all">{t("filters.allLocations")}</SelectItem>
                 {locations.map((l) => <SelectItem key={l} value={l}>{l}</SelectItem>)}
               </SelectContent>
             </Select>
             <Select value={filterJobRole} onValueChange={withFirstPage(setFilterJobRole)}>
               <SelectTrigger className={`h-8 text-xs w-[160px] bg-paper-cream border-border hover:bg-paper-cream transition-colors ${filterJobRole === "all" ? "text-ink/45" : "text-ink font-medium"}`}>
-                <SelectValue>{filterJobRole === "all" ? "All Job Roles" : filterJobRole}</SelectValue>
+                <SelectValue>{filterJobRole === "all" ? t("filters.allJobRoles") : filterJobRole}</SelectValue>
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Job Roles</SelectItem>
+                <SelectItem value="all">{t("filters.allJobRoles")}</SelectItem>
                 {jobRoles.map((r) => <SelectItem key={r} value={r}>{r}</SelectItem>)}
               </SelectContent>
             </Select>
@@ -1364,7 +1380,7 @@ export function AdminEmployeesContent() {
                   setFilterLocation("all"); setFilterJobRole("all"); setOffset(0);
                 }}
               >
-                × Clear filters
+                {t("clearFilters")}
               </Button>
             )}
           </Box>
@@ -1378,8 +1394,8 @@ export function AdminEmployeesContent() {
               {appliedSearch || filterRole !== "all" || filterLevel !== "all"
                 || filterDept !== "all" || filterStatus !== "all" || filterProgress !== "all"
                 || filterLocation !== "all" || filterJobRole !== "all"
-                ? "No users match your filters."
-                : "No learners yet. Add the first user."}
+                ? t("noMatchFilters")
+                : t("noLearners")}
             </Text>
           </Box>
         ) : (
@@ -1387,9 +1403,9 @@ export function AdminEmployeesContent() {
             <table className="w-full min-w-[1180px] text-sm">
               <thead>
                 <tr className="border-b bg-muted/20">
-                  {["User", "Role", "Department", "Location", "Level", "Status", "Courses", "Completion", "Last Activity", "Actions"].map((h) => (
-                    <th key={h} className="text-left text-[11px] font-semibold text-muted-foreground tracking-wide uppercase px-3 py-3 whitespace-nowrap">
-                      {h}
+                  {["user", "role", "department", "location", "level", "status", "courses", "completion", "lastActivity", "actions"].map((h) => (
+                    <th key={h} className="text-start text-[11px] font-semibold text-muted-foreground tracking-wide uppercase px-3 py-3 whitespace-nowrap">
+                      {t(`columns.${h}`)}
                     </th>
                   ))}
                 </tr>
@@ -1418,7 +1434,7 @@ export function AdminEmployeesContent() {
                           column showed every Manager as a Learner. */}
                       <td className="px-3 py-3">
                         <Badge className={`text-[10px] font-bold tracking-widest uppercase px-2.5 py-0.5 border ${ROLE_BADGE[emp.role_key] ?? ROLE_BADGE.learner}`}>
-                          {emp.role_label}
+                          {text.role(emp.role_label)}
                         </Badge>
                         {/* Somebody with reports but no Manager role has a
                             team recorded that they cannot see — Team Learning
@@ -1430,14 +1446,14 @@ export function AdminEmployeesContent() {
                           <Text
                             as="p"
                             className="mt-1 text-[10px] leading-tight text-warning"
-                            title="They have direct reports but no Manager role, so they cannot open Team Learning. Use Change role."
+                            title={t("noManagerRoleTitle")}
                           >
-                            manages {emp.reports_count} · no Manager role
+                            {t("managesNoRole", { count: emp.reports_count })}
                           </Text>
                         )}
                         {emp.reports_count > 0 && (emp.role_key === "manager" || emp.role_key === "admin") && (
                           <Text as="p" className="mt-1 text-[10px] leading-tight text-text-3">
-                            manages {emp.reports_count}
+                            {t("manages", { count: emp.reports_count })}
                           </Text>
                         )}
                       </td>
@@ -1459,7 +1475,7 @@ export function AdminEmployeesContent() {
                             same here as everywhere else in the product. */}
                         <Text as="span" className={emp.is_active ? "chip chip-complete" : "chip chip-idle"}>
                           <Box className={cn("size-1.5 shrink-0 rounded-full", emp.is_active ? "bg-success" : "bg-text-3")} />
-                          {emp.is_active ? "Active" : "Inactive"}
+                          {emp.is_active ? t("active") : t("inactive")}
                         </Text>
                       </td>
 
@@ -1490,9 +1506,9 @@ export function AdminEmployeesContent() {
                           nothing yet, which is worth seeing. */}
                       <td className="px-3 py-3 whitespace-nowrap">
                         {emp.last_activity ? (
-                          <Text as="span" className="text-sm">{formatDay(emp.last_activity)}</Text>
+                          <Text as="span" className="text-sm">{formatDay(emp.last_activity, dl)}</Text>
                         ) : (
-                          <Text as="span" className="text-sm text-text-3">Never</Text>
+                          <Text as="span" className="text-sm text-text-3">{t("never")}</Text>
                         )}
                       </td>
 
@@ -1505,13 +1521,13 @@ export function AdminEmployeesContent() {
                         <Box className="flex items-center gap-1">
                           <IconAction
                             icon={Eye}
-                            label={`View ${emp.first_name} ${emp.last_name}`}
+                            label={t("viewUser", { name: `${emp.first_name} ${emp.last_name}` })}
                             onClick={() => setDetailUserId(emp.id)}
                           />
                           {canEditUsers && (
                           <IconAction
                             icon={Pencil}
-                            label={emp.can_manage ? "Edit" : `${emp.role_label} accounts are not editable here`}
+                            label={emp.can_manage ? t("edit") : t("notEditable", { role: text.role(emp.role_label) })}
                             disabled={!emp.can_manage}
                             onClick={() => {
                               setEditUser(emp);
@@ -1525,8 +1541,8 @@ export function AdminEmployeesContent() {
                             icon={Power}
                             label={
                               !emp.can_manage
-                                ? `${emp.role_label} accounts cannot be deactivated here`
-                                : emp.is_active ? "Deactivate" : "Activate"
+                                ? t("notDeactivatable", { role: text.role(emp.role_label) })
+                                : emp.is_active ? t("deactivate") : t("activate")
                             }
                             disabled={!emp.can_manage}
                             active={!emp.is_active}
@@ -1544,7 +1560,7 @@ export function AdminEmployeesContent() {
                           {canCreate && orgRoles && orgRoles.length > 0 && (
                             <IconAction
                               icon={ShieldCheck}
-                              label={`Change role — currently ${emp.role_label}`}
+                              label={t("changeRoleCurrently", { role: text.role(emp.role_label) })}
                               onClick={() => {
                                 setRoleTarget(emp);
                                 setRoleChoice(emp.role_id ? String(emp.role_id) : "");
@@ -1555,7 +1571,7 @@ export function AdminEmployeesContent() {
                           {canCreate && (
                           <IconAction
                             icon={Trash2}
-                            label={emp.can_manage ? "Delete" : `${emp.role_label} accounts cannot be deleted here`}
+                            label={emp.can_manage ? t("delete") : t("notDeletable", { role: text.role(emp.role_label) })}
                             disabled={!emp.can_manage}
                             danger
                             onClick={() => setConfirmDelete({ id: emp.id, name: `${emp.first_name} ${emp.last_name}` })}
@@ -1579,7 +1595,7 @@ export function AdminEmployeesContent() {
         {total > PAGE && (
           <Box className="px-6 py-3 border-t flex items-center justify-between">
             <Text as="p" className="text-xs text-text-3">
-              {offset + 1}–{Math.min(offset + PAGE, total)} of {total}
+              {t("range", { from: offset + 1, to: Math.min(offset + PAGE, total), total })}
             </Text>
             <Box className="flex gap-2">
               <Button
@@ -1589,8 +1605,8 @@ export function AdminEmployeesContent() {
                 disabled={offset === 0 || pageLoading}
                 onClick={() => setOffset(Math.max(offset - PAGE, 0))}
               >
-                <ChevronLeft className="h-3.5 w-3.5" />
-                Previous
+                <ChevronLeft className="h-3.5 w-3.5 rtl:-scale-x-100" />
+                {t("previous")}
               </Button>
               <Button
                 variant="outline"
@@ -1599,8 +1615,8 @@ export function AdminEmployeesContent() {
                 disabled={!hasMore || pageLoading}
                 onClick={() => setOffset(offset + PAGE)}
               >
-                Next
-                <ChevronRight className="h-3.5 w-3.5" />
+                {t("next")}
+                <ChevronRight className="h-3.5 w-3.5 rtl:-scale-x-100" />
               </Button>
             </Box>
           </Box>
@@ -1611,7 +1627,7 @@ export function AdminEmployeesContent() {
       <Dialog open={!!roleTarget} onOpenChange={(o) => { if (!o) setRoleTarget(null); }}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Change role</DialogTitle>
+            <DialogTitle>{t("changeRole")}</DialogTitle>
           </DialogHeader>
           {roleTarget && (() => {
             const next = (orgRoles ?? []).find((r) => String(r.id) === String(roleChoice)) ?? null;
@@ -1629,22 +1645,25 @@ export function AdminEmployeesContent() {
             return (
               <Box className="space-y-4">
                 <Text as="p" className="text-sm text-muted-foreground">
-                  {roleTarget.first_name} {roleTarget.last_name} is currently{" "}
-                  <Text as="span" className="font-semibold text-foreground">{roleTarget.role_label}</Text>.
+                  {t.rich("currentlyRole", {
+                    name: `${roleTarget.first_name} ${roleTarget.last_name}`,
+                    role: text.role(roleTarget.role_label),
+                    b: (chunks) => <Text as="span" className="font-semibold text-foreground">{chunks}</Text>,
+                  })}
                 </Text>
 
                 <Box className="space-y-1.5">
-                  <Label>New role</Label>
+                  <Label>{t("newRole")}</Label>
                   <Select value={roleChoice} onValueChange={setRoleChoice}>
                     <SelectTrigger className="w-full text-sm">
                       <SelectValue>
-                        {next ? `${next.label} — ${PORTAL_WORD[next.portal] ?? next.portal}` : "Pick a role"}
+                        {next ? t("roleOption", { label: text.role(next.label), portal: text.portal(next.portal) }) : t("pickRole")}
                       </SelectValue>
                     </SelectTrigger>
                     <SelectContent>
                       {(orgRoles ?? []).map((r) => (
                         <SelectItem key={r.id} value={String(r.id)}>
-                          {r.label} — {PORTAL_WORD[r.portal] ?? r.portal}
+                          {t("roleOption", { label: text.role(r.label), portal: text.portal(r.portal) })}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -1658,22 +1677,24 @@ export function AdminEmployeesContent() {
                 {movesPortal && (
                   <Box className="space-y-1 border border-line bg-surface-2 px-3 py-2.5">
                     <Text as="p" className="text-[11.5px] text-foreground">
-                      They move to the <Text as="span" className="font-semibold">{PORTAL_WORD[next.portal]}</Text>{" "}
-                      and will be signed out once.
+                      {t.rich("movesPortal", {
+                        portal: text.portal(next.portal),
+                        b: (chunks) => <Text as="span" className="font-semibold">{chunks}</Text>,
+                      })}
                     </Text>
                     {becomesLearner && !wasLearner && (
                       <Text as="p" className="text-[11.5px] text-muted-foreground">
-                        A learner uses a licensed seat. If none is free this will be refused.
+                        {t("learnerUsesSeat")}
                       </Text>
                     )}
                     {wasLearner && !becomesLearner && (
                       <Text as="p" className="text-[11.5px] text-muted-foreground">
-                        This frees a licensed seat — only active learners count.
+                        {t("freesSeat")}
                       </Text>
                     )}
                     {next.portal === "trainer" && (
                       <Text as="p" className="text-[11.5px] text-muted-foreground">
-                        They can then be picked as the trainer on a session.
+                        {t("canBeTrainer")}
                       </Text>
                     )}
                   </Box>
@@ -1681,23 +1702,21 @@ export function AdminEmployeesContent() {
 
                 {strandsOrg && (
                   <Text as="p" className="text-[11.5px] text-error">
-                    This is the only active admin. Give somebody else an admin
-                    role first — an organization with no admin cannot be signed
-                    into or managed.
+                    {t("onlyAdmin")}
                   </Text>
                 )}
 
                 {roleError && <Text as="p" className="text-sm text-error">{roleError}</Text>}
 
                 <DialogFooter>
-                  <Button variant="outline" onClick={() => setRoleTarget(null)} disabled={roleSaving}>Cancel</Button>
+                  <Button variant="outline" onClick={() => setRoleTarget(null)} disabled={roleSaving}>{t("cancel")}</Button>
                   <Button
                     onClick={handleAssignRole}
                     disabled={roleSaving || !roleChoice || strandsOrg || String(roleChoice) === String(roleTarget.role_id)}
-                    title={strandsOrg ? "The organization would be left with no admin" : undefined}
+                    title={strandsOrg ? t("noAdminTitle") : undefined}
                     className="bg-navy hover:bg-navy-soft text-paper"
                   >
-                    {roleSaving ? "Saving…" : "Change role"}
+                    {roleSaving ? t("saving") : t("changeRole")}
                   </Button>
                 </DialogFooter>
               </Box>
@@ -1710,17 +1729,17 @@ export function AdminEmployeesContent() {
       <AlertDialog open={!!confirmToggle} onOpenChange={(o) => { if (!o) setConfirmToggle(null); }}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>{confirmToggle?.is_active ? "Deactivate User" : "Activate User"}</AlertDialogTitle>
+            <AlertDialogTitle>{confirmToggle?.is_active ? t("deactivateUser") : t("activateUser")}</AlertDialogTitle>
             <AlertDialogDescription>
               {confirmToggle?.is_active
-                ? `${confirmToggle?.name} will no longer be able to log in.`
-                : `${confirmToggle?.name} will be able to log in again.`}
+                ? t("deactivateBody", { name: confirmToggle?.name ?? "" })
+                : t("activateBody", { name: confirmToggle?.name ?? "" })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={actioning}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={actioning}>{t("cancel")}</AlertDialogCancel>
             <AlertDialogAction onClick={handleToggleStatus} disabled={actioning}>
-              {actioning ? "Please wait…" : confirmToggle?.is_active ? "Deactivate" : "Activate"}
+              {actioning ? t("pleaseWait") : confirmToggle?.is_active ? t("deactivate") : t("activate")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -1730,19 +1749,22 @@ export function AdminEmployeesContent() {
       <AlertDialog open={!!confirmDelete} onOpenChange={(o) => { if (!o) setConfirmDelete(null); }}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete User</AlertDialogTitle>
+            <AlertDialogTitle>{t("deleteUser")}</AlertDialogTitle>
             <AlertDialogDescription>
-              This will permanently delete <strong>{confirmDelete?.name}</strong> and all their data. This cannot be undone.
+              {t.rich("deleteBody", {
+                name: confirmDelete?.name ?? "",
+                strong: (chunks) => <strong>{chunks}</strong>,
+              })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={actioning}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={actioning}>{t("cancel")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDelete}
               disabled={actioning}
               className="bg-error hover:bg-error text-white"
             >
-              {actioning ? "Deleting…" : "Delete User"}
+              {actioning ? t("deleting") : t("deleteUser")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -1759,7 +1781,7 @@ export function AdminEmployeesContent() {
       <Dialog open={!!editUser} onOpenChange={(o) => { if (!o) setEditUser(null); }}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Edit Learner</DialogTitle>
+            <DialogTitle>{t("editTitle")}</DialogTitle>
           </DialogHeader>
           {editUser && (
             <Box className="space-y-4">
@@ -1774,21 +1796,21 @@ export function AdminEmployeesContent() {
                   <Text as="span" className="text-xs text-muted-foreground">{editUser.email}</Text>
                 </Box>
                 <Badge variant="secondary" className={`text-xs shrink-0 ${editUser.is_active ? "bg-paper-cream text-navy" : "bg-paper-cream text-ink/60"}`}>
-                  {editUser.is_active ? "Active" : "Inactive"}
+                  {editUser.is_active ? t("active") : t("inactive")}
                 </Badge>
               </Box>
               <Box className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Box className="space-y-1.5">
-                  <Label>First Name <Text as="span" className="text-error">*</Text></Label>
+                  <Label>{t("edit_firstName")} <Text as="span" className="text-error">*</Text></Label>
                   <Input value={editForm.first_name} onChange={(e) => setEditForm((p) => ({ ...p, first_name: e.target.value }))} />
                 </Box>
                 <Box className="space-y-1.5">
-                  <Label>Last Name <Text as="span" className="text-error">*</Text></Label>
+                  <Label>{t("edit_lastName")} <Text as="span" className="text-error">*</Text></Label>
                   <Input value={editForm.last_name} onChange={(e) => setEditForm((p) => ({ ...p, last_name: e.target.value }))} />
                 </Box>
               </Box>
               <Box className="space-y-1.5">
-                <Label>Email <Text as="span" className="text-error">*</Text></Label>
+                <Label>{t("edit_email")} <Text as="span" className="text-error">*</Text></Label>
                 <Input type="email" value={editForm.email} onChange={(e) => setEditForm((p) => ({ ...p, email: e.target.value }))} />
               </Box>
               {/* Location and Job level are SELECTS, not free text. Both are
@@ -1799,31 +1821,31 @@ export function AdminEmployeesContent() {
                   is a job title, not a reporting axis (TASTE §10.3.1.1). */}
               <Box className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Box className="space-y-1.5">
-                  <Label>Department</Label>
+                  <Label>{t("edit_department")}</Label>
                   <Select value={editForm.department} onValueChange={(v) => setEditForm((p) => ({ ...p, department: v }))}>
-                    <SelectTrigger className="w-full text-sm"><SelectValue placeholder="Select department" /></SelectTrigger>
+                    <SelectTrigger className="w-full text-sm"><SelectValue placeholder={t("selectDepartment")} /></SelectTrigger>
                     <SelectContent>
                       {DEPARTMENTS.map((d) => <SelectItem key={d} value={d}>{d}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </Box>
                 <Box className="space-y-1.5">
-                  <Label>Location</Label>
+                  <Label>{t("edit_location")}</Label>
                   <Select value={editForm.location} onValueChange={(v) => setEditForm((p) => ({ ...p, location: v }))}>
-                    <SelectTrigger className="w-full text-sm"><SelectValue placeholder="Select location" /></SelectTrigger>
+                    <SelectTrigger className="w-full text-sm"><SelectValue placeholder={t("selectLocation")} /></SelectTrigger>
                     <SelectContent>
                       {locationOptions.map((l) => <SelectItem key={l} value={l}>{l}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </Box>
                 <Box className="space-y-1.5">
-                  <Label>Job Role</Label>
-                  <Input placeholder="e.g. Software Engineer" value={editForm.job_role} onChange={(e) => setEditForm((p) => ({ ...p, job_role: e.target.value }))} />
+                  <Label>{t("edit_jobRole")}</Label>
+                  <Input placeholder={t("jobRolePlaceholder")} value={editForm.job_role} onChange={(e) => setEditForm((p) => ({ ...p, job_role: e.target.value }))} />
                 </Box>
                 <Box className="space-y-1.5">
-                  <Label>Job Level</Label>
+                  <Label>{t("edit_jobLevel")}</Label>
                   <Select value={editForm.job_level} onValueChange={(v) => setEditForm((p) => ({ ...p, job_level: v }))}>
-                    <SelectTrigger className="w-full text-sm"><SelectValue placeholder="Select level" /></SelectTrigger>
+                    <SelectTrigger className="w-full text-sm"><SelectValue placeholder={t("selectLevel")} /></SelectTrigger>
                     <SelectContent>
                       {jobLevelOptions.map((l) => <SelectItem key={l} value={l}>{l}</SelectItem>)}
                     </SelectContent>
@@ -1848,13 +1870,13 @@ export function AdminEmployeesContent() {
             </Box>
           )}
           <DialogFooter>
-            <Button variant="outline" onClick={() => setEditUser(null)} disabled={editSaving}>Cancel</Button>
+            <Button variant="outline" onClick={() => setEditUser(null)} disabled={editSaving}>{t("cancel")}</Button>
             <Button
               onClick={handleEditSave}
               disabled={editSaving}
               className="bg-navy hover:bg-navy-soft text-paper"
             >
-              {editSaving ? "Saving…" : "Save Changes"}
+              {editSaving ? t("saving") : t("saveChanges")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -1870,33 +1892,32 @@ export function AdminEmployeesContent() {
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
           <DialogHeader>
-            <DialogTitle>Add {selectedRole?.label ?? "a learner"}</DialogTitle>
+            <DialogTitle>{selectedRole ? t("addTitle", { role: text.role(selectedRole.label) }) : t("addTitleDefault")}</DialogTitle>
             <DialogDescription>
-              They are emailed a link to set their own password, then sign in.
-              Nobody else ever knows their password, including you.
+              {t("addDescription")}
             </DialogDescription>
           </DialogHeader>
 
           <Box className="space-y-5 py-1">
-            <FormSection title="Who they are">
+            <FormSection title={t("sections.who")}>
               <Box className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <Field id="nu-first" label="First name" required>
+                <Field id="nu-first" label={t("add_firstName")} required>
                   <Input id="nu-first" autoFocus placeholder="Alice" value={form.first_name}
                     onChange={(e) => setForm((p) => ({ ...p, first_name: e.target.value }))} />
                 </Field>
-                <Field id="nu-last" label="Last name" required>
+                <Field id="nu-last" label={t("add_lastName")} required>
                   <Input id="nu-last" placeholder="Johnson" value={form.last_name}
                     onChange={(e) => setForm((p) => ({ ...p, last_name: e.target.value }))} />
                 </Field>
               </Box>
               <Field
-                id="nu-email" label="Email" required
-                hint="This is how they sign in. It cannot be changed afterwards."
+                id="nu-email" label={t("add_email")} required
+                hint={t("emailHint")}
                 /* Shown only once there is something to be wrong about —
                    an error under an untouched field reads as the form
                    complaining before you have started. */
                 error={form.email.trim() && !EMAIL_RE.test(form.email.trim())
-                  ? "That does not look like an email address."
+                  ? t("blocked.emailInvalid")
                   : null}
               >
                 <Input id="nu-email" type="email" autoComplete="off" placeholder="alice@company.com"
@@ -1904,30 +1925,30 @@ export function AdminEmployeesContent() {
               </Field>
             </FormSection>
 
-            <FormSection title="Where they sit" hint="All optional — these are the axes your reports group by.">
+            <FormSection title={t("sections.where")} hint={t("sections.whereHint")}>
               <Box className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <Field id="nu-dept" label="Department">
+                <Field id="nu-dept" label={t("add_department")}>
                   <Select value={form.department} onValueChange={(v) => setForm((p) => ({ ...p, department: v }))}>
-                    <SelectTrigger id="nu-dept" className="w-full text-sm"><SelectValue placeholder="Select department" /></SelectTrigger>
+                    <SelectTrigger id="nu-dept" className="w-full text-sm"><SelectValue placeholder={t("selectDepartment")} /></SelectTrigger>
                     <SelectContent>{DEPARTMENTS.map((d) => <SelectItem key={d} value={d}>{d}</SelectItem>)}</SelectContent>
                   </Select>
                 </Field>
-                <Field id="nu-loc" label="Location">
+                <Field id="nu-loc" label={t("add_location")}>
                   <Select value={form.location} onValueChange={(v) => setForm((p) => ({ ...p, location: v }))}>
-                    <SelectTrigger id="nu-loc" className="w-full text-sm"><SelectValue placeholder="Select location" /></SelectTrigger>
+                    <SelectTrigger id="nu-loc" className="w-full text-sm"><SelectValue placeholder={t("selectLocation")} /></SelectTrigger>
                     <SelectContent>{locationOptions.map((l) => <SelectItem key={l} value={l}>{l}</SelectItem>)}</SelectContent>
                   </Select>
                 </Field>
                 {/* Job role and job level belong NEXT to each other — they
                     are one question asked twice, and the old grid split
                     them across two rows. */}
-                <Field id="nu-role" label="Job role" hint="Free text — a title, not a reporting axis.">
-                  <Input id="nu-role" placeholder="e.g. Software Engineer" value={form.job_role}
+                <Field id="nu-role" label={t("add_jobRole")} hint={t("jobRoleHint")}>
+                  <Input id="nu-role" placeholder={t("jobRolePlaceholder")} value={form.job_role}
                     onChange={(e) => setForm((p) => ({ ...p, job_role: e.target.value }))} />
                 </Field>
-                <Field id="nu-level" label="Job level">
+                <Field id="nu-level" label={t("add_jobLevel")}>
                   <Select value={form.job_level} onValueChange={(v) => setForm((p) => ({ ...p, job_level: v }))}>
-                    <SelectTrigger id="nu-level" className="w-full text-sm"><SelectValue placeholder="Select level" /></SelectTrigger>
+                    <SelectTrigger id="nu-level" className="w-full text-sm"><SelectValue placeholder={t("selectLevel")} /></SelectTrigger>
                     <SelectContent>{jobLevelOptions.map((l) => <SelectItem key={l} value={l}>{l}</SelectItem>)}</SelectContent>
                   </Select>
                 </Field>
@@ -1941,17 +1962,17 @@ export function AdminEmployeesContent() {
               />
             </FormSection>
 
-            <FormSection title="Access">
+            <FormSection title={t("sections.access")}>
               <Box className="grid grid-cols-1 gap-3 sm:grid-cols-2">
 
                 {orgRoles && orgRoles.length > 0 && (
                   <Field
-                    id="nu-rolesel" label="Role"
+                    id="nu-rolesel" label={t("add_role")}
                     hint={settingUpTrainer
-                      ? "Setting up the trainer role…"
+                      ? t("settingUpTrainer")
                       : createCostsSeat
-                        ? "Learners use a licensed seat."
-                        : `${selectedRole?.label ?? "This role"} does not use a seat — only active learners count.`}
+                        ? t("learnersUseSeat")
+                        : t("noSeat", { role: selectedRole ? text.role(selectedRole.label) : t("thisRole") })}
                   >
                     <Select
                       value={form.role_id ? String(form.role_id) : "default"}
@@ -1960,14 +1981,14 @@ export function AdminEmployeesContent() {
                     >
                       <SelectTrigger id="nu-rolesel" className="w-full text-sm">
                         <SelectValue>
-                          {selectedRole ? `${selectedRole.label} — ${PORTAL_WORD[selectedRole.portal] ?? selectedRole.portal}` : "Learner (default)"}
+                          {selectedRole ? t("roleOption", { label: text.role(selectedRole.label), portal: text.portal(selectedRole.portal) }) : t("learnerDefault")}
                         </SelectValue>
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="default">Learner (default)</SelectItem>
+                        <SelectItem value="default">{t("learnerDefault")}</SelectItem>
                         {orgRoles.map((r) => (
                           <SelectItem key={r.id} value={String(r.id)}>
-                            {r.label} — {PORTAL_WORD[r.portal] ?? r.portal}
+                            {t("roleOption", { label: text.role(r.label), portal: text.portal(r.portal) })}
                           </SelectItem>
                         ))}
                         {/* The org has no trainer role yet. Offer to create it
@@ -1975,7 +1996,7 @@ export function AdminEmployeesContent() {
                             demand, not seeded into every tenant. */}
                         {!hasTrainerRole && (
                           <SelectItem value={SETUP_TRAINER_VALUE}>
-                            Trainer — {PORTAL_WORD.trainer}
+                            {t("roleOption", { label: text.role("Trainer"), portal: text.portal("trainer") })}
                           </SelectItem>
                         )}
                       </SelectContent>
@@ -1985,7 +2006,7 @@ export function AdminEmployeesContent() {
                     )}
                     {selectedRole?.portal === "trainer" && (
                       <Text as="p" className="mt-1 text-[11.5px] text-text-3">
-                        They get a welcome email to set a password, then sign in to the trainer portal. They can be picked as the trainer on a session.
+                        {t("trainerWelcome")}
                       </Text>
                     )}
                   </Field>
@@ -2006,18 +2027,18 @@ export function AdminEmployeesContent() {
                 button and got a sentence back; now the button names what
                 is still missing before they reach for it. */}
             {createBlockedReason && (
-              <Text as="p" className="mr-auto text-[11.5px] text-text-3">{createBlockedReason}</Text>
+              <Text as="p" className="me-auto text-[11.5px] text-text-3">{createBlockedReason}</Text>
             )}
-            <Button variant="outline" className="cursor-pointer" onClick={() => setDialogOpen(false)}>Cancel</Button>
+            <Button variant="outline" className="cursor-pointer" onClick={() => setDialogOpen(false)}>{t("cancel")}</Button>
             <Button
               onClick={handleCreate}
               disabled={saving || blockedBySeats || Boolean(createBlockedReason)}
               title={blockedBySeats
-                ? "All licensed seats are in use. A trainer or admin role does not use a seat."
+                ? t("seatsFullCreateTitle")
                 : createBlockedReason || undefined}
               className="cursor-pointer bg-navy text-paper hover:bg-navy-soft"
             >
-              {saving ? "Creating…" : `Add ${selectedRole?.label ?? "Learner"}`}
+              {saving ? t("creating") : selectedRole ? t("addButton", { role: text.role(selectedRole.label) }) : t("addButtonDefault")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -2033,7 +2054,7 @@ export function AdminEmployeesContent() {
         */}
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-5xl">
           <DialogHeader>
-            <DialogTitle>Bulk Upload Learners</DialogTitle>
+            <DialogTitle>{t("bulk.title")}</DialogTitle>
           </DialogHeader>
 
           {bulkResult ? (
@@ -2042,15 +2063,15 @@ export function AdminEmployeesContent() {
               <Box className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 <Box className="rounded-xl bg-paper-cream border border-navy/20 p-4 text-center">
                   <Text as="p" className="text-2xl font-bold text-navy">{bulkResult.created}</Text>
-                  <Text as="p" className="text-xs text-muted-foreground mt-0.5">Users Created</Text>
+                  <Text as="p" className="text-xs text-muted-foreground mt-0.5">{t("bulk.usersCreated")}</Text>
                 </Box>
                 <Box className="rounded-xl bg-error/10 border border-error/30 p-4 text-center">
                   <Text as="p" className="text-2xl font-bold text-error">{bulkResult.failed?.length ?? 0}</Text>
-                  <Text as="p" className="text-xs text-muted-foreground mt-0.5">Failed</Text>
+                  <Text as="p" className="text-xs text-muted-foreground mt-0.5">{t("failed")}</Text>
                 </Box>
                 <Box className="rounded-xl bg-muted border p-4 text-center">
                   <Text as="p" className="text-2xl font-bold">{bulkResult.total}</Text>
-                  <Text as="p" className="text-xs text-muted-foreground mt-0.5">Total Rows</Text>
+                  <Text as="p" className="text-xs text-muted-foreground mt-0.5">{t("bulk.totalRows")}</Text>
                 </Box>
               </Box>
               {/*
@@ -2069,10 +2090,10 @@ export function AdminEmployeesContent() {
                   <Mail className="h-3.5 w-3.5 shrink-0 mt-0.5" />
                   <Text as="span">
                     {!bulkResult.welcome_emails_requested
-                      ? "No welcome emails were sent — you left that unticked. Each person can still set a password with \"Forgot password\" on the sign-in page, or you can send the welcome later."
+                      ? t("bulk.noWelcomeSent")
                       : bulkResult.welcome_emails_queued > 0
-                        ? `${bulkResult.welcome_emails_queued} welcome email${bulkResult.welcome_emails_queued === 1 ? "" : "s"} queued. They go out over the next few minutes — track them on Email Delivery.`
-                        : "No welcome emails were queued, although they were asked for. Check Email Delivery for the reason."}
+                        ? t("bulk.welcomeQueued", { count: bulkResult.welcome_emails_queued })
+                        : t("bulk.noneQueued")}
                   </Text>
                 </Box>
               )}
@@ -2080,15 +2101,15 @@ export function AdminEmployeesContent() {
               {bulkResult.failed?.length > 0 && (
                 <Box className="rounded-xl border overflow-hidden">
                   <Box className="px-4 py-2.5 bg-error/10 border-b">
-                    <Text as="p" className="text-xs font-semibold text-error uppercase tracking-wide">Failed Rows</Text>
+                    <Text as="p" className="text-xs font-semibold text-error uppercase tracking-wide">{t("bulk.failedRows")}</Text>
                   </Box>
                   <Box className="max-h-48 overflow-auto">
                     <table className="w-full text-xs">
                       <thead className="bg-muted/40">
                         <tr>
-                          <th className="px-4 py-2 text-left font-semibold text-muted-foreground">Row</th>
-                          <th className="px-4 py-2 text-left font-semibold text-muted-foreground">Email</th>
-                          <th className="px-4 py-2 text-left font-semibold text-muted-foreground">Reason</th>
+                          <th className="px-4 py-2 text-start font-semibold text-muted-foreground">{t("bulk.row")}</th>
+                          <th className="px-4 py-2 text-start font-semibold text-muted-foreground">{t("bulk.email")}</th>
+                          <th className="px-4 py-2 text-start font-semibold text-muted-foreground">{t("bulk.reason")}</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -2105,7 +2126,7 @@ export function AdminEmployeesContent() {
                 </Box>
               )}
               <DialogFooter>
-                <Button onClick={closeBulk} className="bg-navy hover:bg-navy-soft text-paper">Done</Button>
+                <Button onClick={closeBulk} className="bg-navy hover:bg-navy-soft text-paper">{t("bulk.done")}</Button>
               </DialogFooter>
             </Box>
           ) : (
@@ -2124,12 +2145,12 @@ export function AdminEmployeesContent() {
               <Box className="rounded-xl border p-4 space-y-3">
                 <Box className="flex items-center gap-2">
                   <Box className="w-6 h-6 rounded-full bg-paper-cream text-navy flex items-center justify-center text-xs font-bold shrink-0">1</Box>
-                  <Text as="p" className="text-sm font-semibold">Download the Excel template</Text>
+                  <Text as="p" className="text-sm font-semibold">{t("bulk.step1Title")}</Text>
                 </Box>
-                <Text as="p" className="text-xs text-muted-foreground pl-8">
-                  Fill in employee details. There is no password column: each person is emailed a link to set their own.
+                <Text as="p" className="text-xs text-muted-foreground ps-8">
+                  {t("bulk.step1Body")}
                 </Text>
-                <Box className="pl-8">
+                <Box className="ps-8">
                   <Button
                     variant="outline"
                     size="sm"
@@ -2138,7 +2159,7 @@ export function AdminEmployeesContent() {
                     disabled={templateLoading}
                   >
                     <FileSpreadsheet className="h-3.5 w-3.5" />
-                    {templateLoading ? "Downloading…" : "Download Template (.xlsx)"}
+                    {templateLoading ? t("bulk.downloading") : t("bulk.downloadTemplate")}
                   </Button>
                 </Box>
               </Box>
@@ -2147,9 +2168,9 @@ export function AdminEmployeesContent() {
               <Box className="rounded-xl border p-4 space-y-3">
                 <Box className="flex items-center gap-2">
                   <Box className="w-6 h-6 rounded-full bg-paper-cream text-navy flex items-center justify-center text-xs font-bold shrink-0">2</Box>
-                  <Text as="p" className="text-sm font-semibold">Upload the filled file</Text>
+                  <Text as="p" className="text-sm font-semibold">{t("bulk.step2Title")}</Text>
                 </Box>
-                <Box className="pl-8">
+                <Box className="ps-8">
                   <Button
                     variant="outline"
                     size="sm"
@@ -2158,11 +2179,11 @@ export function AdminEmployeesContent() {
                     disabled={bulkUploading}
                   >
                     <Upload className="h-3.5 w-3.5" />
-                    Choose File (.xlsx)
+                    {t("bulk.chooseFile")}
                   </Button>
                 </Box>
                 {parseError && (
-                  <Box className="pl-8 flex items-center gap-2 text-error text-xs">
+                  <Box className="ps-8 flex items-center gap-2 text-error text-xs">
                     <AlertCircle className="h-3.5 w-3.5 shrink-0" />
                     {parseError}
                   </Box>
@@ -2174,15 +2195,15 @@ export function AdminEmployeesContent() {
                 <Box className="rounded-xl border overflow-hidden min-w-0">
                   <Box className="px-4 py-2.5 bg-muted/40 border-b">
                     <Text as="p" className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
-                      Preview — {bulkRows.length} row{bulkRows.length !== 1 ? "s" : ""}
+                      {t("bulk.preview", { count: bulkRows.length })}
                     </Text>
                   </Box>
                   <Box className="overflow-x-auto max-h-52 overflow-y-auto">
                     <table className="w-full text-xs">
                       <thead className="bg-muted/20 sticky top-0">
                         <tr>
-                          {["Employee ID", "First Name", "Last Name", "Email", "Department", "Location", "Job Role", "Job Level", "Manager"].map((h) => (
-                            <th key={h} className="px-3 py-2 text-left font-semibold text-muted-foreground whitespace-nowrap">{h}</th>
+                          {["employeeId", "firstName", "lastName", "email", "department", "location", "jobRole", "jobLevel", "manager"].map((h) => (
+                            <th key={h} className="px-3 py-2 text-start font-semibold text-muted-foreground whitespace-nowrap">{t(`bulk.cols.${h}`)}</th>
                           ))}
                         </tr>
                       </thead>
@@ -2209,9 +2230,9 @@ export function AdminEmployeesContent() {
                                 || managerCells[idx]?.state === "self") && "text-error",
                               managerCells[idx]?.state === "none" && "text-muted-foreground",
                             )}>
-                              {managerCells[idx]?.label ?? "—"}
+                              {managerCells[idx]?.state === "self" ? t("bulk.ownManager") : (managerCells[idx]?.label ?? "—")}
                               {managerCells[idx]?.state === "pending" && (
-                                <Text as="span" className="ml-1.5 text-[10.5px] text-text-3">· new in this file</Text>
+                                <Text as="span" className="ms-1.5 text-[10.5px] text-text-3">· {t("bulk.newInFile")}</Text>
                               )}
                             </td>
                           </tr>
@@ -2240,12 +2261,12 @@ export function AdminEmployeesContent() {
                   />
                   <Box className="space-y-1">
                     <Label htmlFor="bulk-welcome" className="cursor-pointer text-sm font-medium">
-                      Email {bulkRows.length} {bulkRows.length === 1 ? "person" : "people"} their sign-in link
+                      {t("bulk.emailPeople", { count: bulkRows.length })}
                     </Label>
                     <Text as="p" className="text-[11px] text-text-3 leading-relaxed">
                       {bulkWelcome
-                        ? "Each learner gets their own one-time link to set a password. It lasts 7 days, and the mail goes out over the next few minutes rather than all at once."
-                        : "Accounts are created but nobody is told yet. Nobody knows their password, so each person will need \"Forgot password\" on the sign-in page, or a welcome sent later."}
+                        ? t("bulk.welcomeOn")
+                        : t("bulk.welcomeOff")}
                     </Text>
                   </Box>
                 </Box>
@@ -2260,21 +2281,19 @@ export function AdminEmployeesContent() {
                 <Box className="flex items-start gap-2 rounded-xl border border-error/30 bg-error/10 px-4 py-3 text-xs text-error">
                   <AlertCircle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
                   <Text as="span">
-                    {badManagers} row{badManagers !== 1 ? "s" : ""} will fail on the Manager column —
-                    the address is not an active user here, or it is the learner&apos;s own. Fix the
-                    address, add the manager first, or clear the column.
+                    {t("bulk.badManagers", { count: badManagers })}
                   </Text>
                 </Box>
               )}
 
               <DialogFooter>
-                <Button variant="outline" onClick={closeBulk} disabled={bulkUploading}>Cancel</Button>
+                <Button variant="outline" onClick={closeBulk} disabled={bulkUploading}>{t("cancel")}</Button>
                 <Button
                   onClick={handleBulkUpload}
                   disabled={!bulkRows?.length || bulkUploading}
                   className="bg-navy hover:bg-navy-soft text-paper"
                 >
-                  {bulkUploading ? "Uploading…" : `Upload ${bulkRows?.length ?? 0} Users`}
+                  {bulkUploading ? t("bulk.uploading") : t("bulk.upload", { count: bulkRows?.length ?? 0 })}
                 </Button>
               </DialogFooter>
             </Box>

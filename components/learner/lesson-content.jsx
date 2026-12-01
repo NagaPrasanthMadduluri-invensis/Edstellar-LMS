@@ -3,6 +3,7 @@
 import { apiClient, SERVER_URL } from "@/lib/api-client";
 import { useEffect, useState, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -35,24 +36,24 @@ const AUTOPLAY_SECONDS = 5;
    lighter states are paper at decreasing opacity. */
 const SESSION_STATE = {
   upcoming: {
-    label: "Upcoming",
+    labelKey: "stateUpcoming",
     chip: "bg-paper/10 text-paper/70 border-paper/20",
-    note: "This session has not started yet. Your trainer marks it complete once it has taken place.",
+    noteKey: "noteUpcoming",
   },
   in_progress: {
-    label: "In progress",
+    labelKey: "stateInProgress",
     chip: "bg-paper/15 text-paper border-paper/30",
-    note: "This session is under way. Your trainer marks it complete once it has taken place.",
+    noteKey: "noteInProgress",
   },
   completed: {
-    label: "Completed",
+    labelKey: "stateCompleted",
     chip: "bg-lime text-navy border-lime",
-    note: "Your trainer recorded you as having attended. The session's hours count toward your learning hours.",
+    noteKey: "noteCompleted",
   },
   cancelled: {
-    label: "Cancelled",
+    labelKey: "stateCancelled",
     chip: "bg-error/25 text-paper border-error/40",
-    note: "This session was cancelled.",
+    noteKey: "noteCancelled",
   },
 };
 
@@ -70,6 +71,7 @@ function formatSessionTime(t) {
  * one thing on the page, and an empty video frame would read as a broken lesson.
  */
 function SessionLessonView({ session }) {
+  const t = useTranslations("lessons.player");
   const state = SESSION_STATE[session.status] ?? SESSION_STATE.upcoming;
   const isVirtual = session.type === "Virtual";
   const timeRange = [
@@ -82,19 +84,19 @@ function SessionLessonView({ session }) {
   const rows = [
     {
       icon: <CalendarDays className="h-4 w-4 shrink-0 text-accent-soft" />,
-      label: "When",
+      label: t("rowWhen"),
       value: [session.date_label, timeRange].filter(Boolean).join(" · "),
     },
     {
       icon: isVirtual
         ? <Video className="h-4 w-4 shrink-0 text-accent-soft" />
         : <MapPin className="h-4 w-4 shrink-0 text-accent-soft" />,
-      label: isVirtual ? "Joining link" : "Venue",
+      label: isVirtual ? t("rowJoiningLink") : t("rowVenue"),
       value: session.venue,
     },
     {
       icon: <UserCircle className="h-4 w-4 shrink-0 text-accent-soft" />,
-      label: "Trainer",
+      label: t("rowTrainer"),
       value: session.trainer,
     },
   ].filter((row) => row.value);
@@ -108,10 +110,10 @@ function SessionLessonView({ session }) {
         <Box className="flex items-center gap-3 flex-wrap">
           <Users className="h-5 w-5 text-accent-soft shrink-0" />
           <Text as="span" className="font-mono text-[11px] uppercase tracking-widest text-paper/60">
-            {isVirtual ? "Virtual session" : "In-person session"}
+            {isVirtual ? t("virtualSession") : t("inPersonSession")}
           </Text>
           <Badge className={`text-[10px] font-semibold px-2 py-0.5 border ${state.chip}`}>
-            {state.label}
+            {t(state.labelKey)}
           </Badge>
         </Box>
 
@@ -136,15 +138,15 @@ function SessionLessonView({ session }) {
             <a href={session.venue} target="_blank" rel="noopener noreferrer">
               {/* cta-lime is the house primary CTA on a dark surface. */}
               <Button size="sm" className="cta-lime font-semibold">
-                Join session
-                <ExternalLink className="h-4 w-4 ml-1.5" />
+                {t("joinSession")}
+                <ExternalLink className="h-4 w-4 ms-1.5" />
               </Button>
             </a>
           </Box>
         )}
 
         <Text as="p" className="text-sm text-paper/70 leading-relaxed border-t border-paper/10 pt-5">
-          {state.note}
+          {t(state.noteKey)}
         </Text>
       </Box>
     </Card>
@@ -180,6 +182,7 @@ function formatBytes(bytes) {
  * way from here.
  */
 function DocumentLessonView({ lesson, media }) {
+  const t = useTranslations("lessons.player");
   /*
    * An UPLOADED document now arrives as a path rather than a presigned URL,
    * and it has to be resolved against the API origin — not this page's.
@@ -209,7 +212,7 @@ function DocumentLessonView({ lesson, media }) {
     return (
       <Card className="p-10 text-center">
         <Text as="p" className="text-sm text-muted-foreground font-mono">
-          Preparing document…
+          {t("preparingDocument")}
         </Text>
       </Card>
     );
@@ -220,8 +223,7 @@ function DocumentLessonView({ lesson, media }) {
       <Card className="p-10 text-center">
         <FileText className="h-12 w-12 mx-auto text-muted-foreground/30 mb-3" />
         <Text as="p" className="text-sm text-muted-foreground">
-          This document could not be loaded. Please refresh, or contact your
-          administrator.
+          {t("documentLoadFailed")}
         </Text>
       </Card>
     );
@@ -294,7 +296,7 @@ function DocumentLessonView({ lesson, media }) {
           </Text>
           <Text as="p" className="text-sm text-paper/60 mt-0.5">
             {[
-              isLinked ? "External document" : "Document",
+              isLinked ? t("externalDocument") : t("document"),
               formatBytes(lesson.document_size_bytes),
             ]
               .filter(Boolean)
@@ -303,8 +305,8 @@ function DocumentLessonView({ lesson, media }) {
         </Box>
         <a href={url} target="_blank" rel="noopener noreferrer" className="shrink-0">
           <Button size="sm" className="cta-lime font-semibold">
-            Open document
-            <ExternalLink className="h-4 w-4 ml-1.5" />
+            {t("openDocument")}
+            <ExternalLink className="h-4 w-4 ms-1.5" />
           </Button>
         </a>
       </Box>
@@ -321,6 +323,7 @@ function DocumentLessonView({ lesson, media }) {
  * away.
  */
 function LessonResources({ resources, preview = false }) {
+  const t = useTranslations("lessons.player");
   const [opening, setOpening] = useState(null);
   const [error, setError] = useState(null);
 
@@ -338,7 +341,7 @@ function LessonResources({ resources, preview = false }) {
         preview ? previewEndpoints.resourceUrl(resource.id) : `/api/learner/resources/${resource.id}/url`,
       );
       if (url) window.open(url, "_blank", "noopener,noreferrer");
-      else setError("That resource could not be opened.");
+      else setError(t("resourceOpenFailed"));
     } catch (e) {
       setError(e.message);
     } finally {
@@ -351,10 +354,10 @@ function LessonResources({ resources, preview = false }) {
       <Box className="flex items-center gap-2 mb-3">
         <Paperclip className="h-4 w-4 text-navy shrink-0" />
         <Text as="h2" className="text-sm font-bold text-ink">
-          Resources
+          {t("resources")}
         </Text>
         <Text as="span" className="text-[11px] text-ink/45">
-          {resources.length} item{resources.length !== 1 ? "s" : ""}
+          {t("itemCount", { count: resources.length })}
         </Text>
       </Box>
 
@@ -386,13 +389,13 @@ function LessonResources({ resources, preview = false }) {
                 </Text>
                 <Text as="p" className="text-[11px] text-ink/45 truncate">
                   {isLink
-                    ? "External link"
+                    ? t("externalLink")
                     : [resource.file_name, size].filter(Boolean).join(" · ")}
                 </Text>
               </Box>
               {opening === resource.id ? (
                 <Text as="span" className="text-[11px] text-ink/50 shrink-0">
-                  Opening…
+                  {t("opening")}
                 </Text>
               ) : isLink ? (
                 <ExternalLink className="h-4 w-4 text-ink/30 group-hover:text-navy transition-colors shrink-0" />
@@ -422,30 +425,31 @@ function LessonSkeleton() {
 }
 
 // Handles both ISO 8601 (PT1H2M3S) and SCORM 1.2 HH:MM:SS.SS formats
-function parseScormTime(t) {
-  if (!t) return null;
-  if (t.startsWith("PT")) {
-    const m = t.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?/);
+function parseScormTime(raw, t) {
+  if (!raw) return null;
+  if (raw.startsWith("PT")) {
+    const m = raw.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?/);
     if (!m) return null;
     const parts = [];
-    if (m[1]) parts.push(`${m[1]}h`);
-    if (m[2]) parts.push(`${m[2]}m`);
-    if (m[3]) parts.push(`${Math.floor(parseFloat(m[3]))}s`);
+    if (m[1]) parts.push(t("unitHours", { n: m[1] }));
+    if (m[2]) parts.push(t("unitMinutes", { n: m[2] }));
+    if (m[3]) parts.push(t("unitSeconds", { n: Math.floor(parseFloat(m[3])) }));
     return parts.join(" ") || null;
   }
-  const parts = t.split(":");
+  const parts = raw.split(":");
   if (parts.length < 2) return null;
   const h = parseInt(parts[0], 10);
   const min = parseInt(parts[1], 10);
   const s = Math.floor(parseFloat(parts[2] || "0"));
   const out = [];
-  if (h > 0) out.push(`${h}h`);
-  if (min > 0) out.push(`${min}m`);
-  if (s > 0) out.push(`${s}s`);
+  if (h > 0) out.push(t("unitHours", { n: h }));
+  if (min > 0) out.push(t("unitMinutes", { n: min }));
+  if (s > 0) out.push(t("unitSeconds", { n: s }));
   return out.join(" ") || null;
 }
 
 function ScormLessonView({ lesson, courseId, nextLessonId, progressStatus, onStatusRefresh, preview = false }) {
+  const t = useTranslations("lessons.player");
   const router = useRouter();
   const { user } = useAuth();
   const [tracking, setTracking] = useState(undefined);
@@ -482,9 +486,9 @@ function ScormLessonView({ lesson, courseId, nextLessonId, progressStatus, onSta
   const scoreRaw = tracking?.score_raw != null ? Number(tracking.score_raw) : null;
   const scoreMax = tracking?.score_max != null ? Number(tracking.score_max) : null;
   const scorePct = scoreRaw !== null && scoreMax ? Math.round((scoreRaw / scoreMax) * 100) : null;
-  const timeSpent = parseScormTime(tracking?.total_time);
+  const timeSpent = parseScormTime(tracking?.total_time, t);
 
-  const launchLabel = !isAttempted ? "Launch Course" : "Resume Course";
+  const launchLabel = !isAttempted ? t("launchCourse") : t("resumeCourse");
 
   // Launch by the package's PUBLIC uuid, not the sequential id (0046); fall
   // back to the integer id only for an older payload without it.
@@ -542,18 +546,18 @@ function ScormLessonView({ lesson, courseId, nextLessonId, progressStatus, onSta
           <Box className="flex items-start justify-between gap-4 flex-wrap">
             <Box className="space-y-3 flex-1 min-w-0">
               <Box className="flex items-center gap-2 flex-wrap">
-                <Text as="p" className="text-sm font-semibold">Your Results</Text>
+                <Text as="p" className="text-sm font-semibold">{t("yourResults")}</Text>
                 {isPassed && (
                   <Badge className="text-[10px] bg-paper-cream text-navy border-0">
-                    <CheckCircle2 className="h-3 w-3 mr-1" />Passed
+                    <CheckCircle2 className="h-3 w-3 me-1" />{t("passed")}
                   </Badge>
                 )}
                 {isFailed && (
-                  <Badge className="text-[10px] bg-error/10 text-error border-0">Failed</Badge>
+                  <Badge className="text-[10px] bg-error/10 text-error border-0">{t("failed")}</Badge>
                 )}
                 {!isPassed && !isFailed && isAttempted && (
                   <Badge className="text-[10px] bg-paper-cream text-navy border-0">
-                    {tracking.completion_status === "completed" ? "Completed" : "In Progress"}
+                    {tracking.completion_status === "completed" ? t("stateCompleted") : t("inProgressCap")}
                   </Badge>
                 )}
               </Box>
@@ -573,7 +577,7 @@ function ScormLessonView({ lesson, courseId, nextLessonId, progressStatus, onSta
                 {timeSpent && (
                   <Box className="flex items-center gap-1.5">
                     <Clock className="h-4 w-4 text-navy/70 shrink-0" />
-                    <Text as="span" className="text-xs text-muted-foreground">Time: {timeSpent}</Text>
+                    <Text as="span" className="text-xs text-muted-foreground">{t("timeSpent", { time: timeSpent })}</Text>
                   </Box>
                 )}
               </Box>
@@ -586,8 +590,8 @@ function ScormLessonView({ lesson, courseId, nextLessonId, progressStatus, onSta
               disabled={refreshing}
               className="shrink-0"
             >
-              <RefreshCw className={`h-3.5 w-3.5 mr-1.5 ${refreshing ? "animate-spin" : ""}`} />
-              Refresh
+              <RefreshCw className={`h-3.5 w-3.5 me-1.5 ${refreshing ? "animate-spin" : ""}`} />
+              {t("refresh")}
             </Button>
           </Box>
         </Card>
@@ -598,12 +602,12 @@ function ScormLessonView({ lesson, courseId, nextLessonId, progressStatus, onSta
         <Box className="flex items-center justify-between gap-4 flex-wrap">
           <Box>
             <Text as="p" className="text-sm font-medium">
-              {isCompleted ? "Course completed." : "Ready to start?"}
+              {isCompleted ? t("courseCompleted") : t("readyToStart")}
             </Text>
             <Text as="p" className="text-xs text-muted-foreground mt-0.5">
               {preview
-                ? "The course opens right here. Nothing is saved in preview."
-                : "The course opens right here. Your place is saved if you exit partway."}
+                ? t("opensHerePreview")
+                : t("opensHere")}
             </Text>
           </Box>
           {/*
@@ -615,29 +619,29 @@ function ScormLessonView({ lesson, courseId, nextLessonId, progressStatus, onSta
           {isCompleted || preview ? (
             <Box className="flex items-center gap-2 shrink-0 flex-wrap">
               <Button variant="outline" onClick={openPlayer}>
-                <PlayCircle className="h-4 w-4 mr-1.5" />
-                {preview ? "Launch course" : "Review course"}
+                <PlayCircle className="h-4 w-4 me-1.5" />
+                {preview ? t("launchCoursePreview") : t("reviewCourse")}
               </Button>
               {nextLessonId ? (
                 <Button
                   onClick={() => router.push(lessonPath(courseId, nextLessonId, preview))}
                   className="bg-navy hover:bg-navy-soft text-paper"
                 >
-                  Next Lesson
-                  <ArrowRight className="h-4 w-4 ml-1.5" />
+                  {t("nextLessonCap")}
+                  <ArrowRight className="h-4 w-4 ms-1.5 rtl:-scale-x-100" />
                 </Button>
               ) : (
                 <Button
                   onClick={() => router.push(courseBasePath(courseId, preview))}
                   className="bg-navy hover:bg-navy-soft text-paper"
                 >
-                  Back to course
+                  {t("backToCourse")}
                 </Button>
               )}
             </Box>
           ) : (
             <Button onClick={openPlayer} className="shrink-0 bg-navy hover:bg-navy-soft text-paper">
-              <PlayCircle className="h-4 w-4 mr-1.5" />
+              <PlayCircle className="h-4 w-4 me-1.5" />
               {launchLabel}
             </Button>
           )}
@@ -653,6 +657,7 @@ function ScormLessonView({ lesson, courseId, nextLessonId, progressStatus, onSta
  * nothing is written (no completion, no watch progress, no SCORM tracking).
  */
 export function LessonContent({ courseId, lessonId, preview = false }) {
+  const t = useTranslations("lessons.player");
   const { user } = useAuth();
   const router = useRouter();
   const [data, setData] = useState(null);
@@ -826,7 +831,7 @@ export function LessonContent({ courseId, lessonId, preview = false }) {
         {isLocked && <Lock className="h-10 w-10 mx-auto text-ink/70 mb-3" />}
         <Text as="p" className={`text-sm font-medium mb-1 ${isLocked ? "text-ink/70" : "text-error"}`}>{error}</Text>
         <Button variant="outline" size="sm" className="mt-3" onClick={() => router.push(courseBasePath(courseId, preview))}>
-          Back to Course
+          {t("backToCourseCap")}
         </Button>
       </Card>
     );
@@ -871,29 +876,29 @@ export function LessonContent({ courseId, lessonId, preview = false }) {
       onClick={handleMarkComplete}
       disabled={completing}
       className="shrink-0 bg-navy hover:bg-navy-soft text-paper"
-      title={hasNextLesson && nextLessonTitle ? `Next: ${nextLessonTitle}` : undefined}
+      title={hasNextLesson && nextLessonTitle ? t("nextTitle", { title: nextLessonTitle }) : undefined}
     >
-      <CheckCircle2 className="h-4 w-4 mr-1.5" />
+      <CheckCircle2 className="h-4 w-4 me-1.5" />
       {completing
-        ? "Saving..."
+        ? t("saving")
         : preview
           ? hasNextLesson
-            ? "Next lesson"
-            : "Back to course"
+            ? t("nextLesson")
+            : t("backToCourse")
           : hasNextLesson
-            ? "Save & move to next lesson"
-            : "Save & finish course"}
-      {hasNextLesson && !completing && <ArrowRight className="h-4 w-4 ml-1.5" />}
+            ? t("saveMoveNext")
+            : t("saveFinish")}
+      {hasNextLesson && !completing && <ArrowRight className="h-4 w-4 ms-1.5 rtl:-scale-x-100" />}
     </Button>
   );
 
   const lessonTypeLabel = isSession
-    ? "Live session"
+    ? t("typeLiveSession")
     : isScorm
     ? "SCORM"
     : isDocument
-    ? "Document"
-    : "Video Lesson";
+    ? t("document")
+    : t("typeVideoLesson");
   const lessonTypeIcon = isSession
     ? <Users className="h-4 w-4 text-navy shrink-0" />
     : isScorm
@@ -913,7 +918,7 @@ export function LessonContent({ courseId, lessonId, preview = false }) {
 
   const isVideoType = isHosted || isYT || isLocal;
   const nextTypeLabel = data.next_lesson
-    ? ({ scorm: "SCORM", session: "Session", document: "Document", pdf: "Document", ppt: "Document", doc: "Document", word: "Document", xls: "Document", image: "Document", quiz: "Quiz" }[data.next_lesson.content_type] || "Video")
+    ? ({ scorm: "SCORM", session: t("typeSession"), document: t("document"), pdf: t("document"), ppt: t("document"), doc: t("document"), word: t("document"), xls: t("document"), image: t("document"), quiz: t("typeQuiz") }[data.next_lesson.content_type] || t("typeVideo"))
     : "";
 
   // The end card shown over a finished video instead of a frozen last frame:
@@ -925,51 +930,51 @@ export function LessonContent({ courseId, lessonId, preview = false }) {
         <Box className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-success/20">
           <CheckCircle2 className="h-5 w-5 text-success" />
         </Box>
-        <Text as="p" className="text-sm font-semibold">Lesson finished</Text>
+        <Text as="p" className="text-sm font-semibold">{t("lessonFinished")}</Text>
         <Text as="p" className="mt-0.5 text-xs text-paper/70">
           {preview
-            ? "Nothing is recorded in preview"
+            ? t("nothingRecorded")
             : lesson.duration_minutes
-            ? `${lesson.duration_minutes} min added to your learning hours`
-            : "Nice work — you watched the whole lesson"}
+            ? t("minutesAdded", { count: lesson.duration_minutes })
+            : t("niceWork")}
         </Text>
 
         {data.next_lesson ? (
           <>
-            <Box className="mt-4 rounded-lg border border-white/15 bg-white/5 p-3 text-left">
-              <Text as="p" className="font-mono text-[10px] uppercase tracking-wide text-paper/50">Up next</Text>
+            <Box className="mt-4 rounded-lg border border-white/15 bg-white/5 p-3 text-start">
+              <Text as="p" className="font-mono text-[10px] uppercase tracking-wide text-paper/50">{t("upNext")}</Text>
               <Text as="p" className="mt-0.5 truncate text-sm font-semibold">{data.next_lesson.title}</Text>
               <Text as="p" className="mt-0.5 text-[11px] text-paper/60">
                 {nextTypeLabel}
-                {data.next_lesson.duration_minutes ? ` · ${data.next_lesson.duration_minutes} min` : ""}
+                {data.next_lesson.duration_minutes ? ` · ${t("minutes", { count: data.next_lesson.duration_minutes })}` : ""}
               </Text>
             </Box>
             {countdown !== null && (
-              <Text as="p" className="mt-3 text-xs text-paper/80">Continuing in {countdown}s…</Text>
+              <Text as="p" className="mt-3 text-xs text-paper/80">{t("continuingIn", { count: countdown })}</Text>
             )}
             <Box className="mt-3 flex flex-wrap items-center justify-center gap-2">
               <Button size="sm" variant="outline" className="border-white/25 bg-transparent text-paper hover:bg-white/10" onClick={handleReplay}>
-                <RotateCcw className="h-4 w-4 mr-1.5" />Replay
+                <RotateCcw className="h-4 w-4 me-1.5" />{t("replay")}
               </Button>
               {countdown !== null && (
                 <Button size="sm" variant="outline" className="border-white/25 bg-transparent text-paper hover:bg-white/10" onClick={() => setCountdown(null)}>
-                  <X className="h-4 w-4 mr-1.5" />Cancel
+                  <X className="h-4 w-4 me-1.5" />{t("cancel")}
                 </Button>
               )}
               <Button size="sm" className="bg-accent-blue text-white hover:bg-accent-blue/90" onClick={continueNext} disabled={completing}>
-                Continue<ArrowRight className="h-4 w-4 ml-1.5" />
+                {t("continue")}<ArrowRight className="h-4 w-4 ms-1.5 rtl:-scale-x-100" />
               </Button>
             </Box>
           </>
         ) : (
           <>
-            <Text as="p" className="mt-4 text-xs text-paper/70">You've reached the end of the course.</Text>
+            <Text as="p" className="mt-4 text-xs text-paper/70">{t("endOfCourse")}</Text>
             <Box className="mt-3 flex items-center justify-center gap-2">
               <Button size="sm" variant="outline" className="border-white/25 bg-transparent text-paper hover:bg-white/10" onClick={handleReplay}>
-                <RotateCcw className="h-4 w-4 mr-1.5" />Replay
+                <RotateCcw className="h-4 w-4 me-1.5" />{t("replay")}
               </Button>
               <Button size="sm" className="bg-accent-blue text-white hover:bg-accent-blue/90" onClick={continueNext} disabled={completing}>
-                Finish<CheckCircle2 className="h-4 w-4 ml-1.5" />
+                {t("finish")}<CheckCircle2 className="h-4 w-4 ms-1.5" />
               </Button>
             </Box>
           </>
@@ -984,8 +989,8 @@ export function LessonContent({ courseId, lessonId, preview = false }) {
         <Box className="flex items-center gap-2">
           <Sparkles className="h-4 w-4 shrink-0 text-navy" />
           <Box>
-            <Text as="p" className="text-sm font-medium leading-none">Autoplay next lesson</Text>
-            <Text as="p" className="mt-1 text-xs text-muted-foreground">When a video ends, continue automatically after a short countdown.</Text>
+            <Text as="p" className="text-sm font-medium leading-none">{t("autoplayTitle")}</Text>
+            <Text as="p" className="mt-1 text-xs text-muted-foreground">{t("autoplayHint")}</Text>
           </Box>
         </Box>
         <Switch checked={autoplay} onCheckedChange={toggleAutoplay} />
@@ -1006,8 +1011,8 @@ export function LessonContent({ courseId, lessonId, preview = false }) {
           className="shrink-0 gap-1.5 bg-background shadow-sm"
           onClick={() => router.push(courseBasePath(courseId, preview))}
         >
-          <ArrowLeft className="h-4 w-4" />
-          Back to Course
+          <ArrowLeft className="h-4 w-4 rtl:-scale-x-100" />
+          {t("backToCourseCap")}
         </Button>
       </Box>
 
@@ -1024,7 +1029,7 @@ export function LessonContent({ courseId, lessonId, preview = false }) {
                 <Badge
                   className={`text-[10px] font-semibold px-2 py-0.5 ${status === "completed" ? "bg-paper-cream text-navy border-navy/20" : isScorm ? "bg-paper-cream text-navy border-navy/20" : "bg-paper-cream text-ink/70 border-border"}`}
                 >
-                  {status === "completed" ? "Completed" : lessonTypeLabel}
+                  {status === "completed" ? t("stateCompleted") : lessonTypeLabel}
                 </Badge>
               </Box>
               <Text as="h1" className="text-lg font-bold leading-snug">{lesson.title}</Text>
@@ -1034,7 +1039,7 @@ export function LessonContent({ courseId, lessonId, preview = false }) {
               {lesson.duration_minutes && (
                 <Box className="flex items-center gap-1 mt-2">
                   <Clock className="h-3.5 w-3.5 text-muted-foreground" />
-                  <Text as="span" className="text-xs text-muted-foreground">{lesson.duration_minutes} min</Text>
+                  <Text as="span" className="text-xs text-muted-foreground">{t("minutes", { count: lesson.duration_minutes })}</Text>
                 </Box>
               )}
             </Box>
@@ -1042,7 +1047,7 @@ export function LessonContent({ courseId, lessonId, preview = false }) {
             {!isScorm && !isSession && (
               status === "completed" ? (
                 <Button size="sm" disabled className="shrink-0 bg-navy text-white opacity-70">
-                  <CheckCircle2 className="h-4 w-4 mr-1.5" />Completed
+                  <CheckCircle2 className="h-4 w-4 me-1.5" />{t("stateCompleted")}
                 </Button>
               ) : canMarkComplete ? (
                 <MarkCompleteButton />
@@ -1070,7 +1075,7 @@ export function LessonContent({ courseId, lessonId, preview = false }) {
         <Card className="relative overflow-hidden aspect-video sm:aspect-auto sm:h-[80dvh]">
           {media === undefined ? (
             <Box className="h-full w-full bg-navy flex items-center justify-center">
-              <Text as="p" className="text-sm text-paper/60 font-mono">Preparing video…</Text>
+              <Text as="p" className="text-sm text-paper/60 font-mono">{t("preparingVideo")}</Text>
             </Box>
           ) : media ? (
             <LocalVideoPlayer
@@ -1089,7 +1094,7 @@ export function LessonContent({ courseId, lessonId, preview = false }) {
           ) : (
             <Box className="h-full w-full bg-navy flex items-center justify-center px-6">
               <Text as="p" className="text-sm text-paper/70 text-center">
-                This video could not be loaded. Please refresh, or contact your administrator.
+                {t("videoLoadFailed")}
               </Text>
             </Box>
           )}
@@ -1136,7 +1141,7 @@ export function LessonContent({ courseId, lessonId, preview = false }) {
       ) : (
         <Card className="p-10 text-center">
           <PlayCircle className="h-12 w-12 mx-auto text-muted-foreground/30 mb-3" />
-          <Text as="p" className="text-sm text-muted-foreground">No video content available for this lesson yet.</Text>
+          <Text as="p" className="text-sm text-muted-foreground">{t("noVideo")}</Text>
         </Card>
       )}
 
@@ -1152,11 +1157,11 @@ export function LessonContent({ courseId, lessonId, preview = false }) {
         <Card className="p-4">
           <Box className="flex items-center justify-between gap-4 flex-wrap">
             <Text as="p" className="text-sm text-muted-foreground">
-              {hasNextLesson && nextLessonTitle ? `Next up: ${nextLessonTitle}` : "This is the last lesson."}
+              {hasNextLesson && nextLessonTitle ? t("previewNextUp", { title: nextLessonTitle }) : t("lastLesson")}
             </Text>
             <Button size="sm" onClick={continueNext} className="shrink-0 bg-navy hover:bg-navy-soft text-paper">
-              {hasNextLesson ? "Next lesson" : "Back to course"}
-              {hasNextLesson && <ArrowRight className="h-4 w-4 ml-1.5" />}
+              {hasNextLesson ? t("nextLesson") : t("backToCourse")}
+              {hasNextLesson && <ArrowRight className="h-4 w-4 ms-1.5 rtl:-scale-x-100" />}
             </Button>
           </Box>
         </Card>
@@ -1170,29 +1175,30 @@ export function LessonContent({ courseId, lessonId, preview = false }) {
               <>
                 <Box className="flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 text-navy shrink-0" />
-                  <Text as="p" className="text-sm text-muted-foreground">This lesson is already complete.</Text>
+                  <Text as="p" className="text-sm text-muted-foreground">{t("alreadyComplete")}</Text>
                 </Box>
                 <Button size="sm" disabled className="shrink-0 bg-navy text-white opacity-70">
-                  <CheckCircle2 className="h-4 w-4 mr-1.5" />Completed
+                  <CheckCircle2 className="h-4 w-4 me-1.5" />{t("stateCompleted")}
                 </Button>
               </>
             ) : canMarkComplete ? (
               <>
                 <Text as="p" className="text-sm text-muted-foreground">
                   {hasNextLesson && nextLessonTitle ? (
-                    <>
-                      {isDocument ? "Finished reading?" : "Finished watching?"}{" "}
-                      Next up:{" "}
-                      <Text as="span" className="font-semibold text-ink">
-                        {nextLessonTitle}
-                      </Text>
-                    </>
+                    t.rich(isDocument ? "finishedReadingNextUp" : "finishedWatchingNextUp", {
+                      title: nextLessonTitle,
+                      b: (chunks) => (
+                        <Text as="span" className="font-semibold text-ink">
+                          {chunks}
+                        </Text>
+                      ),
+                    })
                   ) : preview ? (
-                    "This is the last lesson. Return to the course page."
+                    t("lastLessonPreview")
                   ) : isDocument ? (
-                    "Finished reading? Save this lesson to finish the course."
+                    t("finishedReadingSave")
                   ) : (
-                    "Finished watching? Save this lesson to finish the course."
+                    t("finishedWatchingSave")
                   )}
                 </Text>
                 <MarkCompleteButton />
@@ -1202,12 +1208,12 @@ export function LessonContent({ courseId, lessonId, preview = false }) {
                 <Box className="flex items-center gap-2">
                   <Lock className="h-4 w-4 text-ink/70 shrink-0" />
                   <Text as="p" className="text-sm text-muted-foreground">
-                    Watch the full video to unlock completion.
+                    {t("watchToUnlock")}
                   </Text>
                 </Box>
                 <Button size="sm" disabled className="shrink-0 opacity-50 cursor-not-allowed">
-                  <CheckCircle2 className="h-4 w-4 mr-1.5" />
-                  Mark Complete
+                  <CheckCircle2 className="h-4 w-4 me-1.5" />
+                  {t("markComplete")}
                 </Button>
               </>
             )}

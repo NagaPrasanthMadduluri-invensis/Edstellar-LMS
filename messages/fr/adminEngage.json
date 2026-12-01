@@ -1,0 +1,336 @@
+{
+  "adminEngage": {
+    "pages": {
+      "surveys": {
+        "eyebrow": "Administration · Gestion des cours",
+        "title": "Enquêtes et",
+        "emphasis": "avis",
+        "summary": "Les formulaires que vos cours demandent aux apprenants de remplir, et ce qu'ils ont répondu. La catégorie d'un cours choisit son formulaire automatiquement ; vous pouvez modifier chaque formulaire ici."
+      },
+      "community": {
+        "eyebrow": "Modération",
+        "title": "Communauté",
+        "emphasis": "d'apprentissage",
+        "summary": "Chaque question, réussite et discussion de votre organisation, avec les outils pour retirer tout ce qui n'a pas sa place."
+      },
+      "certificates": {
+        "eyebrow": "Administration · Analytique",
+        "title": "Certificats",
+        "emphasis": "délivrés",
+        "summary": "Tous les certificats obtenus dans l'organisation. Révoquez ou rétablissez selon les besoins."
+      },
+      "dataRequests": {
+        "eyebrow": "Confidentialité",
+        "title": "Demandes de",
+        "emphasis": "données",
+        "summary": "Demandes de correction, de suppression et de retrait du consentement des personnes de votre organisation. Examinez chacune et consignez le résultat."
+      }
+    },
+    "external": {
+      "title": "Certifications externes en attente d'approbation",
+      "blurb": "Formation qu'un apprenant a suivie ailleurs, déjà confirmée par son responsable, ou envoyée directement ici faute de responsable.",
+      "empty": "Rien n'est en attente d'approbation.",
+      "approve": "Approuver",
+      "consequence": "L'approbation l'ajoute à Mes cours comme terminé en externe et ajoute ses heures à leur total d'apprentissage. Il compte comme un cours terminé dans vos rapports."
+    },
+    "dataRequests": {
+      "kpi": {
+        "open": "Ouvertes",
+        "inProgress": "En cours",
+        "resolved": "Résolues",
+        "rejected": "Refusées",
+        "total": "Total"
+      },
+      "status": {
+        "open": "Ouverte",
+        "in_progress": "En cours",
+        "resolved": "Résolue",
+        "rejected": "Refusée",
+        "label": "Statut"
+      },
+      "type": {
+        "correction": "Correction",
+        "deletion": "Suppression",
+        "withdrawal": "Retrait du consentement"
+      },
+      "anyStatus": "Tout statut",
+      "noRequests": "Aucune demande de données",
+      "noRequestsBody": "Les demandes de correction, de suppression et de retrait du consentement de vos collaborateurs apparaîtront ici.",
+      "filed": "Déposée le {date}",
+      "handled": "Traitée le {date}",
+      "respond": "Répondre",
+      "dialogTitle": {
+        "correction": "Demande de correction de {name}",
+        "deletion": "Demande de suppression de {name}",
+        "withdrawal": "Demande de retrait du consentement de {name}"
+      },
+      "withdrawalNote": "Cette personne a demandé à retirer son consentement. Elle peut désactiver elle-même ses choix facultatifs (classement, e-mails de reconnaissance) dans Mon profil. Ses dossiers de formation sont conservés au titre de la formation professionnelle ; décidez avec les RH ou votre délégué à la protection des données s'il faut cesser le traitement, ce qui revient généralement à désactiver le compte. La clôture de cette demande comme Résolue ou Refusée est inscrite dans son historique de consentement ; indiquez dans la note ce qui a été fait.",
+      "note": "Note au demandeur",
+      "notePlaceholder": "Ce qui a été fait, ou pourquoi la demande a été refusée (facultatif).",
+      "cancel": "Annuler",
+      "saving": "Enregistrement…",
+      "saveResponse": "Enregistrer la réponse"
+    },
+    "branding": {
+      "title": "Image de marque du certificat",
+      "blurb": "Ce que vos apprenants voient sur le certificat qu'ils téléchargent.",
+      "logo": "Logo",
+      "noLogo": "Aucun logo",
+      "uploading": "Téléversement…",
+      "replace": "Remplacer",
+      "uploadLogo": "Téléverser le logo",
+      "removeLogo": "Retirer et utiliser la marque par défaut",
+      "logoHelp": "PNG, JPG ou WebP, jusqu'à 5 Mo. Affiché dans ses proportions d'origine, un logo large n'est donc pas écrasé. Le SVG n'est pas accepté : il peut contenir du script.",
+      "orgName": "Nom de l'organisation",
+      "namePlaceholder": "p. ex. Invensis Technologies",
+      "nameHelp": "C'est le nom de votre organisation partout dans le produit, pas une étiquette propre au certificat : le modifier ici le modifie partout.",
+      "signedBy": "Signé par",
+      "signatoryNamePlaceholder": "Nom, p. ex. Arvind Rongala",
+      "signatoryTitlePlaceholder": "Fonction, p. ex. Directeur général",
+      "titleNeedsName": "Ajoutez le nom auquel cette fonction se rapporte, ou effacez la fonction.",
+      "signatoryHelp": "Imprimé comme signature du certificat. Laissez vide pour signer au nom de votre organisation. S'applique aussi aux certificats déjà délivrés : il est lu à chaque ouverture.",
+      "prefix": "Préfixe de l'ID du certificat",
+      "prefixInvalid": "2 à 10 lettres ou chiffres, sans espaces ni ponctuation. Le tiret sépare les parties du code.",
+      "prefixExample": "Les nouveaux certificats afficheront <code>{example}</code>{isDefault, select, yes { (la valeur par défaut)} other {}}.",
+      "lockNote": "Les certificats déjà délivrés conservent l'ID avec lequel ils ont été imprimés. Leurs codes figurent sur des documents que détiennent les apprenants et servent à la vérification publique : modifier ce réglage n'en réécrit donc aucun.",
+      "preview": "Aperçu",
+      "previewCaption": "L'en-tête, la signature et la ligne d'ID du certificat téléchargé.",
+      "saved": "Enregistré.",
+      "save": "Enregistrer l'image de marque",
+      "saving": "Enregistrement…",
+      "nameNeeded": "L'organisation doit avoir un nom.",
+      "fixPrefix": "Corrigez le préfixe avant d'enregistrer.",
+      "titleNeedsNameTitle": "La fonction du signataire doit avoir un nom.",
+      "nothingChanged": "Rien n'a changé.",
+      "tooLarge": "{file} dépasse 5 Mo.",
+      "uploadFailed": "Le logo n'a pas pu être téléversé.",
+      "saveFailed": "Enregistrement impossible."
+    },
+    "certificates": {
+      "title": "Certificats délivrés",
+      "shown": "{shown} certificats affichés sur {total}",
+      "issue": "Délivrer un certificat",
+      "search": "Rechercher par apprenant, cours ou code…",
+      "filterBy": "Filtrer par :",
+      "allLearners": "Tous les apprenants",
+      "allCourses": "Tous les cours",
+      "clear": "× Effacer les filtres",
+      "noMatch": "Aucun certificat ne correspond à vos filtres.",
+      "none": "Aucun certificat délivré pour l'instant.",
+      "h": {
+        "learner": "Apprenant",
+        "course": "Cours",
+        "code": "Code",
+        "issued": "Délivré",
+        "status": "Statut",
+        "actions": "Actions"
+      },
+      "revoked": "Révoqué",
+      "valid": "Valide",
+      "view": "Voir",
+      "viewFor": "Voir le certificat de {name}",
+      "reissue": "Délivrer à nouveau",
+      "revoke": "Révoquer",
+      "retry": "Réessayer",
+      "cancel": "Annuler",
+      "revokeTitle": "Révoquer le certificat",
+      "revokeBody": "Cela révoquera le certificat de <b>{learner}</b> pour <b>{course}</b>. L'apprenant ne pourra plus le télécharger et la vérification l'indiquera comme révoqué.",
+      "revoking": "Révocation…",
+      "reissueTitle": "Délivrer à nouveau le certificat",
+      "reissueBody": "Cela rétablira le certificat révoqué de <b>{learner}</b> pour <b>{course}</b> avec un nouveau code et une nouvelle date de délivrance. Il redeviendra valide et l'apprenant pourra le télécharger.",
+      "reissuing": "Nouvelle délivrance…",
+      "issueTitle": "Délivrer un certificat",
+      "issueBody": "Délivre directement un certificat. Les certificats sont normalement délivrés automatiquement à la fin d'un cours ; utilisez cette option pour les formations que le système ne peut pas voir.",
+      "learner": "Apprenant",
+      "course": "Cours",
+      "selectLearner": "Sélectionnez un apprenant",
+      "selectCourse": "Sélectionnez un cours",
+      "issuing": "Délivrance…",
+      "notCompleted": "Délivré. Remarque : cet apprenant n'a pas terminé le cours."
+    },
+    "community": {
+      "tab": {
+        "all": "Tout",
+        "question": "Questions",
+        "achievement": "Réussites",
+        "discussion": "Discussions"
+      },
+      "type": {
+        "question": "Question",
+        "achievement": "Réussite",
+        "discussion": "Discussion",
+        "kudos": "Kudos"
+      },
+      "manageGroups": "Gérer les groupes",
+      "newDiscussion": "Nouvelle discussion",
+      "search": "Rechercher des publications…",
+      "noPosts": "Aucune publication",
+      "noMatch": "Rien ne correspond à ce filtre.",
+      "pageOf": "Page {page} sur {pages} · {total, plural, one {# publication} other {# publications}}",
+      "previous": "Précédent",
+      "next": "Suivant",
+      "removeTitle": "Supprimer {kind, select, reply {cette réponse} other {cette publication}}",
+      "removesLabel": "Cela supprime <b>{label}</b> pour tout le monde dans votre organisation{kind, select, post {, avec ses réponses} other {}}. L'auteur est averti. Cette action est irréversible.",
+      "removesIt": "Cela le supprime pour tout le monde dans votre organisation{kind, select, post {, avec ses réponses} other {}}. L'auteur est averti. Cette action est irréversible.",
+      "cancel": "Annuler",
+      "removing": "Suppression…",
+      "remove": "Supprimer",
+      "yourReply": "votre réponse",
+      "thisReply": "cette réponse",
+      "thisPost": "cette publication",
+      "someone": "Quelqu'un",
+      "replies": "{count, plural, one {# réponse} other {# réponses}}",
+      "disc": {
+        "title": "Nouvelle discussion",
+        "desc": "Les discussions sont gérées par les administrateurs. Les apprenants peuvent répondre, mais seuls les administrateurs les lancent.",
+        "titleLabel": "Titre",
+        "titlePlaceholder": "De quoi s'agit-il ?",
+        "details": "Détails",
+        "detailsPlaceholder": "Lancez le sujet…",
+        "hashtags": "Hashtags",
+        "hashtagsHint": "(séparés par des virgules, au moins un)",
+        "postIn": "Publier dans",
+        "main": "Communauté principale",
+        "titleRequired": "Un titre est requis.",
+        "hashtagRequired": "Ajoutez au moins un hashtag.",
+        "posting": "Publication…",
+        "post": "Publier la discussion"
+      },
+      "grp": {
+        "title": "Groupes de la communauté",
+        "desc": "Les groupes sont des sous-communautés que les apprenants rejoignent, chacune avec son propre fil.",
+        "newName": "Nom du nouveau groupe",
+        "descPlaceholder": "Description (facultatif)",
+        "create": "Créer le groupe",
+        "needName": "Un groupe doit avoir un nom.",
+        "none": "Aucun groupe pour l'instant.",
+        "save": "Enregistrer",
+        "cancel": "Annuler",
+        "archived": "Archivé",
+        "counts": "{members, plural, one {# membre} other {# membres}} · {posts, plural, one {# publication} other {# publications}}",
+        "edit": "Modifier",
+        "editGroup": "Modifier le groupe",
+        "restore": "Restaurer",
+        "archive": "Archiver",
+        "restoreGroup": "Restaurer le groupe",
+        "archiveGroup": "Archiver le groupe"
+      }
+    },
+    "surveys": {
+      "tab": {
+        "templates": "Modèles",
+        "responses": "Réponses"
+      },
+      "err": {
+        "loadTemplates": "Impossible de charger les modèles",
+        "openForm": "Impossible d'ouvrir ce formulaire",
+        "deleteForm": "Impossible de supprimer ce formulaire",
+        "saveForm": "Impossible d'enregistrer ce formulaire",
+        "loadSession": "Impossible de charger les avis sur les sessions",
+        "loadAnswers": "Impossible de charger les réponses"
+      },
+      "delete": {
+        "title": "Supprimer « {name} » ?",
+        "courses": "{count, plural, one {# cours utilise ce formulaire. Il revient au formulaire de sa catégorie, il ne perd pas son réglage d'avis.} other {# cours utilisent ce formulaire. Ils reviennent au formulaire de leur catégorie, ils ne perdent pas leur réglage d'avis.}}",
+        "noCourses": "Aucun cours n'utilise ce formulaire.",
+        "answers": "{count, plural, one {# réponse déjà donnée est conservée, mais pas les questions auxquelles elle répondait ; elle apparaîtra comme « une question modifiée depuis ».} other {# réponses déjà données sont conservées, mais pas les questions auxquelles elles répondaient ; elles apparaîtront comme « une question modifiée depuis ».}}",
+        "noAnswers": "Aucune réponse n'a été donnée."
+      },
+      "cancel": "Annuler",
+      "deleting": "Suppression…",
+      "deleteForm": "Supprimer le formulaire",
+      "formCount": "{count, plural, one {# formulaire} other {# formulaires}} · un cours utilise celui que sa catégorie implique, sauf si vous en choisissez un autre sur le cours lui-même.",
+      "newForm": "Nouveau formulaire",
+      "onlyPicked": "Uniquement sur les cours qui le choisissent",
+      "builtIn": "Intégré",
+      "stat": {
+        "questions": "Questions",
+        "courses": "Cours",
+        "answers": "Réponses"
+      },
+      "editQuestions": "Modifier les questions",
+      "builtInNoDeleteTitle": "Les formulaires intégrés ne peuvent pas être supprimés : tous les cours de leur catégorie en dépendent",
+      "builtInNoDelete": "Les formulaires intégrés ne peuvent pas être supprimés",
+      "deleteNamed": "Supprimer {name}",
+      "newFormTitle": "Nouveau formulaire d'avis",
+      "builtInNote": "Un formulaire intégré. Tous les cours de {categories} le proposent : les modifications ici les touchent tous.",
+      "formName": "Nom du formulaire",
+      "purpose": "À quoi sert ce formulaire",
+      "questionsCount": "Questions ({count}/{max})",
+      "limitTitle": "{max} est la limite : un formulaire plus long est un formulaire que personne ne termine",
+      "addQuestionTitle": "Ajouter une question",
+      "addQuestion": "Ajouter une question",
+      "saving": "Enregistrement…",
+      "createForm": "Créer le formulaire",
+      "saveForm": "Enregistrer le formulaire",
+      "blocked": {
+        "name": "Donnez un nom au formulaire",
+        "questions": "Ajoutez au moins une question",
+        "wording": "Chaque question doit avoir un énoncé",
+        "choices": "Une question à choix multiple nécessite au moins deux choix"
+      },
+      "questionN": "Question {n}",
+      "type": {
+        "rating": {
+          "label": "Note (1–5)",
+          "help": "Cinq étoiles. Le seul type qui donne une moyenne : à privilégier pour tout ce que vous voudrez comparer."
+        },
+        "likert": {
+          "label": "Échelle d'accord",
+          "help": "Pas du tout d'accord → Tout à fait d'accord. À utiliser pour une affirmation, pas pour une question."
+        },
+        "choice": {
+          "label": "Choix multiple",
+          "help": "Une réponse parmi une liste que vous rédigez."
+        },
+        "yesno": {
+          "label": "Oui / Non",
+          "help": "Une seule question fermée."
+        },
+        "text": {
+          "label": "Texte libre",
+          "help": "Une réponse libre. Jamais obligatoire : une rédaction obligatoire est la meilleure façon de faire abandonner un formulaire."
+        }
+      },
+      "question": "Question",
+      "required": "Obligatoire",
+      "textNeverRequired": "Une question à texte libre n'est jamais obligatoire",
+      "moveUp": "Monter",
+      "moveDown": "Descendre",
+      "removeQuestion": "Retirer la question",
+      "answersList": "Réponses : {list}",
+      "likert": {
+        "0": "Pas du tout d'accord",
+        "1": "Pas d'accord",
+        "2": "Neutre",
+        "3": "D'accord",
+        "4": "Tout à fait d'accord"
+      },
+      "choiceN": "Choix {n}",
+      "removeChoice": "Retirer le choix {n}",
+      "addChoice": "Ajouter un choix",
+      "kindOfFeedback": "Type d'avis",
+      "courseFeedback": "Avis sur les cours",
+      "sessionFeedback": "Avis sur les sessions",
+      "noSessionFeedback": "Aucun avis sur les sessions pour l'instant",
+      "noSessionFeedbackBody": "Lorsqu'une session est terminée, toute personne marquée présente, en retard ou partielle est invitée par e-mail et dans sa cloche à la noter depuis Enquêtes et avis.",
+      "responses": "{count, plural, one {# réponse} other {# réponses}}",
+      "answersCount": "{count, plural, one {# réponse} other {# réponses}}",
+      "namedSession": "nominatif ici ; le formateur voit les mêmes notes sans les noms",
+      "filterBySession": "Filtrer par session",
+      "allSessions": "Toutes les sessions",
+      "rate": {
+        "content": "Contenu",
+        "trainer": "Formateur",
+        "delivery": "Animation",
+        "overall": "Global"
+      },
+      "noComment": "Aucun commentaire",
+      "notAnswered": "Sans réponse",
+      "noFeedback": "Aucun avis pour l'instant",
+      "noFeedbackBody": "Les apprenants sont sollicités dès qu'ils ouvrent un cours qui a un formulaire. Rien ici ne bloque un cours : donner son avis ne fait jamais partie de la fin d'un cours.",
+      "namedAdmin": "nominatif, car un administrateur est la seule personne à les voir",
+      "allCourses": "Tous les cours"
+    }
+  }
+}

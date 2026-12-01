@@ -20,6 +20,8 @@ import { useAuth } from "@/hooks/use-auth";
 import { useUnreadMessages } from "@/hooks/use-unread-messages";
 import { cn } from "@/lib/utils";
 import { itemAllowed } from "@/lib/permissions";
+import { useNavLabel, useTranslatedSections } from "@/lib/nav-i18n";
+import { useTranslations } from "next-intl";
 
 /**
  * The one navigation renderer for all three portals.
@@ -62,7 +64,10 @@ function useCloseOnNavigate() {
  */
 function useVisibleItems(items) {
   const { user } = useAuth();
-  return (items ?? []).filter((item) => itemAllowed(user, item));
+  const label = useNavLabel();
+  return (items ?? [])
+    .filter((item) => itemAllowed(user, item))
+    .map((item) => ({ ...item, title: label(item.title) }));
 }
 
 export function SidebarNavGroup({ label, items }) {
@@ -70,6 +75,7 @@ export function SidebarNavGroup({ label, items }) {
   const closeOnNavigate = useCloseOnNavigate();
   const { state, isMobile } = useSidebar();
   const visible = useVisibleItems(items);
+  const navLabel = useNavLabel();
 
   // A group whose every item is hidden must not leave its heading behind.
   if (visible.length === 0) return null;
@@ -94,7 +100,7 @@ export function SidebarNavGroup({ label, items }) {
 
   return (
     <SidebarGroup>
-      {label && <SidebarGroupLabel>{label}</SidebarGroupLabel>}
+      {label && <SidebarGroupLabel>{navLabel(label)}</SidebarGroupLabel>}
       <SidebarGroupContent>
         <SidebarMenu>
           {visible.map((item) => (
@@ -118,7 +124,9 @@ export function SidebarNavGroup({ label, items }) {
 }
 
 /** The footer set, where `/logout` is an action rather than a destination. */
-export function SidebarNavFooter({ items }) {
+export function SidebarNavFooter({ items: rawItems }) {
+  const navLabel = useNavLabel();
+  const items = (rawItems ?? []).map((item) => ({ ...item, title: navLabel(item.title) }));
   const pathname = usePathname();
   const closeOnNavigate = useCloseOnNavigate();
   const { logout } = useAuth();
@@ -202,14 +210,14 @@ export function SidebarNavFooter({ items }) {
  */
 
 const itemClass =
-  "mb-0.5 flex w-full items-center gap-2.5 border-l-2 px-2.5 py-[9px] text-left text-[12.5px] font-medium transition-colors outline-hidden focus-visible:ring-2 focus-visible:ring-sidebar-ring [&_svg]:size-4 [&_svg]:shrink-0";
+  "mb-0.5 flex w-full items-center gap-2.5 border-s-2 px-2.5 py-[9px] text-start text-[12.5px] font-medium transition-colors outline-hidden focus-visible:ring-2 focus-visible:ring-sidebar-ring [&_svg]:size-4 [&_svg]:shrink-0";
 const itemIdle =
   "border-transparent text-on-navy-4 hover:bg-white/12 hover:text-white";
 const itemActive =
   "border-accent-blue bg-white/16 font-semibold text-white";
 
 const headingClass =
-  "mt-3 flex w-full items-center justify-between px-2 pt-2 pb-1 text-left text-[10px] font-bold uppercase tracking-[0.09em] outline-hidden select-none focus-visible:ring-2 focus-visible:ring-sidebar-ring";
+  "mt-3 flex w-full items-center justify-between px-2 pt-2 pb-1 text-start text-[10px] font-bold uppercase tracking-[0.09em] outline-hidden select-none focus-visible:ring-2 focus-visible:ring-sidebar-ring";
 
 /**
  * One icon in the COLLAPSED rail. When the sidebar is a narrow icon strip (not
@@ -223,12 +231,14 @@ const railIdle = "text-on-navy-4 hover:bg-white/12 hover:text-white";
 const railActive = "bg-white/16 text-white";
 
 function RailIcon({ href, icon: Icon, title, active, onNavigate, badge = 0 }) {
+  const t = useTranslations("nav");
+  const unreadLabel = (text, count) => t("unread", { title: text, count });
   return (
     <Link
       href={href}
       onClick={onNavigate}
       title={title}
-      aria-label={badge > 0 ? `${title} (${badge} unread)` : title}
+      aria-label={badge > 0 ? unreadLabel(title, badge) : title}
       aria-current={active ? "page" : undefined}
       className={cn("relative", railIconClass, active ? railActive : railIdle)}
     >
@@ -240,7 +250,7 @@ function RailIcon({ href, icon: Icon, title, active, onNavigate, badge = 0 }) {
         </Text>
       )}
       {badge > 0 && (
-        <Box as="span" className="absolute right-1 top-1 h-2 w-2 rounded-full border border-sidebar bg-accent-blue" />
+        <Box as="span" className="absolute end-1 top-1 h-2 w-2 rounded-full border border-sidebar bg-accent-blue" />
       )}
     </Link>
   );
@@ -267,7 +277,7 @@ function NavItem({ item, active, onNavigate }) {
  * labelled row with a ▸, whose items appear in a megamenu flyout to the right on
  * hover — matching the reference HTML's `.topnav-group` + `.megamenu`.
  *
- * The flyout is a DOM CHILD (not portalled) positioned `left-full`, so hovering
+ * The flyout is a DOM CHILD (not portalled) positioned `start-full`, so hovering
  * it is still "inside" the pillar: the rail does not collapse while the flyout
  * is open (equivalent to the reference's `.menu-open`). It needs the sidebar
  * content to NOT clip overflow — see the `overflow-visible` on SidebarContent in
@@ -286,13 +296,13 @@ function FlyoutSection({ section, pathname, onNavigate }) {
         className={cn(itemClass, "cursor-pointer", active ? itemActive : itemIdle)}
       >
         {Icon && <Icon />}
-        <Text as="span" className="flex-1 truncate text-left text-[length:inherit] text-inherit">
+        <Text as="span" className="flex-1 truncate text-start text-[length:inherit] text-inherit">
           {section.label}
         </Text>
-        <ChevronRight className="size-3.5 shrink-0 opacity-70" />
+        <ChevronRight className="size-3.5 shrink-0 opacity-70 rtl:-scale-x-100" />
       </Box>
 
-      <Box className="invisible absolute left-full top-0 z-20 pl-2 opacity-0 transition-opacity duration-100 group-hover/fly:visible group-hover/fly:opacity-100">
+      <Box className="invisible absolute start-full top-0 z-20 ps-2 opacity-0 transition-opacity duration-100 group-hover/fly:visible group-hover/fly:opacity-100">
         <Box className="min-w-[210px] rounded-xl border border-white/10 chrome-glass p-2 shadow-2xl">
           <Text
             as="p"
@@ -336,8 +346,11 @@ function FlyoutSection({ section, pathname, onNavigate }) {
 function useVisibleSections(sections) {
   const { user } = useAuth();
   const allowed = (item) => itemAllowed(user, item);
+  // Permission checks read `href`/`permission`, never the title, so
+  // translating first is safe.
+  const translated = useTranslatedSections(sections);
 
-  return (sections ?? [])
+  return translated
     .map((section) =>
       section.link
         ? section
@@ -536,7 +549,8 @@ export function SidebarNavSections({ sections }) {
 }
 
 /** The reference's footer: one outlined Sign Out button, full width. */
-export function SidebarSignOut({ label = "Sign Out", icon: Icon }) {
+export function SidebarSignOut({ label: labelText = "Sign Out", icon: Icon }) {
+  const label = useNavLabel()(labelText);
   const { logout } = useAuth();
   const { state, isMobile } = useSidebar();
 

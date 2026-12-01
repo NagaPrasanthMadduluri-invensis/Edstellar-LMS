@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import {
   RefreshCw, BookOpen, Target, CheckCircle2, CircleDot, ArrowRight, Briefcase,
 } from "lucide-react";
@@ -12,7 +13,6 @@ import Text from "@/components/ui/text";
 import { AiReveal } from "@/components/shared/ai-reveal";
 import { RichText } from "@/components/shared/ai-sections";
 import { ApiError } from "@/lib/api-client";
-import { LEARNER_STAGES } from "@/lib/ai-visuals";
 import {
   fetchLearnerLens,
   refreshLearnerLens,
@@ -26,14 +26,16 @@ import {
  * page beneath the coach, so the learner has multiple AI options in one place.
  */
 
-function friendly(e) {
+function friendly(e, t) {
   return e instanceof ApiError && e.status === 429
-    ? "You have generated insights a few times recently. Try again a little later."
-    : e?.message || "Could not generate just now. Please try again.";
+    ? t("tooMany")
+    : e?.message || t("failedShort");
 }
 
 /** Shared shell: GET on mount to learn enabled + cache, then an AiReveal. */
 function LensPanel({ lens, title, description, cta, icon, renderView }) {
+  const t = useTranslations("dashboard.ai.lens");
+  const ts = useTranslations("dashboard.ai.stages");
   const [meta, setMeta] = useState(null); // { enabled, insight }
 
   useEffect(() => {
@@ -51,26 +53,26 @@ function LensPanel({ lens, title, description, cta, icon, renderView }) {
   const runRefresh = async () => {
     const d = await refreshLearnerLens(lens);
     if (d?.error === "generation_failed") {
-      throw new Error("Could not generate just now. Please try again in a moment.");
+      throw new Error(t("failedGenerate"));
     }
     return { insight: d.insight };
   };
 
   const generate = async () => {
     if (cached) return cached;
-    try { return await runRefresh(); } catch (e) { throw new Error(friendly(e)); }
+    try { return await runRefresh(); } catch (e) { throw new Error(friendly(e, t)); }
   };
   const regenerate = async () => {
-    try { return await runRefresh(); } catch (e) { throw new Error(friendly(e)); }
+    try { return await runRefresh(); } catch (e) { throw new Error(friendly(e, t)); }
   };
 
   return (
     <AiReveal
       title={title}
       description={description}
-      cta={cached ? "Show" : cta}
+      cta={cached ? t("show") : cta}
       icon={icon}
-      stages={LEARNER_STAGES}
+      stages={[ts("history"), ts("skills"), ts("next"), ts("guidance")]}
       generate={generate}
       regenerate={regenerate}
     >
@@ -83,6 +85,7 @@ function LensPanel({ lens, title, description, cta, icon, renderView }) {
 
 /** A reusable revealed-panel header with the spectrum stripe + Regenerate. */
 function LensHeader({ icon: Icon, title, subtitle, onRegenerate }) {
+  const t = useTranslations("dashboard.ai");
   return (
     <>
       <Box className="flex flex-wrap items-center justify-between gap-2 border-b border-line p-4">
@@ -94,7 +97,7 @@ function LensHeader({ icon: Icon, title, subtitle, onRegenerate }) {
             <Box className="flex items-center gap-2">
               <Text as="h3" className="text-base font-semibold text-ink">{title}</Text>
               <Text as="span" className="ai-soft rounded-full px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.12em] text-white">
-                AI
+                {t("badge")}
               </Text>
             </Box>
             <Text as="p" className="text-xs text-muted-foreground">{subtitle}</Text>
@@ -106,7 +109,7 @@ function LensHeader({ icon: Icon, title, subtitle, onRegenerate }) {
           className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-line px-2.5 py-1.5 text-xs font-medium text-text-2 transition hover:bg-surface-2"
         >
           <RefreshCw className="h-3.5 w-3.5" />
-          Regenerate
+          {t("regenerate")}
         </button>
       </Box>
     </>
@@ -114,36 +117,41 @@ function LensHeader({ icon: Icon, title, subtitle, onRegenerate }) {
 }
 
 const FIT = {
-  high: { label: "Strong fit", cls: "bg-success/15 text-success" },
-  medium: { label: "Good fit", cls: "bg-accent-tint text-accent-blue" },
-  low: { label: "Worth a look", cls: "bg-surface-3 text-text-3" },
+  high: { cls: "bg-success/15 text-success" },
+  medium: { cls: "bg-accent-tint text-accent-blue" },
+  low: { cls: "bg-surface-3 text-text-3" },
 };
 
 /** "Best courses for you" — ranked, with why + skills gained. */
 // Why a course is on the list (server/src/common/job-role-fit.ts). Courses
 // built only for another job never reach it.
 const ROLE_FIT = {
-  role: { label: "For your role", cls: "bg-success/10 text-success" },
-  related: { label: "Related role", cls: "bg-accent-tint text-accent-blue" },
-  general: { label: "For everyone", cls: "bg-surface-3 text-text-2" },
+  role: { cls: "bg-success/10 text-success" },
+  related: { cls: "bg-accent-tint text-accent-blue" },
+  general: { cls: "bg-surface-3 text-text-2" },
 };
 
 function CourseRecommendationsView(payload, onRegenerate) {
+  return <CourseRecommendationsBody payload={payload} onRegenerate={onRegenerate} />;
+}
+
+function CourseRecommendationsBody({ payload, onRegenerate }) {
+  const t = useTranslations("dashboard.ai.lens");
   const recs = Array.isArray(payload?.recommendations) ? payload.recommendations : [];
   const role = payload?.role ?? null;
   return (
     <Card className="gap-0 overflow-hidden p-0 border-0 ai-border ai-card">
       <LensHeader
         icon={BookOpen}
-        title="Best courses for you"
-        subtitle="AI-ranked from your role, level and skill gaps"
+        title={t("courses.title")}
+        subtitle={t("courses.subtitle")}
         onRegenerate={onRegenerate}
       />
       <Box className="space-y-3 p-4">
         {role?.jobRole && (
           <Box className="flex flex-wrap items-center gap-1.5 text-xs text-text-2">
             <Briefcase className="h-3.5 w-3.5 text-accent-blue" />
-            Matched to your role:
+            {t("courses.matched")}
             <Text as="span" className="font-semibold text-ink">{role.jobRole}</Text>
             {role.jobFunction && <Text as="span" className="text-text-3">({role.jobFunction})</Text>}
           </Box>
@@ -154,13 +162,16 @@ function CourseRecommendationsView(payload, onRegenerate) {
         {recs.length === 0 ? (
           <Text as="p" className="text-sm text-text-2">
             {role?.jobRole
-              ? "Nothing new in the catalogue fits your role right now. Try regenerating, or browse the catalogue."
-              : "No course recommendations came back. Try regenerating."}
+              ? t("courses.emptyRole")
+              : t("courses.empty")}
           </Text>
         ) : (
           recs.map((r, i) => {
-            const fit = FIT[r.fit] ?? FIT.medium;
-            const roleFit = ROLE_FIT[r.roleFit];
+            const fitKey = FIT[r.fit] ? r.fit : "medium";
+            const fit = { ...FIT[fitKey], label: t(`fit.${fitKey}`) };
+            const roleFit = ROLE_FIT[r.roleFit]
+              ? { ...ROLE_FIT[r.roleFit], label: t(`roleFit.${r.roleFit}`) }
+              : null;
             return (
               <Box key={i} className="rounded-lg ai-soft-tint p-3">
                 <Box className="flex items-start justify-between gap-2">
@@ -191,7 +202,7 @@ function CourseRecommendationsView(payload, onRegenerate) {
           })
         )}
         <Link href="/catalogue" className="inline-flex items-center gap-1 text-[12px] font-bold text-accent-blue hover:underline">
-          Browse the full catalogue <ArrowRight className="h-3.5 w-3.5" />
+          {t("courses.browse")} <ArrowRight className="h-3.5 w-3.5 rtl:-scale-x-100" />
         </Link>
       </Box>
     </Card>
@@ -200,6 +211,11 @@ function CourseRecommendationsView(payload, onRegenerate) {
 
 /** "Your skill gaps and a plan" — strengths, gaps, an ordered path. */
 function SkillPlanView(payload, onRegenerate) {
+  return <SkillPlanBody payload={payload} onRegenerate={onRegenerate} />;
+}
+
+function SkillPlanBody({ payload, onRegenerate }) {
+  const t = useTranslations("dashboard.ai.lens.plan");
   const strengths = Array.isArray(payload?.strengths) ? payload.strengths : [];
   const gaps = Array.isArray(payload?.gaps) ? payload.gaps : [];
   const plan = Array.isArray(payload?.plan) ? payload.plan : [];
@@ -207,8 +223,8 @@ function SkillPlanView(payload, onRegenerate) {
     <Card className="gap-0 overflow-hidden p-0 border-0 ai-border ai-card">
       <LensHeader
         icon={Target}
-        title="Your skill gaps & plan"
-        subtitle="AI reads your competencies and maps a path to close the gaps"
+        title={t("title")}
+        subtitle={t("subtitle")}
         onRegenerate={onRegenerate}
       />
       <Box className="space-y-4 p-4">
@@ -220,14 +236,14 @@ function SkillPlanView(payload, onRegenerate) {
           {strengths.length > 0 && (
             <Box className="space-y-2">
               <Text as="p" className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-text-3">
-                Your strengths
+                {t("strengths")}
               </Text>
               {strengths.slice(0, 8).map((s, i) => (
                 <Box key={i} className="flex items-center gap-2 rounded-lg ai-soft-tint p-2">
                   <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-success" />
                   <Text as="span" className="text-[12.5px] text-ink">{s.skill}</Text>
                   {s.level && (
-                    <Text as="span" className="ml-auto text-[10px] font-semibold uppercase tracking-wide text-text-3">{s.level}</Text>
+                    <Text as="span" className="ms-auto text-[10px] font-semibold uppercase tracking-wide text-text-3">{s.level}</Text>
                   )}
                 </Box>
               ))}
@@ -236,7 +252,7 @@ function SkillPlanView(payload, onRegenerate) {
           {gaps.length > 0 && (
             <Box className="space-y-2">
               <Text as="p" className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-text-3">
-                Gaps to close
+                {t("gaps")}
               </Text>
               {gaps.slice(0, 8).map((g, i) => (
                 <Box key={i} className="rounded-lg border border-warning/30 bg-warning/10 p-2">
@@ -244,7 +260,7 @@ function SkillPlanView(payload, onRegenerate) {
                     <CircleDot className="h-3.5 w-3.5 shrink-0 text-warning" />
                     <Text as="span" className="text-[12.5px] font-semibold text-ink">{g.skill}</Text>
                   </Box>
-                  {g.why && <Text as="p" className="mt-0.5 pl-5 text-xs text-text-2"><RichText text={g.why} /></Text>}
+                  {g.why && <Text as="p" className="mt-0.5 ps-5 text-xs text-text-2"><RichText text={g.why} /></Text>}
                 </Box>
               ))}
             </Box>
@@ -254,7 +270,7 @@ function SkillPlanView(payload, onRegenerate) {
         {plan.length > 0 && (
           <Box className="space-y-2">
             <Text as="p" className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-text-3">
-              Your plan
+              {t("plan")}
             </Text>
             {plan.map((step, i) => (
               <Box key={i} className="flex items-start gap-3 rounded-lg ai-soft-tint p-2.5">
@@ -280,12 +296,13 @@ function SkillPlanView(payload, onRegenerate) {
 }
 
 export function CourseRecommendationsPanel() {
+  const t = useTranslations("dashboard.ai.lens.courses");
   return (
     <LensPanel
       lens="course_recommendations"
-      title="Courses chosen for you"
-      description="Our AI weighs the whole catalogue against your role, level and goals, and surfaces the courses that will take you furthest."
-      cta="Find my best courses"
+      title={t("panelTitle")}
+      description={t("panelDescription")}
+      cta={t("panelCta")}
       icon={BookOpen}
       renderView={CourseRecommendationsView}
     />
@@ -293,12 +310,13 @@ export function CourseRecommendationsPanel() {
 }
 
 export function SkillPlanPanel() {
+  const t = useTranslations("dashboard.ai.lens.plan");
   return (
     <LensPanel
       lens="skill_plan"
-      title="Your personal skill plan"
-      description="Turn your strengths and gaps into a clear, step-by-step path to mastery, mapped to real courses."
-      cta="Build my plan"
+      title={t("panelTitle")}
+      description={t("panelDescription")}
+      cta={t("panelCta")}
       icon={Target}
       renderView={SkillPlanView}
     />

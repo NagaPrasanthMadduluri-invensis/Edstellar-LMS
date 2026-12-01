@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import {
   CheckCircle2, ChevronDown, ChevronRight, ClipboardList, Circle,
   Pencil, Plus, Trash2, X,
@@ -34,10 +35,6 @@ import {
 } from "@/lib/lesson-content";
 import { cn } from "@/lib/utils";
 
-const LINK_LABEL = Object.fromEntries(
-  ASSESSMENT_LINK_TYPES.map((t) => [t.key, t.label]),
-);
-
 /**
  * Assessments live on the course page, not in a builder of their own.
  *
@@ -47,6 +44,7 @@ const LINK_LABEL = Object.fromEntries(
  * than making the admin remember ids from another screen.
  */
 export function CourseAssessmentsContent({ courseId, modules = [], lessons = [], onChanged }) {
+  const t = useTranslations("adminContent.assessments");
   const { can } = usePermissions();
   const canBuild = can("build_assessments");
   const [assessments, setAssessments] = useState(null);
@@ -115,7 +113,7 @@ export function CourseAssessmentsContent({ courseId, modules = [], lessons = [],
   if (assessments === null) {
     return (
       <Box className="border border-line bg-surface px-6 py-14 text-center">
-        <Text as="p" className="text-[12.5px] text-text-3">Loading assessments…</Text>
+        <Text as="p" className="text-[12.5px] text-text-3">{t("loading")}</Text>
       </Box>
     );
   }
@@ -124,14 +122,14 @@ export function CourseAssessmentsContent({ courseId, modules = [], lessons = [],
     <Box className="space-y-3">
       <Box className="flex items-center justify-between">
         <Text as="p" className="text-[12px] text-text-3">
-          {assessments.length} assessment{assessments.length === 1 ? "" : "s"}
+          {t("count", { count: assessments.length })}
         </Text>
         {canBuild && (
           <Button
             onClick={() => { setEditing(null); setDialogOpen(true); }}
             className="h-8 gap-1.5 rounded-none bg-navy px-3 text-[12.5px] font-bold text-accent-soft hover:bg-accent-blue hover:text-white"
           >
-            <Plus className="size-3.5" />Add assessment
+            <Plus className="size-3.5" />{t("add")}
           </Button>
         )}
       </Box>
@@ -145,10 +143,9 @@ export function CourseAssessmentsContent({ courseId, modules = [], lessons = [],
       {assessments.length === 0 ? (
         <Box className="border border-dashed border-line-strong bg-surface px-6 py-14 text-center">
           <ClipboardList className="mx-auto mb-3 size-8 text-text-3" />
-          <Text as="h3" className="text-[14px] font-bold text-ink">No assessments yet</Text>
+          <Text as="h3" className="text-[14px] font-bold text-ink">{t("emptyTitle")}</Text>
           <Text as="p" className="mx-auto mt-1.5 max-w-md text-[12.5px] leading-relaxed text-text-2">
-            Attach one to a lesson, to a module, or to the course as its final.
-            There is no separate builder — the questions are written here.
+            {t("emptyBody")}
           </Text>
         </Box>
       ) : (
@@ -181,26 +178,26 @@ export function CourseAssessmentsContent({ courseId, modules = [], lessons = [],
                               : a.link_type === "none" ? "chip-warning" : "chip-idle",
                           )}
                         >
-                          {LINK_LABEL[a.link_type] ?? a.link_type}
+                          {t.has(`linkTypes.${a.link_type}.label`) ? t(`linkTypes.${a.link_type}.label`) : a.link_type}
                           {where ? `: ${where}` : ""}
                         </Text>
                         {a.is_active !== 1 && (
-                          <Text as="span" className="chip chip-idle">Hidden</Text>
+                          <Text as="span" className="chip chip-idle">{t("hidden")}</Text>
                         )}
                       </Box>
                       <Text as="p" className="mt-0.5 text-[11.5px] text-text-3">
-                        {a.questions_count} question{a.questions_count === 1 ? "" : "s"}
-                        {a.total_marks > 0 && ` · ${a.total_marks} mark${a.total_marks === 1 ? "" : "s"}`}
-                        {` · pass at ${a.passing_score}%`}
-                        {a.attempts_count > 0 && ` · ${a.attempts_count} attempts`}
+                        {t("questionsCount", { count: a.questions_count })}
+                        {a.total_marks > 0 && ` · ${t("marksCount", { count: a.total_marks })}`}
+                        {` · ${t("passAt", { score: a.passing_score })}`}
+                        {a.attempts_count > 0 && ` · ${t("attemptsCount", { count: a.attempts_count })}`}
                       </Text>
                     </Box>
                   </button>
                   {canBuild && (
                     <Box className="flex shrink-0 items-center gap-1">
-                      <SmallBtn icon={Pencil} label="Edit assessment"
+                      <SmallBtn icon={Pencil} label={t("edit")}
                         onClick={() => { setEditing(a); setDialogOpen(true); }} />
-                      <SmallBtn icon={Trash2} label="Delete assessment" danger
+                      <SmallBtn icon={Trash2} label={t("delete")} danger
                         onClick={() => setConfirm(a)} />
                     </Box>
                   )}
@@ -211,19 +208,18 @@ export function CourseAssessmentsContent({ courseId, modules = [], lessons = [],
                     {a.attempts_count > 0 && (
                       <Box className="mb-3 border border-warning/40 bg-[color-mix(in_oklab,var(--spectra-warning)_8%,transparent)] px-3 py-2">
                         <Text as="p" className="text-[11.5px] text-text-2">
-                          {a.attempts_count} learner{a.attempts_count === 1 ? " has" : "s have"} already
-                          sat this. Changing a question does not re-score attempts already taken.
+                          {t("attemptsWarning", { count: a.attempts_count })}
                         </Text>
                       </Box>
                     )}
 
                     {!detail ? (
-                      <Text as="p" className="py-4 text-center text-[12px] text-text-3">Loading…</Text>
+                      <Text as="p" className="py-4 text-center text-[12px] text-text-3">{t("loadingDetail")}</Text>
                     ) : (
                       <Box className="space-y-2">
                         {detail.questions.length === 0 && (
                           <Text as="p" className="py-3 text-center text-[12px] italic text-text-3">
-                            No questions yet.
+                            {t("noQuestions")}
                           </Text>
                         )}
                         {detail.questions.map((q, i) => (
@@ -240,7 +236,7 @@ export function CourseAssessmentsContent({ courseId, modules = [], lessons = [],
                             onClick={() => { setQEditing(null); setQOpen(true); }}
                             className="h-8 w-full gap-1.5 rounded-none border-dashed text-[12.5px]"
                           >
-                            <Plus className="size-3.5" />Add question
+                            <Plus className="size-3.5" />{t("addQuestion")}
                           </Button>
                         )}
                       </Box>
@@ -269,19 +265,24 @@ export function CourseAssessmentsContent({ courseId, modules = [], lessons = [],
       <AlertDialog open={!!confirm} onOpenChange={(o) => { if (!o) setConfirm(null); }}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete assessment</AlertDialogTitle>
+            <AlertDialogTitle>{t("delete")}</AlertDialogTitle>
             <AlertDialogDescription>
-              <strong>{confirm?.title}</strong>, its {confirm?.questions_count} question
-              {confirm?.questions_count === 1 ? "" : "s"}
-              {confirm?.attempts_count > 0 && <> and {confirm.attempts_count} learner attempt
-                {confirm.attempts_count === 1 ? "" : "s"}</>} will be permanently deleted.
+              {t.rich(
+                confirm?.attempts_count > 0 ? "deleteBodyWithAttempts" : "deleteBody",
+                {
+                  title: confirm?.title ?? "",
+                  questions: t("questionsCount", { count: confirm?.questions_count ?? 0 }),
+                  attempts: t("learnerAttempts", { count: confirm?.attempts_count ?? 0 }),
+                  b: (chunks) => <strong>{chunks}</strong>,
+                },
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={busy}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={busy}>{t("cancel")}</AlertDialogCancel>
             <AlertDialogAction onClick={removeAssessment} disabled={busy}
               className="bg-danger text-white hover:bg-danger/90">
-              {busy ? "Deleting…" : "Delete"}
+              {busy ? t("deleting") : t("deleteAction")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -290,16 +291,16 @@ export function CourseAssessmentsContent({ courseId, modules = [], lessons = [],
       <AlertDialog open={!!qConfirm} onOpenChange={(o) => { if (!o) setQConfirm(null); }}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete question</AlertDialogTitle>
+            <AlertDialogTitle>{t("deleteQuestionTitle")}</AlertDialogTitle>
             <AlertDialogDescription>
-              This question and its answers will be removed from the assessment.
+              {t("deleteQuestionBody")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={busy}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={busy}>{t("cancel")}</AlertDialogCancel>
             <AlertDialogAction onClick={removeQuestion} disabled={busy}
               className="bg-danger text-white hover:bg-danger/90">
-              {busy ? "Deleting…" : "Delete"}
+              {busy ? t("deleting") : t("deleteAction")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -311,6 +312,7 @@ export function CourseAssessmentsContent({ courseId, modules = [], lessons = [],
 /* ── One question, read-only ───────────────────────────────────────────── */
 
 function QuestionRow({ question, index, canBuild = false, onEdit, onDelete }) {
+  const t = useTranslations("adminContent.assessments");
   const type = questionTypeOf(question.question_type);
   const optionBacked = isOptionBacked(question.question_type);
 
@@ -318,15 +320,17 @@ function QuestionRow({ question, index, canBuild = false, onEdit, onDelete }) {
     <Box className="border border-line bg-surface px-3 py-2.5">
       <Box className="flex items-start gap-2.5">
         <Text as="span" className="mt-0.5 shrink-0 font-mono text-[11px] font-bold text-text-3">
-          Q{index + 1}
+          {t("questionShort", { n: index + 1 })}
         </Text>
         <Box className="min-w-0 flex-1">
           <Text as="p" className="text-[12.5px] font-semibold leading-snug text-ink">
             {question.question_text}
           </Text>
           <Text as="p" className="mt-0.5 text-[10.5px] text-text-3">
-            {type?.label ?? question.question_type} · {question.marks} mark
-            {question.marks === 1 ? "" : "s"}
+            {t("questionMeta", {
+              type: type ? t(`questionTypes.${type.key}.label`) : question.question_type,
+              marks: t("marksCount", { count: question.marks }),
+            })}
           </Text>
 
           {optionBacked ? (
@@ -354,7 +358,7 @@ function QuestionRow({ question, index, canBuild = false, onEdit, onDelete }) {
           ) : (
             <Box className="mt-2 border border-success/40 bg-success/10 px-2 py-1">
               <Text as="p" className="text-[10px] uppercase tracking-wide text-text-3">
-                Expected answer
+                {t("expectedAnswer")}
               </Text>
               <Text as="p" className="font-mono text-[11.5px] text-success">
                 {question.correct_answer || "—"}
@@ -364,8 +368,8 @@ function QuestionRow({ question, index, canBuild = false, onEdit, onDelete }) {
         </Box>
         {canBuild && (
           <Box className="flex shrink-0 items-center gap-1">
-            <SmallBtn icon={Pencil} label="Edit question" onClick={onEdit} />
-            <SmallBtn icon={Trash2} label="Delete question" danger onClick={onDelete} />
+            <SmallBtn icon={Pencil} label={t("editQuestion")} onClick={onEdit} />
+            <SmallBtn icon={Trash2} label={t("deleteQuestion")} danger onClick={onDelete} />
           </Box>
         )}
       </Box>
@@ -381,6 +385,8 @@ const EMPTY_ASSESSMENT = {
 };
 
 function AssessmentDialog({ open, onOpenChange, courseId, editing, modules, lessons, onSaved }) {
+  const t = useTranslations("adminContent.assessments.dialog");
+  const tl = useTranslations("adminContent.assessments.linkTypes");
   const [form, setForm] = useState(EMPTY_ASSESSMENT);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
@@ -404,19 +410,19 @@ function AssessmentDialog({ open, onOpenChange, courseId, editing, modules, less
   // Only placed lessons can carry an assessment: a staged lesson is not
   // delivered, so an assessment hung on one would be unreachable.
   const placedLessons = lessons.filter((l) => !l.staged);
-  const linkMeta = ASSESSMENT_LINK_TYPES.find((t) => t.key === form.link_type);
+  const linkMeta = ASSESSMENT_LINK_TYPES.find((lt) => lt.key === form.link_type);
 
   async function save() {
-    if (!form.title.trim()) { setError("Assessment title is required"); return; }
+    if (!form.title.trim()) { setError(t("errTitle")); return; }
     if (form.link_type === "module" && !form.module_id) {
-      setError("Choose the module to attach this to."); return;
+      setError(t("errModule")); return;
     }
     if (form.link_type === "lesson" && !form.lesson_id) {
-      setError("Choose the lesson to attach this to."); return;
+      setError(t("errLesson")); return;
     }
     const score = Number(form.passing_score);
     if (!(score >= 0 && score <= 100)) {
-      setError("Pass mark must be between 0 and 100."); return;
+      setError(t("errPassMark")); return;
     }
 
     setSaving(true); setError(null);
@@ -441,16 +447,16 @@ function AssessmentDialog({ open, onOpenChange, courseId, editing, modules, less
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[88vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{editing ? "Edit assessment" : "Add assessment"}</DialogTitle>
+          <DialogTitle>{editing ? t("editTitle") : t("addTitle")}</DialogTitle>
         </DialogHeader>
 
         <Box className="space-y-4">
           <Box className="space-y-1.5">
-            <Label>Title <Text as="span" className="text-danger">*</Text></Label>
+            <Label>{t("title")} <Text as="span" className="text-danger">*</Text></Label>
             <Input
               value={form.title} maxLength={100}
               onChange={(e) => setForm((p) => ({ ...p, title: e.target.value }))}
-              placeholder="e.g. Module 1 knowledge check"
+              placeholder={t("titlePlaceholder")}
             />
           </Box>
           <DescriptionField
@@ -459,33 +465,33 @@ function AssessmentDialog({ open, onOpenChange, courseId, editing, modules, less
           />
 
           <Box className="space-y-1.5">
-            <Label>Where it sits <Text as="span" className="text-danger">*</Text></Label>
+            <Label>{t("whereItSits")} <Text as="span" className="text-danger">*</Text></Label>
             <Select
               value={form.link_type}
               onValueChange={(v) => setForm((p) => ({ ...p, link_type: v, module_id: "", lesson_id: "" }))}
             >
               {/* SelectValue shows the raw value unless given children. */}
               <SelectTrigger>
-                <SelectValue>{linkMeta?.label ?? form.link_type}</SelectValue>
+                <SelectValue>{linkMeta ? tl(`${linkMeta.key}.label`) : form.link_type}</SelectValue>
               </SelectTrigger>
               <SelectContent>
-                {ASSESSMENT_LINK_TYPES.map((t) => (
-                  <SelectItem key={t.key} value={t.key}>{t.label}</SelectItem>
+                {ASSESSMENT_LINK_TYPES.map((lt) => (
+                  <SelectItem key={lt.key} value={lt.key}>{tl(`${lt.key}.label`)}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
-            {linkMeta && <Text as="p" className="text-[10.5px] text-text-3">{linkMeta.hint}</Text>}
+            {linkMeta && <Text as="p" className="text-[10.5px] text-text-3">{tl(`${linkMeta.key}.hint`)}</Text>}
           </Box>
 
           {form.link_type === "module" && (
             <Box className="space-y-1.5">
-              <Label>Module <Text as="span" className="text-danger">*</Text></Label>
+              <Label>{t("module")} <Text as="span" className="text-danger">*</Text></Label>
               <Select
                 value={form.module_id}
                 onValueChange={(v) => setForm((p) => ({ ...p, module_id: v }))}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder={modules.length ? "Choose a module" : "No modules yet"}>
+                  <SelectValue placeholder={modules.length ? t("chooseModule") : t("noModules")}>
                     {modules.find((m) => String(m.id) === form.module_id)?.title}
                   </SelectValue>
                 </SelectTrigger>
@@ -500,13 +506,13 @@ function AssessmentDialog({ open, onOpenChange, courseId, editing, modules, less
 
           {form.link_type === "lesson" && (
             <Box className="space-y-1.5">
-              <Label>Lesson <Text as="span" className="text-danger">*</Text></Label>
+              <Label>{t("lesson")} <Text as="span" className="text-danger">*</Text></Label>
               <Select
                 value={form.lesson_id}
                 onValueChange={(v) => setForm((p) => ({ ...p, lesson_id: v }))}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder={placedLessons.length ? "Choose a lesson" : "No placed lessons yet"}>
+                  <SelectValue placeholder={placedLessons.length ? t("chooseLesson") : t("noPlacedLessons")}>
                     {placedLessons.find((l) => String(l.id) === form.lesson_id)?.title}
                   </SelectValue>
                 </SelectTrigger>
@@ -519,15 +525,14 @@ function AssessmentDialog({ open, onOpenChange, courseId, editing, modules, less
                 </SelectContent>
               </Select>
               <Text as="p" className="text-[10.5px] text-text-3">
-                Staged lessons are not listed — nothing delivers them, so an
-                assessment on one could never be reached.
+                {t("stagedNote")}
               </Text>
             </Box>
           )}
 
           <Box className="grid gap-3 sm:grid-cols-2">
             <Box className="space-y-1.5">
-              <Label>Pass mark (%)</Label>
+              <Label>{t("passMark")}</Label>
               <Input
                 type="number" min="0" max="100" value={form.passing_score}
                 onChange={(e) => setForm((p) => ({ ...p, passing_score: e.target.value }))}
@@ -539,8 +544,8 @@ function AssessmentDialog({ open, onOpenChange, courseId, editing, modules, less
             {editing ? (
               <Box className="flex items-center justify-between gap-3 border border-line bg-surface-2 px-3 py-2.5">
                 <Box className="min-w-0">
-                  <Text as="p" className="text-[13px] font-semibold text-ink">Live</Text>
-                  <Text as="p" className="text-[11px] text-text-3">Deliver it to learners.</Text>
+                  <Text as="p" className="text-[13px] font-semibold text-ink">{t("live")}</Text>
+                  <Text as="p" className="text-[11px] text-text-3">{t("liveHint")}</Text>
                 </Box>
                 <Switch
                   checked={form.is_active}
@@ -550,8 +555,7 @@ function AssessmentDialog({ open, onOpenChange, courseId, editing, modules, less
             ) : (
               <Box className="flex items-center border border-line bg-surface-2 px-3 py-2.5">
                 <Text as="p" className="text-[11.5px] leading-relaxed text-text-2">
-                  It starts hidden. Write the questions, then turn it live from
-                  its Edit dialog.
+                  {t("startsHidden")}
                 </Text>
               </Box>
             )}
@@ -565,10 +569,10 @@ function AssessmentDialog({ open, onOpenChange, courseId, editing, modules, less
         </Box>
 
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={saving}>Cancel</Button>
+          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={saving}>{t("cancel")}</Button>
           <Button onClick={save} disabled={saving}
             className="bg-navy text-accent-soft hover:bg-accent-blue hover:text-white">
-            {saving ? "Saving…" : editing ? "Save changes" : "Add assessment"}
+            {saving ? t("saving") : editing ? t("saveChanges") : t("addTitle")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -595,6 +599,8 @@ const EMPTY_QUESTION = {
 };
 
 function QuestionDialog({ open, onOpenChange, assessmentId, editing, onSaved }) {
+  const t = useTranslations("adminContent.assessments.qdialog");
+  const tt = useTranslations("adminContent.assessments.questionTypes");
   const [form, setForm] = useState(EMPTY_QUESTION);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
@@ -652,25 +658,23 @@ function QuestionDialog({ open, onOpenChange, assessmentId, editing, onSaved }) 
   }
 
   async function save() {
-    if (!form.question_text.trim()) { setError("Question text is required"); return; }
+    if (!form.question_text.trim()) { setError(t("errText")); return; }
 
     let options;
     if (optionBacked) {
       options = form.options.filter((o) => o.option_text.trim());
-      if (options.length < 2) { setError("Give the question at least two options."); return; }
+      if (options.length < 2) { setError(t("errTwoOptions")); return; }
       const correct = options.filter((o) => o.is_correct).length;
-      if (correct === 0) { setError("Mark which option is correct."); return; }
+      if (correct === 0) { setError(t("errMarkCorrect")); return; }
       if (type?.multipleCorrect && correct < 2) {
-        setError("A multiple-select question needs at least two correct options — use Multiple choice for one.");
+        setError(t("errMultiTwo"));
         return;
       }
       if (!type?.multipleCorrect && correct > 1) {
-        setError("Only one option can be correct for this type."); return;
+        setError(t("errOnlyOne")); return;
       }
     } else if (!form.correct_answer.trim()) {
-      setError(form.question_type === "matching"
-        ? "Enter the pairs, one per line as `left = right`."
-        : "Enter the answer the learner is expected to type.");
+      setError(form.question_type === "matching" ? t("errPairs") : t("errAnswer"));
       return;
     }
 
@@ -695,27 +699,27 @@ function QuestionDialog({ open, onOpenChange, assessmentId, editing, onSaved }) 
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[88vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{editing ? "Edit question" : "Add question"}</DialogTitle>
+          <DialogTitle>{editing ? t("editTitle") : t("addTitle")}</DialogTitle>
         </DialogHeader>
 
         <Box className="space-y-4">
           <Box className="grid gap-3 sm:grid-cols-[1fr_100px]">
             <Box className="space-y-1.5">
-              <Label>Question type</Label>
+              <Label>{t("type")}</Label>
               <Select value={form.question_type} onValueChange={changeType}>
                 <SelectTrigger>
-                  <SelectValue>{type?.label ?? form.question_type}</SelectValue>
+                  <SelectValue>{type ? tt(`${type.key}.label`) : form.question_type}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
-                  {QUESTION_TYPES.map((t) => (
-                    <SelectItem key={t.key} value={t.key}>{t.label}</SelectItem>
+                  {QUESTION_TYPES.map((qt) => (
+                    <SelectItem key={qt.key} value={qt.key}>{tt(`${qt.key}.label`)}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
-              {type && <Text as="p" className="text-[10.5px] text-text-3">{type.hint}</Text>}
+              {type && <Text as="p" className="text-[10.5px] text-text-3">{tt(`${type.key}.hint`)}</Text>}
             </Box>
             <Box className="space-y-1.5">
-              <Label>Marks</Label>
+              <Label>{t("marks")}</Label>
               <Input
                 type="number" min="1" value={form.marks}
                 onChange={(e) => setForm((p) => ({ ...p, marks: e.target.value }))}
@@ -724,11 +728,11 @@ function QuestionDialog({ open, onOpenChange, assessmentId, editing, onSaved }) 
           </Box>
 
           <Box className="space-y-1.5">
-            <Label>Question <Text as="span" className="text-danger">*</Text></Label>
+            <Label>{t("question")} <Text as="span" className="text-danger">*</Text></Label>
             <Textarea
               rows={2} value={form.question_text}
               onChange={(e) => setForm((p) => ({ ...p, question_text: e.target.value }))}
-              placeholder="What do you want to ask?"
+              placeholder={t("questionPlaceholder")}
             />
           </Box>
 
@@ -736,10 +740,10 @@ function QuestionDialog({ open, onOpenChange, assessmentId, editing, onSaved }) 
             <Box className="space-y-2">
               <Box className="flex items-center justify-between">
                 <Label>
-                  Options <Text as="span" className="text-danger">*</Text>
+                  {t("options")} <Text as="span" className="text-danger">*</Text>
                 </Label>
                 <Text as="span" className="text-[10.5px] text-text-3">
-                  {type?.multipleCorrect ? "Tick every correct option" : "Tick the correct option"}
+                  {type?.multipleCorrect ? t("tickMany") : t("tickOne")}
                 </Text>
               </Box>
 
@@ -756,7 +760,7 @@ function QuestionDialog({ open, onOpenChange, assessmentId, editing, onSaved }) 
                     <button
                       type="button"
                       onClick={() => markCorrect(i)}
-                      aria-label={opt.is_correct ? "Correct answer" : "Mark as correct"}
+                      aria-label={opt.is_correct ? t("correctAnswer") : t("markCorrect")}
                       className="shrink-0 cursor-pointer"
                     >
                       {opt.is_correct
@@ -767,7 +771,7 @@ function QuestionDialog({ open, onOpenChange, assessmentId, editing, onSaved }) 
                       value={opt.option_text}
                       readOnly={fixed}
                       onChange={(e) => setOption(i, { option_text: e.target.value })}
-                      placeholder={`Option ${i + 1}`}
+                      placeholder={t("optionPlaceholder", { n: i + 1 })}
                       className={cn(
                         "h-8 flex-1 border-0 bg-transparent p-0 text-[12.5px] shadow-none focus-visible:ring-0",
                         opt.is_correct && "font-semibold text-success",
@@ -776,7 +780,7 @@ function QuestionDialog({ open, onOpenChange, assessmentId, editing, onSaved }) 
                     {!fixed && form.options.length > 2 && (
                       <button
                         type="button"
-                        aria-label="Remove option"
+                        aria-label={t("removeOption")}
                         onClick={() => setForm((p) => ({
                           ...p, options: p.options.filter((_, idx) => idx !== i),
                         }))}
@@ -797,14 +801,14 @@ function QuestionDialog({ open, onOpenChange, assessmentId, editing, onSaved }) 
                   }))}
                   className="h-7 w-full gap-1.5 rounded-none border-dashed text-[11.5px]"
                 >
-                  <Plus className="size-3" />Add option
+                  <Plus className="size-3" />{t("addOption")}
                 </Button>
               )}
             </Box>
           ) : (
             <Box className="space-y-1.5">
               <Label>
-                {form.question_type === "matching" ? "Pairs" : "Expected answer"}
+                {form.question_type === "matching" ? t("pairs") : t("expectedAnswer")}
                 <Text as="span" className="text-danger"> *</Text>
               </Label>
               <Textarea
@@ -812,14 +816,12 @@ function QuestionDialog({ open, onOpenChange, assessmentId, editing, onSaved }) 
                 value={form.correct_answer}
                 onChange={(e) => setForm((p) => ({ ...p, correct_answer: e.target.value }))}
                 placeholder={form.question_type === "matching"
-                  ? "Scope = What is included\nSchedule = When it happens"
-                  : "The answer, as the learner should type it"}
+                  ? t("pairsPlaceholder")
+                  : t("answerPlaceholder")}
                 className="font-mono text-[12px]"
               />
               <Text as="p" className="text-[10.5px] text-text-3">
-                {form.question_type === "matching"
-                  ? "One pair per line, left and right separated by ="
-                  : "Matched case-insensitively, with surrounding spaces ignored."}
+                {form.question_type === "matching" ? t("pairsHint") : t("answerHint")}
               </Text>
             </Box>
           )}
@@ -832,10 +834,10 @@ function QuestionDialog({ open, onOpenChange, assessmentId, editing, onSaved }) 
         </Box>
 
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={saving}>Cancel</Button>
+          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={saving}>{t("cancel")}</Button>
           <Button onClick={save} disabled={saving}
             className="bg-navy text-accent-soft hover:bg-accent-blue hover:text-white">
-            {saving ? "Saving…" : editing ? "Save changes" : "Add question"}
+            {saving ? t("saving") : editing ? t("saveChanges") : t("addTitle")}
           </Button>
         </DialogFooter>
       </DialogContent>

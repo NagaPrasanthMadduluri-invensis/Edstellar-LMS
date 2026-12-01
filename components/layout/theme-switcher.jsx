@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
+import { useTranslations } from "next-intl";
 import { Check } from "lucide-react";
 
 import { THEMES } from "@/lib/brand";
@@ -22,6 +23,7 @@ import Text from "@/components/ui/text";
  */
 export function ThemeSwitcher() {
   const { theme, setTheme } = useTheme();
+  const tt = useTranslations("account.theme");
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
@@ -33,8 +35,8 @@ export function ThemeSwitcher() {
       <button
         key={t.key}
         type="button"
-        title={t.label}
-        aria-label={`${t.label} theme`}
+        title={tt(`names.${t.key}`)}
+        aria-label={tt("swatchLabel", { name: tt(`names.${t.key}`) })}
         aria-pressed={active}
         onClick={() => setTheme(t.key)}
         className={cn(
@@ -53,7 +55,7 @@ export function ThemeSwitcher() {
       {groups.map((g) => (
         <Box key={g}>
           <Text as="p" className="mb-1 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
-            {g}
+            {tt(`groups.${g}`)}
           </Text>
           <Box className="flex flex-wrap items-center gap-1.5">
             {THEMES.filter((t) => t.group === g).map((t) => (

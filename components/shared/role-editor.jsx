@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -69,6 +71,36 @@ export function scopeLabel(scope) {
   return SCOPES.find((s) => s.value === scope)?.label ?? scope;
 }
 
+/** The four product role names that arrive from the API as English labels. */
+const SYSTEM_ROLE_KEYS = { Admin: "admin", Manager: "manager", Learner: "learner", Trainer: "trainer" };
+
+/**
+ * Translated text for the role screens, read in the viewer's language.
+ *
+ * `portal` / `scope` take the stored value; `portalLower` / `scopeLower` are the
+ * mid-sentence forms (a translator cannot be handed a lowercased English
+ * string). `role` translates the four system role labels and leaves a custom
+ * role name exactly as the organization typed it. `permission` takes a
+ * catalogue entry and falls back to the API's label for an unknown id.
+ */
+export function useRoleText() {
+  const t = useTranslations("adminPeople.roleEditor");
+  const tp = useTranslations("adminPeople.permissions");
+  const pick = (group, value) => (t.has(`${group}.${value}`) ? t(`${group}.${value}`) : value);
+  return {
+    portal: (value) => pick("portal", value),
+    portalLower: (value) => pick("portalLower", value),
+    scope: (value) => pick("scope", value),
+    scopeLower: (value) => pick("scopeLower", value),
+    role: (label) => {
+      const key = SYSTEM_ROLE_KEYS[label];
+      return key ? t(`systemRole.${key}`) : label;
+    },
+    permission: (permission) =>
+      permission?.id && tp.has(permission.id) ? tp(permission.id) : permission?.label,
+  };
+}
+
 /** `{ roleId: Set<permission> }` from the server's role list, for editing. */
 export function draftFromRoles(roles) {
   return Object.fromEntries((roles ?? []).map((r) => [r.id, new Set(r.permissions)]));
@@ -125,6 +157,8 @@ export function permissionApplies(permission, portal) {
  * Same failure as a `flex-1` sibling with no `basis`.
  */
 export function RoleMatrix({ roles, catalogue, draft, onToggle, title, hint }) {
+  const t = useTranslations("adminPeople.roleEditor");
+  const text = useRoleText();
   const columns = `minmax(11rem, 1fr) repeat(${roles.length}, 7rem)`;
   // 11rem of label plus 7rem per role. The wrapper scrolls horizontally, so
   // being wider than the viewport is correct here — being squeezed is not.
@@ -135,11 +169,10 @@ export function RoleMatrix({ roles, catalogue, draft, onToggle, title, hint }) {
       <CardContent className="p-0">
         <Box className="flex flex-col gap-1 border-b px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-6">
           <Text as="h3" className="text-base font-bold">
-            {title ?? "Permission matrix"}
+            {title ?? t("matrixTitle")}
           </Text>
           <Text as="p" className="text-xs text-muted-foreground">
-            {hint ??
-              "Tick what each role may do. Admin permissions ticked for Learner, Manager or Trainer add that admin module for them. A dash means it cannot apply to that role."}
+            {hint ?? t("matrixHint")}
           </Text>
         </Box>
 
@@ -149,7 +182,7 @@ export function RoleMatrix({ roles, catalogue, draft, onToggle, title, hint }) {
               as="span"
               className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground"
             >
-              Permission
+              {t("permission")}
             </Text>
             {roles.map((role) => (
               <Text
@@ -157,7 +190,7 @@ export function RoleMatrix({ roles, catalogue, draft, onToggle, title, hint }) {
                 as="span"
                 className="text-center text-[11px] font-bold uppercase tracking-widest text-navy"
               >
-                {role.label}
+                {text.role(role.label)}
               </Text>
             ))}
           </Box>
@@ -172,13 +205,13 @@ export function RoleMatrix({ roles, catalogue, draft, onToggle, title, hint }) {
               style={grid}
             >
               <Text as="span" className="text-sm font-medium">
-                {permission.label}
+                {text.permission(permission)}
               </Text>
               {roles.map((role) => (
                 <Box key={role.id} className="flex items-center justify-center">
                   {permissionApplies(permission, role.portal) ? (
                     <Checkbox
-                      aria-label={`${permission.label} for ${role.label}`}
+                      aria-label={t("permissionFor", { permission: text.permission(permission), role: text.role(role.label) })}
                       checked={(draft[role.id] ?? new Set()).has(permission.id)}
                       onCheckedChange={() => onToggle(role.id, permission.id)}
                       className="h-5 w-5 rounded data-[state=checked]:border-navy/20 data-[state=checked]:bg-navy"
@@ -189,7 +222,7 @@ export function RoleMatrix({ roles, catalogue, draft, onToggle, title, hint }) {
                     // left exactly as it is on save).
                     <Text
                       as="span"
-                      title={`Does not apply to ${portalLabel(role.portal).toLowerCase()} roles`}
+                      title={t("notApplicable", { portal: text.portalLower(role.portal) })}
                       className="text-sm text-muted-foreground"
                     >
                       –
@@ -210,22 +243,24 @@ export function RoleMatrix({ roles, catalogue, draft, onToggle, title, hint }) {
  * has to think about an identifier; the server normalises it again anyway.
  */
 export function AddRoleDialog({ open, onOpenChange, value, onChange, onSubmit, busy }) {
+  const t = useTranslations("adminPeople.roleEditor");
+  const text = useRoleText();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Add a role</DialogTitle>
+          <DialogTitle>{t("addTitle")}</DialogTitle>
         </DialogHeader>
         <Box className="space-y-4 py-2">
           <Box className="space-y-1.5">
             <Label className="text-sm font-medium">
-              Name{" "}
+              {t("name")}{" "}
               <Text as="span" className="text-error">
                 *
               </Text>
             </Label>
             <Input
-              placeholder="e.g. Trainer"
+              placeholder={t("namePlaceholder")}
               value={value.label}
               onChange={(e) =>
                 onChange({
@@ -238,43 +273,43 @@ export function AddRoleDialog({ open, onOpenChange, value, onChange, onSubmit, b
             />
             {value.key && (
               <Text as="p" className="text-[11px] text-muted-foreground">
-                Identifier: {value.key}
+                {t("identifier", { key: value.key })}
               </Text>
             )}
           </Box>
 
           <Box className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Box className="space-y-1.5">
-              <Label className="text-sm font-medium">Lands in</Label>
+              <Label className="text-sm font-medium">{t("landsIn")}</Label>
               <Select
                 value={value.portal}
                 onValueChange={(v) => onChange({ ...value, portal: v })}
               >
                 <SelectTrigger className="h-10 w-full text-sm">
-                  <SelectValue>{portalLabel(value.portal)}</SelectValue>
+                  <SelectValue>{text.portal(value.portal)}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   {PORTALS.map((p) => (
                     <SelectItem key={p.value} value={p.value}>
-                      {p.label}
+                      {text.portal(p.value)}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </Box>
             <Box className="space-y-1.5">
-              <Label className="text-sm font-medium">Can see</Label>
+              <Label className="text-sm font-medium">{t("canSee")}</Label>
               <Select
                 value={value.scope}
                 onValueChange={(v) => onChange({ ...value, scope: v })}
               >
                 <SelectTrigger className="h-10 w-full text-sm">
-                  <SelectValue>{scopeLabel(value.scope)}</SelectValue>
+                  <SelectValue>{text.scope(value.scope)}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   {SCOPES.map((s) => (
                     <SelectItem key={s.value} value={s.value}>
-                      {s.label}
+                      {text.scope(s.value)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -283,17 +318,17 @@ export function AddRoleDialog({ open, onOpenChange, value, onChange, onSubmit, b
           </Box>
 
           <Text as="p" className="text-[11px] text-muted-foreground">
-            Add the role first, then tick its permissions in the matrix.
+            {t("addHint")}
           </Text>
         </Box>
         <DialogFooter>
-          <DialogClose render={<Button variant="outline">Cancel</Button>} />
+          <DialogClose render={<Button variant="outline">{t("cancel")}</Button>} />
           <Button
             className="bg-navy text-paper hover:bg-navy-soft"
             disabled={!value.label.trim() || busy}
             onClick={onSubmit}
           >
-            {busy ? "Adding…" : "Add role"}
+            {busy ? t("adding") : t("addRole")}
           </Button>
         </DialogFooter>
       </DialogContent>

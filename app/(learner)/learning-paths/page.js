@@ -1,15 +1,18 @@
+import { getTranslations } from "next-intl/server";
+
 import Box from "@/components/ui/box";
 import { PageHeader } from "@/components/shared/page-header";
 import { LearningPathsContent } from "@/components/learner/learning-paths-content";
 
-export default function LearningPathsPage() {
+export default async function LearningPathsPage() {
+  const t = await getTranslations("courses.paths.header");
   return (
     <Box className="space-y-6">
       <PageHeader
-        eyebrow="My learning"
-        title="My learning"
-        emphasis="paths"
-        summary="Courses your L&D team has put in a deliberate order, and where you are along each one."
+        eyebrow={t("eyebrow")}
+        title={t("title")}
+        emphasis={t("emphasis")}
+        summary={t("summary")}
       />
       <LearningPathsContent />
     </Box>

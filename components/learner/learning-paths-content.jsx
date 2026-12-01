@@ -14,6 +14,7 @@ import Text from "@/components/ui/text";
 import Box from "@/components/ui/box";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
+import { useLocale, useTranslations } from "next-intl";
 import { BRAND, LEARNING_TYPES } from "@/lib/brand";
 import { CourseArt } from "@/components/shared/course-art";
 import {
@@ -32,13 +33,13 @@ const PATH = LEARNING_TYPES.path;
 /* Three states a step can be in, plus the gate. Colours are the Spectra
    status vocabulary (§10.3) — no sixth hue. */
 const STEP_CFG = {
-  complete:    { label: "Completed",   dot: "bg-success text-white border-success",   chip: "chip-complete", rule: "border-success/30" },
-  failed:      { label: "Failed",      dot: "bg-danger text-white border-danger",     chip: "chip-error",    rule: "border-danger/30" },
-  in_progress: { label: "In progress", dot: "bg-accent-blue text-white border-accent-blue", chip: "chip-progress", rule: "border-accent-blue/30" },
-  not_started: { label: "Not started", dot: "bg-surface-3 text-text-3 border-line-strong", chip: "chip-idle", rule: "border-line" },
+  complete:    { labelKey: "completed",   dot: "bg-success text-white border-success",   chip: "chip-complete", rule: "border-success/30" },
+  failed:      { labelKey: "failed",      dot: "bg-danger text-white border-danger",     chip: "chip-error",    rule: "border-danger/30" },
+  in_progress: { labelKey: "inProgress", dot: "bg-accent-blue text-white border-accent-blue", chip: "chip-progress", rule: "border-accent-blue/30" },
+  not_started: { labelKey: "notStarted", dot: "bg-surface-3 text-text-3 border-line-strong", chip: "chip-idle", rule: "border-line" },
 };
 
-const LOCKED_CFG = { label: "Locked", chip: "chip-idle", rule: "border-line" };
+const LOCKED_CFG = { labelKey: "locked", chip: "chip-idle", rule: "border-line" };
 
 /* What a step is MADE OF, so a course that is three hours of video and a
    course that is three hours of a SCORM package do not look identical in a
@@ -49,20 +50,22 @@ const LOCKED_CFG = { label: "Locked", chip: "chip-idle", rule: "border-line" };
    answer for a course holding more than one kind, and gets its own icon
    rather than being filed under video. */
 const TYPE_ICON = {
-  VIDEO:   { icon: Play,          label: "Video" },
-  SCORM:   { icon: Package,       label: "eLearning" },
-  SESSION: { icon: Users,         label: "Live session" },
-  PDF:     { icon: FileText,      label: "Reading" },
-  QUIZ:    { icon: ClipboardList, label: "Assessment" },
-  MIXED:   { icon: Layers,        label: "Mixed content" },
+  VIDEO:   { icon: Play,          labelKey: "video" },
+  SCORM:   { icon: Package,       labelKey: "elearning" },
+  SESSION: { icon: Users,         labelKey: "liveSession" },
+  PDF:     { icon: FileText,      labelKey: "reading" },
+  QUIZ:    { icon: ClipboardList, labelKey: "assessment" },
+  MIXED:   { icon: Layers,        labelKey: "mixed" },
 };
 
 function TypeIcon({ contentType, className = "h-4 w-4" }) {
+  const t = useTranslations("courses.paths");
   const cfg = TYPE_ICON[String(contentType ?? "").toUpperCase()] ?? TYPE_ICON.MIXED;
   const Icon = cfg.icon;
+  const label = t(`type.${cfg.labelKey}`);
   return (
-    <Box className="flex shrink-0 items-center" title={cfg.label}>
-      <Icon className={cn(className, "text-text-2")} aria-label={cfg.label} />
+    <Box className="flex shrink-0 items-center" title={label}>
+      <Icon className={cn(className, "text-text-2")} aria-label={label} />
     </Box>
   );
 }
@@ -77,20 +80,20 @@ const CHIP_CFG = {
   not_started: { marker: "bg-line-strong", border: "border-line",           text: "text-text-3" },
 };
 
-function minutesLabel(mins) {
+function minutesLabel(mins, tc) {
   const m = Number(mins) || 0;
-  if (m < 60) return `${m} min`;
+  if (m < 60) return tc("duration.min", { n: m });
   const h = Math.floor(m / 60);
   const rest = m % 60;
-  return rest ? `${h}h ${rest}m` : `${h}h`;
+  return rest ? tc("duration.hm", { h, m: rest }) : tc("duration.h", { h });
 }
 
 /** Postgres timestamps are not ISO (TASTE §10.3.1.15) — take the day part. */
-function day(stamp) {
+function day(stamp, locale) {
   const d = String(stamp ?? "").slice(0, 10);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return null;
   const [y, m, dd] = d.split("-").map(Number);
-  return new Date(y, m - 1, dd).toLocaleDateString("en-IN", {
+  return new Date(y, m - 1, dd).toLocaleDateString(locale, {
     day: "numeric", month: "short", year: "numeric",
   });
 }
@@ -134,11 +137,12 @@ function Meta({ icon: Icon, children }) {
  * The segments read left to right in the order work moves through them.
  */
 function PathProgress({ done, inProgress, notStarted, total, thick }) {
+  const t = useTranslations("courses.paths");
   const pct = (n) => (total > 0 ? (n / total) * 100 : 0);
   const stats = [
-    { n: done,       label: "Completed",   cls: "text-success" },
-    { n: inProgress, label: "In progress", cls: "text-accent-blue" },
-    { n: notStarted, label: "Not started", cls: "text-text-2" },
+    { n: done,       label: t("step.completed"),  cls: "text-success" },
+    { n: inProgress, label: t("step.inProgress"), cls: "text-accent-blue" },
+    { n: notStarted, label: t("step.notStarted"), cls: "text-text-2" },
   ];
   return (
     <>
@@ -162,6 +166,7 @@ function PathProgress({ done, inProgress, notStarted, total, thick }) {
 
 /** Art, with the completion badge over it. */
 function PathArt({ path, height }) {
+  const t = useTranslations("courses.paths");
   const done = path.percent >= 100;
   return (
     <Box className="relative shrink-0 overflow-hidden bg-surface-3" style={{ height }}>
@@ -177,17 +182,20 @@ function PathArt({ path, height }) {
       <Text
         as="span"
         className={cn(
-          "absolute right-2 top-2 px-3 py-1 text-[10px] font-extrabold tracking-wide text-white",
+          "absolute end-2 top-2 px-3 py-1 text-[10px] font-extrabold tracking-wide text-white",
           done ? "bg-success" : "bg-navy/85",
         )}
       >
-        {done ? "COMPLETED" : `${path.percent}% COMPLETE`}
+        {done ? t("art.completed") : t("art.percent", { pct: path.percent })}
       </Text>
     </Box>
   );
 }
 
 function PathHeadline({ path, big }) {
+  const t = useTranslations("courses.paths");
+  const tc = useTranslations("courses");
+  const locale = useLocale();
   /* Skills EARNED — the tags of the courses this learner has completed, not
      the path's own tag list. The reference derives it the same way, and the
      difference is the whole point: a row of ticks that does not move until
@@ -200,11 +208,11 @@ function PathHeadline({ path, big }) {
     <>
       <Box className="mb-2.5 flex flex-wrap items-center gap-1.5">
         {path.tag && <Pill tone="accent">{path.tag}</Pill>}
-        <Pill>{path.course_count} course{path.course_count === 1 ? "" : "s"}</Pill>
+        <Pill>{t("pill.courses", { count: path.course_count })}</Pill>
         {/* Only said when TRUE — a pill on every card claiming something
             that varies between paths is noise, not information. */}
-        {path.all_required && path.course_count > 0 && <Pill>All required</Pill>}
-        {path.badge_label && <Pill>Badge: {path.badge_label}</Pill>}
+        {path.all_required && path.course_count > 0 && <Pill>{t("pill.allRequired")}</Pill>}
+        {path.badge_label && <Pill>{t("pill.badge", { label: path.badge_label })}</Pill>}
       </Box>
 
       <Text as={big ? "h2" : "h3"} className={cn("font-extrabold leading-snug", big ? "text-lg" : "text-[15px]")}>
@@ -212,9 +220,9 @@ function PathHeadline({ path, big }) {
       </Text>
 
       <Box className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
-        <Meta icon={Clock}>{minutesLabel(path.total_minutes)} total</Meta>
-        {day(path.assigned_at) && <Meta icon={Pin}>Assigned {day(path.assigned_at)}</Meta>}
-        {day(path.due_date) && <Meta icon={Calendar}>Due {day(path.due_date)}</Meta>}
+        <Meta icon={Clock}>{t("meta.total", { duration: minutesLabel(path.total_minutes, tc) })}</Meta>
+        {day(path.assigned_at, locale) && <Meta icon={Pin}>{t("meta.assigned", { date: day(path.assigned_at, locale) })}</Meta>}
+        {day(path.due_date, locale) && <Meta icon={Calendar}>{t("meta.due", { date: day(path.due_date, locale) })}</Meta>}
       </Box>
 
       {path.description && (
@@ -230,7 +238,7 @@ function PathHeadline({ path, big }) {
           the other question and is deliberately not shown here. */}
       {skills.length > 0 && (
         <Box className="mt-2.5 flex flex-wrap items-center gap-1.5">
-          <Text as="span" className="text-[10px] text-text-3">Skills earned</Text>
+          <Text as="span" className="text-[10px] text-text-3">{t("meta.skillsEarned")}</Text>
           {skills.map((s) => (
             <Text
               as="span" key={s}
@@ -250,6 +258,7 @@ function PathHeadline({ path, big }) {
 /* ── List ────────────────────────────────────────────────────────────── */
 
 function PathCard({ path, onOpen }) {
+  const t = useTranslations("courses.paths");
   return (
     <Card
       className="flex cursor-pointer flex-col gap-0 overflow-hidden p-0 transition-colors hover:border-line-strong"
@@ -299,7 +308,7 @@ function PathCard({ path, onOpen }) {
                       </Text>
                     </Box>
                     {i < path.courses.length - 1 && (
-                      <ArrowRight className="h-3 w-3 shrink-0 text-text-3" />
+                      <ArrowRight className="h-3 w-3 shrink-0 text-text-3 rtl:-scale-x-100" />
                     )}
                   </Box>
                 );
@@ -309,14 +318,17 @@ function PathCard({ path, onOpen }) {
 
           {path.current_step && path.percent < 100 && (
             <Text as="p" className="mt-3 truncate text-[11px] text-text-2">
-              Next up: <Text as="span" className="font-semibold text-ink">{path.current_step}</Text>
+              {t.rich("nextUp", {
+                step: path.current_step,
+                b: (chunks) => <Text as="span" className="font-semibold text-ink">{chunks}</Text>,
+              })}
             </Text>
           )}
           <Box
             className="mt-3 flex items-center justify-center gap-1 py-2 text-[11px] font-semibold"
             style={{ background: `${PATH.flat}0D`, color: PATH.flat }}
           >
-            View full path <ArrowRight className="h-3 w-3" />
+            {t("viewFull")} <ArrowRight className="h-3 w-3 rtl:-scale-x-100" />
           </Box>
         </Box>
       </Box>
@@ -327,6 +339,9 @@ function PathCard({ path, onOpen }) {
 /* ── Detail ──────────────────────────────────────────────────────────── */
 
 function StepRow({ step, index, last }) {
+  const t = useTranslations("courses.paths");
+  const tc = useTranslations("courses");
+  const locale = useLocale();
   const locked = step.status === "locked";
   const cfg = STEP_CFG[step.progress_status] || STEP_CFG.not_started;
   const chip = locked ? LOCKED_CFG : cfg;
@@ -355,21 +370,21 @@ function StepRow({ step, index, last }) {
         <Box className="flex flex-wrap items-center gap-2.5">
           <TypeIcon contentType={step.content_type} />
           <Text as="span" className="min-w-0 flex-1 truncate text-sm font-bold">{step.course_name}</Text>
-          {!step.is_required && <Pill>Optional</Pill>}
-          <Text as="span" className={cn("px-2 py-0.5 text-[11px] font-medium", chip.chip)}>{chip.label}</Text>
+          {!step.is_required && <Pill>{t("pill.optional")}</Pill>}
+          <Text as="span" className={cn("px-2 py-0.5 text-[11px] font-medium", chip.chip)}>{t(`step.${chip.labelKey}`)}</Text>
         </Box>
 
         {/* Facts on the left, the one action on the right — the row fills
             rather than leaving the button stranded under an empty line. */}
         <Box className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <Box className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            <Meta icon={Clock}>{minutesLabel(step.duration_minutes)}</Meta>
-            {day(step.due_date) && <Meta icon={Calendar}>Due {day(step.due_date)}</Meta>}
+            <Meta icon={Clock}>{minutesLabel(step.duration_minutes, tc)}</Meta>
+            {day(step.due_date, locale) && <Meta icon={Calendar}>{t("meta.due", { date: day(step.due_date, locale) })}</Meta>}
             {step.score !== null && step.score !== undefined && (
               <Box className={cn("flex items-center gap-1.5 text-[11px] font-semibold",
                 step.has_passed === false ? "text-danger" : "text-success")}>
                 <Trophy className="h-3 w-3" />
-                <Text as="span">{step.score}% · {step.has_passed === false ? "Not passed" : "Passed"}</Text>
+                <Text as="span">{step.has_passed === false ? t("meta.notPassed", { score: step.score }) : t("meta.passed", { score: step.score })}</Text>
               </Box>
             )}
             {current && (
@@ -388,7 +403,7 @@ function StepRow({ step, index, last }) {
               (§10.11), so a button here would be a control that 403s. */}
           {locked ? (
             <Text as="span" className="text-[11px] text-text-3">
-              Finish the step before this one to unlock it.
+              {t("lockedHint")}
             </Text>
           ) : (
             <Link href={`/my-courses/${step.course_id}`} className="shrink-0">
@@ -401,7 +416,7 @@ function StepRow({ step, index, last }) {
                     : "bg-navy text-white hover:bg-navy-soft",
                 )}
               >
-                {done ? "Review" : failed ? "Retake" : current ? "Continue" : "Start"}
+                {done ? t("action.review") : failed ? t("action.retake") : current ? t("action.continue") : t("action.start")}
               </Button>
             </Link>
           )}
@@ -412,6 +427,7 @@ function StepRow({ step, index, last }) {
 }
 
 function PathDetail({ path, onBack }) {
+  const t = useTranslations("courses.paths");
   const next = path.courses.find((c) => c.status !== "complete" && c.status !== "locked");
   /* A COMPLETED path still gets a way in. The reference calls it "Review
      Journey"; the difference matters more than the wording — a finished path
@@ -424,10 +440,10 @@ function PathDetail({ path, onBack }) {
   const first = path.courses[0];
   const cta = done
     ? first
-      ? { href: `/my-courses/${first.course_id}`, label: "Review path", review: true }
+      ? { href: `/my-courses/${first.course_id}`, label: t("detail.reviewPath"), review: true }
       : null
     : next
-      ? { href: `/my-courses/${next.course_id}`, label: next.progress_status === "in_progress" ? "Continue learning" : "Start learning" }
+      ? { href: `/my-courses/${next.course_id}`, label: next.progress_status === "in_progress" ? t("detail.continueLearning") : t("detail.startLearning") }
       : null;
 
   return (
@@ -437,7 +453,7 @@ function PathDetail({ path, onBack }) {
         className="h-8 cursor-pointer gap-1.5 px-3 text-xs"
         onClick={onBack}
       >
-        <ArrowLeft className="h-3.5 w-3.5" />Back to learning paths
+        <ArrowLeft className="h-3.5 w-3.5 rtl:-scale-x-100" />{t("detail.back")}
       </Button>
 
       <Card className="flex flex-col gap-0 overflow-hidden p-0" style={{ borderTop: `3px solid ${PATH.flat}` }}>
@@ -458,7 +474,7 @@ function PathDetail({ path, onBack }) {
           {done && (
             <Box className="mt-4 border border-line bg-surface-2 px-3 py-2.5 text-center">
               <Text as="p" className="text-[11.5px] text-text-2">
-                You have finished every required step on this path.
+                {t("detail.finished")}
               </Text>
             </Box>
           )}
@@ -467,14 +483,14 @@ function PathDetail({ path, onBack }) {
               <Button className="h-10 w-full cursor-pointer bg-navy text-white hover:bg-navy-soft">
                 {cta.label}
                 {cta.review
-                  ? <Trophy className="ml-1.5 h-4 w-4" />
-                  : <ArrowRight className="ml-1.5 h-4 w-4" />}
+                  ? <Trophy className="ms-1.5 h-4 w-4" />
+                  : <ArrowRight className="ms-1.5 h-4 w-4 rtl:-scale-x-100" />}
               </Button>
             </Link>
           ) : (
             <Box className="mt-4 border border-line bg-surface-2 px-3 py-2.5 text-center">
               <Text as="p" className="text-[11.5px] text-text-2">
-                Every step you can open is done — the rest unlock as earlier steps complete.
+                {t("detail.allDone")}
               </Text>
             </Box>
           )}
@@ -483,7 +499,7 @@ function PathDetail({ path, onBack }) {
 
       <Box>
         <Text as="h3" className="mb-3 font-mono text-[11px] font-semibold uppercase tracking-widest text-text-3">
-          Course sequence
+          {t("detail.sequence")}
         </Text>
         {path.courses.map((step, i) => (
           <StepRow key={step.course_id} step={step} index={i} last={i === path.courses.length - 1} />
@@ -496,6 +512,7 @@ function PathDetail({ path, onBack }) {
 /* ── Page ────────────────────────────────────────────────────────────── */
 
 export function LearningPathsContent() {
+  const t = useTranslations("courses.paths");
   const { user } = useAuth();
   const [paths, setPaths] = useState(null);
   const [error, setError] = useState(null);
@@ -538,7 +555,7 @@ export function LearningPathsContent() {
       <Card className="p-8 text-center">
         <Text as="p" className="text-sm text-danger">{detailError}</Text>
         <Button size="sm" variant="outline" className="mt-3 cursor-pointer" onClick={back}>
-          Back to learning paths
+          {t("detail.back")}
         </Button>
       </Card>
     );
@@ -552,14 +569,12 @@ export function LearningPathsContent() {
   if (paths.length === 0) return (
     <Card className="flex flex-col items-center justify-center gap-3 border-dashed py-20">
       <MapIcon className="h-9 w-9 text-line-strong" />
-      <Text as="p" className="text-sm font-semibold">No learning paths yet</Text>
+      <Text as="p" className="text-sm font-semibold">{t("empty.title")}</Text>
       <Text as="p" className="max-w-md text-center text-xs text-text-2">
-        A learning path is a set of courses your L&amp;D team puts in a deliberate
-        order. When one is assigned to you it appears here, and each step
-        unlocks as you finish the one before it.
+        {t("empty.body")}
       </Text>
       <Link href="/my-courses" className="mt-1">
-        <Button size="sm" variant="outline" className="cursor-pointer">Go to My Courses</Button>
+        <Button size="sm" variant="outline" className="cursor-pointer">{t("empty.goToCourses")}</Button>
       </Link>
     </Card>
   );
@@ -571,8 +586,8 @@ export function LearningPathsContent() {
       <Box className="flex flex-wrap items-center gap-3">
         <Route className="h-4 w-4" style={{ color: PATH.flat }} />
         <Text as="p" className="text-xs text-text-2">
-          {paths.length} path{paths.length === 1 ? "" : "s"} assigned
-          {active > 0 && <> · <Text as="span" className="font-semibold text-ink">{active} still in progress</Text></>}
+          {t("assigned", { count: paths.length })}
+          {active > 0 && <> · <Text as="span" className="font-semibold text-ink">{t("stillInProgress", { count: active })}</Text></>}
         </Text>
       </Box>
 

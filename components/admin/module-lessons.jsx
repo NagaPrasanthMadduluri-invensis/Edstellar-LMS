@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
+import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -43,27 +44,28 @@ import { useRef } from "react";
 import { DescriptionField } from "@/components/shared/description-field";
 
 const CONTENT_TYPE_CONFIG = {
-  video:    { label: "Video",    icon: PlayCircle,   color: "bg-paper-cream text-navy"      },
-  document: { label: "Document", icon: FileText,     color: "bg-paper-cream text-navy"    },
+  video:    { labelKey: "video",    icon: PlayCircle,   color: "bg-paper-cream text-navy"      },
+  document: { labelKey: "document", icon: FileText,     color: "bg-paper-cream text-navy"    },
   // Still in the data from before `document` existed, and it behaves the same.
-  pdf:      { label: "PDF",      icon: FileText,     color: "bg-paper-cream text-ink/70"  },
-  external: { label: "External", icon: ExternalLink, color: "bg-paper-cream text-navy"  },
-  quiz:     { label: "Quiz",     icon: HelpCircle,   color: "bg-paper-cream text-navy" },
-  scorm:    { label: "SCORM",    icon: FileArchive,  color: "bg-paper-cream text-navy"   },
+  pdf:      { labelKey: "pdf",      icon: FileText,     color: "bg-paper-cream text-ink/70"  },
+  external: { labelKey: "external", icon: ExternalLink, color: "bg-paper-cream text-navy"  },
+  quiz:     { labelKey: "quiz",     icon: HelpCircle,   color: "bg-paper-cream text-navy" },
+  scorm:    { labelKey: "scorm",    icon: FileArchive,  color: "bg-paper-cream text-navy"   },
 };
 
 /** Content types that ARE a document — mirrors DOCUMENT_TYPES on the API. */
 const DOCUMENT_TYPES = new Set(["document", "pdf", "ppt", "doc", "xls"]);
 const isDocumentType = (t) => DOCUMENT_TYPES.has((t || "").toLowerCase());
 
-/** Shown when a lesson has no content source of the kind its type requires. */
-const MISSING_CONTENT_MESSAGE = {
-  video: "Add a video file or a content URL (for example a YouTube link) before saving.",
-  document: "Upload the document or paste a link to it before saving.",
-  pdf: "Upload the document or paste a link to it before saving.",
-  external: "Add the external link before saving.",
-  scorm: "Upload a SCORM package (.zip) before saving.",
-  quiz: "Add the quiz content before saving.",
+/** Shown when a lesson has no content source of the kind its type requires
+ *  (keys under `adminCourses.moduleLessons.missing`). */
+const MISSING_CONTENT_KEY = {
+  video: "video",
+  document: "document",
+  pdf: "document",
+  external: "external",
+  scorm: "scorm",
+  quiz: "quiz",
 };
 
 const EMPTY_LESSON = {
@@ -87,6 +89,8 @@ const EMPTY_LESSON = {
 };
 
 export function ModuleLessons({ moduleId }) {
+  const t = useTranslations("adminCourses.moduleLessons");
+  const tc = useTranslations("adminCourses.common");
   const { user } = useAuth();
   const { can } = usePermissions();
   const canManage = can("manage_courses");
@@ -203,7 +207,7 @@ export function ModuleLessons({ moduleId }) {
     setForm((f) => ({
       ...f, video_file: file, video_key_pending: null, remove_video: false,
     }));
-    setUploadProgress({ stage: "Preparing upload", percent: 0 });
+    setUploadProgress({ stage: t("preparing"), percent: 0 });
 
     try {
       // An existing lesson gets a key under its own prefix; a new one uses the
@@ -217,11 +221,11 @@ export function ModuleLessons({ moduleId }) {
             filename: file.name, contentType, sizeBytes: file.size,
           });
 
-      setUploadProgress({ stage: `Uploading ${file.name}`, percent: 0 });
+      setUploadProgress({ stage: t("uploadingNamed", { name: file.name }), percent: 0 });
       await uploadToR2({
         uploadUrl, file, contentType,
         onProgress: (percent) =>
-          setUploadProgress({ stage: `Uploading ${file.name}`, percent }),
+          setUploadProgress({ stage: t("uploadingNamed", { name: file.name }), percent }),
       });
 
       // Real length, read from the file itself — no one has to type it.
@@ -256,19 +260,19 @@ export function ModuleLessons({ moduleId }) {
 
     const contentType = documentMimeFor(file);
     if (!contentType) {
-      setFormErrors({ _general: `${file.name} is not a supported document type.` });
+      setFormErrors({ _general: t("errUnsupportedDoc", { name: file.name }) });
       return;
     }
 
     try {
-      setUploadProgress({ stage: `Uploading ${file.name}`, percent: 0 });
+      setUploadProgress({ stage: t("uploadingNamed", { name: file.name }), percent: 0 });
       const { uploadUrl, key } = await presignDocument({
         filename: file.name, contentType, sizeBytes: file.size,
       });
       await uploadToR2({
         uploadUrl, file, contentType,
         onProgress: (percent) =>
-          setUploadProgress({ stage: `Uploading ${file.name}`, percent }),
+          setUploadProgress({ stage: t("uploadingNamed", { name: file.name }), percent }),
       });
 
       setForm((f) => ({
@@ -334,17 +338,17 @@ export function ModuleLessons({ moduleId }) {
   };
 
   const handleSave = async () => {
-    if (!form.title.trim()) { setFormErrors({ title: ["Title is required"] }); return; }
+    if (!form.title.trim()) { setFormErrors({ title: [t("errTitle")] }); return; }
     if (form.content_type === "scorm" && !editingLesson && !form.scorm_file) {
-      setFormErrors({ _general: "Please upload a SCORM package (.zip)" });
+      setFormErrors({ _general: t("errScormFile") });
       return;
     }
     if (uploadProgress) {
-      setFormErrors({ _general: "Please wait for the video upload to finish." });
+      setFormErrors({ _general: t("errWaitVideo") });
       return;
     }
     if (!contentReady) {
-      setFormErrors({ _general: MISSING_CONTENT_MESSAGE[form.content_type] });
+      setFormErrors({ _general: t(`missing.${MISSING_CONTENT_KEY[form.content_type] ?? "quiz"}`) });
       return;
     }
     // SCORM is exempt while a package is being uploaded: the manifest may
@@ -355,8 +359,8 @@ export function ModuleLessons({ moduleId }) {
       setFormErrors({
         duration_minutes: [
           isDocumentType(form.content_type)
-            ? "Enter how long this document takes. It has no runtime to read, and this is the time it adds to learning hours."
-            : "Enter how long this package takes, in minutes.",
+            ? t("errDocDuration")
+            : t("errPackageDuration"),
         ],
       });
       return;
@@ -447,9 +451,7 @@ export function ModuleLessons({ moduleId }) {
         // Never skip quietly: if a file is staged but there is no id to attach
         // it to, say so rather than closing the dialog as though it worked.
         if (!lessonId && (form.video_file || form.caption_file)) {
-          throw new Error(
-            "The lesson was saved but its id was not returned, so the video could not be attached. Re-open the lesson and upload again.",
-          );
+          throw new Error(t("errNoIdVideo"));
         }
         if (lessonId) await syncLessonMedia(lessonId);
       }
@@ -459,9 +461,7 @@ export function ModuleLessons({ moduleId }) {
       if (lessonId) {
         await syncResources(lessonId, editingLesson?.resources ?? []);
       } else if (form.resources.some((r) => !r.id)) {
-        throw new Error(
-          "The lesson was saved but its id was not returned, so its resources could not be attached. Re-open the lesson and add them again.",
-        );
+        throw new Error(t("errNoIdResources"));
       }
 
       setDialogOpen(false);
@@ -556,7 +556,7 @@ export function ModuleLessons({ moduleId }) {
 
       {lessons.length === 0 ? (
         <Box className="text-center py-4">
-          <Text as="p" className="text-xs text-muted-foreground">No lessons yet. Add the first lesson below.</Text>
+          <Text as="p" className="text-xs text-muted-foreground">{t("empty")}</Text>
         </Box>
       ) : (
         <Box className="space-y-1.5">
@@ -577,28 +577,28 @@ export function ModuleLessons({ moduleId }) {
                   <Box className="flex items-center gap-1.5 flex-wrap">
                     <Text as="p" className="text-xs font-semibold truncate">{lesson.title}</Text>
                     <Badge className={`text-[9px] px-1.5 py-0 border-0 shrink-0 ${typeCfg.color}`}>
-                      {typeCfg.label}
+                      {t(`type.${typeCfg.labelKey}`)}
                     </Badge>
                     {lesson.is_preview && (
                       <Badge className="text-[9px] px-1.5 py-0 border-0 bg-paper-cream text-ink/70 shrink-0">
                         <Sparkles className="h-2.5 w-2.5 mr-0.5" />
-                        Preview
+                        {t("preview")}
                       </Badge>
                     )}
                     {!lesson.is_active && (
-                      <Badge className="text-[9px] px-1.5 py-0 border-0 bg-paper-cream text-ink/60 shrink-0">Inactive</Badge>
+                      <Badge className="text-[9px] px-1.5 py-0 border-0 bg-paper-cream text-ink/60 shrink-0">{t("inactive")}</Badge>
                     )}
                   </Box>
                   <Box className="flex items-center gap-3 mt-0.5 flex-wrap">
                     {lesson.duration_minutes && (
                       <Box className="flex items-center gap-1">
                         <Clock className="h-2.5 w-2.5 text-muted-foreground/60" />
-                        <Text as="span" className="text-[10px] text-muted-foreground">{lesson.duration_minutes} min</Text>
+                        <Text as="span" className="text-[10px] text-muted-foreground">{t("minutes", { count: lesson.duration_minutes })}</Text>
                       </Box>
                     )}
                     {lesson.content_type === "scorm" && lesson.scorm_package_id && (
                       <Text as="span" className="text-[10px] text-navy font-medium">
-                        Package #{lesson.scorm_package_id} · Learners launch full-screen
+                        {t("packageInfo", { id: lesson.scorm_package_id })}
                       </Text>
                     )}
                   </Box>
@@ -606,16 +606,17 @@ export function ModuleLessons({ moduleId }) {
 
                 {canManage && (
                   <Box className="flex items-center gap-0.5 shrink-0">
-                    <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleToggleActive(lesson)}>
+                    <Button variant="ghost" size="icon" className="h-7 w-7" aria-label={t("toggleActive")} title={t("toggleActive")} onClick={() => handleToggleActive(lesson)}>
                       {lesson.is_active
                         ? <Eye className="h-3.5 w-3.5 text-navy" />
                         : <EyeOff className="h-3.5 w-3.5 text-muted-foreground" />
                       }
                     </Button>
-                    <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleEdit(lesson)}>
+                    <Button variant="ghost" size="icon" className="h-7 w-7" aria-label={t("edit")} title={t("edit")} onClick={() => handleEdit(lesson)}>
                       <Pencil className="h-3.5 w-3.5" />
                     </Button>
                     <Button variant="ghost" size="icon" className="h-7 w-7 text-error hover:text-error hover:bg-error/10"
+                      aria-label={t("delete")} title={t("delete")}
                       onClick={() => setDeleteTarget(lesson)}>
                       <Trash2 className="h-3.5 w-3.5" />
                     </Button>
@@ -630,7 +631,7 @@ export function ModuleLessons({ moduleId }) {
       {canManage && (
         <Button variant="outline" size="sm" className="w-full text-xs h-8 border-dashed" onClick={handleCreate}>
           <Plus className="h-3.5 w-3.5 mr-1.5" />
-          Add Lesson
+          {t("addButton")}
         </Button>
       )}
 
@@ -639,8 +640,8 @@ export function ModuleLessons({ moduleId }) {
         <DialogContent className="sm:max-w-6xl gap-0 p-0 overflow-hidden">
           <Box className="px-6 py-5 border-b bg-white shrink-0">
             <DialogHeader>
-              <DialogTitle className="text-lg font-bold">{editingLesson ? "Edit Lesson" : "Add Lesson"}</DialogTitle>
-              <Text as="p" className="text-sm text-muted-foreground mt-0.5">Add content to this module by filling in the fields below.</Text>
+              <DialogTitle className="text-lg font-bold">{editingLesson ? t("editTitle") : t("addButton")}</DialogTitle>
+              <Text as="p" className="text-sm text-muted-foreground mt-0.5">{t("dialogLead")}</Text>
             </DialogHeader>
           </Box>
 
@@ -648,13 +649,13 @@ export function ModuleLessons({ moduleId }) {
 
             {/* ── Section: Basic Info ── */}
             <Box className="rounded-xl bg-paper-warm border border-border p-4 space-y-4">
-              <Text as="p" className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">Basic Info</Text>
+              <Text as="p" className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">{t("sectionBasic")}</Text>
               <Box className="space-y-1.5">
                 <Label className="text-sm font-medium text-ink/80">
-                  Title <Text as="span" className="text-error">*</Text>
+                  {tc("titleLabel")} <Text as="span" className="text-error">*</Text>
                 </Label>
                 <Input
-                  placeholder="e.g. Introduction to Module 1"
+                  placeholder={t("titlePlaceholder")}
                   value={form.title}
                   onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
                   className="h-10 bg-white border-border placeholder:text-ink/35 focus-visible:ring-2 focus-visible:ring-navy/20 focus-visible:border-navy/20 transition-colors"
@@ -662,7 +663,7 @@ export function ModuleLessons({ moduleId }) {
                 {formErrors.title && <Text as="p" className="text-xs text-error mt-1">{formErrors.title[0]}</Text>}
               </Box>
               <DescriptionField
-                placeholder="What this lesson covers…"
+                placeholder={t("descPlaceholder")}
                 value={form.description}
                 onChange={(v) => setForm((f) => ({ ...f, description: v }))}
                 rows={2}
@@ -672,33 +673,33 @@ export function ModuleLessons({ moduleId }) {
 
             {/* ── Section: Content ── */}
             <Box className="rounded-xl bg-paper-warm border border-border p-4 space-y-4">
-              <Text as="p" className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">Content</Text>
+              <Text as="p" className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">{t("sectionContent")}</Text>
               <Box className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Box className="space-y-1.5">
-                  <Label className="text-sm font-medium text-ink/80">Content Type <Text as="span" className="text-error">*</Text></Label>
+                  <Label className="text-sm font-medium text-ink/80">{t("contentType")} <Text as="span" className="text-error">*</Text></Label>
                   <Select value={form.content_type} onValueChange={(v) => setForm((f) => ({ ...f, content_type: v, content_url: "", scorm_file: null, scorm_package_id: f.content_type === "scorm" ? null : f.scorm_package_id, ...(isDocumentType(v) ? {} : { document_key: null, document_name: "", document_mime: "", document_size_bytes: null }) }))}>
                     <SelectTrigger className="h-10 bg-white border-border text-sm focus:ring-2 focus:ring-navy/20">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="video">Video</SelectItem>
-                      <SelectItem value="document">Document (PDF, Word, PowerPoint, Excel)</SelectItem>
-                      <SelectItem value="external">External Link</SelectItem>
-                      <SelectItem value="quiz">Quiz</SelectItem>
-                      <SelectItem value="scorm">SCORM Package</SelectItem>
+                      <SelectItem value="video">{t("optVideo")}</SelectItem>
+                      <SelectItem value="document">{t("optDocument")}</SelectItem>
+                      <SelectItem value="external">{t("optExternal")}</SelectItem>
+                      <SelectItem value="quiz">{t("optQuiz")}</SelectItem>
+                      <SelectItem value="scorm">{t("optScorm")}</SelectItem>
                     </SelectContent>
                   </Select>
                   {formErrors.content_type && <Text as="p" className="text-xs text-error mt-1">{formErrors.content_type[0]}</Text>}
                 </Box>
                 <Box className="space-y-1.5">
                   <Label className="text-sm font-medium text-ink/80">
-                    Duration (minutes)
+                    {t("duration")}
                     {durationRequired && <Text as="span" className="text-error"> *</Text>}
                   </Label>
                   <Input
                     type="number"
                     min={0}
-                    placeholder="e.g. 30"
+                    placeholder={t("durationPlaceholder")}
                     value={form.duration_minutes}
                     onChange={(e) => setForm((f) => ({ ...f, duration_minutes: e.target.value }))}
                     className="h-10 bg-white border-border placeholder:text-ink/35 focus-visible:ring-2 focus-visible:ring-navy/20 focus-visible:border-navy/20 transition-colors"
@@ -713,12 +714,12 @@ export function ModuleLessons({ moduleId }) {
                   )}
                   <Text as="p" className="text-[11px] text-ink/50 leading-relaxed">
                     {form.content_type === "video"
-                      ? "Read from the file when you upload one. Type it for a linked video."
+                      ? t("durationHintVideo")
                       : form.content_type === "scorm"
-                        ? "Taken from the package manifest when it declares one — otherwise enter it."
+                        ? t("durationHintScorm")
                         : isDocumentType(form.content_type)
-                          ? "A document has no runtime to read, so this is the time it contributes to learning hours."
-                          : "Shown to the learner as the lesson's length."}
+                          ? t("durationHintDocument")
+                          : t("durationHintDefault")}
                   </Text>
                 </Box>
               </Box>
@@ -739,8 +740,7 @@ export function ModuleLessons({ moduleId }) {
                     onCaptionClear={() => setForm((f) => ({ ...f, caption_file: null, remove_captions: true }))}
                   />
                   <Text as="p" className="text-xs text-ink/50">
-                    Upload a file for hosted video, or paste a YouTube link below.
-                    An uploaded file takes precedence.
+                    {t("videoLinkHint")}
                   </Text>
                 </>
               )}
@@ -748,7 +748,7 @@ export function ModuleLessons({ moduleId }) {
               {isDocumentType(form.content_type) && (
                 <Box className="space-y-2">
                   <Label className="text-sm font-medium text-ink/80">
-                    Document <Text as="span" className="text-error">*</Text>
+                    {t("document")} <Text as="span" className="text-error">*</Text>
                   </Label>
 
                   {form.document_key ? (
@@ -758,15 +758,16 @@ export function ModuleLessons({ moduleId }) {
                       </Box>
                       <Box className="flex-1 min-w-0">
                         <Text as="p" className="text-sm font-medium truncate text-ink">
-                          {form.document_name || "Uploaded document"}
+                          {form.document_name || t("uploadedDocument")}
                         </Text>
                         <Text as="p" className="text-[11px] text-ink/50">
-                          {formatBytes(form.document_size_bytes) ?? "Stored"}
+                          {formatBytes(form.document_size_bytes) ?? t("stored")}
                         </Text>
                       </Box>
                       <Button
                         type="button" variant="ghost" size="icon"
                         className="h-7 w-7 text-error hover:bg-error/10 shrink-0"
+                        aria-label={t("removeDocument")}
                         onClick={clearDocument}
                       >
                         <X className="h-3.5 w-3.5" />
@@ -790,14 +791,13 @@ export function ModuleLessons({ moduleId }) {
                         <Upload className="h-4 w-4" />
                         {uploadProgress
                           ? `${uploadProgress.stage} ${uploadProgress.percent}%`
-                          : "Upload a PDF, Word, PowerPoint or Excel file"}
+                          : t("uploadDocument")}
                       </Button>
                     </Box>
                   )}
 
                   <Text as="p" className="text-xs text-ink/50">
-                    Upload the file, or link to it below. An uploaded file takes
-                    precedence.
+                    {t("documentHint")}
                   </Text>
                 </Box>
               )}
@@ -806,8 +806,8 @@ export function ModuleLessons({ moduleId }) {
                 <Box className="space-y-1.5">
                   <Label className="text-sm font-medium text-ink/80">
                     {form.content_type === "video" || isDocumentType(form.content_type)
-                      ? "Or link to it"
-                      : "Content URL"}
+                      ? t("orLinkToIt")
+                      : t("contentUrl")}
                   </Label>
                   <Input
                     placeholder={
@@ -826,7 +826,7 @@ export function ModuleLessons({ moduleId }) {
               {form.content_type === "scorm" && (
                 <Box className="space-y-2">
                   <Label className="text-sm font-medium text-ink/80">
-                    SCORM Package (.zip) <Text as="span" className="text-error">{!editingLesson && "*"}</Text>
+                    {t("scormPackage")} <Text as="span" className="text-error">{!editingLesson && "*"}</Text>
                   </Label>
                   <input
                     ref={fileRef}
@@ -859,7 +859,7 @@ export function ModuleLessons({ moduleId }) {
                         <Box className="text-center">
                           <Text as="p" className="text-sm font-semibold text-navy">{form.scorm_file.name}</Text>
                           <Text as="p" className="text-xs text-muted-foreground mt-0.5">
-                            {(form.scorm_file.size / 1024 / 1024).toFixed(1)} MB · Click to change
+                            {t("mbClickChange", { size: (form.scorm_file.size / 1024 / 1024).toFixed(1) })}
                           </Text>
                         </Box>
                       </>
@@ -867,16 +867,16 @@ export function ModuleLessons({ moduleId }) {
                       <>
                         <FileArchive className="h-7 w-7 text-navy/70" />
                         <Box className="text-center">
-                          <Text as="p" className="text-sm font-medium text-navy">SCORM package already uploaded</Text>
-                          <Text as="p" className="text-xs text-muted-foreground mt-0.5">Click to replace with a new .zip file</Text>
+                          <Text as="p" className="text-sm font-medium text-navy">{t("scormUploaded")}</Text>
+                          <Text as="p" className="text-xs text-muted-foreground mt-0.5">{t("scormReplace")}</Text>
                         </Box>
                       </>
                     ) : (
                       <>
                         <Upload className="h-7 w-7 text-ink/35" />
                         <Box className="text-center">
-                          <Text as="p" className="text-sm font-medium text-ink/80">Click to browse or drag & drop</Text>
-                          <Text as="p" className="text-xs text-muted-foreground mt-0.5">.zip SCORM packages only</Text>
+                          <Text as="p" className="text-sm font-medium text-ink/80">{t("browse")}</Text>
+                          <Text as="p" className="text-xs text-muted-foreground mt-0.5">{t("zipOnly")}</Text>
                         </Box>
                       </>
                     )}
@@ -887,8 +887,8 @@ export function ModuleLessons({ moduleId }) {
                         <Box className="flex items-center gap-2">
                           <Box className="h-3 w-3 animate-spin rounded-full border-2 border-navy/20 border-t-transparent" />
                           {uploadingScorm.extracting
-                            ? "Extracting package on the server…"
-                            : `Uploading ${form.scorm_file?.name ?? "package"}…`}
+                            ? t("extracting")
+                            : t("uploadingPackage", { name: form.scorm_file?.name ?? t("packageWord") })}
                         </Box>
                         {!uploadingScorm.extracting && (
                           <Text as="span" className="font-mono">{uploadingScorm.percent}%</Text>
@@ -907,7 +907,7 @@ export function ModuleLessons({ moduleId }) {
                 every type — including a live session's slide deck. */}
             <Box className="rounded-xl bg-paper-warm border border-border p-4 space-y-4">
               <Text as="p" className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
-                Resources
+                {t("sectionResources")}
               </Text>
               <LessonResourcesFields
                 resources={form.resources}
@@ -918,10 +918,10 @@ export function ModuleLessons({ moduleId }) {
 
             {/* ── Section: Settings ── */}
             <Box className="rounded-xl bg-paper-warm border border-border p-4 space-y-4">
-              <Text as="p" className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">Settings</Text>
+              <Text as="p" className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">{t("sectionSettings")}</Text>
               <Box className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <Box className="space-y-1.5">
-                  <Label className="text-sm font-medium text-ink/80">Sort Order</Label>
+                  <Label className="text-sm font-medium text-ink/80">{t("sortOrder")}</Label>
                   <Input
                     type="number"
                     min={0}
@@ -931,17 +931,17 @@ export function ModuleLessons({ moduleId }) {
                   />
                 </Box>
                 <Box className="space-y-1.5">
-                  <Label className="text-sm font-medium text-ink/80">Free Preview</Label>
+                  <Label className="text-sm font-medium text-ink/80">{t("freePreview")}</Label>
                   <Box className="flex items-center gap-2 h-10 px-3 rounded-lg bg-white border border-border">
                     <Switch checked={form.is_preview} onCheckedChange={(v) => setForm((f) => ({ ...f, is_preview: v }))} />
-                    <Text as="span" className="text-xs text-muted-foreground">{form.is_preview ? "Yes" : "No"}</Text>
+                    <Text as="span" className="text-xs text-muted-foreground">{form.is_preview ? t("yes") : t("no")}</Text>
                   </Box>
                 </Box>
                 <Box className="space-y-1.5">
-                  <Label className="text-sm font-medium text-ink/80">Active</Label>
+                  <Label className="text-sm font-medium text-ink/80">{t("active")}</Label>
                   <Box className="flex items-center gap-2 h-10 px-3 rounded-lg bg-white border border-border">
                     <Switch checked={form.is_active} onCheckedChange={(v) => setForm((f) => ({ ...f, is_active: v }))} />
-                    <Text as="span" className="text-xs text-muted-foreground">{form.is_active ? "Yes" : "No"}</Text>
+                    <Text as="span" className="text-xs text-muted-foreground">{form.is_active ? t("yes") : t("no")}</Text>
                   </Box>
                 </Box>
               </Box>
@@ -960,7 +960,7 @@ export function ModuleLessons({ moduleId }) {
           )}
 
           <Box className="px-6 py-4 border-t bg-paper-warm shrink-0 flex justify-end gap-2">
-            <Button variant="outline" onClick={() => setDialogOpen(false)} disabled={saving}>Cancel</Button>
+            <Button variant="outline" onClick={() => setDialogOpen(false)} disabled={saving}>{tc("cancel")}</Button>
             <Button
               onClick={handleSave}
               // Blocked while the video is still going up, and until the lesson
@@ -970,13 +970,13 @@ export function ModuleLessons({ moduleId }) {
               className="bg-navy hover:bg-navy-soft text-paper"
             >
               {uploadProgress
-                ? `Uploading… ${uploadProgress.percent}%`
+                ? t("uploadingPct", { percent: uploadProgress.percent })
                 : uploadingScorm
                   ? uploadingScorm.extracting
-                    ? "Extracting SCORM…"
-                    : `Uploading SCORM… ${uploadingScorm.percent}%`
-                : saving ? "Saving…"
-                : editingLesson ? "Update Lesson" : "Add Lesson"}
+                    ? t("extractingScorm")
+                    : t("uploadingScorm", { percent: uploadingScorm.percent })
+                : saving ? tc("saving")
+                : editingLesson ? t("updateLesson") : t("addButton")}
             </Button>
           </Box>
         </DialogContent>
@@ -986,15 +986,15 @@ export function ModuleLessons({ moduleId }) {
       <AlertDialog open={!!deleteTarget} onOpenChange={(o) => !o && setDeleteTarget(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete Lesson</AlertDialogTitle>
+            <AlertDialogTitle>{t("deleteTitle")}</AlertDialogTitle>
             <AlertDialogDescription>
-              This will permanently delete <strong>{deleteTarget?.title}</strong> and all learner progress for this lesson.
+              {t.rich("deleteBody", { title: deleteTarget?.title ?? "", strong: (c) => <strong>{c}</strong> })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={deleting}>{tc("cancel")}</AlertDialogCancel>
             <AlertDialogAction onClick={handleDelete} disabled={deleting} className="bg-error hover:bg-error text-white">
-              {deleting ? "Deleting…" : "Delete Lesson"}
+              {deleting ? tc("deleting") : t("deleteTitle")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

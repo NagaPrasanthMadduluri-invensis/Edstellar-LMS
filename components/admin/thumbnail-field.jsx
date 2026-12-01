@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { ImagePlus, X } from "lucide-react";
 
 import Box from "@/components/ui/box";
@@ -44,8 +45,9 @@ export function ThumbnailField({
   onSelect,
   onClear,
   disabled = false,
-  label = "Thumbnail",
+  label,
 }) {
+  const t = useTranslations("adminCourses.thumbnail");
   const inputRef = useRef(null);
   const { can } = usePermissions();
   const [error, setError] = useState(null);
@@ -76,8 +78,8 @@ export function ThumbnailField({
   return (
     <Box className="space-y-1.5">
       <Label className="text-sm font-medium text-ink/80">
-        {label}{" "}
-        <Text as="span" className="font-normal text-ink/50">— optional</Text>
+        {label ?? t("label")}{" "}
+        <Text as="span" className="font-normal text-ink/50">{t("optional")}</Text>
       </Label>
 
       <input
@@ -106,7 +108,7 @@ export function ThumbnailField({
         <Box className="relative h-14 w-24 shrink-0 overflow-hidden rounded-lg bg-paper-warm">
           <Image
             src={src}
-            alt={hasOwnImage ? "Selected course thumbnail" : "Default course artwork"}
+            alt={hasOwnImage ? t("altSelected") : t("altDefault")}
             fill
             sizes="96px"
             // A blob: URL has nothing for the optimizer to fetch, and the
@@ -124,20 +126,19 @@ export function ThumbnailField({
             <>
               <Text as="p" className="text-sm font-semibold text-navy truncate">{file.name}</Text>
               <Text as="p" className="text-xs text-ink/60">
-                {formatBytes(file.size)} · uploads when you save
+                {t("uploadsOnSave", { size: formatBytes(file.size) })}
               </Text>
             </>
           ) : value ? (
             <>
-              <Text as="p" className="text-sm font-medium text-navy">Current image</Text>
-              <Text as="p" className="text-xs text-ink/60">Click to replace it</Text>
+              <Text as="p" className="text-sm font-medium text-navy">{t("current")}</Text>
+              <Text as="p" className="text-xs text-ink/60">{t("clickReplace")}</Text>
             </>
           ) : (
             <>
-              <Text as="p" className="text-sm font-medium text-ink/80">Upload an image</Text>
+              <Text as="p" className="text-sm font-medium text-ink/80">{t("uploadImage")}</Text>
               <Text as="p" className="text-xs text-ink/50">
-                JPG, PNG, WebP or GIF · up to {formatBytes(THUMBNAIL_MAX_BYTES)}.
-                Leave it empty to keep the default artwork.
+                {t("formats", { max: formatBytes(THUMBNAIL_MAX_BYTES) })}
               </Text>
             </>
           )}
@@ -149,7 +150,8 @@ export function ThumbnailField({
             variant="ghost"
             size="icon"
             className="h-8 w-8 shrink-0"
-            title={file ? "Discard this image" : "Remove the thumbnail"}
+            title={file ? t("discard") : t("remove")}
+            aria-label={file ? t("discard") : t("remove")}
             onClick={(e) => { e.stopPropagation(); setError(null); onClear(); }}
           >
             <X className="h-4 w-4" />

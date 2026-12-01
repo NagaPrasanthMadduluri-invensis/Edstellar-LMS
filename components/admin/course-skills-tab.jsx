@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Plus, X, Sparkles } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import Box from "@/components/ui/box";
 import Text from "@/components/ui/text";
@@ -24,6 +25,7 @@ import {
 const LEVELS = ["beginner", "intermediate", "advanced"];
 
 export function CourseSkillsTab({ courseId, locked }) {
+  const t = useTranslations("adminCourses.skills");
   const [allSkills, setAllSkills] = useState([]);
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -51,7 +53,7 @@ export function CourseSkillsTab({ courseId, locked }) {
         })),
       );
     } catch {
-      setError("Could not load skills.");
+      setError(t("loadFailed"));
     } finally {
       setLoading(false);
     }
@@ -98,8 +100,8 @@ export function CourseSkillsTab({ courseId, locked }) {
     } catch (e) {
       setError(
         e instanceof ApiError && e.status === 409
-          ? "A skill with that name already exists — pick it from the list instead."
-          : "Could not create the skill.",
+          ? t("exists")
+          : t("createFailed"),
       );
     } finally {
       setCreating(false);
@@ -113,7 +115,7 @@ export function CourseSkillsTab({ courseId, locked }) {
       await setCourseSkills(courseId, rows.map((r) => ({ skillId: r.skillId, level: r.level })));
       setSaved(true);
     } catch {
-      setError("Could not save. Please try again.");
+      setError(t("saveFailed"));
     } finally {
       setSaving(false);
     }
@@ -125,7 +127,7 @@ export function CourseSkillsTab({ courseId, locked }) {
     return (
       <Box className="border border-line bg-surface-2 p-6 text-center">
         <Text as="p" className="text-sm text-text-2">
-          This is a session's companion course. Skills are not tagged here.
+          {t("locked")}
         </Text>
       </Box>
     );
@@ -139,8 +141,7 @@ export function CourseSkillsTab({ courseId, locked }) {
       <Box className="flex items-center gap-2">
         <Sparkles className="h-4 w-4 text-accent-blue" />
         <Text as="p" className="text-xs text-text-2">
-          Skills a learner gains by completing this course. They become the learner's
-          competencies and feed the AI recommendations and skill radar.
+          {t("intro")}
         </Text>
       </Box>
 
@@ -150,7 +151,7 @@ export function CourseSkillsTab({ courseId, locked }) {
 
       {/* Current skills */}
       {rows.length === 0 ? (
-        <Text as="p" className="text-sm text-muted-foreground">No skills tagged yet.</Text>
+        <Text as="p" className="text-sm text-muted-foreground">{t("none")}</Text>
       ) : (
         <Box className="space-y-2">
           {rows.map((r) => (
@@ -166,14 +167,14 @@ export function CourseSkillsTab({ courseId, locked }) {
                   onChange={(e) => setLevel(r.skillId, e.target.value)}
                 >
                   {LEVELS.map((l) => (
-                    <option key={l} value={l}>{l}</option>
+                    <option key={l} value={l}>{t(`levels.${l}`)}</option>
                   ))}
                 </select>
                 <button
                   type="button"
                   onClick={() => removeRow(r.skillId)}
-                  aria-label={`Remove ${r.name}`}
-                  title={`Remove ${r.name}`}
+                  aria-label={t("removeNamed", { name: r.name })}
+                  title={t("removeNamed", { name: r.name })}
                   className="cursor-pointer rounded-md p-1.5 text-text-3 hover:bg-danger hover:text-white"
                 >
                   <X className="h-3.5 w-3.5" />
@@ -188,24 +189,24 @@ export function CourseSkillsTab({ courseId, locked }) {
       <Box className="flex flex-wrap items-end gap-2 border-t border-line pt-4">
         <Box>
           <Text as="label" className="mb-1 block font-mono text-[10px] uppercase tracking-[0.1em] text-text-3">
-            Add a skill
+            {t("addSkill")}
           </Text>
           <select className={`${selectCls} min-w-[12rem]`} value={pickSkill} onChange={(e) => setPickSkill(e.target.value)}>
-            <option value="">Select a skill…</option>
+            <option value="">{t("selectSkill")}</option>
             {available.map((s) => (
               <option key={s.id} value={s.id}>
-                {s.name}{s.is_shared ? " (shared)" : ""}
+                {s.name}{s.is_shared ? t("shared") : ""}
               </option>
             ))}
           </select>
         </Box>
         <select className={selectCls} value={pickLevel} onChange={(e) => setPickLevel(e.target.value)}>
           {LEVELS.map((l) => (
-            <option key={l} value={l}>{l}</option>
+            <option key={l} value={l}>{t(`levels.${l}`)}</option>
           ))}
         </select>
         <Button size="sm" variant="outline" className="gap-1.5" onClick={addRow} disabled={!pickSkill}>
-          <Plus className="h-3.5 w-3.5" /> Add
+          <Plus className="h-3.5 w-3.5" /> {t("add")}
         </Button>
       </Box>
 
@@ -213,11 +214,11 @@ export function CourseSkillsTab({ courseId, locked }) {
       <Box className="flex flex-wrap items-end gap-2">
         <Box>
           <Text as="label" className="mb-1 block font-mono text-[10px] uppercase tracking-[0.1em] text-text-3">
-            Or create a new skill
+            {t("createNew")}
           </Text>
           <input
             className={selectCls}
-            placeholder="Skill name"
+            placeholder={t("namePlaceholder")}
             value={newName}
             maxLength={80}
             onChange={(e) => setNewName(e.target.value)}
@@ -225,21 +226,21 @@ export function CourseSkillsTab({ courseId, locked }) {
         </Box>
         <input
           className={selectCls}
-          placeholder="Domain (optional)"
+          placeholder={t("domainPlaceholder")}
           value={newDomain}
           maxLength={40}
           onChange={(e) => setNewDomain(e.target.value)}
         />
         <Button size="sm" variant="outline" className="gap-1.5" onClick={createNew} disabled={creating || !newName.trim()}>
-          <Plus className="h-3.5 w-3.5" /> {creating ? "Creating" : "Create & add"}
+          <Plus className="h-3.5 w-3.5" /> {creating ? t("creating") : t("createAdd")}
         </Button>
       </Box>
 
       <Box className="flex items-center gap-3 border-t border-line pt-4">
         <Button size="sm" className="bg-accent-blue text-white hover:brightness-110" onClick={save} disabled={saving}>
-          {saving ? "Saving…" : "Save skills"}
+          {saving ? t("saving") : t("save")}
         </Button>
-        {saved && <Text as="span" className="text-xs font-semibold text-success">Saved.</Text>}
+        {saved && <Text as="span" className="text-xs font-semibold text-success">{t("saved")}</Text>}
       </Box>
     </Box>
   );

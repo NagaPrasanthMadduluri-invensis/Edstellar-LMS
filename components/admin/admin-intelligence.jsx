@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import {
   Activity, AlertTriangle, Award, BarChart3, BookOpen, CheckCircle2, Gauge,
   GraduationCap, HeartPulse, Target, TrendingUp, UserX, Users,
@@ -84,6 +85,8 @@ function Gauge100({ value, label }) {
 }
 
 export function AdminIntelligence() {
+  const t = useTranslations("adminInsights.intel");
+  const tl = (group, key) => (t.has(`${group}.${key}`) ? t(`${group}.${key}`) : key);
   const { can } = usePermissions();
   const canView = can("view_reports");
   const [data, setData] = useState(null);
@@ -110,7 +113,7 @@ export function AdminIntelligence() {
   const health = data.healthScore ?? { score: 0, dimensions: [] };
   const headline = data.headline ?? {};
   const engagement = data.engagement ?? {};
-  const status = (data.statusBreakdown ?? []).filter((s) => s.value > 0);
+  const status = (data.statusBreakdown ?? []).filter((s) => s.value > 0).map((s) => ({ ...s, status: tl("status", s.status) }));
   const scatter = effectiveness.filter((c) => c.avgScore !== null && c.avgScore !== undefined);
 
   return (
@@ -122,10 +125,9 @@ export function AdminIntelligence() {
             <Target className="h-4 w-4 text-white" />
           </Box>
           <Box>
-            <Text as="h2" className="text-[15px] font-semibold text-ink">Learning Intelligence</Text>
+            <Text as="h2" className="text-[15px] font-semibold text-ink">{t("title")}</Text>
             <Text as="p" className="text-xs text-text-2">
-              Computed directly from your organisation&apos;s real data — not AI-written. The
-              AI briefing above reads these numbers and tells you what to do about them.
+              {t("intro")}
             </Text>
           </Box>
         </Box>
@@ -133,25 +135,24 @@ export function AdminIntelligence() {
 
       {/* Headline KPIs */}
       <Box className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-        <StatTile icon={Users} label="Learners" value={headline.totalLearners ?? 0}
-          sub={`${headline.activeLearners ?? 0} active`} tone="accent" />
-        <StatTile icon={CheckCircle2} label="Completion" value={`${headline.completionRate ?? 0}%`} tone="success" />
-        <StatTile icon={Gauge} label="Pass rate" value={`${engagement.passRate ?? 0}%`} tone="success" />
-        <StatTile icon={TrendingUp} label="Avg score"
+        <StatTile icon={Users} label={t("kpi.learners")} value={headline.totalLearners ?? 0}
+          sub={t("kpi.activeSub", { count: headline.activeLearners ?? 0 })} tone="accent" />
+        <StatTile icon={CheckCircle2} label={t("kpi.completion")} value={`${headline.completionRate ?? 0}%`} tone="success" />
+        <StatTile icon={Gauge} label={t("kpi.passRate")} value={`${engagement.passRate ?? 0}%`} tone="success" />
+        <StatTile icon={TrendingUp} label={t("kpi.avgScore")}
           value={engagement.avgScore === null || engagement.avgScore === undefined ? "—" : `${engagement.avgScore}%`} tone="accent" />
-        <StatTile icon={Award} label="Certificates" value={engagement.certificatesIssued ?? 0} tone="warning" />
-        <StatTile icon={BookOpen} label="Active courses" value={engagement.activeCourses ?? 0} tone="rust" />
+        <StatTile icon={Award} label={t("kpi.certificates")} value={engagement.certificatesIssued ?? 0} tone="warning" />
+        <StatTile icon={BookOpen} label={t("kpi.activeCourses")} value={engagement.activeCourses ?? 0} tone="rust" />
       </Box>
 
       {/* Learning Health Score — gauge + radar */}
       <Card className="gap-0 p-5">
         <Box className="mb-1 flex items-center gap-2">
           <HeartPulse className="h-4 w-4 text-accent-blue" />
-          <Text as="h3" className="text-base font-semibold">Learning Health Score</Text>
+          <Text as="h3" className="text-base font-semibold">{t("health.title")}</Text>
         </Box>
         <Text as="p" className="mb-3 text-xs text-text-2">
-          A single 0&ndash;100 reading of your organisation&apos;s learning health, averaged over
-          completion, assessment pass rate, participation and certification.
+          {t("health.desc")}
         </Text>
         <Box className="grid items-center gap-4 sm:grid-cols-[150px_1fr]">
           <Box className="text-center">
@@ -159,16 +160,16 @@ export function AdminIntelligence() {
               {health.score}
             </Text>
             <Text as="p" className="mt-1 font-mono text-[9.5px] uppercase tracking-[0.1em] text-text-3">
-              Overall health
+              {t("health.overall")}
             </Text>
           </Box>
           <Box className="h-[200px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <RadarChart data={health.dimensions} outerRadius="72%">
                 <PolarGrid stroke={BRAND.line} />
-                <PolarAngleAxis dataKey="axis" tick={{ fontSize: 10, fill: BRAND.text2 }} />
+                <PolarAngleAxis dataKey="axis" tick={{ fontSize: 10, fill: BRAND.text2 }} tickFormatter={(a) => tl("axis", a)} />
                 <Radar dataKey="value" stroke={BRAND.accent} fill={BRAND.accent} fillOpacity={0.25} isAnimationActive={false} />
-                <Tooltip contentStyle={TOOLTIP_STYLE} formatter={(v) => [`${v}%`, "Score"]} />
+                <Tooltip contentStyle={TOOLTIP_STYLE} formatter={(v) => [`${v}%`, t("health.score")]} />
               </RadarChart>
             </ResponsiveContainer>
           </Box>
@@ -180,14 +181,13 @@ export function AdminIntelligence() {
         <Card className="gap-0 p-5">
           <Box className="mb-1 flex items-center gap-2">
             <BarChart3 className="h-4 w-4 text-accent-blue" />
-            <Text as="h3" className="text-base font-semibold">Course status</Text>
+            <Text as="h3" className="text-base font-semibold">{t("status.title")}</Text>
           </Box>
           <Text as="p" className="mb-3 text-xs text-text-2">
-            Every learner-course across the organisation, split by completed, in progress,
-            not started and failed.
+            {t("status.desc")}
           </Text>
           {status.length === 0 ? (
-            <Text as="p" className="py-6 text-center text-sm text-muted-foreground">No enrolments yet.</Text>
+            <Text as="p" className="py-6 text-center text-sm text-muted-foreground">{t("status.empty")}</Text>
           ) : (
             <Box className="h-[220px] w-full">
               <ResponsiveContainer width="100%" height="100%">
@@ -208,15 +208,14 @@ export function AdminIntelligence() {
         <Card className="gap-0 p-5">
           <Box className="mb-1 flex items-center gap-2">
             <Gauge className="h-4 w-4 text-accent-blue" />
-            <Text as="h3" className="text-base font-semibold">Completion &amp; assessment</Text>
+            <Text as="h3" className="text-base font-semibold">{t("gauges.title")}</Text>
           </Box>
           <Text as="p" className="mb-3 text-xs text-text-2">
-            The share of assigned courses completed, and the share of assessment attempts
-            that passed.
+            {t("gauges.desc")}
           </Text>
           <Box className="grid grid-cols-2 gap-2">
-            <Gauge100 value={headline.completionRate} label="Completion" />
-            <Gauge100 value={engagement.passRate} label="Pass rate" />
+            <Gauge100 value={headline.completionRate} label={t("kpi.completion")} />
+            <Gauge100 value={engagement.passRate} label={t("kpi.passRate")} />
           </Box>
         </Card>
       </Box>
@@ -225,11 +224,10 @@ export function AdminIntelligence() {
       <Card className="gap-0 p-5">
         <Box className="mb-1 flex items-center gap-2">
           <AlertTriangle className="h-4 w-4 text-accent-blue" />
-          <Text as="h3" className="text-base font-semibold">Learning Risk Radar</Text>
+          <Text as="h3" className="text-base font-semibold">{t("risk.title")}</Text>
         </Box>
         <Text as="p" className="mb-3 text-xs text-text-2">
-          Five risk signals scored 0–100 (0 is best): overdue load, inactivity, low
-          completion, assessment risk and course quality — higher means more to worry about.
+          {t("risk.desc")}
         </Text>
         <Box className="grid items-center gap-4 sm:grid-cols-[150px_1fr]">
           <Box className="text-center">
@@ -237,14 +235,14 @@ export function AdminIntelligence() {
               {radar.score}
             </Text>
             <Text as="p" className="mt-1 font-mono text-[9.5px] uppercase tracking-[0.1em] text-text-3">
-              Overall risk (0 best)
+              {t("risk.overall")}
             </Text>
           </Box>
           <Box className="h-[200px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <RadarChart data={radar.dimensions} outerRadius="72%">
                 <PolarGrid stroke={BRAND.line} />
-                <PolarAngleAxis dataKey="axis" tick={{ fontSize: 10, fill: BRAND.text2 }} />
+                <PolarAngleAxis dataKey="axis" tick={{ fontSize: 10, fill: BRAND.text2 }} tickFormatter={(a) => tl("axis", a)} />
                 <Radar dataKey="value" stroke={BRAND.danger} fill={BRAND.danger} fillOpacity={0.25} isAnimationActive={false} />
               </RadarChart>
             </ResponsiveContainer>
@@ -257,14 +255,14 @@ export function AdminIntelligence() {
         <Card className="gap-0 p-5">
           <Box className="mb-2 flex items-center gap-2">
             <UserX className="h-4 w-4 text-warning" />
-            <Text as="h3" className="text-base font-semibold">Inactive learners</Text>
+            <Text as="h3" className="text-base font-semibold">{t("inactive.title")}</Text>
           </Box>
           <Box className="flex items-baseline gap-2">
             <Text as="p" className="font-mono text-3xl font-extrabold text-ink">{inact.inactive}</Text>
-            <Text as="span" className="text-sm text-text-2">of {inact.total} active learners</Text>
+            <Text as="span" className="text-sm text-text-2">{t("inactive.of", { total: inact.total })}</Text>
           </Box>
           <Text as="p" className="mt-1 text-xs text-text-3">
-            No lesson completion or assessment in the last {inact.days} days.
+            {t("inactive.note", { days: inact.days })}
           </Text>
         </Card>
 
@@ -272,19 +270,18 @@ export function AdminIntelligence() {
         <Card className="gap-0 p-5">
           <Box className="mb-1 flex items-center gap-2">
             <GraduationCap className="h-4 w-4 text-accent-blue" />
-            <Text as="h3" className="text-base font-semibold">Skill intelligence</Text>
+            <Text as="h3" className="text-base font-semibold">{t("skills.title")}</Text>
           </Box>
           <Text as="p" className="mb-2 text-xs text-text-2">
-            Competency coverage per skill domain — how many learners hold it and their
-            average level — built as learners complete skill-tagged courses.
+            {t("skills.desc")}
           </Text>
           {skills.domains.length === 0 ? (
             <Text as="p" className="text-sm text-muted-foreground">
-              No competencies recorded yet. Tag the skills a course imparts on its{" "}
+              {t("skills.emptyBefore")}
               <Link href="/admin/courses" className="font-semibold text-accent-blue hover:underline">
-                course page
-              </Link>{" "}
-              (Skills tab); they build as learners complete those courses.
+                {t("skills.emptyLink")}
+              </Link>
+              {t("skills.emptyAfter")}
             </Text>
           ) : (
             <Box className="space-y-2">
@@ -292,7 +289,7 @@ export function AdminIntelligence() {
                 <Box key={d.domain}>
                   <Box className="flex items-baseline justify-between text-[12.5px]">
                     <Text as="span" className="text-ink">{d.domain}</Text>
-                    <Text as="span" className="text-text-2">{d.learners} learner{d.learners === 1 ? "" : "s"} · {d.avgLevelPct}%</Text>
+                    <Text as="span" className="text-text-2">{t("skills.learners", { count: d.learners, pct: d.avgLevelPct })}</Text>
                   </Box>
                   <Box className="mt-1 h-1.5 overflow-hidden rounded-full bg-surface-3">
                     <Box className="h-full rounded-full" style={{ width: `${d.avgLevelPct}%`, backgroundColor: BRAND.accent }} />
@@ -309,25 +306,23 @@ export function AdminIntelligence() {
         <Card className="gap-0 p-5">
           <Box className="mb-1 flex items-center gap-2">
             <Activity className="h-4 w-4 text-accent-blue" />
-            <Text as="h3" className="text-base font-semibold">Effectiveness map</Text>
+            <Text as="h3" className="text-base font-semibold">{t("map.title")}</Text>
           </Box>
           <Text as="p" className="mb-3 text-xs text-text-2">
-            Each bubble is a course: how much of its content learners have worked through
-            (across) against their average passing score (up), sized by how many are enrolled.
-            Top-right is working well; bottom-left needs attention.
+            {t("map.desc")}
           </Text>
           <Box className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <ScatterChart margin={{ top: 8, right: 16, bottom: 20, left: -8 }}>
                 <CartesianGrid stroke={HAIRLINE} />
-                <XAxis type="number" dataKey="contentCompletionPct" name="Content done" unit="%"
+                <XAxis type="number" dataKey="contentCompletionPct" name={t("map.contentDone")} unit="%"
                   domain={[0, 100]} tick={{ fontSize: 11, fill: BRAND.text2 }} axisLine={false} tickLine={false}>
                 </XAxis>
-                <YAxis type="number" dataKey="avgScore" name="Avg score" unit="%"
+                <YAxis type="number" dataKey="avgScore" name={t("map.avgScore")} unit="%"
                   domain={[0, 100]} tick={{ fontSize: 11, fill: BRAND.text2 }} axisLine={false} tickLine={false} />
-                <ZAxis type="number" dataKey="enrolled" range={[50, 500]} name="Enrolled" />
+                <ZAxis type="number" dataKey="enrolled" range={[50, 500]} name={t("map.enrolled")} />
                 <Tooltip contentStyle={TOOLTIP_STYLE} cursor={{ strokeDasharray: "3 3" }}
-                  formatter={(v, n) => [n === "Enrolled" ? v : `${v}%`, n]}
+                  formatter={(v, n) => [n === t("map.enrolled") ? v : `${v}%`, n]}
                   labelFormatter={() => ""} />
                 <Scatter data={scatter} fill={BRAND.accent} fillOpacity={0.6} isAnimationActive={false} />
               </ScatterChart>
@@ -340,24 +335,23 @@ export function AdminIntelligence() {
       <Card className="gap-0 p-5">
         <Box className="mb-1 flex items-center gap-2">
           <Target className="h-4 w-4 text-accent-blue" />
-          <Text as="h3" className="text-base font-semibold">Course effectiveness</Text>
+          <Text as="h3" className="text-base font-semibold">{t("eff.title")}</Text>
         </Box>
         <Text as="p" className="mb-3 text-xs text-text-2">
-          Per enrolled course: how much of the content learners have worked through,
-          their average passing score, and flags where a course may need attention.
+          {t("eff.desc")}
         </Text>
         {effectiveness.length === 0 ? (
-          <Text as="p" className="text-sm text-muted-foreground">No enrolled courses to measure yet.</Text>
+          <Text as="p" className="text-sm text-muted-foreground">{t("eff.empty")}</Text>
         ) : (
           <Box className="overflow-x-auto">
             <table className="w-full text-[12.5px]">
               <thead>
                 <tr className="border-b border-line text-left text-text-3">
-                  <th className="py-1.5 pr-3 font-semibold">Course</th>
-                  <th className="px-2 font-semibold">Enrolled</th>
-                  <th className="px-2 font-semibold">Content done</th>
-                  <th className="px-2 font-semibold">Avg score</th>
-                  <th className="pl-2 font-semibold">Flags</th>
+                  <th className="py-1.5 pr-3 font-semibold">{t("eff.course")}</th>
+                  <th className="px-2 font-semibold">{t("eff.enrolled")}</th>
+                  <th className="px-2 font-semibold">{t("eff.contentDone")}</th>
+                  <th className="px-2 font-semibold">{t("eff.avgScore")}</th>
+                  <th className="pl-2 font-semibold">{t("eff.flags")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -369,11 +363,11 @@ export function AdminIntelligence() {
                     <td className="px-2 text-text-2">{c.avgScore === null ? "—" : `${c.avgScore}%`}</td>
                     <td className="pl-2">
                       {c.flags.length === 0 ? (
-                        <Text as="span" className="text-success">ok</Text>
+                        <Text as="span" className="text-success">{t("eff.ok")}</Text>
                       ) : (
                         <Box className="flex flex-wrap gap-1">
                           {c.flags.map((f) => (
-                            <Text as="span" key={f} className="rounded-full bg-warning/15 px-1.5 py-0.5 text-[10px] font-semibold text-warning">{f}</Text>
+                            <Text as="span" key={f} className="rounded-full bg-warning/15 px-1.5 py-0.5 text-[10px] font-semibold text-warning">{tl("flag", f)}</Text>
                           ))}
                         </Box>
                       )}
@@ -386,7 +380,7 @@ export function AdminIntelligence() {
         )}
         {needing.length > 0 && (
           <Text as="p" className="mt-3 text-xs text-text-2">
-            {needing.length} course{needing.length === 1 ? "" : "s"} flagged for attention.
+            {t("eff.flagged", { count: needing.length })}
           </Text>
         )}
       </Card>
@@ -394,10 +388,9 @@ export function AdminIntelligence() {
       {/* Department benchmarks */}
       {depts.length > 0 && (
         <Card className="gap-0 p-5">
-          <Text as="h3" className="text-base font-semibold">Department completion</Text>
+          <Text as="h3" className="text-base font-semibold">{t("dept.title")}</Text>
           <Text as="p" className="mb-3 text-xs text-text-2">
-            Average course completion by department (small departments are grouped to
-            protect privacy).
+            {t("dept.desc")}
           </Text>
           <Box className="h-56 w-full">
             <ResponsiveContainer width="100%" height="100%">
@@ -405,7 +398,7 @@ export function AdminIntelligence() {
                 <CartesianGrid horizontal={false} stroke={HAIRLINE} />
                 <XAxis type="number" domain={[0, 100]} tick={{ fontSize: 11, fill: BRAND.text2 }} axisLine={false} tickLine={false} />
                 <YAxis type="category" dataKey="dept" width={110} tick={{ fontSize: 11, fill: BRAND.text2 }} axisLine={false} tickLine={false} />
-                <Tooltip formatter={(v) => [`${v}%`, "Completion"]} contentStyle={{ fontSize: 12 }} />
+                <Tooltip formatter={(v) => [`${v}%`, t("dept.completion")]} contentStyle={{ fontSize: 12 }} />
                 <Bar dataKey="completionPct" fill={BRAND.accent} radius={[0, 3, 3, 0]} isAnimationActive={false} />
               </BarChart>
             </ResponsiveContainer>

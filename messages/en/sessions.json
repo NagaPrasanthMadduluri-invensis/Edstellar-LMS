@@ -1,0 +1,264 @@
+{
+  "sessions": {
+    "pages": {
+      "mySessions": {
+        "eyebrow": "My learning",
+        "title": "My",
+        "emphasis": "sessions",
+        "summary": "Every live and in-person session you are booked on, and how you attended."
+      },
+      "trainingCalendar": {
+        "eyebrow": "My learning",
+        "title": "Training",
+        "emphasis": "calendar",
+        "summary": "Sessions you are enrolled in, and how you attended."
+      },
+      "surveys": {
+        "eyebrow": "My learning",
+        "title": "Surveys &",
+        "emphasis": "feedback",
+        "summary": "Everything you have been asked to rate, and everything you already have. None of it affects your progress, hours or certificates."
+      },
+      "team": {
+        "eyebrow": "My team",
+        "title": "Team",
+        "emphasis": "learning",
+        "summary": "How your direct reports are progressing."
+      }
+    },
+    "format": {
+      "dateToBeSet": "Date to be set",
+      "range": "{start} to {end}",
+      "eachDay": "{time} each day",
+      "durationHours": "{count}h",
+      "durationMinutes": "{count}m",
+      "hoursShort": "{hours}h",
+      "seatsLeft": "{registered} / {capacity} · {left, plural, one {# seat left} other {# seats left}}",
+      "seatsFull": "{registered} / {capacity} · Full",
+      "seatsFullWaiting": "{registered} / {capacity} · Full · {waiting} waiting",
+      "seatsCancelled": "{registered} / {capacity} · Cancelled"
+    },
+    "types": {
+      "ILT": "ILT-In-person",
+      "Virtual": "ILT-Virtual",
+      "Webinar": "Webinar"
+    },
+    "status": {
+      "upcoming": "Upcoming",
+      "inProgress": "In progress",
+      "completed": "Completed",
+      "cancelled": "Cancelled",
+      "scheduled": "Scheduled"
+    },
+    "attendance": {
+      "present": "Present",
+      "late": "Late",
+      "partial": "Partial",
+      "absent": "Absent",
+      "excused": "Excused"
+    },
+    "dates": {
+      "postponed": "Postponed",
+      "preponed": "Preponed",
+      "movedFrom": "moved from {date}",
+      "changed": "The dates for this session have changed"
+    },
+    "rating": {
+      "excellent": "Excellent",
+      "good": "Good",
+      "mixed": "Mixed",
+      "poor": "Poor",
+      "veryPoor": "Very poor"
+    },
+    "dimensions": {
+      "content": {
+        "label": "Course content",
+        "help": "Was the material relevant, accurate and pitched at the right level?"
+      },
+      "trainer": {
+        "label": "Trainer",
+        "help": "Was the trainer clear, well prepared and open to questions?"
+      },
+      "delivery": {
+        "label": "Delivery & venue",
+        "help": "Pacing, timings, and whether the room or joining link worked."
+      }
+    },
+    "mySessions": {
+      "yourBatchOnEachDate": "Your batch on each date",
+      "batchToBeConfirmed": "Batch to be confirmed",
+      "venueToBeConfirmed": "Venue to be confirmed",
+      "joinRoom": "Join virtual room →",
+      "join": "Join →",
+      "inPerson": "In-person session",
+      "giveFeedback": "Give feedback",
+      "feedbackSubmitted": "Feedback submitted",
+      "feedbackAttendedOnly": "Feedback is open to those who attended",
+      "attendanceNotMarked": "Attendance not marked yet",
+      "emptyTitle": "No sessions registered",
+      "emptyBody": "Your admin books you onto live and in-person sessions. They appear here and on your training calendar as soon as they do.",
+      "totalSessions": "Total sessions",
+      "attended": "Attended",
+      "attendanceRate": "Attendance rate",
+      "hoursNote": "Sessions you attend count toward your <link>learning hours</link> and leaderboard points, exactly as courses do. Only your trainer can mark you present.",
+      "upcomingHeading": "Upcoming sessions",
+      "pastHeading": "Past sessions"
+    },
+    "calendar": {
+      "calendar": "Calendar",
+      "list": "List",
+      "prev": "Prev",
+      "next": "Next",
+      "today": "Today",
+      "todayMark": "· Today",
+      "noneEnrolled": "You haven't been enrolled in any sessions yet.",
+      "nothingIn": "Nothing scheduled in {month}.",
+      "monthCount": "{count, plural, one {# session} other {# sessions}} in {month}",
+      "monthCountUpcoming": "{count, plural, one {# session} other {# sessions}} in {month} · {upcoming} upcoming",
+      "jumpTo": "Jump to {month}",
+      "emptyState": "No sessions enrolled yet. Your admin will assign you to sessions.",
+      "yourBatch": "Your batch",
+      "dayOf": "Day {no} of {count}",
+      "dateToBeSetList": "Date to be set: {titles}",
+      "otherBatch": "This is another batch of your session. It is shown so you can see its availability.",
+      "batchPending": "Your batch for this session is still to be confirmed.",
+      "sessionDates": "Session dates",
+      "trainerLine": "Trainer: {name}",
+      "seatsLine": "Seats: {seats}",
+      "capacityLine": "Capacity {capacity} · {registered} registered · {available} available · {waiting} waiting",
+      "yourAttendance": "Your attendance: {status}",
+      "ratedNote": "You rated this session. Your trainer sees the ratings, never your name.",
+      "updateFeedback": "Update your feedback",
+      "attendedNote": "You attended this session. Your trainer will not see your name.",
+      "giveFeedback": "Give feedback",
+      "openTraining": "Open training"
+    },
+    "feedbackDialog": {
+      "ratingAria": "{label}: {n} out of {max}",
+      "ratingTitle": "{n} out of {max}",
+      "ratingValue": "{n} / {max}",
+      "notRated": "Not rated",
+      "titleUpdate": "Update your feedback",
+      "titleNew": "How was this session?",
+      "anonymousLead": "Your trainer will not see your name.",
+      "anonymousBody": "They see the ratings and anything you write, never who wrote it. Say what you actually think: that is the only version worth having.",
+      "addComment": "Anything you would like to add?",
+      "commentPlaceholder": "Optional. What worked, and what would you change?",
+      "replacesEarlier": "This replaces your earlier answer.",
+      "changeLater": "You can change this later.",
+      "rateAll": "Rate all three to save.",
+      "update": "Update feedback",
+      "send": "Send feedback"
+    },
+    "surveys": {
+      "courseFeedback": "Course feedback",
+      "sessionFeedback": "Session feedback",
+      "submitted": "Submitted",
+      "retry": "Retry",
+      "opening": "Opening…",
+      "emptyTitle": "Nothing to rate yet",
+      "emptyBody": "When you finish a course that asks for feedback, or attend a live session, the form appears here. None of it affects your progress or your certificate.",
+      "waiting": "You have <b>{count, plural, one {# form} other {# forms}}</b> waiting. Answering is optional, nothing here changes your progress, hours or certificates.",
+      "nothingWaiting": "Nothing waiting. Everything you have been asked is below.",
+      "pendingCourse": "Pending course feedback",
+      "sessionToGive": "Session feedback to give",
+      "alreadySubmitted": "Already submitted",
+      "optional": "Optional",
+      "courseMeta": "{template} · {count, plural, one {# question} other {# questions}}",
+      "courseMetaFinished": "{template} · {count, plural, one {# question} other {# questions}} · finished {date}",
+      "courseMetaSent": "{template} · {count, plural, one {# question} other {# questions}} · sent {date}",
+      "sessionPending": "{type} · {trainer} · your trainer never sees your name",
+      "sessionPendingDated": "{type} · {trainer} · {date} · your trainer never sees your name",
+      "sessionDone": "{type} · {trainer}",
+      "sessionDoneSent": "{type} · {trainer} · sent {date}",
+      "rateCourse": "Rate course",
+      "respond": "Respond",
+      "change": "Change"
+    },
+    "team": {
+      "status": {
+        "completed": "completed",
+        "in_progress": "in progress",
+        "not_started": "not started"
+      },
+      "noReports": "No direct reports",
+      "headerTitle": "Your team: {count, plural, one {# direct report} other {# direct reports}}",
+      "completionLine": "<good>{pct}%</good> completion rate · Avg score: <bold>{score}</bold> · {onTrack}/{size} on track for hours",
+      "needsAttention": "{count, plural, one {# needs attention} other {# need attention}}",
+      "exportReport": "Export team report",
+      "preparing": "Preparing…",
+      "teamSize": "Team size",
+      "completed": "Completed",
+      "inProgress": "In progress",
+      "notStarted": "Not started",
+      "avgScore": "Avg score",
+      "avgHours": "Avg hrs/month",
+      "teamCompletion": "Team completion",
+      "statusDistribution": "Status distribution",
+      "done": "done",
+      "actionRequired": "Action required",
+      "items": "{count, plural, one {# item} other {# items}}",
+      "nothingNeeds": "Nothing needs attention, everyone is on track this month.",
+      "alreadyNudged": "Already nudged",
+      "sendReminder": "Send {name} a reminder",
+      "nudged": "Nudged",
+      "nudge": "Nudge",
+      "individualProgress": "Individual progress",
+      "allCourses": "All courses assigned to each person",
+      "columns": {
+        "member": "Member",
+        "status": "Status",
+        "courseProgress": "Course progress",
+        "score": "Score",
+        "pass": "Pass?",
+        "hours": "Hours",
+        "lastActive": "Last active"
+      },
+      "coursesOf": "{completed} of {assigned, plural, one {# course} other {# courses}}",
+      "pass": "Pass",
+      "notYet": "Not yet",
+      "learningHours": "Learning hours",
+      "monthlyGoal": "Monthly goal {goal}h: {total}h total this month",
+      "hoursOfGoal": "{hours}h / {goal}h"
+    },
+    "approvals": {
+      "loadFailed": "Could not load the queue",
+      "failed": "That did not work",
+      "managerFallback": "Manager",
+      "certificateIssuedTo": "Certificate issued to {name}",
+      "courseHours": "{hours} h",
+      "openCertificate": "Open certificate",
+      "decline": "Decline",
+      "approve": "Approve",
+      "approved": "\"{course}\" approved.",
+      "declined": "\"{course}\" declined: {learner} has been told why.",
+      "approveTitle": "Approve “{course}”",
+      "declineTitle": "Decline “{course}”",
+      "declineReason": "{learner} sees your reason. Nothing is added to their record.",
+      "noteOptional": "Note (optional)",
+      "whyNot": "Why not?",
+      "approvePlaceholder": "Anything worth recording alongside the decision.",
+      "declinePlaceholder": "e.g. the certificate is for a different person, or the hours look wrong.",
+      "reasonRequired": "A reason is required to decline.",
+      "reasonRequiredTitle": "A reason is required to decline",
+      "cancel": "Cancel",
+      "saving": "Saving…"
+    },
+    "managerApprovals": {
+      "title": "External certifications to confirm",
+      "blurb": "Your reports have asked for training they did elsewhere to be counted. Confirm they completed it; your L&D team gives the final approval.",
+      "emptyText": "Nothing waiting on you.",
+      "approveLabel": "Confirm",
+      "approveConsequence": "This passes it to your L&D team for final approval. Nothing is added to their record yet."
+    },
+    "sitting": {
+      "yourBatch": "Your batch",
+      "dayOf": "Day {day} of {count}"
+    },
+    "calendarFile": {
+      "add": "Add to calendar",
+      "hint": "{count, plural, one {Saves # event for Outlook, Apple or Google Calendar} other {Saves # events for Outlook, Apple or Google Calendar}}",
+      "failed": "The calendar file could not be created. Please try again."
+    }
+  }
+}

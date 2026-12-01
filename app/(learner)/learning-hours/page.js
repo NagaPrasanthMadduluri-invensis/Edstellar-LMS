@@ -1,15 +1,17 @@
+import { getTranslations } from "next-intl/server";
 import Box from "@/components/ui/box";
 import { PageHeader } from "@/components/shared/page-header";
 import { LearningHoursContent } from "@/components/learner/learning-hours-content";
 
-export default function LearningHoursPage() {
+export default async function LearningHoursPage() {
+  const t = await getTranslations("progress.learningHours");
   return (
     <Box className="space-y-6">
       <PageHeader
-        eyebrow="My progress"
-        title="Learning"
-        emphasis="hours"
-        summary="Time you have invested, by week, month, quarter or year — each measured against the goal for that period."
+        eyebrow={t("eyebrow")}
+        title={t("title")}
+        emphasis={t("emphasis")}
+        summary={t("summary")}
       />
       <LearningHoursContent />
     </Box>

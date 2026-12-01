@@ -1,0 +1,112 @@
+{
+  "trainer": {
+    "pages": {
+      "sessions": {
+        "eyebrow": "Trainer",
+        "title": "My",
+        "emphasis": "sessions",
+        "summary": "The sessions you are running. Open one to see who is attending and record attendance."
+      },
+      "calendar": {
+        "eyebrow": "Trainer",
+        "title": "Training",
+        "emphasis": "calendar",
+        "summary": "Every session assigned to you, by month. Click one to see the room, the roster and what you still owe on it."
+      },
+      "feedback": {
+        "eyebrow": "Trainer",
+        "title": "Session",
+        "emphasis": "feedback",
+        "summary": "What learners said about the sessions you have completed. Ratings and comments are anonymous."
+      },
+      "changePassword": {
+        "eyebrow": "Trainer",
+        "title": "Change",
+        "emphasis": "password",
+        "summary": "Update the password you use to sign in."
+      }
+    },
+    "sessions": {
+      "emptyBody": "No sessions are assigned to you yet. An admin assigns you as the trainer when they schedule one.",
+      "statSessions": "Sessions",
+      "statSessionsSub": "Assigned to you",
+      "statUpcoming": "Upcoming",
+      "statUpcomingSub": "Not yet started",
+      "statNeedAttendance": "Need attendance",
+      "statNeedAttendanceSub": "Not marked yet",
+      "statParticipants": "Participants",
+      "statParticipantsSub": "Across all sessions",
+      "attendanceNotMarkedBadge": "Attendance not marked",
+      "rescheduled": "Rescheduled",
+      "registered": "Registered <b>{value}</b>",
+      "attendanceMarkedFor": "Attendance marked for {marked} of {total}",
+      "attendanceNotMarkedYet": "Attendance not marked yet",
+      "openSession": "Open session"
+    },
+    "detail": {
+      "back": "My sessions",
+      "backError": "Back to my sessions",
+      "datesMoved": "One or more dates of this session have moved. Check the dates above.",
+      "registered": "Registered <b>{value}</b>",
+      "attendanceMarkedFor": "Attendance marked for {marked} of {total}",
+      "attendanceMarkedForOn": "Attendance marked for {marked} of {total} on {date}",
+      "participants": "Participants",
+      "helpMulti": "Every learner attends every date. Mark each date; the overall status is worked out from them. Present, late and partial credit the learner with the training.",
+      "helpSingle": "Record who attended. Present, late and partial credit the learner with the training.",
+      "saved": "Saved",
+      "saving": "Saving…",
+      "save": "Save attendance",
+      "dateGroup": "Attendance date",
+      "overall": "Overall: {status}",
+      "notMarked": "Not marked",
+      "emptyRoster": "No one is on this roster yet. An admin adds participants, and you record their attendance once they are on it."
+    },
+    "calendar": {
+      "nothingScheduled": "Nothing scheduled",
+      "emptyBody": "No sessions are assigned to you yet. An admin picks you as the trainer when they schedule one, and it appears here the moment they do.",
+      "nothingThisMonth": "Nothing this month",
+      "sittingDays": "{count, plural, one {# sitting day} other {# sitting days}} this month",
+      "assignedToYou": "{count} assigned to you",
+      "upcomingCount": "{count} upcoming",
+      "previousMonth": "Previous month",
+      "nextMonth": "Next month",
+      "today": "Today",
+      "todayMark": "· Today",
+      "undated": "Date to be set for {count, plural, one {# sitting} other {# sittings}}: {titles}. Pending sittings cannot be shown on the grid and are listed under My Sessions.",
+      "dayNumber": "(day {no} of {count})",
+      "noVenue": "No venue recorded",
+      "registeredFallback": "{registered} of {capacity} registered",
+      "capacityLine": "Capacity {capacity} · {registered} registered · {available} available · {waiting} waiting",
+      "allDates": "All dates of this session",
+      "multiBatch": "This session runs in several day batches; every learner attends every date.",
+      "attendanceWarning": "Attendance is not marked. Until it is, nobody on this roster has been credited for the training.",
+      "openSession": "Open session"
+    },
+    "feedback": {
+      "outOf": "{value} out of {max}",
+      "noCompletedTitle": "No completed sessions yet",
+      "noCompletedBody": "Feedback opens once you mark a session completed. Everyone you marked present, late or partial is then invited to rate it.",
+      "owner": {
+        "trainer": "Yours to act on",
+        "admin": "Content is set by your admin",
+        "shared": "Shared with your admin"
+      },
+      "responses": "Responses",
+      "ofAttended": "of {count} who attended",
+      "acrossSessions": "Across {with} of {completed, plural, one {# session} other {# sessions}}",
+      "anonymous": "<b>Responses are anonymous.</b> You see what was said, never who said it, and that is what makes the criticism worth reading. Only learners you marked present, late or partial can rate a session, and an average is withheld until a session has {min, plural, one {# response} other {# responses}}.",
+      "bySession": "By session",
+      "completedCount": "{count} completed",
+      "respondedOf": "{responses} of {eligible} responded",
+      "noResponsesYet": "No responses yet",
+      "tooFew": "{count, plural, one {# response} other {# responses}}, too few to average",
+      "whatPeopleSaid": "What people said",
+      "totalResponses": "{count, plural, one {# response} other {# responses}}",
+      "allSessions": "All sessions",
+      "nothingYet": "Nothing yet",
+      "nobodyRatedAll": "Nobody has rated your completed sessions yet.",
+      "nobodyRatedOne": "Nobody has rated this session yet.",
+      "showing": "Showing {shown} of {total}. Filter by session to narrow the list."
+    }
+  }
+}

@@ -1,0 +1,264 @@
+{
+  "sessions": {
+    "pages": {
+      "mySessions": {
+        "eyebrow": "تعلّمي",
+        "title": "جلساتي",
+        "emphasis": "المباشرة",
+        "summary": "جميع الجلسات المباشرة والحضورية المسجّل فيها، وكيف كان حضورك."
+      },
+      "trainingCalendar": {
+        "eyebrow": "تعلّمي",
+        "title": "تقويم",
+        "emphasis": "التدريب",
+        "summary": "الجلسات المسجّل فيها، وكيف كان حضورك."
+      },
+      "surveys": {
+        "eyebrow": "تعلّمي",
+        "title": "الاستبيانات",
+        "emphasis": "والملاحظات",
+        "summary": "كل ما طُلب منك تقييمه، وكل ما أرسلته بالفعل. لا شيء من هذا يؤثر في تقدمك أو ساعاتك أو شهاداتك."
+      },
+      "team": {
+        "eyebrow": "فريقي",
+        "title": "تعلّم",
+        "emphasis": "الفريق",
+        "summary": "مدى تقدّم من يتبعون لك مباشرة."
+      }
+    },
+    "format": {
+      "dateToBeSet": "التاريخ سيُحدَّد لاحقًا",
+      "range": "{start} إلى {end}",
+      "eachDay": "{time} كل يوم",
+      "durationHours": "{count} س",
+      "durationMinutes": "{count} د",
+      "hoursShort": "{hours} س",
+      "seatsLeft": "{registered} / {capacity} · {left, plural, zero {لا مقاعد متبقية} one {مقعد واحد متبقٍ} two {مقعدان متبقيان} few {# مقاعد متبقية} many {# مقعدًا متبقيًا} other {# مقعد متبقٍ}}",
+      "seatsFull": "{registered} / {capacity} · مكتملة",
+      "seatsFullWaiting": "{registered} / {capacity} · مكتملة · {waiting} في الانتظار",
+      "seatsCancelled": "{registered} / {capacity} · ملغاة"
+    },
+    "types": {
+      "ILT": "ILT-حضوري",
+      "Virtual": "ILT-افتراضي",
+      "Webinar": "ندوة عبر الإنترنت"
+    },
+    "status": {
+      "upcoming": "قادمة",
+      "inProgress": "قيد التقدم",
+      "completed": "مكتملة",
+      "cancelled": "ملغاة",
+      "scheduled": "مجدولة"
+    },
+    "attendance": {
+      "present": "حاضر",
+      "late": "متأخر",
+      "partial": "جزئي",
+      "absent": "غائب",
+      "excused": "معذور"
+    },
+    "dates": {
+      "postponed": "مؤجَّلة",
+      "preponed": "مقدَّمة",
+      "movedFrom": "نُقلت من {date}",
+      "changed": "تغيّرت تواريخ هذه الجلسة"
+    },
+    "rating": {
+      "excellent": "ممتاز",
+      "good": "جيد",
+      "mixed": "متفاوت",
+      "poor": "ضعيف",
+      "veryPoor": "ضعيف جدًا"
+    },
+    "dimensions": {
+      "content": {
+        "label": "محتوى الدورة",
+        "help": "هل كانت المادة ملائمة ودقيقة وبالمستوى المناسب؟"
+      },
+      "trainer": {
+        "label": "المدرب",
+        "help": "هل كان المدرب واضحًا ومستعدًا جيدًا ومتقبلًا للأسئلة؟"
+      },
+      "delivery": {
+        "label": "التقديم والمكان",
+        "help": "الإيقاع والتوقيت، وهل عملت القاعة أو رابط الانضمام."
+      }
+    },
+    "mySessions": {
+      "yourBatchOnEachDate": "دفعتك في كل تاريخ",
+      "batchToBeConfirmed": "الدفعة قيد التأكيد",
+      "venueToBeConfirmed": "المكان قيد التأكيد",
+      "joinRoom": "انضم إلى القاعة الافتراضية ←",
+      "join": "انضم ←",
+      "inPerson": "جلسة حضورية",
+      "giveFeedback": "أرسل ملاحظاتك",
+      "feedbackSubmitted": "تم إرسال الملاحظات",
+      "feedbackAttendedOnly": "الملاحظات متاحة لمن حضر الجلسة",
+      "attendanceNotMarked": "لم يُسجَّل الحضور بعد",
+      "emptyTitle": "لا توجد جلسات مسجّلة",
+      "emptyBody": "يسجّلك المسؤول في الجلسات المباشرة والحضورية. ستظهر هنا وفي تقويم التدريب فور ذلك.",
+      "totalSessions": "إجمالي الجلسات",
+      "attended": "تم حضورها",
+      "attendanceRate": "نسبة الحضور",
+      "hoursNote": "تُحتسب الجلسات التي تحضرها ضمن <link>ساعات التعلم</link> ونقاط لوحة المتصدرين، تمامًا كالدورات. لا يستطيع تسجيل حضورك إلا مدربك.",
+      "upcomingHeading": "الجلسات القادمة",
+      "pastHeading": "الجلسات السابقة"
+    },
+    "calendar": {
+      "calendar": "التقويم",
+      "list": "القائمة",
+      "prev": "السابق",
+      "next": "التالي",
+      "today": "اليوم",
+      "todayMark": "· اليوم",
+      "noneEnrolled": "لم يتم تسجيلك في أي جلسة بعد.",
+      "nothingIn": "لا شيء مجدول في {month}.",
+      "monthCount": "{count, plural, zero {لا جلسات} one {جلسة واحدة} two {جلستان} few {# جلسات} many {# جلسة} other {# جلسة}} في {month}",
+      "monthCountUpcoming": "{count, plural, zero {لا جلسات} one {جلسة واحدة} two {جلستان} few {# جلسات} many {# جلسة} other {# جلسة}} في {month} · {upcoming} قادمة",
+      "jumpTo": "انتقل إلى {month}",
+      "emptyState": "لم تُسجَّل في أي جلسة بعد. سيسندك المسؤول إلى الجلسات.",
+      "yourBatch": "دفعتك",
+      "dayOf": "اليوم {no} من {count}",
+      "dateToBeSetList": "التاريخ سيُحدَّد لاحقًا: {titles}",
+      "otherBatch": "هذه دفعة أخرى من جلستك. تظهر لتتمكن من الاطلاع على توفّر المقاعد.",
+      "batchPending": "دفعتك لهذه الجلسة لا تزال قيد التأكيد.",
+      "sessionDates": "تواريخ الجلسة",
+      "trainerLine": "المدرب: {name}",
+      "seatsLine": "المقاعد: {seats}",
+      "capacityLine": "السعة {capacity} · {registered} مسجّلون · {available} متاحة · {waiting} في الانتظار",
+      "yourAttendance": "حضورك: {status}",
+      "ratedNote": "لقد قيّمت هذه الجلسة. يرى مدربك التقييمات ولا يرى اسمك أبدًا.",
+      "updateFeedback": "حدّث ملاحظاتك",
+      "attendedNote": "لقد حضرت هذه الجلسة. لن يرى مدربك اسمك.",
+      "giveFeedback": "أرسل ملاحظاتك",
+      "openTraining": "افتح التدريب"
+    },
+    "feedbackDialog": {
+      "ratingAria": "{label}: {n} من {max}",
+      "ratingTitle": "{n} من {max}",
+      "ratingValue": "{n} / {max}",
+      "notRated": "لم يُقيَّم",
+      "titleUpdate": "حدّث ملاحظاتك",
+      "titleNew": "كيف كانت هذه الجلسة؟",
+      "anonymousLead": "لن يرى مدربك اسمك.",
+      "anonymousBody": "يرى التقييمات وما تكتبه، ولا يرى من كتبه أبدًا. قل ما تفكر فيه فعلًا: فهذه هي النسخة الوحيدة التي تستحق.",
+      "addComment": "هل تودّ إضافة شيء؟",
+      "commentPlaceholder": "اختياري. ما الذي نجح وما الذي ستغيّره؟",
+      "replacesEarlier": "يحلّ هذا محل إجابتك السابقة.",
+      "changeLater": "يمكنك تغيير هذا لاحقًا.",
+      "rateAll": "قيّم الثلاثة للحفظ.",
+      "update": "تحديث الملاحظات",
+      "send": "إرسال الملاحظات"
+    },
+    "surveys": {
+      "courseFeedback": "ملاحظات الدورة",
+      "sessionFeedback": "ملاحظات الجلسة",
+      "submitted": "تم الإرسال",
+      "retry": "إعادة المحاولة",
+      "opening": "جارٍ الفتح…",
+      "emptyTitle": "لا شيء لتقييمه بعد",
+      "emptyBody": "عندما تُنهي دورة تطلب ملاحظات أو تحضر جلسة مباشرة، يظهر النموذج هنا. لا شيء من هذا يؤثر في تقدمك أو شهادتك.",
+      "waiting": "لديك <b>{count, plural, zero {لا نماذج} one {نموذج واحد} two {نموذجان} few {# نماذج} many {# نموذجًا} other {# نموذج}}</b> بانتظارك. الإجابة اختيارية، ولا شيء هنا يغيّر تقدمك أو ساعاتك أو شهاداتك.",
+      "nothingWaiting": "لا شيء بانتظارك. كل ما طُلب منك موجود أدناه.",
+      "pendingCourse": "ملاحظات الدورات المعلّقة",
+      "sessionToGive": "ملاحظات الجلسات المطلوبة",
+      "alreadySubmitted": "تم إرسالها",
+      "optional": "اختياري",
+      "courseMeta": "{template} · {count, plural, zero {لا أسئلة} one {سؤال واحد} two {سؤالان} few {# أسئلة} many {# سؤالًا} other {# سؤال}}",
+      "courseMetaFinished": "{template} · {count, plural, zero {لا أسئلة} one {سؤال واحد} two {سؤالان} few {# أسئلة} many {# سؤالًا} other {# سؤال}} · أُنهيت في {date}",
+      "courseMetaSent": "{template} · {count, plural, zero {لا أسئلة} one {سؤال واحد} two {سؤالان} few {# أسئلة} many {# سؤالًا} other {# سؤال}} · أُرسلت في {date}",
+      "sessionPending": "{type} · {trainer} · مدربك لا يرى اسمك أبدًا",
+      "sessionPendingDated": "{type} · {trainer} · {date} · مدربك لا يرى اسمك أبدًا",
+      "sessionDone": "{type} · {trainer}",
+      "sessionDoneSent": "{type} · {trainer} · أُرسلت في {date}",
+      "rateCourse": "قيّم الدورة",
+      "respond": "أجب",
+      "change": "تغيير"
+    },
+    "team": {
+      "status": {
+        "completed": "مكتمل",
+        "in_progress": "قيد التقدم",
+        "not_started": "لم يبدأ"
+      },
+      "noReports": "لا يوجد من يتبع لك مباشرة",
+      "headerTitle": "فريقك: {count, plural, zero {لا أحد يتبع لك مباشرة} one {شخص واحد يتبع لك مباشرة} two {شخصان يتبعان لك مباشرة} few {# أشخاص يتبعون لك مباشرة} many {# شخصًا يتبعون لك مباشرة} other {# شخص يتبعون لك مباشرة}}",
+      "completionLine": "<good>{pct}%</good> نسبة الإكمال · متوسط الدرجات: <bold>{score}</bold> · {onTrack}/{size} في المسار الصحيح للساعات",
+      "needsAttention": "{count, plural, zero {لا أحد يحتاج إلى اهتمام} one {شخص واحد يحتاج إلى اهتمام} two {شخصان يحتاجان إلى اهتمام} few {# أشخاص يحتاجون إلى اهتمام} many {# شخصًا يحتاجون إلى اهتمام} other {# شخص يحتاجون إلى اهتمام}}",
+      "exportReport": "تصدير تقرير الفريق",
+      "preparing": "جارٍ التحضير…",
+      "teamSize": "حجم الفريق",
+      "completed": "مكتمل",
+      "inProgress": "قيد التقدم",
+      "notStarted": "لم يبدأ",
+      "avgScore": "متوسط الدرجات",
+      "avgHours": "متوسط الساعات/الشهر",
+      "teamCompletion": "إكمال الفريق",
+      "statusDistribution": "التوزيع حسب الحالة",
+      "done": "منجز",
+      "actionRequired": "إجراء مطلوب",
+      "items": "{count, plural, zero {لا عناصر} one {عنصر واحد} two {عنصران} few {# عناصر} many {# عنصرًا} other {# عنصر}}",
+      "nothingNeeds": "لا شيء يحتاج إلى اهتمام، الجميع في المسار الصحيح هذا الشهر.",
+      "alreadyNudged": "تم تذكيره بالفعل",
+      "sendReminder": "أرسل تذكيرًا إلى {name}",
+      "nudged": "تم التذكير",
+      "nudge": "تذكير",
+      "individualProgress": "التقدم الفردي",
+      "allCourses": "جميع الدورات المسندة إلى كل شخص",
+      "columns": {
+        "member": "العضو",
+        "status": "الحالة",
+        "courseProgress": "التقدم في الدورات",
+        "score": "الدرجة",
+        "pass": "ناجح؟",
+        "hours": "الساعات",
+        "lastActive": "آخر نشاط"
+      },
+      "coursesOf": "{completed} من {assigned, plural, zero {لا دورات} one {دورة واحدة} two {دورتين} few {# دورات} many {# دورة} other {# دورة}}",
+      "pass": "ناجح",
+      "notYet": "ليس بعد",
+      "learningHours": "ساعات التعلم",
+      "monthlyGoal": "الهدف الشهري {goal} س: {total} س إجمالًا هذا الشهر",
+      "hoursOfGoal": "{hours} س / {goal} س"
+    },
+    "approvals": {
+      "loadFailed": "تعذّر تحميل قائمة الانتظار",
+      "failed": "لم تنجح العملية",
+      "managerFallback": "المدير",
+      "certificateIssuedTo": "الشهادة صادرة باسم {name}",
+      "courseHours": "{hours} س",
+      "openCertificate": "افتح الشهادة",
+      "decline": "رفض",
+      "approve": "اعتماد",
+      "approved": "تم اعتماد \"{course}\".",
+      "declined": "تم رفض \"{course}\": أُبلغ {learner} بالسبب.",
+      "approveTitle": "اعتماد «{course}»",
+      "declineTitle": "رفض «{course}»",
+      "declineReason": "سيرى {learner} سببك. لا يُضاف شيء إلى سجله.",
+      "noteOptional": "ملاحظة (اختيارية)",
+      "whyNot": "لماذا لا؟",
+      "approvePlaceholder": "أي شيء يستحق تسجيله مع القرار.",
+      "declinePlaceholder": "مثلًا: الشهادة باسم شخص آخر، أو الساعات تبدو خاطئة.",
+      "reasonRequired": "السبب مطلوب للرفض.",
+      "reasonRequiredTitle": "السبب مطلوب للرفض",
+      "cancel": "إلغاء",
+      "saving": "جارٍ الحفظ…"
+    },
+    "managerApprovals": {
+      "title": "الشهادات الخارجية بانتظار تأكيدك",
+      "blurb": "طلب من يتبعون لك احتساب تدريب أتموه في مكان آخر. أكّد أنهم أتموه؛ ويمنح فريق التعلم والتطوير (L&D) الاعتماد النهائي.",
+      "emptyText": "لا شيء بانتظارك.",
+      "approveLabel": "تأكيد",
+      "approveConsequence": "يحوّل هذا الطلب إلى فريق التعلم والتطوير (L&D) للاعتماد النهائي. لا يُضاف شيء إلى سجله بعد."
+    },
+    "sitting": {
+      "yourBatch": "دفعتك",
+      "dayOf": "اليوم {day} من {count}"
+    },
+    "calendarFile": {
+      "add": "إضافة إلى التقويم",
+      "hint": "{count, plural, zero {يحفظ # حدث لتقويم Outlook أو Apple أو Google} one {يحفظ حدثًا واحدًا لتقويم Outlook أو Apple أو Google} two {يحفظ حدثين لتقويم Outlook أو Apple أو Google} few {يحفظ # أحداث لتقويم Outlook أو Apple أو Google} many {يحفظ # حدثًا لتقويم Outlook أو Apple أو Google} other {يحفظ # حدث لتقويم Outlook أو Apple أو Google}}",
+      "failed": "تعذّر إنشاء ملف التقويم. يُرجى المحاولة مرة أخرى."
+    }
+  }
+}

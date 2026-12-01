@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { ArrowLeft, MailCheck } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -40,6 +41,7 @@ import { requestPasswordReset } from "@/services/api/auth";
  * shape.
  */
 export default function ForgotPasswordPage() {
+  const t = useTranslations("auth.forgot");
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
   const [message, setMessage] = useState("");
@@ -61,7 +63,7 @@ export default function ForgotPasswordPage() {
       // and says so rather than implying the address was wrong.
       setError(
         err?.message ??
-          "We could not reach the server. Your account is fine — try again in a moment.",
+          t("unreachable"),
       );
     } finally {
       setLoading(false);
@@ -83,7 +85,7 @@ export default function ForgotPasswordPage() {
           </Text>
         </CardTitle>
         <Text as="p" className="text-muted-foreground text-sm">
-          {sent ? "Check your email" : "Reset your password"}
+          {sent ? t("checkEmail") : t("resetTitle")}
         </Text>
       </CardHeader>
 
@@ -101,9 +103,7 @@ export default function ForgotPasswordPage() {
                 mistyped their address will otherwise sit waiting for a
                 message that was never going anywhere. */}
             <Text as="p" className="text-[11.5px] leading-relaxed text-text-3">
-              The link is good for 60 minutes and can be used once. If nothing
-              arrives, check the address you typed and try again — or ask your
-              administrator, who can set a password for you directly.
+              {t("linkNote")}
             </Text>
 
             <Button
@@ -114,24 +114,23 @@ export default function ForgotPasswordPage() {
                 setMessage("");
               }}
             >
-              Use a different email
+              {t("differentEmail")}
             </Button>
           </Box>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             <Text as="p" className="text-[13px] leading-relaxed text-text-2">
-              Enter the email address you sign in with and we will send you a
-              link to choose a new password.
+              {t("intro")}
             </Text>
 
             <Box className="space-y-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">{t("email")}</Label>
               <Input
                 id="email"
                 type="email"
                 autoComplete="email"
                 autoFocus
-                placeholder="you@example.com"
+                placeholder={t("emailPlaceholder")}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -149,7 +148,7 @@ export default function ForgotPasswordPage() {
               className="w-full bg-navy hover:bg-navy-soft text-paper cursor-pointer"
               disabled={loading || !email.trim()}
             >
-              {loading ? "Sending…" : "Send me a reset link"}
+              {loading ? t("sending") : t("send")}
             </Button>
           </form>
         )}
@@ -159,8 +158,8 @@ export default function ForgotPasswordPage() {
             href="/login"
             className="inline-flex items-center gap-1.5 text-[13px] text-accent-blue hover:underline"
           >
-            <ArrowLeft className="size-3.5" />
-            Back to sign in
+            <ArrowLeft className="size-3.5 rtl:-scale-x-100" />
+            {t("back")}
           </Link>
         </Box>
       </CardContent>

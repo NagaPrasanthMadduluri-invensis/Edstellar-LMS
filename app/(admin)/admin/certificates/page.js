@@ -1,17 +1,19 @@
+import { getTranslations } from "next-intl/server";
 import Box from "@/components/ui/box";
 import { PageHeader } from "@/components/shared/page-header";
 import { CertificatesTable } from "@/components/admin/certificates-table";
 import { ExternalCertificationApprovals } from "@/components/admin/external-certification-approvals";
 import { CertificateBranding } from "@/components/admin/certificate-branding";
 
-export default function AdminCertificatesPage() {
+export default async function AdminCertificatesPage() {
+  const t = await getTranslations("adminEngage.pages.certificates");
   return (
     <Box className="space-y-6">
       <PageHeader
-        eyebrow="Admin · Analytics"
-        title="Issued"
-        emphasis="certificates"
-        summary="Every certificate earned across the organisation. Revoke or reinstate as needed."
+        eyebrow={t("eyebrow")}
+        title={t("title")}
+        emphasis={t("emphasis")}
+        summary={t("summary")}
       />
       {/* The queue ABOVE the table: it is the only thing on this page that
           needs somebody to act today, and it renders nothing when empty. */}

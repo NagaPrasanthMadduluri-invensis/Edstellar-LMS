@@ -1,0 +1,336 @@
+{
+  "adminEngage": {
+    "pages": {
+      "surveys": {
+        "eyebrow": "Administração · Gestão de cursos",
+        "title": "Pesquisas e",
+        "emphasis": "feedback",
+        "summary": "Os formulários que seus cursos pedem aos colaboradores para preencher e o que eles responderam. A categoria de um curso escolhe o formulário automaticamente; você pode editar qualquer formulário aqui."
+      },
+      "community": {
+        "eyebrow": "Moderação",
+        "title": "Comunidade de",
+        "emphasis": "aprendizagem",
+        "summary": "Cada pergunta, conquista e discussão da sua organização, com os controles para remover o que não deveria estar lá."
+      },
+      "certificates": {
+        "eyebrow": "Administração · Análises",
+        "title": "Certificados",
+        "emphasis": "emitidos",
+        "summary": "Todos os certificados conquistados na organização. Revogue ou restabeleça conforme necessário."
+      },
+      "dataRequests": {
+        "eyebrow": "Privacidade",
+        "title": "Solicitações de",
+        "emphasis": "dados",
+        "summary": "Solicitações de correção, exclusão e retirada de consentimento das pessoas da sua organização. Analise cada uma e registre o resultado."
+      }
+    },
+    "external": {
+      "title": "Certificações externas aguardando aprovação",
+      "blurb": "Treinamento que um colaborador concluiu em outro lugar, já confirmado pelo gestor, ou enviado direto para cá porque ele não tem gestor.",
+      "empty": "Nada aguardando aprovação.",
+      "approve": "Aprovar",
+      "consequence": "Ao aprovar, isto é adicionado a Meus cursos como concluído externamente e suas horas entram no total de aprendizagem. Conta como curso concluído nos seus relatórios."
+    },
+    "dataRequests": {
+      "kpi": {
+        "open": "Abertas",
+        "inProgress": "Em andamento",
+        "resolved": "Resolvidas",
+        "rejected": "Rejeitadas",
+        "total": "Total"
+      },
+      "status": {
+        "open": "Aberta",
+        "in_progress": "Em andamento",
+        "resolved": "Resolvida",
+        "rejected": "Rejeitada",
+        "label": "Status"
+      },
+      "type": {
+        "correction": "Correção",
+        "deletion": "Exclusão",
+        "withdrawal": "Retirada de consentimento"
+      },
+      "anyStatus": "Qualquer status",
+      "noRequests": "Nenhuma solicitação de dados",
+      "noRequestsBody": "As solicitações de correção, exclusão e retirada de consentimento das suas pessoas aparecerão aqui.",
+      "filed": "Registrada em {date}",
+      "handled": "Tratada em {date}",
+      "respond": "Responder",
+      "dialogTitle": {
+        "correction": "Solicitação de correção de {name}",
+        "deletion": "Solicitação de exclusão de {name}",
+        "withdrawal": "Solicitação de retirada de consentimento de {name}"
+      },
+      "withdrawalNote": "Esta pessoa pediu para retirar o consentimento. As escolhas opcionais dela (ranking, e-mails de reconhecimento) ela mesma pode desativar em Meu perfil. Os registros de treinamento são mantidos para fins de treinamento profissional, então decida com o RH ou com o Encarregado de Proteção de Dados se o tratamento deve ser interrompido, o que geralmente significa desativar a conta. Encerrar esta solicitação como Resolvida ou Rejeitada fica registrado no histórico de consentimento; diga na nota o que foi feito.",
+      "note": "Nota para o solicitante",
+      "notePlaceholder": "O que foi feito ou por que foi recusada (opcional).",
+      "cancel": "Cancelar",
+      "saving": "Salvando…",
+      "saveResponse": "Salvar resposta"
+    },
+    "branding": {
+      "title": "Identidade do certificado",
+      "blurb": "O que seus colaboradores veem no certificado que baixam.",
+      "logo": "Logotipo",
+      "noLogo": "Sem logotipo",
+      "uploading": "Enviando…",
+      "replace": "Substituir",
+      "uploadLogo": "Enviar logotipo",
+      "removeLogo": "Remover e usar a marca padrão",
+      "logoHelp": "PNG, JPG ou WebP, até 5 MB. Exibido nas proporções originais, então um logotipo largo não fica espremido. SVG não é aceito: pode conter script.",
+      "orgName": "Nome da organização",
+      "namePlaceholder": "ex.: Invensis Technologies",
+      "nameHelp": "Este é o nome da sua organização em todo o produto, não um rótulo só do certificado, então alterá-lo aqui o altera em todos os lugares.",
+      "signedBy": "Assinado por",
+      "signatoryNamePlaceholder": "Nome, ex.: Arvind Rongala",
+      "signatoryTitlePlaceholder": "Cargo, ex.: Diretor executivo",
+      "titleNeedsName": "Adicione o nome a quem este cargo pertence ou apague o cargo.",
+      "signatoryHelp": "Impresso como assinatura do certificado. Deixe em branco para assinar com o nome da sua organização. Vale também para certificados já emitidos: ele é lido sempre que um é aberto.",
+      "prefix": "Prefixo do ID do certificado",
+      "prefixInvalid": "De 2 a 10 letras ou dígitos, sem espaços nem pontuação. O hífen separa as partes do código.",
+      "prefixExample": "Os novos certificados mostrarão <code>{example}</code>{isDefault, select, yes { (o padrão)} other {}}.",
+      "lockNote": "Os certificados já emitidos mantêm o ID com o qual foram impressos. Os códigos estão em documentos que os colaboradores possuem e são o que a verificação pública consulta, então alterar isto nunca reescreve um deles.",
+      "preview": "Pré-visualização",
+      "previewCaption": "O cabeçalho, a assinatura e a linha de ID do certificado baixado.",
+      "saved": "Salvo.",
+      "save": "Salvar identidade",
+      "saving": "Salvando…",
+      "nameNeeded": "A organização precisa de um nome.",
+      "fixPrefix": "Corrija o prefixo antes de salvar.",
+      "titleNeedsNameTitle": "O cargo do signatário precisa de um nome.",
+      "nothingChanged": "Nada mudou.",
+      "tooLarge": "{file} é maior que 5 MB.",
+      "uploadFailed": "Não foi possível enviar o logotipo.",
+      "saveFailed": "Não foi possível salvar."
+    },
+    "certificates": {
+      "title": "Certificados emitidos",
+      "shown": "{shown} de {total} certificados exibidos",
+      "issue": "Emitir certificado",
+      "search": "Pesquisar por colaborador, curso ou código…",
+      "filterBy": "Filtrar por:",
+      "allLearners": "Todos os colaboradores",
+      "allCourses": "Todos os cursos",
+      "clear": "× Limpar filtros",
+      "noMatch": "Nenhum certificado corresponde aos seus filtros.",
+      "none": "Nenhum certificado emitido ainda.",
+      "h": {
+        "learner": "Colaborador",
+        "course": "Curso",
+        "code": "Código",
+        "issued": "Emitido",
+        "status": "Status",
+        "actions": "Ações"
+      },
+      "revoked": "Revogado",
+      "valid": "Válido",
+      "view": "Ver",
+      "viewFor": "Ver o certificado de {name}",
+      "reissue": "Reemitir",
+      "revoke": "Revogar",
+      "retry": "Tentar novamente",
+      "cancel": "Cancelar",
+      "revokeTitle": "Revogar certificado",
+      "revokeBody": "Isso revogará o certificado de <b>{learner}</b> em <b>{course}</b>. O colaborador não poderá mais baixá-lo e a verificação o mostrará como revogado.",
+      "revoking": "Revogando…",
+      "reissueTitle": "Reemitir certificado",
+      "reissueBody": "Isso restabelecerá o certificado revogado de <b>{learner}</b> em <b>{course}</b> com um novo código e data de emissão. Ele voltará a ser válido e o colaborador poderá baixá-lo.",
+      "reissuing": "Reemitindo…",
+      "issueTitle": "Emitir certificado",
+      "issueBody": "Concede um certificado diretamente. Os certificados normalmente são emitidos automaticamente ao concluir um curso; use isto para treinamentos que o sistema não enxerga.",
+      "learner": "Colaborador",
+      "course": "Curso",
+      "selectLearner": "Selecione um colaborador",
+      "selectCourse": "Selecione um curso",
+      "issuing": "Emitindo…",
+      "notCompleted": "Emitido. Observação: este colaborador não concluiu o curso."
+    },
+    "community": {
+      "tab": {
+        "all": "Tudo",
+        "question": "Perguntas",
+        "achievement": "Conquistas",
+        "discussion": "Discussões"
+      },
+      "type": {
+        "question": "Pergunta",
+        "achievement": "Conquista",
+        "discussion": "Discussão",
+        "kudos": "Kudos"
+      },
+      "manageGroups": "Gerenciar grupos",
+      "newDiscussion": "Nova discussão",
+      "search": "Pesquisar publicações…",
+      "noPosts": "Nenhuma publicação",
+      "noMatch": "Nada corresponde a este filtro.",
+      "pageOf": "Página {page} de {pages} · {total, plural, one {# publicação} other {# publicações}}",
+      "previous": "Anterior",
+      "next": "Próxima",
+      "removeTitle": "Remover {kind, select, reply {esta resposta} other {esta publicação}}",
+      "removesLabel": "Isto remove <b>{label}</b> para todos na sua organização{kind, select, post {, junto com as respostas} other {}}. O autor é notificado. Não é possível desfazer.",
+      "removesIt": "Isto o remove para todos na sua organização{kind, select, post {, junto com as respostas} other {}}. O autor é notificado. Não é possível desfazer.",
+      "cancel": "Cancelar",
+      "removing": "Removendo…",
+      "remove": "Remover",
+      "yourReply": "sua resposta",
+      "thisReply": "esta resposta",
+      "thisPost": "esta publicação",
+      "someone": "Alguém",
+      "replies": "{count, plural, one {# resposta} other {# respostas}}",
+      "disc": {
+        "title": "Nova discussão",
+        "desc": "As discussões são curadas por administradores. Os colaboradores podem responder, mas só administradores as iniciam.",
+        "titleLabel": "Título",
+        "titlePlaceholder": "Sobre o que é?",
+        "details": "Detalhes",
+        "detailsPlaceholder": "Abra o tópico…",
+        "hashtags": "Hashtags",
+        "hashtagsHint": "(separadas por vírgula, pelo menos uma)",
+        "postIn": "Publicar em",
+        "main": "Comunidade principal",
+        "titleRequired": "O título é obrigatório.",
+        "hashtagRequired": "Adicione pelo menos uma hashtag.",
+        "posting": "Publicando…",
+        "post": "Publicar discussão"
+      },
+      "grp": {
+        "title": "Grupos da comunidade",
+        "desc": "Os grupos são subcomunidades em que os colaboradores entram, cada uma com seu próprio feed.",
+        "newName": "Nome do novo grupo",
+        "descPlaceholder": "Descrição (opcional)",
+        "create": "Criar grupo",
+        "needName": "Um grupo precisa de um nome.",
+        "none": "Nenhum grupo ainda.",
+        "save": "Salvar",
+        "cancel": "Cancelar",
+        "archived": "Arquivado",
+        "counts": "{members, plural, one {# membro} other {# membros}} · {posts, plural, one {# publicação} other {# publicações}}",
+        "edit": "Editar",
+        "editGroup": "Editar grupo",
+        "restore": "Restaurar",
+        "archive": "Arquivar",
+        "restoreGroup": "Restaurar grupo",
+        "archiveGroup": "Arquivar grupo"
+      }
+    },
+    "surveys": {
+      "tab": {
+        "templates": "Modelos",
+        "responses": "Respostas"
+      },
+      "err": {
+        "loadTemplates": "Não foi possível carregar os modelos",
+        "openForm": "Não foi possível abrir esse formulário",
+        "deleteForm": "Não foi possível excluir esse formulário",
+        "saveForm": "Não foi possível salvar este formulário",
+        "loadSession": "Não foi possível carregar o feedback das sessões",
+        "loadAnswers": "Não foi possível carregar as respostas"
+      },
+      "delete": {
+        "title": "Excluir \"{name}\"?",
+        "courses": "{count, plural, one {# curso usa este formulário. Ele volta ao formulário que sua categoria indica; não perde a configuração de feedback.} other {# cursos usam este formulário. Eles voltam ao formulário que a categoria indica; não perdem a configuração de feedback.}}",
+        "noCourses": "Nenhum curso usa este formulário.",
+        "answers": "{count, plural, one {# resposta já dada permanece, mas a pergunta que ela respondia não; aparecerá como \"uma pergunta que foi alterada desde então\".} other {# respostas já dadas permanecem, mas as perguntas que elas responderam não; aparecerão como \"uma pergunta que foi alterada desde então\".}}",
+        "noAnswers": "Nada foi respondido nele."
+      },
+      "cancel": "Cancelar",
+      "deleting": "Excluindo…",
+      "deleteForm": "Excluir formulário",
+      "formCount": "{count, plural, one {# formulário} other {# formulários}} · um curso usa o que a categoria indica, a menos que você escolha outro no próprio curso.",
+      "newForm": "Novo formulário",
+      "onlyPicked": "Somente em cursos que o escolhem",
+      "builtIn": "Integrado",
+      "stat": {
+        "questions": "Perguntas",
+        "courses": "Cursos",
+        "answers": "Respostas"
+      },
+      "editQuestions": "Editar perguntas",
+      "builtInNoDeleteTitle": "Formulários integrados não podem ser excluídos: todos os cursos da categoria dependem deles",
+      "builtInNoDelete": "Formulários integrados não podem ser excluídos",
+      "deleteNamed": "Excluir {name}",
+      "newFormTitle": "Novo formulário de feedback",
+      "builtInNote": "Um formulário integrado. Todos os cursos de {categories} o pedem, então as edições aqui chegam a todos eles.",
+      "formName": "Nome do formulário",
+      "purpose": "Para que serve este formulário",
+      "questionsCount": "Perguntas ({count}/{max})",
+      "limitTitle": "{max} é o limite: um formulário mais longo é um que ninguém termina",
+      "addQuestionTitle": "Adicionar uma pergunta",
+      "addQuestion": "Adicionar pergunta",
+      "saving": "Salvando…",
+      "createForm": "Criar formulário",
+      "saveForm": "Salvar formulário",
+      "blocked": {
+        "name": "Dê um nome ao formulário",
+        "questions": "Adicione pelo menos uma pergunta",
+        "wording": "Toda pergunta precisa de um enunciado",
+        "choices": "Uma pergunta de múltipla escolha precisa de pelo menos duas opções"
+      },
+      "questionN": "Pergunta {n}",
+      "type": {
+        "rating": {
+          "label": "Avaliação (1–5)",
+          "help": "Cinco estrelas. É o único tipo que tem média, então prefira-o para tudo que você quiser comparar."
+        },
+        "likert": {
+          "label": "Escala de concordância",
+          "help": "Discordo totalmente → Concordo totalmente. Use para uma afirmação, não para uma pergunta."
+        },
+        "choice": {
+          "label": "Múltipla escolha",
+          "help": "Uma resposta de uma lista que você escreve."
+        },
+        "yesno": {
+          "label": "Sim / Não",
+          "help": "Uma única pergunta fechada."
+        },
+        "text": {
+          "label": "Texto aberto",
+          "help": "Uma resposta livre. Nunca é obrigatória: uma redação obrigatória é como um formulário é abandonado."
+        }
+      },
+      "question": "Pergunta",
+      "required": "Obrigatória",
+      "textNeverRequired": "Uma pergunta de texto aberto nunca é obrigatória",
+      "moveUp": "Mover para cima",
+      "moveDown": "Mover para baixo",
+      "removeQuestion": "Remover pergunta",
+      "answersList": "Respostas: {list}",
+      "likert": {
+        "0": "Discordo totalmente",
+        "1": "Discordo",
+        "2": "Neutro",
+        "3": "Concordo",
+        "4": "Concordo totalmente"
+      },
+      "choiceN": "Opção {n}",
+      "removeChoice": "Remover a opção {n}",
+      "addChoice": "Adicionar opção",
+      "kindOfFeedback": "Tipo de feedback",
+      "courseFeedback": "Feedback de cursos",
+      "sessionFeedback": "Feedback de sessões",
+      "noSessionFeedback": "Nenhum feedback de sessão ainda",
+      "noSessionFeedbackBody": "Quando uma sessão é concluída, todos marcados como presentes, atrasados ou parciais são convidados, por e-mail e no sino, a avaliá-la em Pesquisas e feedback.",
+      "responses": "{count, plural, one {# resposta} other {# respostas}}",
+      "answersCount": "{count, plural, one {# resposta} other {# respostas}}",
+      "namedSession": "com nome aqui; o instrutor vê as mesmas avaliações sem nomes",
+      "filterBySession": "Filtrar por sessão",
+      "allSessions": "Todas as sessões",
+      "rate": {
+        "content": "Conteúdo",
+        "trainer": "Instrutor",
+        "delivery": "Condução",
+        "overall": "Geral"
+      },
+      "noComment": "Sem comentário",
+      "notAnswered": "Não respondida",
+      "noFeedback": "Nenhum feedback ainda",
+      "noFeedbackBody": "Os colaboradores são consultados ao abrirem um curso que tem formulário. Nada aqui segura um curso: dar feedback nunca faz parte de concluí-lo.",
+      "namedAdmin": "com nome, porque um administrador é a única pessoa que as vê",
+      "allCourses": "Todos os cursos"
+    }
+  }
+}

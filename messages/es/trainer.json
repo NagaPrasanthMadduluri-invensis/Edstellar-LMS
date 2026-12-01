@@ -1,0 +1,112 @@
+{
+  "trainer": {
+    "pages": {
+      "sessions": {
+        "eyebrow": "Formador",
+        "title": "Mis",
+        "emphasis": "sesiones",
+        "summary": "Las sesiones que impartes. Abre una para ver quién asiste y registrar la asistencia."
+      },
+      "calendar": {
+        "eyebrow": "Formador",
+        "title": "Calendario de",
+        "emphasis": "formación",
+        "summary": "Todas las sesiones que tienes asignadas, por mes. Haz clic en una para ver la sala, la lista de participantes y lo que aún te falta por hacer."
+      },
+      "feedback": {
+        "eyebrow": "Formador",
+        "title": "Opiniones sobre las",
+        "emphasis": "sesiones",
+        "summary": "Lo que dijeron los participantes sobre las sesiones que has completado. Las valoraciones y los comentarios son anónimos."
+      },
+      "changePassword": {
+        "eyebrow": "Formador",
+        "title": "Cambiar",
+        "emphasis": "contraseña",
+        "summary": "Actualiza la contraseña con la que inicias sesión."
+      }
+    },
+    "sessions": {
+      "emptyBody": "Todavía no tienes sesiones asignadas. Un administrador te asigna como formador cuando programa una.",
+      "statSessions": "Sesiones",
+      "statSessionsSub": "Asignadas a ti",
+      "statUpcoming": "Próximas",
+      "statUpcomingSub": "Aún sin empezar",
+      "statNeedAttendance": "Falta asistencia",
+      "statNeedAttendanceSub": "Aún sin registrar",
+      "statParticipants": "Participantes",
+      "statParticipantsSub": "En todas las sesiones",
+      "attendanceNotMarkedBadge": "Asistencia sin registrar",
+      "rescheduled": "Reprogramada",
+      "registered": "Inscritos <b>{value}</b>",
+      "attendanceMarkedFor": "Asistencia registrada para {marked} de {total}",
+      "attendanceNotMarkedYet": "Asistencia aún sin registrar",
+      "openSession": "Abrir sesión"
+    },
+    "detail": {
+      "back": "Mis sesiones",
+      "backError": "Volver a mis sesiones",
+      "datesMoved": "Una o más fechas de esta sesión han cambiado. Revisa las fechas de arriba.",
+      "registered": "Inscritos <b>{value}</b>",
+      "attendanceMarkedFor": "Asistencia registrada para {marked} de {total}",
+      "attendanceMarkedForOn": "Asistencia registrada para {marked} de {total} el {date}",
+      "participants": "Participantes",
+      "helpMulti": "Todos los participantes asisten a todas las fechas. Registra cada fecha; el estado global se calcula a partir de ellas. Presente, tarde y parcial acreditan al participante la formación.",
+      "helpSingle": "Registra quién asistió. Presente, tarde y parcial acreditan al participante la formación.",
+      "saved": "Guardado",
+      "saving": "Guardando…",
+      "save": "Guardar asistencia",
+      "dateGroup": "Fecha de asistencia",
+      "overall": "Global: {status}",
+      "notMarked": "Sin registrar",
+      "emptyRoster": "Todavía no hay nadie en esta lista. Un administrador añade a los participantes y tú registras su asistencia cuando ya estén en ella."
+    },
+    "calendar": {
+      "nothingScheduled": "Nada programado",
+      "emptyBody": "Todavía no tienes sesiones asignadas. Un administrador te elige como formador cuando programa una y aparece aquí en cuanto lo hace.",
+      "nothingThisMonth": "Nada este mes",
+      "sittingDays": "{count, plural, one {# día de sesión} other {# días de sesión}} este mes",
+      "assignedToYou": "{count} asignadas a ti",
+      "upcomingCount": "{count} próximas",
+      "previousMonth": "Mes anterior",
+      "nextMonth": "Mes siguiente",
+      "today": "Hoy",
+      "todayMark": "· Hoy",
+      "undated": "Fecha por definir para {count, plural, one {# convocatoria} other {# convocatorias}}: {titles}. Las convocatorias pendientes no se pueden mostrar en la cuadrícula y aparecen en Mis sesiones.",
+      "dayNumber": "(día {no} de {count})",
+      "noVenue": "Sin lugar registrado",
+      "registeredFallback": "{registered} de {capacity} inscritos",
+      "capacityLine": "Aforo {capacity} · {registered} inscritos · {available} disponibles · {waiting} en espera",
+      "allDates": "Todas las fechas de esta sesión",
+      "multiBatch": "Esta sesión se imparte en varios grupos por días; todos los participantes asisten a todas las fechas.",
+      "attendanceWarning": "La asistencia no está registrada. Hasta que lo esté, nadie de esta lista tiene acreditada la formación.",
+      "openSession": "Abrir sesión"
+    },
+    "feedback": {
+      "outOf": "{value} de {max}",
+      "noCompletedTitle": "Aún no hay sesiones completadas",
+      "noCompletedBody": "Las opiniones se abren cuando marcas una sesión como completada. Todos los que marcaste como presente, tarde o parcial reciben entonces la invitación a valorarla.",
+      "owner": {
+        "trainer": "Te toca actuar a ti",
+        "admin": "El contenido lo define tu administrador",
+        "shared": "Compartido con tu administrador"
+      },
+      "responses": "Respuestas",
+      "ofAttended": "de {count} que asistieron",
+      "acrossSessions": "En {with} de {completed, plural, one {# sesión} other {# sesiones}}",
+      "anonymous": "<b>Las respuestas son anónimas.</b> Ves lo que se dijo, nunca quién lo dijo, y eso es lo que hace que la crítica valga la pena. Solo pueden valorar una sesión los participantes que marcaste como presente, tarde o parcial, y la media se oculta hasta que una sesión tenga {min, plural, one {# respuesta} other {# respuestas}}.",
+      "bySession": "Por sesión",
+      "completedCount": "{count} completadas",
+      "respondedOf": "{responses} de {eligible} respondieron",
+      "noResponsesYet": "Aún sin respuestas",
+      "tooFew": "{count, plural, one {# respuesta} other {# respuestas}}, muy pocas para calcular la media",
+      "whatPeopleSaid": "Lo que dijeron",
+      "totalResponses": "{count, plural, one {# respuesta} other {# respuestas}}",
+      "allSessions": "Todas las sesiones",
+      "nothingYet": "Todavía nada",
+      "nobodyRatedAll": "Nadie ha valorado todavía tus sesiones completadas.",
+      "nobodyRatedOne": "Nadie ha valorado todavía esta sesión.",
+      "showing": "Mostrando {shown} de {total}. Filtra por sesión para reducir la lista."
+    }
+  }
+}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 
 import { cn } from "@/lib/utils";
 import Text from "@/components/ui/text";
@@ -27,6 +28,7 @@ function applyPlain(plain) {
 }
 
 export function ThemeToggle({ className }) {
+  const t = useTranslations("account.themeToggle");
   const [plain, setPlain] = useState(false);
   const [mounted, setMounted] = useState(false);
 
@@ -60,8 +62,8 @@ export function ThemeToggle({ className }) {
       onClick={toggle}
       role="switch"
       aria-checked={on}
-      aria-label="Colourful theme"
-      title={on ? "Theme on — tap for plain" : "Theme off — tap for colour"}
+      aria-label={t("colourful")}
+      title={on ? t("onTitle") : t("offTitle")}
       className={cn(
         "flex items-center gap-2 rounded-full px-1 py-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         className,
@@ -71,7 +73,7 @@ export function ThemeToggle({ className }) {
         as="span"
         className="hidden font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground sm:inline"
       >
-        Theme
+        {t("label")}
       </Text>
       <span
         className={cn(
@@ -82,7 +84,7 @@ export function ThemeToggle({ className }) {
         <span
           className={cn(
             "absolute top-[1px] size-[15px] rounded-full bg-white shadow transition-[left]",
-            on ? "left-[16px]" : "left-[1px]",
+            on ? "start-[16px]" : "start-[1px]",
           )}
         />
       </span>

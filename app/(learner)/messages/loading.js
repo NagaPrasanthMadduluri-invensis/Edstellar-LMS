@@ -6,7 +6,7 @@ export default function MessagesLoading() {
     <Box className="space-y-5">
       <Skeleton className="h-8 w-40" />
       <Box className="grid gap-0 overflow-hidden rounded-xl border border-line md:grid-cols-[300px_1fr]">
-        <Box className="space-y-3 border-line p-4 md:border-r">
+        <Box className="space-y-3 border-line p-4 md:border-e">
           {Array.from({ length: 5 }).map((_, i) => (
             <Box key={i} className="flex items-center gap-3">
               <Skeleton className="h-10 w-10 rounded-full" />

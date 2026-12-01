@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Copy, Download, Mail, ShieldCheck, Smartphone } from "lucide-react";
+import { Check, ChevronRight, Copy, Download, Mail, ShieldCheck, Smartphone } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { useTranslations } from "next-intl";
 
 import Box from "@/components/ui/box";
 import Text from "@/components/ui/text";
@@ -32,8 +34,59 @@ import {
  * Switching method runs the new method's setup while the current one stays
  * active; the API swaps them only when the new code is confirmed.
  */
-const METHOD_LABEL = { totp: "Authenticator app", email: "Email code" };
-export function TwoFactorSection({ onComplete } = {}) {
+/** What each method is, for the option cards on the setup page. */
+const METHOD_INFO = {
+  totp: {
+    icon: Smartphone,
+    badge: true,
+  },
+  email: {
+    icon: Mail,
+    badge: false,
+  },
+};
+
+const PAGE_STEPS = ["choose", "confirm", "save"];
+
+/** "1 Choose a method > 2 Confirm the code > 3 Save recovery codes". */
+function SetupSteps({ current }) {
+  const t = useTranslations("account.twoFactor");
+  return (
+    <Box as="ol" className="mb-5 flex flex-wrap items-center gap-x-2 gap-y-1.5" aria-label={t("setupProgress")}>
+      {PAGE_STEPS.map((key, i) => {
+        const label = t(`steps.${key}`);
+        const done = i < current;
+        const active = i === current;
+        return (
+          <Box as="li" key={label} className="flex items-center gap-2" aria-current={active ? "step" : undefined}>
+            <Text
+              as="span"
+              className={cn(
+                "flex size-5 shrink-0 items-center justify-center rounded-full text-[10.5px] font-bold",
+                done ? "bg-success text-white" : active ? "bg-accent-blue text-white" : "bg-surface-3 text-text-3",
+              )}
+            >
+              {done ? <Check className="size-3" /> : i + 1}
+            </Text>
+            <Text as="span" className={cn("text-[12px]", active ? "font-semibold text-ink" : "text-text-3")}>
+              {label}
+            </Text>
+            {i < PAGE_STEPS.length - 1 && <ChevronRight className="size-3.5 text-line-strong rtl:-scale-x-100" />}
+          </Box>
+        );
+      })}
+    </Box>
+  );
+}
+/**
+ * `variant`: "panel" (My Profile, compact) or "page" (the mandatory setup
+ * screen: a step indicator and the methods as option cards, with the page
+ * supplying the heading).
+ */
+export function TwoFactorSection({ onComplete, variant = "panel" } = {}) {
+  const t = useTranslations("account.twoFactor");
+  const methodLabel = (m) => t(`method.${m}`);
+  const isPage = variant === "page";
   const [status, setStatus] = useState(null);
   const [failed, setFailed] = useState(false);
   const [step, setStep] = useState("idle"); // idle | setup | codes | disable
@@ -58,7 +111,7 @@ export function TwoFactorSection({ onComplete } = {}) {
     return onComplete ? (
       <Box className="px-5 py-4">
         <Text as="p" className="text-sm text-danger">
-          Could not load two-step sign-in. Refresh the page to try again.
+          {t("loadFailed")}
         </Text>
       </Box>
     ) : null;
@@ -66,7 +119,7 @@ export function TwoFactorSection({ onComplete } = {}) {
 
   if (!status) {
     return (
-      <Box className="border-t border-line px-5 py-4">
+      <Box className={isPage ? "px-6 py-5" : "border-t border-line px-5 py-4"}>
         <Skeleton className="h-3 w-40" />
         <Skeleton className="mt-3 h-8 w-full" />
       </Box>
@@ -104,13 +157,13 @@ export function TwoFactorSection({ onComplete } = {}) {
   const resendSetup = () =>
     run(async () => {
       setSetup(await setupMfa({ method: "email" }));
-      setNotice("A new code is on its way.");
+      setNotice(t("newCodeSent"));
     });
 
   const sendDisableCode = () =>
     run(async () => {
       const d = await emailMfaCode();
-      setNotice(`We emailed a code to ${d.sent_to}.`);
+      setNotice(t("emailedCodeTo", { address: d.sent_to }));
     });
 
   const enable = () =>
@@ -150,7 +203,37 @@ export function TwoFactorSection({ onComplete } = {}) {
   const methods = ["totp", "email"].filter((m) => available[m]);
   const other = methods.find((m) => m !== status.method);
 
-  const methodButtons = (
+  const methodButtons = isPage ? (
+    <Box className="grid gap-3 sm:grid-cols-2" role="group" aria-label={t("chooseHow")}>
+      {methods.map((m) => {
+        const info = METHOD_INFO[m];
+        const Icon = info.icon;
+        return (
+          <button
+            key={m}
+            type="button"
+            onClick={() => start(m)}
+            disabled={busy}
+            className="group flex cursor-pointer flex-col gap-2 rounded-lg border border-line bg-surface p-4 text-start transition-colors hover:border-accent-blue hover:bg-accent-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            <Box className="flex items-center justify-between gap-2">
+              <Text as="span" className="tile-accent flex size-9 items-center justify-center rounded-md">
+                <Icon className="size-[18px]" />
+              </Text>
+              {info.badge && (
+                <Text as="span" className="chip chip-progress text-[10px]">{t("recommended")}</Text>
+              )}
+            </Box>
+            <Text as="span" className="text-[14px] font-semibold text-ink">{methodLabel(m)}</Text>
+            <Text as="span" className="text-[12px] leading-relaxed text-text-2">{t(`methodDetail.${m}`)}</Text>
+            <Text as="span" className="mt-auto inline-flex items-center gap-1 text-[12px] font-semibold text-accent-blue">
+              {t("setUp")} <ChevronRight className="size-3.5 transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100" />
+            </Text>
+          </button>
+        );
+      })}
+    </Box>
+  ) : (
     <Box className="flex flex-wrap gap-2">
       {methods.map((m) => (
         <Button
@@ -162,31 +245,34 @@ export function TwoFactorSection({ onComplete } = {}) {
           className="gap-1.5"
         >
           {m === "totp" ? <Smartphone className="size-3.5" /> : <Mail className="size-3.5" />}
-          {METHOD_LABEL[m]}
+          {methodLabel(m)}
         </Button>
       ))}
     </Box>
   );
 
   return (
-    <Box className="border-t border-line px-5 py-4">
-      <Text as="p" className="mb-1 font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-text-3">
-        Two-step sign-in
-      </Text>
+    <Box className={isPage ? "px-6 py-5" : "border-t border-line px-5 py-4"}>
+      {isPage ? (
+        <SetupSteps current={step === "codes" ? 2 : step === "setup" ? 1 : 0} />
+      ) : (
+        <Text as="p" className="mb-1 font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-text-3">
+          {t("title")}
+        </Text>
+      )}
 
       {status.configured === false ? (
         <Text as="p" className="text-[11.5px] leading-relaxed text-text-3">
-          Two-step sign-in is not available on this server.
+          {t("unavailable")}
         </Text>
       ) : step === "codes" ? (
         <Box className="space-y-2.5">
           <Box className="border border-warning/30 bg-warning/10 px-3 py-2">
             <Text as="p" className="text-[12.5px] font-semibold text-ink">
-              Save these recovery codes now.
+              {t("saveCodesTitle")}
             </Text>
             <Text as="p" className="text-[11.5px] leading-relaxed text-text-2">
-              They are shown only once. Each works once if you lose access to
-              your authenticator app or email.
+              {t("saveCodesHelp")}
             </Text>
           </Box>
           <Box className="grid grid-cols-2 gap-px border border-line bg-line">
@@ -198,17 +284,17 @@ export function TwoFactorSection({ onComplete } = {}) {
           </Box>
           <Box className="flex flex-wrap gap-2">
             <Button variant="outline" size="sm" onClick={copyCodes} className="gap-1.5">
-              <Copy className="size-3.5" />Copy
+              <Copy className="size-3.5" />{t("copy")}
             </Button>
             <Button variant="outline" size="sm" onClick={downloadCodes} className="gap-1.5">
-              <Download className="size-3.5" />Download
+              <Download className="size-3.5" />{t("download")}
             </Button>
             <Button
               size="sm"
               onClick={() => { setCodes([]); reset(); onComplete?.(); }}
               className="rounded-none bg-navy text-accent-soft hover:bg-accent-blue hover:text-white"
             >
-              I have saved them
+              {t("savedThem")}
             </Button>
           </Box>
         </Box>
@@ -217,26 +303,24 @@ export function TwoFactorSection({ onComplete } = {}) {
           {setup.method === "email" ? (
             <Box className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <Text as="p" className="text-[11.5px] leading-relaxed text-text-3">
-                We emailed a 6-digit code to {setup.sentTo}. Enter it below. It
-                expires in 10 minutes.
+                {t("emailSetupHelp", { address: setup.sentTo })}
               </Text>
               <Button variant="link" size="sm" onClick={resendSetup} disabled={busy} className="h-auto p-0 text-[11.5px]">
-                Send again
+                {t("sendAgain")}
               </Button>
             </Box>
           ) : (
           <>
           <Text as="p" className="text-[11.5px] leading-relaxed text-text-3">
-            Scan this QR code with an authenticator app, then enter the 6-digit
-            code it shows.
+            {t("scanHelp")}
           </Text>
           <Box className="flex flex-wrap items-center gap-4">
             {/* A data: URL generated by the API, which next/image cannot
                 optimise; a plain img is the correct element here. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={setup.qrDataUrl} alt="Authenticator QR code" className="size-36 border border-line bg-white" />
+            <img src={setup.qrDataUrl} alt={t("qrAlt")} className="size-36 border border-line bg-white" />
             <Box className="min-w-0">
-              <Text as="p" className="text-[11px] text-text-3">Or enter this key manually</Text>
+              <Text as="p" className="text-[11px] text-text-3">{t("manualKey")}</Text>
               <Text as="p" className="mt-0.5 break-all font-mono text-[12.5px] text-ink">
                 {setup.secret}
               </Text>
@@ -245,7 +329,7 @@ export function TwoFactorSection({ onComplete } = {}) {
           </>
           )}
           <Box className="max-w-[200px] space-y-1.5">
-            <Label htmlFor="mfa-enable-code">6-digit code</Label>
+            <Label htmlFor="mfa-enable-code">{t("sixDigitCode")}</Label>
             <Input
               id="mfa-enable-code"
               inputMode="numeric"
@@ -257,14 +341,14 @@ export function TwoFactorSection({ onComplete } = {}) {
             />
           </Box>
           <Box className="flex gap-2">
-            <Button variant="outline" size="sm" onClick={reset} disabled={busy}>Cancel</Button>
+            <Button variant="outline" size="sm" onClick={reset} disabled={busy}>{t("cancel")}</Button>
             <Button
               size="sm"
               onClick={enable}
               disabled={busy || code.trim().length < 6}
               className="rounded-none bg-navy text-accent-soft hover:bg-accent-blue hover:text-white"
             >
-              {busy ? "Confirming…" : status.enabled ? "Switch" : "Enable"}
+              {busy ? t("confirming") : status.enabled ? t("switch") : t("enable")}
             </Button>
           </Box>
         </Box>
@@ -272,16 +356,16 @@ export function TwoFactorSection({ onComplete } = {}) {
         <Box className="space-y-3">
           <Text as="p" className="text-[11.5px] leading-relaxed text-text-3">
             {status.method === "email"
-              ? "Enter a code we email you (or a recovery code) to turn two-step sign-in off."
-              : "Enter a code from your authenticator app (or a recovery code) to turn two-step sign-in off."}
+              ? t("disableHelpEmail")
+              : t("disableHelpApp")}
           </Text>
           {status.method === "email" && (
             <Button variant="outline" size="sm" onClick={sendDisableCode} disabled={busy} className="gap-1.5">
-              <Mail className="size-3.5" />Email me a code
+              <Mail className="size-3.5" />{t("emailMeCode")}
             </Button>
           )}
           <Box className="max-w-[200px] space-y-1.5">
-            <Label htmlFor="mfa-disable-code">Code</Label>
+            <Label htmlFor="mfa-disable-code">{t("code")}</Label>
             <Input
               id="mfa-disable-code"
               autoComplete="one-time-code"
@@ -291,7 +375,7 @@ export function TwoFactorSection({ onComplete } = {}) {
             />
           </Box>
           <Box className="flex gap-2">
-            <Button variant="outline" size="sm" onClick={reset} disabled={busy}>Cancel</Button>
+            <Button variant="outline" size="sm" onClick={reset} disabled={busy}>{t("cancel")}</Button>
             <Button
               size="sm"
               variant="outline"
@@ -299,7 +383,7 @@ export function TwoFactorSection({ onComplete } = {}) {
               disabled={busy || !code.trim()}
               className="text-danger hover:text-danger"
             >
-              {busy ? "Disabling…" : "Turn off"}
+              {busy ? t("disabling") : t("turnOff")}
             </Button>
           </Box>
         </Box>
@@ -308,32 +392,35 @@ export function TwoFactorSection({ onComplete } = {}) {
           <Box>
             <Text as="p" className="flex items-center gap-1.5 text-[12.5px] font-semibold text-ink">
               <ShieldCheck className="size-4 text-success" />
-              On · {METHOD_LABEL[status.method] ?? "Authenticator app"}
+              {t("on", { method: methodLabel(status.method ?? "totp") })}
             </Text>
             {required && (
-              <Text as="p" className="mt-0.5 text-[11px] text-text-3">Required for admin accounts</Text>
+              <Text as="p" className="mt-0.5 text-[11px] text-text-3">{t("requiredAdmin")}</Text>
             )}
           </Box>
           <Box className="flex flex-wrap gap-2">
             {other && (
               <Button variant="outline" size="sm" onClick={() => start(other)} disabled={busy}>
-                Switch to {METHOD_LABEL[other].toLowerCase()}
+                {t(`switchTo.${other}`)}
               </Button>
             )}
             {!required && (
               <Button variant="outline" size="sm" onClick={() => setStep("disable")}>
-                Turn off
+                {t("turnOff")}
               </Button>
             )}
           </Box>
         </Box>
       ) : (
         <Box className="space-y-2.5">
-          <Text as="p" className="text-[11.5px] leading-relaxed text-text-3">
-            {required
-              ? "Required for admin accounts. Choose how you want to receive your sign-in code."
-              : "Optional: add a second step to your sign-in. Choose how you want to receive the code."}
-          </Text>
+          {/* The setup page states the requirement in its own heading. */}
+          {!isPage && (
+            <Text as="p" className="text-[11.5px] leading-relaxed text-text-3">
+              {required
+                ? t("introRequired")
+                : t("introOptional")}
+            </Text>
+          )}
           {methodButtons}
         </Box>
       )}

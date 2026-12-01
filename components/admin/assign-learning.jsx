@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import {
   BookOpen, Building2, CheckCircle2, Map as MapIcon, Plus, Search, Send, Users, X,
 } from "lucide-react";
@@ -28,9 +29,9 @@ import {
 import { cn } from "@/lib/utils";
 
 const MODES = [
-  { key: "org", label: "Entire organisation", icon: Building2 },
-  { key: "depts", label: "Departments", icon: Users },
-  { key: "people", label: "Specific people", icon: Search },
+  { key: "org", icon: Building2 },
+  { key: "depts", icon: Users },
+  { key: "people", icon: Search },
 ];
 
 /**
@@ -46,6 +47,8 @@ const MODES = [
  * anything is sent.
  */
 export function AssignLearning() {
+  const t = useTranslations("adminLibrary.assign");
+  const tc = useTranslations("adminLibrary.common");
   const { user } = useAuth();
   const { can } = usePermissions();
   const canListPeople = can("view_employees");
@@ -219,6 +222,16 @@ export function AssignLearning() {
 
   const canSend = items.length > 0 && audience.length > 0;
 
+  // The sentence said back before sending. Saying one date when several apply
+  // would be wrong for most of them, so the count is reported instead.
+  const summaryKey = !(items.some((i) => i.type === "course") && dueBuckets.length > 0)
+    ? "summary.plain"
+    : dueBuckets.length > 1
+      ? "summary.many"
+      : dueBuckets[0].date
+        ? "summary.due"
+        : "summary.noDue";
+
   if (courses === null) {
     return (
       <Box className="space-y-4">
@@ -240,9 +253,11 @@ export function AssignLearning() {
         <Box className="flex items-start gap-2.5 border border-success/40 bg-success/10 px-4 py-3">
           <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" />
           <Text as="p" className="text-[12.5px] text-ink">
-            Assigned <strong>{result.items}</strong> item{result.items === 1 ? "" : "s"} to{" "}
-            <strong>{result.learners}</strong> learner{result.learners === 1 ? "" : "s"}.
-            Anyone who already had an item keeps their progress — it is not reset.
+            {t.rich("result", {
+              items: result.items,
+              learners: result.learners,
+              b: (chunks) => <strong>{chunks}</strong>,
+            })}
           </Text>
         </Box>
       )}
@@ -250,7 +265,7 @@ export function AssignLearning() {
       <Box className="grid gap-4 xl:grid-cols-[1.1fr_1fr]">
         {/* ── 1 · What ── */}
         <Box className="border border-line bg-surface p-4">
-          <StepLabel n={1}>What to assign</StepLabel>
+          <StepLabel n={1}>{t("step1")}</StepLabel>
 
           <Box className="mt-3 flex flex-wrap gap-2">
             <Select
@@ -258,11 +273,11 @@ export function AssignLearning() {
               onValueChange={(v) => { setItemType(v); setPicker(""); }}
             >
               <SelectTrigger className="h-9 w-[160px] text-[12.5px]">
-                <SelectValue>{itemType === "course" ? "Course" : "Learning path"}</SelectValue>
+                <SelectValue>{itemType === "course" ? t("type.course") : t("type.path")}</SelectValue>
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="course">Course</SelectItem>
-                <SelectItem value="path">Learning path</SelectItem>
+                <SelectItem value="course">{t("type.course")}</SelectItem>
+                <SelectItem value="path">{t("type.path")}</SelectItem>
               </SelectContent>
             </Select>
 
@@ -271,8 +286,8 @@ export function AssignLearning() {
                 <SelectValue
                   placeholder={
                     available.length
-                      ? `Choose a ${itemType === "course" ? "course" : "path"}`
-                      : `No published ${itemType === "course" ? "courses" : "paths"} left`
+                      ? (itemType === "course" ? t("chooseCourse") : t("choosePath"))
+                      : (itemType === "course" ? t("noneLeftCourses") : t("noneLeftPaths"))
                   }
                 >
                   {library.find((x) => String(x.id) === picker)?.name
@@ -292,7 +307,7 @@ export function AssignLearning() {
               disabled={!picker}
               className="h-9 cursor-pointer gap-1.5 rounded-none text-[12.5px]"
             >
-              <Plus className="size-3.5" />Add
+              <Plus className="size-3.5" />{t("add")}
             </Button>
           </Box>
 
@@ -300,8 +315,7 @@ export function AssignLearning() {
             {items.length === 0 ? (
               <Box className="border border-dashed border-line-strong bg-surface-2 px-4 py-8 text-center">
                 <Text as="p" className="text-[12px] text-text-2">
-                  Nothing chosen yet. Add one or more courses and paths — they all
-                  go to the same people.
+                  {t("nothingChosen")}
                 </Text>
               </Box>
             ) : (
@@ -317,12 +331,12 @@ export function AssignLearning() {
                       {item.name}
                     </Text>
                     <Text as="span" className="chip chip-idle shrink-0">
-                      {item.type === "course" ? "Course" : "Path"}
+                      {item.type === "course" ? t("chipCourse") : t("chipPath")}
                     </Text>
                     <button
                       type="button"
-                      aria-label={`Remove ${item.name}`}
-                      title="Remove"
+                      aria-label={t("removeAria", { name: item.name })}
+                      title={t("remove")}
                       onClick={() => setItems((prev) => prev.filter((_, idx) => idx !== i))}
                       className="shrink-0 cursor-pointer text-text-3 hover:text-danger"
                     >
@@ -338,10 +352,10 @@ export function AssignLearning() {
         {/* ── 3 · Due date (beside step 1, as in the reference — it is the
                 smallest step and pairs with the running totals) ── */}
         <Box className="border border-line bg-surface p-4">
-          <StepLabel n={3}>Due date</StepLabel>
+          <StepLabel n={3}>{t("step3")}</StepLabel>
 
           <Box className="mt-3 space-y-1.5">
-            <Label>Applies to every item assigned</Label>
+            <Label>{t("appliesToAll")}</Label>
             <Input
               type="date"
               value={dueDate}
@@ -355,13 +369,8 @@ export function AssignLearning() {
               className="h-9 text-[12.5px]"
             />
             <Text as="p" className="text-[10.5px] leading-relaxed text-text-3">
-              Optional. A due date is a prompt on the learner&apos;s card and in
-              overdue counts — nothing locks or expires when it passes.
-              {" "}Setting it here <strong>replaces every individual date</strong> below.
-              {items.some((i) => i.type === "path") && (
-                <> Learning paths do not carry one: a path&apos;s pace comes from
-                  the order of its steps.</>
-              )}
+              {t.rich("dueHelp", { b: (chunks) => <strong>{chunks}</strong> })}
+              {items.some((i) => i.type === "path") && <> {t("dueHelpPath")}</>}
             </Text>
           </Box>
 
@@ -371,7 +380,7 @@ export function AssignLearning() {
                 {items.length}
               </Text>
               <Text as="p" className="mt-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-text-3">
-                Items selected
+                {t("itemsSelected")}
               </Text>
             </Box>
             <Box>
@@ -379,7 +388,7 @@ export function AssignLearning() {
                 {audience.length}
               </Text>
               <Text as="p" className="mt-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-text-3">
-                Learners selected
+                {t("learnersSelected")}
               </Text>
             </Box>
           </Box>
@@ -389,7 +398,7 @@ export function AssignLearning() {
       {/* ── 2 · Who ── */}
       <Box className="border border-line bg-surface">
         <Box className="border-b border-line px-4 py-3.5">
-          <StepLabel n={2}>Who to assign to</StepLabel>
+          <StepLabel n={2}>{t("step2")}</StepLabel>
           <Box className="mt-2.5 inline-flex border border-line-strong">
             {MODES.map((m, i) => (
               <button
@@ -405,7 +414,7 @@ export function AssignLearning() {
                 )}
               >
                 <m.icon className="size-3.5" />
-                {m.label}
+                {t(`modes.${m.key}`)}
               </button>
             ))}
           </Box>
@@ -418,11 +427,9 @@ export function AssignLearning() {
                 <Building2 className="size-6" />
               </Box>
               <Box>
-                <Text as="p" className="text-[15px] font-bold text-ink">Entire organisation</Text>
+                <Text as="p" className="text-[15px] font-bold text-ink">{t("orgTitle")}</Text>
                 <Text as="p" className="mt-0.5 text-[12.5px] text-text-2">
-                  All {employees.length} learner{employees.length === 1 ? "" : "s"} across{" "}
-                  {departments.length} department{departments.length === 1 ? "" : "s"} will
-                  receive this.
+                  {t("orgBody", { employees: employees.length, departments: departments.length })}
                 </Text>
               </Box>
             </Box>
@@ -431,7 +438,7 @@ export function AssignLearning() {
           {mode === "depts" && (
             <Box className="space-y-3">
               <Text as="p" className="text-[11.5px] text-text-3">
-                Pick one or more departments — everyone in them gets assigned.
+                {t("deptsHelp")}
               </Text>
               <Box className="flex flex-wrap gap-2">
                 {departments.map((d) => {
@@ -467,11 +474,10 @@ export function AssignLearning() {
                 <Box className="space-y-2 pt-1">
                   <Box className="flex flex-wrap items-baseline justify-between gap-2">
                     <Text as="p" className="text-[12px] text-text-2">
-                      {depts.size} department{depts.size === 1 ? "" : "s"} · {audience.length}{" "}
-                      learner{audience.length === 1 ? "" : "s"}
+                      {t("deptSummary", { depts: depts.size, learners: audience.length })}
                     </Text>
                     <Text as="p" className="text-[10.5px] text-text-3">
-                      Each person takes the global due date unless you set theirs below.
+                      {t("deptOwnDate")}
                     </Text>
                   </Box>
 
@@ -485,7 +491,7 @@ export function AssignLearning() {
                         <Box className="flex items-center justify-between border-b border-line bg-surface-2 px-3.5 py-2">
                           <Text as="p" className="text-[12px] font-bold text-ink">{d}</Text>
                           <Text as="p" className="text-[11px] text-text-3">
-                            {members.length} learner{members.length === 1 ? "" : "s"}
+                            {t("learnerCount", { count: members.length })}
                           </Text>
                         </Box>
                         {members.map((e) => (
@@ -513,7 +519,7 @@ export function AssignLearning() {
                   <Input
                     value={peopleSearch}
                     onChange={(e) => setPeopleSearch(e.target.value)}
-                    placeholder="Search name, email, department…"
+                    placeholder={t("searchPeople")}
                     className="h-9 bg-surface-2 pl-8 text-[12.5px]"
                   />
                 </Box>
@@ -527,15 +533,15 @@ export function AssignLearning() {
                   className="h-9 cursor-pointer rounded-none text-[12px]"
                 >
                   {visiblePeople.length > 0 && visiblePeople.every((e) => people.has(e.id))
-                    ? "Clear all"
-                    : `Select all ${visiblePeople.length}`}
+                    ? t("clearAll")
+                    : t("selectAllN", { count: visiblePeople.length })}
                 </Button>
               </Box>
 
               <Box className="max-h-[320px] overflow-y-auto border border-line">
                 {visiblePeople.length === 0 ? (
                   <Text as="p" className="px-4 py-8 text-center text-[12px] text-text-3">
-                    Nobody matches that search.
+                    {t("nobody")}
                   </Text>
                 ) : (
                   visiblePeople.map((e) => (
@@ -551,7 +557,7 @@ export function AssignLearning() {
                             if (next.has(e.id)) next.delete(e.id); else next.add(e.id);
                             return next;
                           })}
-                        aria-label={`Select ${e.first_name} ${e.last_name}`}
+                        aria-label={t("selectAria", { name: `${e.first_name} ${e.last_name}` })}
                         className="cursor-pointer"
                       />
                       <Box className="min-w-0 flex-1">
@@ -574,7 +580,7 @@ export function AssignLearning() {
                           onClick={(ev) => ev.preventDefault()}
                           onChange={(ev) =>
                             setPersonDue((prev) => ({ ...prev, [e.id]: ev.target.value }))}
-                          title={personDue[e.id] ? "Overrides the global due date" : "Uses the global due date"}
+                          title={personDue[e.id] ? t("overrides") : t("usesGlobal")}
                           className="h-7 w-[140px] shrink-0 text-[11px]"
                         />
                       )}
@@ -596,23 +602,17 @@ export function AssignLearning() {
       {/* ── The sentence, said back before anything is sent ── */}
       <Box className="flex flex-wrap items-center justify-between gap-3 border border-line bg-surface px-4 py-3">
         <Text as="p" className="text-[12.5px] text-text-2">
-          <strong className="text-ink">{audience.length}</strong> learner
-          {audience.length === 1 ? "" : "s"} will be assigned{" "}
-          <strong className="text-ink">{items.length}</strong> item
-          {items.length === 1 ? "" : "s"}
-          {items.some((i) => i.type === "course") && dueBuckets.length > 0 && (
-            dueBuckets.length === 1
-              ? dueBuckets[0].date
-                ? <>, due <strong className="text-ink">{dueBuckets[0].date}</strong></>
-                : <>, with no due date</>
-              // Saying one date when several apply would be wrong for most of
-              // them, so the count is reported instead.
-              : <>, across <strong className="text-ink">{dueBuckets.length}</strong> different due dates</>
-          )}
+          {t.rich(summaryKey, {
+            learners: audience.length,
+            items: items.length,
+            date: dueBuckets[0]?.date ?? "",
+            count: dueBuckets.length,
+            b: (chunks) => <strong className="text-ink">{chunks}</strong>,
+          })}
         </Text>
         <Box className="flex gap-2">
           <Button variant="outline" onClick={reset} className="cursor-pointer rounded-none">
-            Reset
+            {t("reset")}
           </Button>
           <Button
             onClick={() => setConfirmOpen(true)}
@@ -620,7 +620,7 @@ export function AssignLearning() {
             className="cursor-pointer gap-1.5 rounded-none bg-navy text-accent-soft hover:bg-accent-blue hover:text-white"
           >
             <Send className="size-3.5" />
-            {sending ? "Assigning…" : "Assign learning"}
+            {sending ? t("assigning") : t("assign")}
           </Button>
         </Box>
       </Box>
@@ -629,27 +629,23 @@ export function AssignLearning() {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              Assign {items.length} item{items.length === 1 ? "" : "s"} to {audience.length} learner
-              {audience.length === 1 ? "" : "s"}?
+              {t("confirm.title", { items: items.length, learners: audience.length })}
             </AlertDialogTitle>
             <AlertDialogDescription>
-              {items.map((i) => i.name).join(", ")} will appear in their My Courses
-              straight away.
-              {" "}
-              {/* Said plainly, because the opposite would be alarming and is
-                  what an admin re-assigning a department will assume. */}
-              Anybody who already has one of these keeps their existing progress —
-              nothing is reset.
+              {/* Says plainly that nothing is reset, because the opposite would
+                  be alarming and is what an admin re-assigning a department
+                  will assume. */}
+              {t("confirm.body", { names: items.map((i) => i.name).join(", ") })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={sending}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={sending}>{tc("cancel")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={send}
               disabled={sending}
               className="bg-navy text-accent-soft hover:bg-accent-blue hover:text-white"
             >
-              {sending ? "Assigning…" : "Assign"}
+              {sending ? t("assigning") : t("confirm.assign")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -666,6 +662,7 @@ export function AssignLearning() {
  * admin has forgotten. Clearing the input hands the person back to the global.
  */
 function PersonDueRow({ person, value, fallback, onChange }) {
+  const t = useTranslations("adminLibrary.assign");
   const overridden = Boolean(value) && value !== fallback;
   return (
     <Box className="flex items-center gap-3 border-b border-line bg-surface px-3.5 py-2 last:border-b-0">
@@ -676,7 +673,7 @@ function PersonDueRow({ person, value, fallback, onChange }) {
         <Text as="p" className="truncate text-[11px] text-text-3">{person.email}</Text>
       </Box>
       {overridden && (
-        <Text as="span" className="chip chip-progress shrink-0">Own date</Text>
+        <Text as="span" className="chip chip-progress shrink-0">{t("ownDate")}</Text>
       )}
       <Input
         type="date"
@@ -684,10 +681,10 @@ function PersonDueRow({ person, value, fallback, onChange }) {
         onChange={(e) => onChange(e.target.value)}
         title={
           value
-            ? "Overrides the global due date for this person"
+            ? t("overridesPerson")
             : fallback
-              ? `Uses the global due date (${fallback})`
-              : "No due date"
+              ? t("usesGlobalOn", { date: fallback })
+              : t("noDue")
         }
         className="h-7 w-[140px] shrink-0 text-[11px]"
       />

@@ -1,0 +1,344 @@
+{
+  "adminContent": {
+    "pages": {
+      "eyebrow": "Administración · Gestión de cursos",
+      "paths": {
+        "title": "Rutas de",
+        "emphasis": "aprendizaje",
+        "summary": "Una secuencia ordenada de cursos existentes con una insignia al final. Crea una, ordena sus pasos y luego asígnala."
+      },
+      "scorm": {
+        "title": "Paquetes",
+        "emphasis": "SCORM",
+        "summary": "Sube contenido e-learning interactivo y asígnalo a los participantes."
+      }
+    },
+    "assessments": {
+      "loading": "Cargando evaluaciones…",
+      "count": "{count, plural, one {# evaluación} other {# evaluaciones}}",
+      "add": "Añadir evaluación",
+      "emptyTitle": "Aún no hay evaluaciones",
+      "emptyBody": "Asocia una a una lección, a un módulo o al curso como evaluación final. No hay un editor aparte: las preguntas se escriben aquí.",
+      "hidden": "Oculta",
+      "questionsCount": "{count, plural, one {# pregunta} other {# preguntas}}",
+      "marksCount": "{count, plural, one {# punto} other {# puntos}}",
+      "passAt": "nota mínima {score}%",
+      "attemptsCount": "{count, plural, one {# intento} other {# intentos}}",
+      "learnerAttempts": "{count, plural, one {# intento de participante} other {# intentos de participantes}}",
+      "edit": "Editar evaluación",
+      "delete": "Eliminar evaluación",
+      "attemptsWarning": "{count, plural, one {# participante ya ha realizado esta evaluación. Cambiar una pregunta no vuelve a puntuar los intentos ya realizados.} other {# participantes ya han realizado esta evaluación. Cambiar una pregunta no vuelve a puntuar los intentos ya realizados.}}",
+      "loadingDetail": "Cargando…",
+      "noQuestions": "Aún no hay preguntas.",
+      "addQuestion": "Añadir pregunta",
+      "deleteBody": "<b>{title}</b>, sus {questions} se eliminarán de forma permanente.",
+      "deleteBodyWithAttempts": "<b>{title}</b>, sus {questions} y {attempts} se eliminarán de forma permanente.",
+      "cancel": "Cancelar",
+      "deleteAction": "Eliminar",
+      "deleting": "Eliminando…",
+      "deleteQuestionTitle": "Eliminar pregunta",
+      "deleteQuestionBody": "Esta pregunta y sus respuestas se quitarán de la evaluación.",
+      "questionShort": "P{n}",
+      "questionMeta": "{type} · {marks}",
+      "expectedAnswer": "Respuesta esperada",
+      "editQuestion": "Editar pregunta",
+      "deleteQuestion": "Eliminar pregunta",
+      "dialog": {
+        "editTitle": "Editar evaluación",
+        "addTitle": "Añadir evaluación",
+        "title": "Título",
+        "titlePlaceholder": "p. ej. Comprobación de conocimientos del módulo 1",
+        "whereItSits": "Dónde se ubica",
+        "module": "Módulo",
+        "chooseModule": "Elige un módulo",
+        "noModules": "Aún no hay módulos",
+        "lesson": "Lección",
+        "chooseLesson": "Elige una lección",
+        "noPlacedLessons": "Aún no hay lecciones ubicadas",
+        "stagedNote": "Las lecciones en preparación no aparecen: nada las entrega, así que una evaluación asociada a una nunca se podría alcanzar.",
+        "passMark": "Nota mínima (%)",
+        "live": "Publicada",
+        "liveHint": "Entrégala a los participantes.",
+        "startsHidden": "Empieza oculta. Escribe las preguntas y luego publícala desde su diálogo de edición.",
+        "cancel": "Cancelar",
+        "saving": "Guardando…",
+        "saveChanges": "Guardar cambios",
+        "errTitle": "El título de la evaluación es obligatorio",
+        "errModule": "Elige el módulo al que asociarla.",
+        "errLesson": "Elige la lección a la que asociarla.",
+        "errPassMark": "La nota mínima debe estar entre 0 y 100."
+      },
+      "linkTypes": {
+        "course": {
+          "label": "Evaluación final",
+          "hint": "Va al final de todo el curso."
+        },
+        "module": {
+          "label": "Módulo",
+          "hint": "Va al final de un módulo."
+        },
+        "lesson": {
+          "label": "Lección",
+          "hint": "Va junto a una lección."
+        },
+        "none": {
+          "label": "Sin ubicar",
+          "hint": "Creada pero aún sin entregar."
+        }
+      },
+      "questionTypes": {
+        "mcq": {
+          "label": "Opción múltiple",
+          "hint": "Una respuesta correcta entre varias opciones."
+        },
+        "truefalse": {
+          "label": "Verdadero / Falso",
+          "hint": "Dos opciones fijas. Marca cuál es la correcta."
+        },
+        "multiselect": {
+          "label": "Selección múltiple",
+          "hint": "Varias opciones, más de una correcta. Hay que elegirlas todas."
+        },
+        "fillblank": {
+          "label": "Completar el espacio",
+          "hint": "El participante escribe la respuesta. Se compara sin distinguir mayúsculas."
+        },
+        "matching": {
+          "label": "Emparejar",
+          "hint": "Pares de elementos que el participante une."
+        }
+      },
+      "qdialog": {
+        "editTitle": "Editar pregunta",
+        "addTitle": "Añadir pregunta",
+        "type": "Tipo de pregunta",
+        "marks": "Puntos",
+        "question": "Pregunta",
+        "questionPlaceholder": "¿Qué quieres preguntar?",
+        "options": "Opciones",
+        "tickMany": "Marca todas las opciones correctas",
+        "tickOne": "Marca la opción correcta",
+        "correctAnswer": "Respuesta correcta",
+        "markCorrect": "Marcar como correcta",
+        "optionPlaceholder": "Opción {n}",
+        "removeOption": "Quitar opción",
+        "addOption": "Añadir opción",
+        "pairs": "Pares",
+        "expectedAnswer": "Respuesta esperada",
+        "pairsPlaceholder": "Alcance = Qué se incluye\nCalendario = Cuándo ocurre",
+        "answerPlaceholder": "La respuesta, tal como la escribiría el participante",
+        "pairsHint": "Un par por línea, con izquierda y derecha separadas por =",
+        "answerHint": "Se compara sin distinguir mayúsculas y se ignoran los espacios alrededor.",
+        "cancel": "Cancelar",
+        "saving": "Guardando…",
+        "saveChanges": "Guardar cambios",
+        "errText": "El texto de la pregunta es obligatorio",
+        "errTwoOptions": "Da a la pregunta al menos dos opciones.",
+        "errMarkCorrect": "Marca cuál es la opción correcta.",
+        "errMultiTwo": "Una pregunta de selección múltiple necesita al menos dos opciones correctas. Usa Opción múltiple si solo hay una.",
+        "errOnlyOne": "Solo una opción puede ser correcta en este tipo.",
+        "errPairs": "Escribe los pares, uno por línea, como `izquierda = derecha`.",
+        "errAnswer": "Escribe la respuesta que debe teclear el participante."
+      }
+    },
+    "paths": {
+      "sorts": {
+        "newest": "Más recientes primero",
+        "alpha": "A → Z",
+        "enrolled": "Más inscritos",
+        "completion": "Mayor finalización"
+      },
+      "kpi": {
+        "total": "Total de rutas",
+        "enrolled": "Total de inscritos",
+        "avgCompletion": "Finalización media",
+        "avgScore": "Puntuación media",
+        "active": "Activas",
+        "draft": "Borradores"
+      },
+      "searchPlaceholder": "Buscar por título o etiqueta de ruta…",
+      "allStatus": "Todos los estados",
+      "active": "Activa",
+      "draft": "Borrador",
+      "activePaths": "Rutas activas",
+      "archived": "Archivadas",
+      "archivedWithCount": "Archivadas ({count})",
+      "createPath": "Crear ruta",
+      "partial": "Se actualizaron {affected} de {requested}: el resto no corresponde a esta organización o ya estaban archivadas.",
+      "errTitle": "El título de la ruta es obligatorio",
+      "errBadge": "La etiqueta de la insignia es obligatoria: es lo que obtiene el participante.",
+      "bulk": {
+        "selected": "{count} seleccionadas",
+        "activate": "Activar",
+        "moveToDraft": "Pasar a borrador",
+        "archive": "Archivar",
+        "restore": "Restaurar",
+        "delete": "Eliminar",
+        "clear": "Borrar selección"
+      },
+      "selectAll": "Seleccionar todas las rutas",
+      "pathCount": "{count, plural, one {# ruta} other {# rutas}}",
+      "pathCountArchived": "{count, plural, one {# ruta · archivada} other {# rutas · archivadas}}",
+      "select": "Seleccionar {title}",
+      "stats": {
+        "courses": "Cursos",
+        "enrolled": "Inscritos",
+        "complete": "Completado"
+      },
+      "actions": {
+        "manageCourses": "Gestionar cursos",
+        "edit": "Editar ruta",
+        "restore": "Restaurar ruta",
+        "archive": "Archivar ruta",
+        "delete": "Eliminar ruta"
+      },
+      "empty": {
+        "noArchived": "No hay rutas archivadas",
+        "noMatch": "Nada coincide con esos filtros",
+        "none": "Aún no hay rutas de aprendizaje",
+        "archivedBody": "Las rutas archivadas se retiran de circulación sin perder el progreso de nadie.",
+        "noMatchBody": "Borra la búsqueda o amplía el filtro de estado.",
+        "noneBody": "Una ruta es una secuencia ordenada de cursos existentes con una insignia al final. Crea una y luego añade sus cursos."
+      },
+      "confirm": {
+        "titleBulk": "Eliminar {count} rutas de aprendizaje",
+        "title": "Eliminar ruta de aprendizaje",
+        "bodyBulk": "Estas rutas y el lugar de cada participante en ellas se eliminarán de forma permanente.",
+        "body": "{count, plural, one {<b>{title}</b> se eliminará de forma permanente, junto con el lugar de # participante en ella.} other {<b>{title}</b> se eliminará de forma permanente, junto con el lugar de # participantes en ella.}}",
+        "tail": "Los cursos de la ruta no se eliminan. Para retirar una ruta de circulación sin perder el progreso de nadie, archívala.",
+        "cancel": "Cancelar",
+        "delete": "Eliminar",
+        "deleting": "Eliminando…"
+      },
+      "dialog": {
+        "editTitle": "Editar ruta de aprendizaje",
+        "createTitle": "Crear ruta de aprendizaje",
+        "title": "Título",
+        "titlePlaceholder": "p. ej. Ruta para nuevos responsables",
+        "tag": "Etiqueta",
+        "tagPlaceholder": "p. ej. Ventas · Ruta por puesto",
+        "tagHint": "Se muestra en la tarjeta y permite buscar. Texto libre.",
+        "pointsBonus": "Puntos extra",
+        "pointsHint": "Se otorgan al completarla, además de los puntos propios de los cursos.",
+        "badgeLabel": "Etiqueta de la insignia",
+        "badgePlaceholder": "p. ej. Responsable de personas certificado",
+        "badgeHint": "Lo que obtiene el participante. Se muestra en su página de logros.",
+        "activeLabel": "Activa",
+        "activeHint": "Una ruta en borrador se puede preparar antes de asignarla a nadie.",
+        "createNote": "Los cursos se añaden después de crear la ruta: la API necesita al menos dos para aceptar un orden.",
+        "cancel": "Cancelar",
+        "saving": "Guardando…",
+        "saveChanges": "Guardar cambios",
+        "create": "Crear ruta"
+      },
+      "courses": {
+        "title": "Cursos en {title}",
+        "loading": "Cargando…",
+        "choose": "Elige un curso para añadir",
+        "noMore": "No hay más cursos publicados",
+        "add": "Añadir",
+        "empty": "Aún no hay cursos. Añade al menos dos: el orden es la ruta.",
+        "required": "Obligatorio",
+        "requiredAria": "{name} es obligatorio",
+        "moveUp": "Subir",
+        "moveDown": "Bajar",
+        "remove": "Quitar",
+        "removeAria": "Quitar {name}",
+        "hint": "Un paso obligatorio debe terminarse antes de que se desbloquee el siguiente. Un paso opcional se ofrece pero nunca bloquea la ruta.",
+        "errMinTwo": "Una ruta necesita al menos dos cursos: un solo curso es simplemente un curso.",
+        "cancel": "Cancelar",
+        "saving": "Guardando…",
+        "saveOrder": "Guardar orden"
+      },
+      "roster": {
+        "title": "Participantes en {title}",
+        "loading": "Cargando…",
+        "empty": "Todavía no hay nadie en esta ruta. Asigna personas desde Asignar formación.",
+        "completed": "Completado",
+        "close": "Cerrar"
+      }
+    },
+    "scorm": {
+      "status": {
+        "notStarted": "Sin empezar",
+        "inProgress": "En curso",
+        "completed": "Completado",
+        "passed": "Aprobado",
+        "failed": "Suspendido",
+        "unknown": "Desconocido"
+      },
+      "stats": {
+        "packages": "Paquetes",
+        "learnersAssigned": "Participantes asignados",
+        "completions": "Finalizaciones",
+        "activePackages": "Paquetes activos"
+      },
+      "heading": "Paquetes SCORM",
+      "upload": "Subir paquete SCORM",
+      "empty": {
+        "title": "Aún no hay paquetes SCORM",
+        "uploadHint": "Sube un paquete SCORM en .zip para empezar.",
+        "viewerHint": "Los paquetes que suba tu equipo aparecerán aquí.",
+        "uploadFirst": "Sube tu primer paquete"
+      },
+      "inactive": "Inactivo",
+      "entry": "Entrada: {entry}",
+      "learnersAssignedCount": "{count, plural, one {# participante asignado} other {# participantes asignados}}",
+      "completedCount": "{count} completados",
+      "assign": "Asignar",
+      "deletePackageAria": "Eliminar paquete",
+      "uploadDialog": {
+        "title": "Subir paquete SCORM",
+        "browse": "Haz clic para buscar o arrastra y suelta",
+        "zipOnly": "Solo paquetes SCORM en .zip",
+        "sizeChange": "{size} MB · Haz clic para cambiar",
+        "packageTitle": "Título del paquete",
+        "packageTitleHint": "(opcional, se detecta del manifiesto)",
+        "packageTitlePlaceholder": "Déjalo en blanco para usar el título de imsmanifest.xml",
+        "linkCourse": "Vincular a un curso",
+        "optional": "(opcional)",
+        "selectCourse": "Selecciona un curso",
+        "none": "Ninguno",
+        "cancel": "Cancelar",
+        "extracting": "Extrayendo…",
+        "uploading": "Subiendo… {percent}%",
+        "uploadProcess": "Subir y procesar"
+      },
+      "assignDialog": {
+        "title": "Asignar: {title}",
+        "currentlyAssigned": "Asignados actualmente ({count})",
+        "attempts": "{count, plural, one {# intento} other {# intentos}}",
+        "unassignAria": "Quitar asignación",
+        "addLearners": "Añadir participantes",
+        "allDepartments": "Todos los departamentos",
+        "searchLearners": "Buscar participantes…",
+        "noneLeft": "Todos los participantes ya están asignados o no hay coincidencias",
+        "close": "Cerrar",
+        "assigning": "Asignando…",
+        "assignCount": "{count, plural, =0 {Asignar participantes} one {Asignar # participante} other {Asignar # participantes}}"
+      },
+      "deleteDialog": {
+        "title": "¿Eliminar el paquete SCORM?",
+        "body": "<b>{title}</b> se eliminará de forma permanente junto con todos sus archivos, asignaciones y datos de seguimiento. Esta acción no se puede deshacer.",
+        "cancel": "Cancelar",
+        "deleting": "Eliminando…",
+        "delete": "Eliminar paquete"
+      }
+    },
+    "scormAttempts": {
+      "passed": "Aprobado",
+      "failed": "Suspendido",
+      "notGraded": "Sin calificar",
+      "question": "Pregunta {n}",
+      "answered": "Respondió:",
+      "correct": "Correcta:",
+      "attemptN": "Intento {n}",
+      "correctCount": "{correct}/{total} correctas",
+      "title": "Intentos: {name}",
+      "loadError": "No se pudieron cargar los intentos.",
+      "none": "Aún no hay intentos registrados.",
+      "noneHint": "Se registra un intento cuando el participante termina el paquete.",
+      "noPerQuestion": "Este paquete no informa datos por pregunta, así que solo hay puntuaciones."
+    }
+  }
+}

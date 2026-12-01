@@ -1,3 +1,5 @@
+import { getTranslations } from "next-intl/server";
+
 import Box from "@/components/ui/box";
 import { PageHeader } from "@/components/shared/page-header";
 import { LearningPaths } from "@/components/admin/learning-paths";
@@ -10,14 +12,15 @@ import { LearningPaths } from "@/components/admin/learning-paths";
  * whose endpoints said `/journeys` would be one more thing to translate when
  * reading a network tab. The vocabulary change is real; the identifier is not.
  */
-export default function AdminLearningPathsPage() {
+export default async function AdminLearningPathsPage() {
+  const t = await getTranslations("adminContent.pages");
   return (
     <Box className="space-y-6">
       <PageHeader
-        eyebrow="Admin · Course management"
-        title="Learning"
-        emphasis="paths"
-        summary="An ordered run of existing courses with a badge at the end. Build one, order its steps, then assign it."
+        eyebrow={t("eyebrow")}
+        title={t("paths.title")}
+        emphasis={t("paths.emphasis")}
+        summary={t("paths.summary")}
       />
       <LearningPaths />
     </Box>

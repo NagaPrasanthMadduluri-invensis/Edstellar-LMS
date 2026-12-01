@@ -1,0 +1,344 @@
+{
+  "adminContent": {
+    "pages": {
+      "eyebrow": "Admin · Course management",
+      "paths": {
+        "title": "Learning",
+        "emphasis": "paths",
+        "summary": "An ordered run of existing courses with a badge at the end. Build one, order its steps, then assign it."
+      },
+      "scorm": {
+        "title": "SCORM",
+        "emphasis": "packages",
+        "summary": "Upload interactive e-learning and assign it to learners."
+      }
+    },
+    "assessments": {
+      "loading": "Loading assessments…",
+      "count": "{count, plural, one {# assessment} other {# assessments}}",
+      "add": "Add assessment",
+      "emptyTitle": "No assessments yet",
+      "emptyBody": "Attach one to a lesson, to a module, or to the course as its final. There is no separate builder, the questions are written here.",
+      "hidden": "Hidden",
+      "questionsCount": "{count, plural, one {# question} other {# questions}}",
+      "marksCount": "{count, plural, one {# mark} other {# marks}}",
+      "passAt": "pass at {score}%",
+      "attemptsCount": "{count, plural, one {# attempt} other {# attempts}}",
+      "learnerAttempts": "{count, plural, one {# learner attempt} other {# learner attempts}}",
+      "edit": "Edit assessment",
+      "delete": "Delete assessment",
+      "attemptsWarning": "{count, plural, one {# learner has already sat this. Changing a question does not re-score attempts already taken.} other {# learners have already sat this. Changing a question does not re-score attempts already taken.}}",
+      "loadingDetail": "Loading…",
+      "noQuestions": "No questions yet.",
+      "addQuestion": "Add question",
+      "deleteBody": "<b>{title}</b>, its {questions} will be permanently deleted.",
+      "deleteBodyWithAttempts": "<b>{title}</b>, its {questions} and {attempts} will be permanently deleted.",
+      "cancel": "Cancel",
+      "deleteAction": "Delete",
+      "deleting": "Deleting…",
+      "deleteQuestionTitle": "Delete question",
+      "deleteQuestionBody": "This question and its answers will be removed from the assessment.",
+      "questionShort": "Q{n}",
+      "questionMeta": "{type} · {marks}",
+      "expectedAnswer": "Expected answer",
+      "editQuestion": "Edit question",
+      "deleteQuestion": "Delete question",
+      "dialog": {
+        "editTitle": "Edit assessment",
+        "addTitle": "Add assessment",
+        "title": "Title",
+        "titlePlaceholder": "e.g. Module 1 knowledge check",
+        "whereItSits": "Where it sits",
+        "module": "Module",
+        "chooseModule": "Choose a module",
+        "noModules": "No modules yet",
+        "lesson": "Lesson",
+        "chooseLesson": "Choose a lesson",
+        "noPlacedLessons": "No placed lessons yet",
+        "stagedNote": "Staged lessons are not listed: nothing delivers them, so an assessment on one could never be reached.",
+        "passMark": "Pass mark (%)",
+        "live": "Live",
+        "liveHint": "Deliver it to learners.",
+        "startsHidden": "It starts hidden. Write the questions, then turn it live from its Edit dialog.",
+        "cancel": "Cancel",
+        "saving": "Saving…",
+        "saveChanges": "Save changes",
+        "errTitle": "Assessment title is required",
+        "errModule": "Choose the module to attach this to.",
+        "errLesson": "Choose the lesson to attach this to.",
+        "errPassMark": "Pass mark must be between 0 and 100."
+      },
+      "linkTypes": {
+        "course": {
+          "label": "Final assessment",
+          "hint": "Sits at the end of the whole course."
+        },
+        "module": {
+          "label": "Module",
+          "hint": "Sits at the end of one module."
+        },
+        "lesson": {
+          "label": "Lesson",
+          "hint": "Sits with one lesson."
+        },
+        "none": {
+          "label": "Not placed",
+          "hint": "Authored but not delivered yet."
+        }
+      },
+      "questionTypes": {
+        "mcq": {
+          "label": "Multiple choice",
+          "hint": "One correct answer from several options."
+        },
+        "truefalse": {
+          "label": "True / False",
+          "hint": "Two options, fixed. Mark which one is correct."
+        },
+        "multiselect": {
+          "label": "Multiple select",
+          "hint": "Several options, more than one correct. All must be chosen."
+        },
+        "fillblank": {
+          "label": "Fill in the blank",
+          "hint": "The learner types the answer. Matched case-insensitively."
+        },
+        "matching": {
+          "label": "Matching",
+          "hint": "Pairs of items the learner links together."
+        }
+      },
+      "qdialog": {
+        "editTitle": "Edit question",
+        "addTitle": "Add question",
+        "type": "Question type",
+        "marks": "Marks",
+        "question": "Question",
+        "questionPlaceholder": "What do you want to ask?",
+        "options": "Options",
+        "tickMany": "Tick every correct option",
+        "tickOne": "Tick the correct option",
+        "correctAnswer": "Correct answer",
+        "markCorrect": "Mark as correct",
+        "optionPlaceholder": "Option {n}",
+        "removeOption": "Remove option",
+        "addOption": "Add option",
+        "pairs": "Pairs",
+        "expectedAnswer": "Expected answer",
+        "pairsPlaceholder": "Scope = What is included\nSchedule = When it happens",
+        "answerPlaceholder": "The answer, as the learner should type it",
+        "pairsHint": "One pair per line, left and right separated by =",
+        "answerHint": "Matched case-insensitively, with surrounding spaces ignored.",
+        "cancel": "Cancel",
+        "saving": "Saving…",
+        "saveChanges": "Save changes",
+        "errText": "Question text is required",
+        "errTwoOptions": "Give the question at least two options.",
+        "errMarkCorrect": "Mark which option is correct.",
+        "errMultiTwo": "A multiple-select question needs at least two correct options. Use Multiple choice for one.",
+        "errOnlyOne": "Only one option can be correct for this type.",
+        "errPairs": "Enter the pairs, one per line as `left = right`.",
+        "errAnswer": "Enter the answer the learner is expected to type."
+      }
+    },
+    "paths": {
+      "sorts": {
+        "newest": "Newest first",
+        "alpha": "A → Z",
+        "enrolled": "Most enrolled",
+        "completion": "Highest completion"
+      },
+      "kpi": {
+        "total": "Total paths",
+        "enrolled": "Total enrolled",
+        "avgCompletion": "Avg completion",
+        "avgScore": "Avg score",
+        "active": "Active",
+        "draft": "Draft"
+      },
+      "searchPlaceholder": "Search path title, tag…",
+      "allStatus": "All status",
+      "active": "Active",
+      "draft": "Draft",
+      "activePaths": "Active paths",
+      "archived": "Archived",
+      "archivedWithCount": "Archived ({count})",
+      "createPath": "Create path",
+      "partial": "{affected} of {requested} updated: the rest are not this organisation's to change, or were archived.",
+      "errTitle": "Path title is required",
+      "errBadge": "Badge label is required: it is what a learner earns.",
+      "bulk": {
+        "selected": "{count} selected",
+        "activate": "Activate",
+        "moveToDraft": "Move to draft",
+        "archive": "Archive",
+        "restore": "Restore",
+        "delete": "Delete",
+        "clear": "Clear"
+      },
+      "selectAll": "Select all paths",
+      "pathCount": "{count, plural, one {# path} other {# paths}}",
+      "pathCountArchived": "{count, plural, one {# path · archived} other {# paths · archived}}",
+      "select": "Select {title}",
+      "stats": {
+        "courses": "Courses",
+        "enrolled": "Enrolled",
+        "complete": "Complete"
+      },
+      "actions": {
+        "manageCourses": "Manage courses",
+        "edit": "Edit path",
+        "restore": "Restore path",
+        "archive": "Archive path",
+        "delete": "Delete path"
+      },
+      "empty": {
+        "noArchived": "No archived paths",
+        "noMatch": "Nothing matches those filters",
+        "none": "No learning paths yet",
+        "archivedBody": "Archived paths are taken out of circulation without losing anybody's progress.",
+        "noMatchBody": "Clear the search or widen the status filter.",
+        "noneBody": "A path is an ordered run of existing courses with a badge at the end. Create one, then add its courses."
+      },
+      "confirm": {
+        "titleBulk": "Delete {count} learning paths",
+        "title": "Delete learning path",
+        "bodyBulk": "These paths and every learner's place on them will be permanently deleted.",
+        "body": "{count, plural, one {<b>{title}</b> will be permanently deleted, along with # learner's place on it.} other {<b>{title}</b> will be permanently deleted, along with # learners' place on it.}}",
+        "tail": "Courses inside the path are not deleted. To take a path out of circulation without losing anybody's progress, archive it instead.",
+        "cancel": "Cancel",
+        "delete": "Delete",
+        "deleting": "Deleting…"
+      },
+      "dialog": {
+        "editTitle": "Edit learning path",
+        "createTitle": "Create learning path",
+        "title": "Title",
+        "titlePlaceholder": "e.g. First-Time Manager Path",
+        "tag": "Tag",
+        "tagPlaceholder": "e.g. Sales · Role Path",
+        "tagHint": "Shown on the card and searchable. Free text.",
+        "pointsBonus": "Points bonus",
+        "pointsHint": "Awarded on completion, on top of the courses' own points.",
+        "badgeLabel": "Badge label",
+        "badgePlaceholder": "e.g. Certified People Manager",
+        "badgeHint": "What the learner earns. Shown on their achievements page.",
+        "activeLabel": "Active",
+        "activeHint": "A draft path can be built up before anybody is put on it.",
+        "createNote": "Courses are added after the path exists: the API needs at least two before it will accept an ordering.",
+        "cancel": "Cancel",
+        "saving": "Saving…",
+        "saveChanges": "Save changes",
+        "create": "Create path"
+      },
+      "courses": {
+        "title": "Courses in {title}",
+        "loading": "Loading…",
+        "choose": "Choose a course to add",
+        "noMore": "No more published courses",
+        "add": "Add",
+        "empty": "No courses yet. Add at least two: the order is the path.",
+        "required": "Required",
+        "requiredAria": "{name} is required",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "remove": "Remove",
+        "removeAria": "Remove {name}",
+        "hint": "A required step must be finished before the next one unlocks. An optional step is offered but never blocks the path.",
+        "errMinTwo": "A path needs at least two courses: one course is just a course.",
+        "cancel": "Cancel",
+        "saving": "Saving…",
+        "saveOrder": "Save order"
+      },
+      "roster": {
+        "title": "Learners on {title}",
+        "loading": "Loading…",
+        "empty": "Nobody is on this path yet. Put people on it from Assign Learning.",
+        "completed": "Completed",
+        "close": "Close"
+      }
+    },
+    "scorm": {
+      "status": {
+        "notStarted": "Not Started",
+        "inProgress": "In Progress",
+        "completed": "Completed",
+        "passed": "Passed",
+        "failed": "Failed",
+        "unknown": "Unknown"
+      },
+      "stats": {
+        "packages": "Packages",
+        "learnersAssigned": "Learners Assigned",
+        "completions": "Completions",
+        "activePackages": "Active Packages"
+      },
+      "heading": "SCORM Packages",
+      "upload": "Upload SCORM Package",
+      "empty": {
+        "title": "No SCORM packages yet",
+        "uploadHint": "Upload a .zip SCORM package to get started.",
+        "viewerHint": "Packages uploaded by your team will appear here.",
+        "uploadFirst": "Upload your first package"
+      },
+      "inactive": "Inactive",
+      "entry": "Entry: {entry}",
+      "learnersAssignedCount": "{count, plural, one {# learner assigned} other {# learners assigned}}",
+      "completedCount": "{count} completed",
+      "assign": "Assign",
+      "deletePackageAria": "Delete package",
+      "uploadDialog": {
+        "title": "Upload SCORM Package",
+        "browse": "Click to browse or drag & drop",
+        "zipOnly": ".zip SCORM packages only",
+        "sizeChange": "{size} MB · Click to change",
+        "packageTitle": "Package Title",
+        "packageTitleHint": "(optional, auto-detected from manifest)",
+        "packageTitlePlaceholder": "Leave blank to use title from imsmanifest.xml",
+        "linkCourse": "Link to Course",
+        "optional": "(optional)",
+        "selectCourse": "Select a course",
+        "none": "None",
+        "cancel": "Cancel",
+        "extracting": "Extracting…",
+        "uploading": "Uploading… {percent}%",
+        "uploadProcess": "Upload & Process"
+      },
+      "assignDialog": {
+        "title": "Assign: {title}",
+        "currentlyAssigned": "Currently Assigned ({count})",
+        "attempts": "{count, plural, one {# attempt} other {# attempts}}",
+        "unassignAria": "Remove assignment",
+        "addLearners": "Add Learners",
+        "allDepartments": "All Departments",
+        "searchLearners": "Search learners…",
+        "noneLeft": "All learners already assigned or no matches",
+        "close": "Close",
+        "assigning": "Assigning…",
+        "assignCount": "{count, plural, =0 {Assign Learners} one {Assign # Learner} other {Assign # Learners}}"
+      },
+      "deleteDialog": {
+        "title": "Delete SCORM Package?",
+        "body": "<b>{title}</b> will be permanently deleted along with all files, assignments, and tracking data. This cannot be undone.",
+        "cancel": "Cancel",
+        "deleting": "Deleting…",
+        "delete": "Delete Package"
+      }
+    },
+    "scormAttempts": {
+      "passed": "Passed",
+      "failed": "Failed",
+      "notGraded": "Not graded",
+      "question": "Question {n}",
+      "answered": "Answered:",
+      "correct": "Correct:",
+      "attemptN": "Attempt {n}",
+      "correctCount": "{correct}/{total} correct",
+      "title": "Attempts: {name}",
+      "loadError": "Could not load attempts.",
+      "none": "No attempts recorded yet.",
+      "noneHint": "An attempt is recorded when the learner finishes the package.",
+      "noPerQuestion": "This package does not report per-question data, so only scores are available."
+    }
+  }
+}

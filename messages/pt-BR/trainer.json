@@ -1,0 +1,112 @@
+{
+  "trainer": {
+    "pages": {
+      "sessions": {
+        "eyebrow": "Instrutor",
+        "title": "Minhas",
+        "emphasis": "sessões",
+        "summary": "As sessões que você conduz. Abra uma para ver quem participa e registrar a presença."
+      },
+      "calendar": {
+        "eyebrow": "Instrutor",
+        "title": "Calendário de",
+        "emphasis": "treinamentos",
+        "summary": "Todas as sessões atribuídas a você, por mês. Clique em uma para ver a sala, a lista de participantes e o que ainda falta fazer."
+      },
+      "feedback": {
+        "eyebrow": "Instrutor",
+        "title": "Feedback das",
+        "emphasis": "sessões",
+        "summary": "O que os colaboradores disseram sobre as sessões que você concluiu. As avaliações e os comentários são anônimos."
+      },
+      "changePassword": {
+        "eyebrow": "Instrutor",
+        "title": "Alterar",
+        "emphasis": "senha",
+        "summary": "Atualize a senha que você usa para entrar."
+      }
+    },
+    "sessions": {
+      "emptyBody": "Nenhuma sessão foi atribuída a você ainda. Um administrador define você como instrutor ao agendar uma.",
+      "statSessions": "Sessões",
+      "statSessionsSub": "Atribuídas a você",
+      "statUpcoming": "Próximas",
+      "statUpcomingSub": "Ainda não começaram",
+      "statNeedAttendance": "Falta presença",
+      "statNeedAttendanceSub": "Ainda não registrada",
+      "statParticipants": "Participantes",
+      "statParticipantsSub": "Em todas as sessões",
+      "attendanceNotMarkedBadge": "Presença não registrada",
+      "rescheduled": "Reagendada",
+      "registered": "Inscritos <b>{value}</b>",
+      "attendanceMarkedFor": "Presença registrada para {marked} de {total}",
+      "attendanceNotMarkedYet": "Presença ainda não registrada",
+      "openSession": "Abrir sessão"
+    },
+    "detail": {
+      "back": "Minhas sessões",
+      "backError": "Voltar para minhas sessões",
+      "datesMoved": "Uma ou mais datas desta sessão mudaram. Confira as datas acima.",
+      "registered": "Inscritos <b>{value}</b>",
+      "attendanceMarkedFor": "Presença registrada para {marked} de {total}",
+      "attendanceMarkedForOn": "Presença registrada para {marked} de {total} em {date}",
+      "participants": "Participantes",
+      "helpMulti": "Todo colaborador participa de todas as datas. Registre cada data; o status geral é calculado a partir delas. Presente, atrasado e parcial creditam o treinamento ao colaborador.",
+      "helpSingle": "Registre quem participou. Presente, atrasado e parcial creditam o treinamento ao colaborador.",
+      "saved": "Salvo",
+      "saving": "Salvando…",
+      "save": "Salvar presença",
+      "dateGroup": "Data da presença",
+      "overall": "Geral: {status}",
+      "notMarked": "Não registrado",
+      "emptyRoster": "Ninguém está nesta lista ainda. Um administrador adiciona os participantes, e você registra a presença deles quando estiverem nela."
+    },
+    "calendar": {
+      "nothingScheduled": "Nada agendado",
+      "emptyBody": "Nenhuma sessão foi atribuída a você ainda. Um administrador escolhe você como instrutor ao agendar uma, e ela aparece aqui assim que isso acontece.",
+      "nothingThisMonth": "Nada neste mês",
+      "sittingDays": "{count, plural, one {# dia de sessão} other {# dias de sessão}} neste mês",
+      "assignedToYou": "{count} atribuídas a você",
+      "upcomingCount": "{count} próximas",
+      "previousMonth": "Mês anterior",
+      "nextMonth": "Próximo mês",
+      "today": "Hoje",
+      "todayMark": "· Hoje",
+      "undated": "Data a definir para {count, plural, one {# turma} other {# turmas}}: {titles}. Turmas pendentes não podem ser mostradas na grade e aparecem em Minhas sessões.",
+      "dayNumber": "(dia {no} de {count})",
+      "noVenue": "Nenhum local registrado",
+      "registeredFallback": "{registered} de {capacity} inscritos",
+      "capacityLine": "Capacidade {capacity} · {registered} inscritos · {available} disponíveis · {waiting} em espera",
+      "allDates": "Todas as datas desta sessão",
+      "multiBatch": "Esta sessão acontece em várias turmas por dia; todo colaborador participa de todas as datas.",
+      "attendanceWarning": "A presença não foi registrada. Até que seja, ninguém desta lista recebeu o crédito do treinamento.",
+      "openSession": "Abrir sessão"
+    },
+    "feedback": {
+      "outOf": "{value} de {max}",
+      "noCompletedTitle": "Nenhuma sessão concluída ainda",
+      "noCompletedBody": "O feedback é aberto quando você marca uma sessão como concluída. Todos que você marcou como presente, atrasado ou parcial são então convidados a avaliá-la.",
+      "owner": {
+        "trainer": "Cabe a você agir",
+        "admin": "O conteúdo é definido pelo seu administrador",
+        "shared": "Compartilhado com seu administrador"
+      },
+      "responses": "Respostas",
+      "ofAttended": "de {count} que participaram",
+      "acrossSessions": "Em {with} de {completed, plural, one {# sessão} other {# sessões}}",
+      "anonymous": "<b>As respostas são anônimas.</b> Você vê o que foi dito, nunca quem disse, e é isso que faz a crítica valer a leitura. Só os colaboradores que você marcou como presente, atrasado ou parcial podem avaliar uma sessão, e a média fica oculta até a sessão ter {min, plural, one {# resposta} other {# respostas}}.",
+      "bySession": "Por sessão",
+      "completedCount": "{count} concluídas",
+      "respondedOf": "{responses} de {eligible} responderam",
+      "noResponsesYet": "Nenhuma resposta ainda",
+      "tooFew": "{count, plural, one {# resposta} other {# respostas}}, poucas para calcular a média",
+      "whatPeopleSaid": "O que disseram",
+      "totalResponses": "{count, plural, one {# resposta} other {# respostas}}",
+      "allSessions": "Todas as sessões",
+      "nothingYet": "Nada ainda",
+      "nobodyRatedAll": "Ninguém avaliou suas sessões concluídas ainda.",
+      "nobodyRatedOne": "Ninguém avaliou esta sessão ainda.",
+      "showing": "Mostrando {shown} de {total}. Filtre por sessão para reduzir a lista."
+    }
+  }
+}

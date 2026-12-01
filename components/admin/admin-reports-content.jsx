@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import {
   Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
@@ -23,15 +24,15 @@ import { BRAND, HAIRLINE, metricTone, NEUTRAL_TONE, percentValue } from "@/lib/b
 import { cn } from "@/lib/utils";
 
 const SCOPES = [
-  { key: "group", label: "Group report", icon: BarChart3 },
-  { key: "individual", label: "Individual report", icon: User },
-  { key: "comparison", label: "Comparison", icon: Scale },
+  { key: "group", icon: BarChart3 },
+  { key: "individual", icon: User },
+  { key: "comparison", icon: Scale },
 ];
 
 /** Mirrors ROW_CAP in `server/src/modules/reports/insights.service.ts`. It is
  *  only ever used in a sentence, so a drift misstates a number rather than
  *  breaking anything — but keep them in step. */
-const ROW_CAP_LABEL = "first 500";
+const ROW_CAP_LABEL = "500";
 
 const AXIS = { fontSize: 11, fill: BRAND.text2 };
 const TOOLTIP = {
@@ -108,6 +109,7 @@ function CheckList({ label, options, selected, onToggle, summary }) {
 
 /** One rendered report: summary, chart, detail table. */
 function ReportSection({ report }) {
+  const t = useTranslations("adminInsights.reports");
   const chartData = report.chart
     ? report.chart.labels.map((label, i) => ({ label, value: report.chart.data[i] ?? 0 }))
     : [];
@@ -121,7 +123,7 @@ function ReportSection({ report }) {
       <Box className="grid gap-3 lg:grid-cols-2">
         <Box className="border border-line bg-surface">
           <Text as="p" className="border-b border-line px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.12em] text-text-3">
-            Summary
+            {t("summary")}
           </Text>
           <Box className="grid grid-cols-2 gap-2.5 p-4">
             {report.kpis.map((k) => {
@@ -146,7 +148,7 @@ function ReportSection({ report }) {
 
         <Box className="border border-line bg-surface">
           <Text as="p" className="border-b border-line px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.12em] text-text-3">
-            Graph
+            {t("graph")}
           </Text>
           <Box className="h-[220px] p-4">
             {chartData.length > 0 ? (
@@ -161,7 +163,7 @@ function ReportSection({ report }) {
               </ResponsiveContainer>
             ) : (
               <Box className="flex h-full items-center justify-center">
-                <Text as="p" className="text-[12px] text-text-3">Nothing to plot for this selection.</Text>
+                <Text as="p" className="text-[12px] text-text-3">{t("nothingToPlot")}</Text>
               </Box>
             )}
           </Box>
@@ -171,12 +173,12 @@ function ReportSection({ report }) {
       <Box className="border border-line bg-surface">
         <Box className="flex items-center justify-between border-b border-line px-4 py-2.5">
           <Text as="p" className="font-mono text-[10px] uppercase tracking-[0.12em] text-text-3">
-            Details
+            {t("details")}
           </Text>
           <Text as="p" className="text-[11px] text-text-3">
             {report.truncated
-              ? `Showing the first ${report.rows.length} of ${report.totalRows} rows`
-              : `${report.totalRows} row${report.totalRows === 1 ? "" : "s"}`}
+              ? t("rowsTruncated", { shown: report.rows.length, total: report.totalRows })
+              : t("rowCount", { count: report.totalRows })}
           </Text>
         </Box>
         <Box className="overflow-x-auto">
@@ -215,7 +217,7 @@ function ReportSection({ report }) {
               {report.rows.length === 0 && (
                 <tr>
                   <td colSpan={report.columns.length} className="px-4 py-10 text-center text-[12.5px] text-text-3">
-                    No rows match this selection. Widen the time period or clear a filter.
+                    {t("noRows")}
                   </td>
                 </tr>
               )}
@@ -228,20 +230,8 @@ function ReportSection({ report }) {
 }
 
 function EmptyState({ scope }) {
-  const copy = {
-    group: {
-      title: "Group report",
-      body: "Tick one or more reports, choose a time period and any filters, then press Create report. Each report you pick appears as its own section.",
-    },
-    individual: {
-      title: "Individual report",
-      body: "Pick a learner and a time period to see every course, score and hour on their record.",
-    },
-    comparison: {
-      title: "Comparison",
-      body: "Choose what to compare — departments, locations, job levels, job roles or individuals — then pick the metrics to measure them on.",
-    },
-  }[scope];
+  const t = useTranslations("adminInsights.reports.empty");
+  const copy = { title: t(`${scope}.title`), body: t(`${scope}.body`) };
 
   return (
     <Box className="border border-dashed border-line-strong bg-surface px-6 py-16 text-center">
@@ -255,6 +245,9 @@ function EmptyState({ scope }) {
 }
 
 export function AdminReportsContent() {
+  const t = useTranslations("adminInsights.reports");
+  /** Option labels the API sends in English are translated by their stable key. */
+  const lab = (group, o) => (t.has(`${group}.${o.key}`) ? t(`${group}.${o.key}`) : o.label);
   const [options, setOptions] = useState(null);
   const [scope, setScope] = useState("group");
 
@@ -284,7 +277,7 @@ export function AdminReportsContent() {
         setOptions(d);
         if (d.learners?.length) setPersonId(String(d.learners[0].id));
       })
-      .catch((e) => alive && setError(e.message || "Failed to load report options"));
+      .catch((e) => alive && setError(e.message || t("loadOptionsFailed")));
     return () => { alive = false; };
   }, []);
 
@@ -327,7 +320,7 @@ export function AdminReportsContent() {
         setResult(d);
       }
     } catch (e) {
-      setError(e.message || "Could not build that report");
+      setError(e.message || t("buildFailed"));
       setResult(null);
     } finally {
       setRunning(false);
@@ -355,7 +348,7 @@ export function AdminReportsContent() {
         await exportComparisonReport({ dimension, items, metrics, window: window_ });
       }
     } catch (e) {
-      setDownloadError(e.message || "Could not download that report");
+      setDownloadError(e.message || t("downloadFailed"));
     } finally {
       setDownloading(false);
     }
@@ -399,7 +392,7 @@ export function AdminReportsContent() {
             )}
           >
             <s.icon className="size-3.5" />
-            {s.label}
+            {t(`scope.${s.key}`)}
           </button>
         ))}
       </Box>
@@ -409,33 +402,33 @@ export function AdminReportsContent() {
           {scope === "group" && (
             <>
               <CheckList
-                label="Reports (choose one or more)"
-                options={options.types}
+                label={t("field.reports")}
+                options={options.types.map((o) => ({ ...o, label: lab("type", o) }))}
                 selected={types}
                 onToggle={toggle(setTypes)}
                 summary={
-                  types.length === 0 ? "Select reports…"
-                  : types.length === 1 ? options.types.find((t) => t.key === types[0])?.label
-                  : `${types.length} reports selected`
+                  types.length === 0 ? t("field.selectReports")
+                  : types.length === 1 ? lab("type", options.types.find((o) => o.key === types[0]) ?? { key: types[0], label: types[0] })
+                  : t("field.reportsSelected", { count: types.length })
                 }
               />
-              <Field label="Time period" value={window_} onChange={setWindow}>
-                {options.windows.map((w) => <option key={w.key} value={w.key}>{w.label}</option>)}
+              <Field label={t("field.timePeriod")} value={window_} onChange={setWindow}>
+                {options.windows.map((w) => <option key={w.key} value={w.key}>{lab("window", w)}</option>)}
               </Field>
-              <Field label="Department" value={filters.department} onChange={(v) => setFilters({ ...filters, department: v })}>
-                <option value="">All departments</option>
+              <Field label={t("field.department")} value={filters.department} onChange={(v) => setFilters({ ...filters, department: v })}>
+                <option value="">{t("field.allDepartments")}</option>
                 {options.filters.departments.map((d) => <option key={d} value={d}>{d}</option>)}
               </Field>
-              <Field label="Location" value={filters.location} onChange={(v) => setFilters({ ...filters, location: v })}>
-                <option value="">All locations</option>
+              <Field label={t("field.location")} value={filters.location} onChange={(v) => setFilters({ ...filters, location: v })}>
+                <option value="">{t("field.allLocations")}</option>
                 {options.filters.locations.map((d) => <option key={d} value={d}>{d}</option>)}
               </Field>
-              <Field label="Job level" value={filters.job_level} onChange={(v) => setFilters({ ...filters, job_level: v })}>
-                <option value="">All levels</option>
+              <Field label={t("field.jobLevel")} value={filters.job_level} onChange={(v) => setFilters({ ...filters, job_level: v })}>
+                <option value="">{t("field.allLevels")}</option>
                 {options.filters.jobLevels.map((d) => <option key={d} value={d}>{d}</option>)}
               </Field>
-              <Field label="Job role" value={filters.job_role} onChange={(v) => setFilters({ ...filters, job_role: v })}>
-                <option value="">All roles</option>
+              <Field label={t("field.jobRole")} value={filters.job_role} onChange={(v) => setFilters({ ...filters, job_role: v })}>
+                <option value="">{t("field.allRoles")}</option>
                 {options.filters.jobRoles.map((d) => <option key={d} value={d}>{d}</option>)}
               </Field>
             </>
@@ -443,44 +436,44 @@ export function AdminReportsContent() {
 
           {scope === "individual" && (
             <>
-              <Field label="Learner" value={personId} onChange={setPersonId}>
+              <Field label={t("field.learner")} value={personId} onChange={setPersonId}>
                 {options.learners.map((l) => (
                   <option key={l.id} value={l.id}>
-                    {l.name}{l.department ? ` — ${l.department}` : ""}
+                    {l.name}{l.department ? ` · ${l.department}` : ""}
                   </option>
                 ))}
               </Field>
-              <Field label="Time period" value={window_} onChange={setWindow}>
-                {options.windows.map((w) => <option key={w.key} value={w.key}>{w.label}</option>)}
+              <Field label={t("field.timePeriod")} value={window_} onChange={setWindow}>
+                {options.windows.map((w) => <option key={w.key} value={w.key}>{lab("window", w)}</option>)}
               </Field>
             </>
           )}
 
           {scope === "comparison" && (
             <>
-              <Field label="Compare" value={dimension} onChange={setDimension}>
-                {options.dimensions.map((d) => <option key={d.key} value={d.key}>{d.label}</option>)}
+              <Field label={t("field.compare")} value={dimension} onChange={setDimension}>
+                {options.dimensions.map((d) => <option key={d.key} value={d.key}>{lab("dimension", d)}</option>)}
               </Field>
               <CheckList
-                label="Items"
+                label={t("field.items")}
                 options={itemOptions}
                 selected={items}
                 onToggle={toggle(setItems)}
-                summary={items.length === 0 ? "Select items…" : `${items.length} selected`}
+                summary={items.length === 0 ? t("field.selectItems") : t("field.itemsSelected", { count: items.length })}
               />
               <CheckList
-                label="Metrics"
-                options={options.metrics}
+                label={t("field.metrics")}
+                options={options.metrics.map((o) => ({ ...o, label: lab("metric", o) }))}
                 selected={metrics}
                 onToggle={toggle(setMetrics)}
                 summary={
-                  metrics.length === 0 ? "Select metrics…"
-                  : metrics.length === 1 ? options.metrics.find((m) => m.key === metrics[0])?.label
-                  : `${metrics.length} metrics selected`
+                  metrics.length === 0 ? t("field.selectMetrics")
+                  : metrics.length === 1 ? lab("metric", options.metrics.find((m) => m.key === metrics[0]) ?? { key: metrics[0], label: metrics[0] })
+                  : t("field.metricsSelected", { count: metrics.length })
                 }
               />
-              <Field label="Time period" value={window_} onChange={setWindow}>
-                {options.windows.map((w) => <option key={w.key} value={w.key}>{w.label}</option>)}
+              <Field label={t("field.timePeriod")} value={window_} onChange={setWindow}>
+                {options.windows.map((w) => <option key={w.key} value={w.key}>{lab("window", w)}</option>)}
               </Field>
             </>
           )}
@@ -493,13 +486,11 @@ export function AdminReportsContent() {
             disabled={!canRun || running}
             className="h-9 rounded-none bg-navy px-5 text-[13px] font-bold text-accent-soft hover:bg-accent-blue hover:text-white"
           >
-            {running ? "Building…" : "Create report"}
+            {running ? t("building") : t("create")}
           </Button>
           {!canRun && (
             <Text as="p" className="text-[11.5px] text-text-3">
-              {scope === "group" ? "Tick at least one report."
-                : scope === "comparison" ? "Pick at least one item and one metric."
-                : "Pick a learner."}
+              {t(`hint.${scope}`)}
             </Text>
           )}
         </Box>
@@ -518,7 +509,7 @@ export function AdminReportsContent() {
           <Box className="flex flex-wrap items-start justify-between gap-3">
             <Box>
               <Text as="h2" className="text-[16px] font-bold text-ink">
-                {scope === "group" ? "Group report" : scope === "individual" ? "Individual report" : "Comparison"}
+                {t(`scope.${scope}`)}
               </Text>
               <Text as="p" className="mt-0.5 text-[12px] text-text-3">{result.window}</Text>
             </Box>
@@ -532,11 +523,11 @@ export function AdminReportsContent() {
                 className="h-9 shrink-0 cursor-pointer gap-1.5 rounded-none bg-navy px-3.5 text-[12.5px] font-bold text-accent-soft hover:bg-accent-blue hover:text-white"
               >
                 <Download className="size-3.5" />
-                {downloading ? "Preparing…" : "Download .xlsx"}
+                {downloading ? t("preparing") : t("download")}
               </Button>
               {result.reports.some((r) => r.truncated) && (
                 <Text as="p" className="text-right text-[10.5px] text-text-3">
-                  The file carries every row, not just the {ROW_CAP_LABEL} shown.
+                  {t("fileFull", { cap: ROW_CAP_LABEL })}
                 </Text>
               )}
             </Box>
@@ -551,11 +542,11 @@ export function AdminReportsContent() {
           {person && (
             <Box className="grid gap-px border border-line bg-line sm:grid-cols-3 xl:grid-cols-5">
               {[
-                ["Learner", person.name],
-                ["Email", person.email],
-                ["Department", person.department ?? "—"],
-                ["Location", person.location ?? "—"],
-                ["Job level", person.job_level ?? "—"],
+                [t("person.learner"), person.name],
+                [t("person.email"), person.email],
+                [t("person.department"), person.department ?? "—"],
+                [t("person.location"), person.location ?? "—"],
+                [t("person.jobLevel"), person.job_level ?? "—"],
               ].map(([label, value]) => (
                 <Box key={label} className="bg-surface px-3.5 py-2.5">
                   <Text as="p" className="font-mono text-[10px] uppercase tracking-[0.1em] text-text-3">{label}</Text>
@@ -568,7 +559,7 @@ export function AdminReportsContent() {
           {result.reports.length === 0 ? (
             <Box className="border border-dashed border-line-strong bg-surface px-6 py-14 text-center">
               <Text as="p" className="text-[12.5px] text-text-2">
-                That selection produced no report. Widen the time period or clear a filter.
+                {t("noReport")}
               </Text>
             </Box>
           ) : (

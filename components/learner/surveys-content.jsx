@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -17,6 +18,7 @@ import { SessionFeedbackDialog } from "@/components/learner/session-feedback-dia
 import { fetchCourseFeedbackForm } from "@/services/api/surveys-api";
 import { fetchLearnerFeedbackSessions } from "@/services/api/feedback-api";
 import { sessionTypeLabel } from "@/lib/session-types";
+import { useSessionFormat } from "@/lib/use-session-format";
 
 /**
  * THE TWO KINDS OF FEEDBACK THIS PRODUCT ASKS FOR, in one inbox.
@@ -37,27 +39,18 @@ import { sessionTypeLabel } from "@/lib/session-types";
  */
 const KIND = {
   course: {
-    chip: "Course feedback",
+    chipKey: "courseFeedback",
     icon: Star,
-    rule: "border-l-warning",
+    rule: "border-s-warning",
     chipCls: "chip-warning",
   },
   session: {
-    chip: "Session feedback",
+    chipKey: "sessionFeedback",
     icon: GraduationCap,
-    rule: "border-l-accent-blue",
+    rule: "border-s-accent-blue",
     chipCls: "chip-progress",
   },
 };
-
-function day(stamp) {
-  const d = String(stamp ?? "").slice(0, 10);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return null;
-  const [y, m, dd] = d.split("-").map(Number);
-  return new Date(y, m - 1, dd).toLocaleDateString("en-IN", {
-    day: "numeric", month: "short", year: "numeric",
-  });
-}
 
 /** A section heading that carries its own count, so an empty one is absent. */
 function SectionHead({ label, count, tone }) {
@@ -77,15 +70,16 @@ function SectionHead({ label, count, tone }) {
  * queue rather than as a table.
  */
 function Row({ kind, title, meta, chips = [], action }) {
+  const t = useTranslations("sessions.surveys");
   const cfg = KIND[kind];
   const Icon = cfg.icon;
   return (
-    <Card className={cn("flex flex-row items-center gap-4 border-l-[3px] p-0 py-3 pl-4 pr-3", cfg.rule)}>
+    <Card className={cn("flex flex-row items-center gap-4 border-s-[3px] p-0 py-3 ps-4 pe-3", cfg.rule)}>
       <Box className="min-w-0 flex-1">
         <Box className="flex flex-wrap items-center gap-2">
           <Text as="p" className="text-sm font-bold">{title}</Text>
           <Text as="span" className={cn("flex items-center gap-1 px-2 py-0.5 text-[10px] font-semibold", cfg.chipCls)}>
-            <Icon className="h-2.5 w-2.5" />{cfg.chip}
+            <Icon className="h-2.5 w-2.5" />{t(cfg.chipKey)}
           </Text>
           {chips.map((c) => (
             <Text key={c} className="bg-surface-3 px-2 py-0.5 text-[10px] font-semibold text-text-2" as="span">
@@ -101,10 +95,11 @@ function Row({ kind, title, meta, chips = [], action }) {
 }
 
 function SubmittedMark() {
+  const t = useTranslations("sessions.surveys");
   return (
-    <Box className="flex items-center gap-1.5 pr-2 text-success">
+    <Box className="flex items-center gap-1.5 pe-2 text-success">
       <Check className="h-3.5 w-3.5" strokeWidth={3} />
-      <Text as="span" className="text-[11.5px] font-semibold">Submitted</Text>
+      <Text as="span" className="text-[11.5px] font-semibold">{t("submitted")}</Text>
     </Box>
   );
 }
@@ -115,12 +110,15 @@ function GoButton({ children, onClick }) {
       size="sm" onClick={onClick}
       className="h-8 cursor-pointer gap-1.5 bg-navy px-4 text-xs text-white hover:bg-navy-soft"
     >
-      {children}<ArrowRight className="h-3.5 w-3.5" />
+      {children}<ArrowRight className="h-3.5 w-3.5 rtl:-scale-x-100" />
     </Button>
   );
 }
 
 export function SurveysContent() {
+  const t = useTranslations("sessions.surveys");
+  const tTypes = useTranslations("sessions.types");
+  const { shortDate: day } = useSessionFormat();
   const { user } = useAuth();
   const [courses, setCourses] = useState(null);
   const [sessions, setSessions] = useState(null);
@@ -160,7 +158,7 @@ export function SurveysContent() {
     <Card className="p-8 text-center">
       <Text as="p" className="text-sm text-danger">{error}</Text>
       <Button size="sm" variant="outline" className="mt-3 cursor-pointer" onClick={() => window.location.reload()}>
-        Retry
+        {t("retry")}
       </Button>
     </Card>
   );
@@ -181,10 +179,9 @@ export function SurveysContent() {
   if (owed === 0 && doneCount === 0) return (
     <Card className="flex flex-col items-center justify-center gap-3 border-dashed py-20">
       <ClipboardList className="h-9 w-9 text-line-strong" />
-      <Text as="p" className="text-sm font-semibold">Nothing to rate yet</Text>
+      <Text as="p" className="text-sm font-semibold">{t("emptyTitle")}</Text>
       <Text as="p" className="max-w-md text-center text-xs text-text-2">
-        When you finish a course that asks for feedback, or attend a live session,
-        the form appears here. None of it affects your progress or your certificate.
+        {t("emptyBody")}
       </Text>
     </Card>
   );
@@ -194,14 +191,17 @@ export function SurveysContent() {
       {/* A queue is only meaningful if its size is stated up front. */}
       <Text as="p" className="text-xs text-text-2">
         {owed > 0
-          ? <>You have <Text as="span" className="font-semibold text-ink">{owed} form{owed === 1 ? "" : "s"}</Text> waiting. Answering is optional — nothing here changes your progress, hours or certificates.</>
-          : <>Nothing waiting. Everything you have been asked is below.</>}
+          ? t.rich("waiting", {
+            count: owed,
+            b: (chunks) => <Text as="span" className="font-semibold text-ink">{chunks}</Text>,
+          })
+          : t("nothingWaiting")}
       </Text>
 
       {/* ── Course feedback owed ─────────────────────────────────────── */}
       {pendingCourses.length > 0 && (
         <Box className="space-y-2">
-          <SectionHead label="Pending course feedback" count={pendingCourses.length} tone="chip-warning" />
+          <SectionHead label={t("pendingCourse")} count={pendingCourses.length} tone="chip-warning" />
           {pendingCourses.map((c) => (
             <Row
               key={c.course_id}
@@ -210,12 +210,13 @@ export function SurveysContent() {
               /* NOT "Required". Course feedback never affects completion
                  (§10.24) and every other surface says so — a Required chip
                  here would contradict the card on the course page. */
-              chips={["Optional"]}
-              meta={`${c.template_name} · ${c.question_count} question${c.question_count === 1 ? "" : "s"}${
-                day(c.completed_at) ? ` · finished ${day(c.completed_at)}` : ""}`}
+              chips={[t("optional")]}
+              meta={day(c.completed_at)
+                ? t("courseMetaFinished", { template: c.template_name, count: c.question_count, date: day(c.completed_at) })
+                : t("courseMeta", { template: c.template_name, count: c.question_count })}
               action={
                 <GoButton onClick={() => openCourse(c.course_id)}>
-                  {opening === c.course_id ? "Opening…" : "Rate course"}
+                  {opening === c.course_id ? t("opening") : t("rateCourse")}
                 </GoButton>
               }
             />
@@ -226,15 +227,16 @@ export function SurveysContent() {
       {/* ── Session feedback owed ────────────────────────────────────── */}
       {pendingSessions.length > 0 && (
         <Box className="space-y-2">
-          <SectionHead label="Session feedback to give" count={pendingSessions.length} tone="chip-progress" />
+          <SectionHead label={t("sessionToGive")} count={pendingSessions.length} tone="chip-progress" />
           {pendingSessions.map((s) => (
             <Row
               key={s.session_id}
               kind="session"
               title={s.title}
-              meta={`${sessionTypeLabel(s.session_type)} · ${s.trainer_name}${
-                day(s.date) ? ` · ${day(s.date)}` : ""} · your trainer never sees your name`}
-              action={<GoButton onClick={() => setRatingSession(s)}>Respond</GoButton>}
+              meta={day(s.date)
+                ? t("sessionPendingDated", { type: sessionTypeLabel(s.session_type, tTypes), trainer: s.trainer_name, date: day(s.date) })
+                : t("sessionPending", { type: sessionTypeLabel(s.session_type, tTypes), trainer: s.trainer_name })}
+              action={<GoButton onClick={() => setRatingSession(s)}>{t("respond")}</GoButton>}
             />
           ))}
         </Box>
@@ -243,14 +245,15 @@ export function SurveysContent() {
       {/* ── Already sent ─────────────────────────────────────────────── */}
       {doneCount > 0 && (
         <Box className="space-y-2">
-          <SectionHead label="Already submitted" count={doneCount} tone="chip-complete" />
+          <SectionHead label={t("alreadySubmitted")} count={doneCount} tone="chip-complete" />
           {doneCourses.map((c) => (
             <Row
               key={`c${c.course_id}`}
               kind="course"
               title={c.course_name}
-              meta={`${c.template_name} · ${c.question_count} question${c.question_count === 1 ? "" : "s"}${
-                day(c.answered_at) ? ` · sent ${day(c.answered_at)}` : ""}`}
+              meta={day(c.answered_at)
+                ? t("courseMetaSent", { template: c.template_name, count: c.question_count, date: day(c.answered_at) })
+                : t("courseMeta", { template: c.template_name, count: c.question_count })}
               action={
                 <Box className="flex items-center gap-2">
                   <SubmittedMark />
@@ -261,7 +264,7 @@ export function SurveysContent() {
                     className="h-8 cursor-pointer px-3 text-xs"
                     onClick={() => openCourse(c.course_id)}
                   >
-                    Change
+                    {t("change")}
                   </Button>
                 </Box>
               }
@@ -272,8 +275,9 @@ export function SurveysContent() {
               key={`s${s.session_id}`}
               kind="session"
               title={s.title}
-              meta={`${sessionTypeLabel(s.session_type)} · ${s.trainer_name}${
-                day(s.feedback?.submitted_at) ? ` · sent ${day(s.feedback.submitted_at)}` : ""}`}
+              meta={day(s.feedback?.submitted_at)
+                ? t("sessionDoneSent", { type: sessionTypeLabel(s.session_type, tTypes), trainer: s.trainer_name, date: day(s.feedback.submitted_at) })
+                : t("sessionDone", { type: sessionTypeLabel(s.session_type, tTypes), trainer: s.trainer_name })}
               action={
                 <Box className="flex items-center gap-2">
                   <SubmittedMark />
@@ -282,7 +286,7 @@ export function SurveysContent() {
                     className="h-8 cursor-pointer px-3 text-xs"
                     onClick={() => setRatingSession(s)}
                   >
-                    Change
+                    {t("change")}
                   </Button>
                 </Box>
               }

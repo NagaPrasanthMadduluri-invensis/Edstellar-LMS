@@ -1,0 +1,357 @@
+{
+  "dashboard": {
+    "units": {
+      "hours": "{hours}h",
+      "days": "{days}d",
+      "minutes": "{minutes}m",
+      "hoursMinutes": "{hours}h {minutes}m",
+      "viewAllArrow": "View all →"
+    },
+    "relative": {
+      "justNow": "just now",
+      "minutesAgo": "{count}m ago",
+      "hoursAgo": "{count}h ago",
+      "daysAgo": "{count}d ago"
+    },
+    "home": {
+      "greeting": {
+        "morning": "Good morning, {name}.",
+        "afternoon": "Good afternoon, {name}.",
+        "evening": "Good evening, {name}."
+      },
+      "defaultName": "Learner",
+      "welcomeBack": "Welcome back",
+      "retry": "Retry",
+      "resume": "Resume {name}",
+      "exploreCatalogue": "Explore the catalogue",
+      "subline": {
+        "inProgress": "You have {count, plural, one {# course} other {# courses}} in progress, pick up where you left off.",
+        "assigned": "You have {count} assigned and waiting. Start today.",
+        "default": "Welcome back, ready to pick up where you left off?"
+      },
+      "chip": {
+        "thisMonth": "this month",
+        "inProgress": "in progress",
+        "assigned": "assigned"
+      },
+      "overdue": {
+        "title": "{count, plural, one {# item overdue} other {# items overdue}}",
+        "more": "+{count} more",
+        "review": "Review →"
+      },
+      "badge": {
+        "earned": "You earned the {label} badge!",
+        "fallback": "A fresh win, keep the momentum going.",
+        "view": "View achievements"
+      },
+      "achievements": {
+        "title": "Achievements",
+        "points": "Points",
+        "rank": "Rank",
+        "hidden": "Hidden",
+        "boardOff": "Board off",
+        "badges": "Badges",
+        "thisMonth": "+{points} this month"
+      },
+      "stats": {
+        "totalAssigned": "Total Assigned",
+        "yetToStart": "{count} yet to start",
+        "allInProgress": "All in progress",
+        "inProgress": "In Progress",
+        "activeCourses": "Active courses",
+        "completed": "Completed",
+        "completion": "{pct}% completion",
+        "hoursThisMonth": "Hours This Month",
+        "toGoal": "{hours}h to goal",
+        "goalReached": "Goal reached"
+      },
+      "continue": {
+        "title": "Continue learning",
+        "subtitle": "Pick up where you left off",
+        "empty": "No course in progress yet.",
+        "browse": "Browse Courses",
+        "start": "Start",
+        "continue": "Continue",
+        "required": "Required",
+        "compliance": "Compliance"
+      },
+      "upcoming": {
+        "title": "Upcoming",
+        "subtitle": "Due soon",
+        "due": "Due {date}",
+        "open": "Open",
+        "viewAll": "View all"
+      },
+      "journey": {
+        "title": "Learning Journey",
+        "viewFull": "View full",
+        "subtitle": "Your assigned curriculum",
+        "completeOf": "{completed} of {total} courses complete",
+        "empty": "No courses assigned yet.",
+        "current": "Current"
+      },
+      "hoursGoal": {
+        "title": "Hours Goal",
+        "details": "Details",
+        "goal": "/ {goal}h goal"
+      },
+      "recent": {
+        "title": "Recent Activity",
+        "empty": "No activity yet. Start a course!"
+      },
+      "current": {
+        "summary": "{inProgress} in progress · {toStart} to start · {completed} of {total} completed",
+        "lessons": "{done} of {total} lessons"
+      }
+    },
+    "quickActions": {
+      "browse": "Browse catalogue",
+      "sessions": "My sessions",
+      "messages": "Messages",
+      "feedback": "Give feedback",
+      "certificates": "Certificates",
+      "title": "Quick actions"
+    },
+    "glance": {
+      "title": "At a glance",
+      "unread": "Unread messages",
+      "unreadOpen": "Open your inbox",
+      "unreadNone": "You are all caught up",
+      "certificates": "Certificates",
+      "latest": "Latest: {name}",
+      "certificatesEmpty": "Finish a course to earn one",
+      "skills": "Skills earned",
+      "skillsEmpty": "Finish a course to gain skills",
+      "streak": "Learning streak",
+      "streakOn": "Keep it going",
+      "streakOff": "Study today to start one",
+      "pointsMonth": "Points this month",
+      "pointsSub": "From your activity"
+    },
+    "community": {
+      "title": "Learning community",
+      "question": "Question",
+      "achievement": "Achievement",
+      "discussion": "Discussion",
+      "post": "Post",
+      "someone": "Someone",
+      "untitled": "Untitled"
+    },
+    "pendingSurveys": {
+      "title": "Your feedback is wanted",
+      "count": "{count, plural, one {# course} other {# courses}}",
+      "intro": "You finished these. Telling us how they went takes a minute and is entirely optional, it does not affect your progress or certificates.",
+      "questions": "{count, plural, one {# question} other {# questions}}",
+      "give": "Give feedback",
+      "more": "and {count} more in My Courses"
+    },
+    "cohort": {
+      "learningWithYou": "Learning with you",
+      "sayHi": "Say hi",
+      "title": "Cohort leaderboard",
+      "you": "You · {name}",
+      "hiddenFromBoard": "Hidden from leaderboard",
+      "rank": "Rank #{rank}"
+    },
+    "recommended": {
+      "title": "Recommended Courses",
+      "subtitle": "Open to everyone at your organization: add one and it moves straight into My Courses.",
+      "explore": "Explore more courses",
+      "course": "Course",
+      "lessons": "{count, plural, one {# lesson} other {# lessons}}",
+      "alreadyYours": "Already yours",
+      "add": "Add"
+    },
+    "upcomingSessions": {
+      "title": "Upcoming Sessions",
+      "subtitle": "Live training you are booked on",
+      "empty": "Nothing scheduled right now.",
+      "browse": "Browse open sessions",
+      "now": "Now",
+      "dateTbc": "Date to be confirmed",
+      "viewAll": "View all"
+    },
+    "skills": {
+      "title": "My skills",
+      "subtitle": "Earned by completing courses that teach them",
+      "count": "{count, plural, one {# skill} other {# skills}}",
+      "empty": "No skills yet. Finish a course and the skills it teaches appear here.",
+      "goToCourses": "Go to My Courses",
+      "general": "General",
+      "from": "From {course}",
+      "levelTitle": "{level} level",
+      "level": {
+        "beginner": "Beginner",
+        "intermediate": "Intermediate",
+        "advanced": "Advanced"
+      }
+    },
+    "ai": {
+      "badge": "AI",
+      "regenerate": "Regenerate",
+      "reveal": {
+        "close": "Close",
+        "tryAgain": "Try again",
+        "analysisFailed": "We could not complete the analysis just now. Please try again in a moment.",
+        "lastReportNote": "Showing your last report, click <b>Regenerate</b> for your latest.",
+        "reportReady": "Your report is ready to view.",
+        "lastReport": "Last report",
+        "defaultCta": "Generate",
+        "dialogLabel": "AI guidance"
+      },
+      "analyzing": {
+        "stageRead": "Reading the data",
+        "stagePatterns": "Finding patterns",
+        "stageWrite": "Writing insights",
+        "caption": "Reading the whole picture to give you something useful"
+      },
+      "stages": {
+        "history": "Reading your learning history",
+        "skills": "Mapping your skills and progress",
+        "next": "Finding what matters most next",
+        "guidance": "Writing your personalised guidance"
+      },
+      "coach": {
+        "title": "Your learning coach",
+        "subtitle": "What to do next, chosen by AI from your courses, assessments and skills",
+        "description": "Personal guidance drawn from your own progress: the few things that will move you forward fastest, chosen just for you.",
+        "ctaGenerate": "Guide my learning",
+        "ctaView": "View my guidance",
+        "skillProfile": "Your skill profile · from your completed courses",
+        "noSuggestions": "No suggestions came back this time. Try regenerating in a moment.",
+        "focus": "What to focus on",
+        "recommended": "Recommended for you",
+        "browse": "Browse catalogue →",
+        "failedGenerate": "Could not generate suggestions just now. Please try again in a moment.",
+        "tooMany": "You have refreshed a few times recently. Try again a little later.",
+        "failedShort": "Could not generate just now. Please try again.",
+        "failedRefresh": "Could not refresh just now. Please try again.",
+        "launcherName": "Your coach",
+        "launcherHint": "Ask what to learn next",
+        "launcherReady": "Your guidance is ready",
+        "launcherOpen": "Open your learning coach",
+        "launcherReopen": "Open your learning coach's last guidance"
+      },
+      "lens": {
+        "failedGenerate": "Could not generate just now. Please try again in a moment.",
+        "tooMany": "You have generated insights a few times recently. Try again a little later.",
+        "failedShort": "Could not generate just now. Please try again.",
+        "show": "Show",
+        "fit": {
+          "high": "Strong fit",
+          "medium": "Good fit",
+          "low": "Worth a look"
+        },
+        "roleFit": {
+          "role": "For your role",
+          "related": "Related role",
+          "general": "For everyone"
+        },
+        "courses": {
+          "title": "Best courses for you",
+          "subtitle": "AI-ranked from your role, level and skill gaps",
+          "matched": "Matched to your role:",
+          "emptyRole": "Nothing new in the catalogue fits your role right now. Try regenerating, or browse the catalogue.",
+          "empty": "No course recommendations came back. Try regenerating.",
+          "browse": "Browse the full catalogue",
+          "panelTitle": "Courses chosen for you",
+          "panelDescription": "Our AI weighs the whole catalogue against your role, level and goals, and surfaces the courses that will take you furthest.",
+          "panelCta": "Find my best courses"
+        },
+        "plan": {
+          "title": "Your skill gaps & plan",
+          "subtitle": "AI reads your competencies and maps a path to close the gaps",
+          "strengths": "Your strengths",
+          "gaps": "Gaps to close",
+          "plan": "Your plan",
+          "panelTitle": "Your personal skill plan",
+          "panelDescription": "Turn your strengths and gaps into a clear, step-by-step path to mastery, mapped to real courses.",
+          "panelCta": "Build my plan"
+        }
+      }
+    },
+    "charts": {
+      "heroTitle": "Your learning, visualised",
+      "heroBody": "Your real figures, drawn straight from your courses, assessments, skills, badges and certificates. The AI coach above reads these same numbers to write your guidance.",
+      "kpi": {
+        "completed": "Completed",
+        "ofAssigned": "of {count} assigned",
+        "inProgress": "In progress",
+        "skillsGained": "Skills gained",
+        "badges": "Badges",
+        "ofTotal": "of {count}",
+        "certificates": "Certificates",
+        "points": "Points",
+        "notRanked": "Not ranked"
+      },
+      "skillProficiency": {
+        "title": "Skill proficiency",
+        "description": "Your average competency level in each skill domain, built from the courses you have completed.",
+        "emptySome": "{count, plural, one {Your skills cover # area so far; the map draws once you reach three. They are listed under My skills below.} other {Your skills cover # areas so far; the map draws once you reach three. They are listed under My skills below.}}",
+        "emptyNone": "Complete a few skill-tagged courses to map your skill profile here.",
+        "tooltip": "Proficiency"
+      },
+      "courseStatus": {
+        "title": "Course status",
+        "description": "How your assigned courses split across completed, in progress, not started and failed.",
+        "empty": "No courses assigned yet.",
+        "completed": "Completed",
+        "inProgress": "In progress",
+        "notStarted": "Not started",
+        "failed": "Failed"
+      },
+      "competency": {
+        "title": "Competency levels",
+        "description": "How many of your skills sit at each proficiency level.",
+        "empty": "No competencies recorded yet."
+      },
+      "domains": {
+        "title": "Skills by domain",
+        "description": "How many distinct skills you have gained in each domain.",
+        "empty": "No skills recorded yet.",
+        "tooltip": "Skills"
+      },
+      "category": {
+        "title": "Progress by category",
+        "description": "Your courses in each category, stacked by completed, in progress and not started.",
+        "empty": "No courses assigned yet.",
+        "completed": "Completed",
+        "inProgress": "In progress",
+        "notStarted": "Not started"
+      },
+      "badgesCard": {
+        "title": "Badges earned",
+        "description": "How far through the badge set you are, and the ones you earned most recently.",
+        "empty": "No badges available yet.",
+        "earned": "Earned",
+        "none": "None earned yet, keep going."
+      },
+      "completion": {
+        "title": "Completion & points",
+        "description": "Your overall course-completion rate, with points earned and your leaderboard rank.",
+        "complete": "Complete",
+        "pointsEarned": "Points earned",
+        "thisMonth": "This month"
+      }
+    },
+    "engagement": {
+      "weekly": "Weekly",
+      "monthly": "Monthly",
+      "quarterly": "Quarterly",
+      "yearly": "Yearly",
+      "title": "Engagement hours vs Learning hours",
+      "description": "Engagement hours are total active time on the platform. Learning hours are the part of that time which produced course progress.",
+      "empty": "No activity recorded yet for this period.",
+      "engagementHours": "Engagement hours",
+      "learningHours": "Learning hours",
+      "efficiencyLearner": "<b>{pct}%</b> of your engaged time went to learning.",
+      "efficiencyAdmin": "<b>{pct}%</b> of your organisation's engaged time went to learning."
+    },
+    "aiPage": {
+      "eyebrow": "AI",
+      "title": "Your learning,",
+      "emphasis": "guided by AI",
+      "summary": "Your personal AI is ready when you are. Each option reads your own learning story and turns it into clear, confident next steps, choose one to begin."
+    }
+  }
+}

@@ -1,15 +1,18 @@
+import { getTranslations } from "next-intl/server";
+
 import Box from "@/components/ui/box";
 import { PageHeader } from "@/components/shared/page-header";
 import { AdminEmployeesContent } from "@/components/admin/admin-employees-content";
 
-export default function AdminUsersPage() {
+export default async function AdminUsersPage() {
+  const t = await getTranslations("adminPeople.users.header");
   return (
     <Box className="space-y-6">
       <PageHeader
-        eyebrow="Admin · User management"
-        title="Manage"
-        emphasis="your people"
-        summary="Add learners one by one, or import a whole team from a spreadsheet."
+        eyebrow={t("eyebrow")}
+        title={t("title")}
+        emphasis={t("emphasis")}
+        summary={t("summary")}
       />
       <AdminEmployeesContent />
     </Box>

@@ -1,6 +1,7 @@
 "use client";
 
 import { Award, CheckCircle2, Sparkles, Zap } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import Box from "@/components/ui/box";
 import Text from "@/components/ui/text";
@@ -30,13 +31,13 @@ import { cn } from "@/lib/utils";
  * browser. An assessment is a RANGE because it pays one tier by best score:
  * the pass rate is guaranteed, a top or perfect score pays more.
  */
-function breakdown(reward) {
-  const parts = [`Course ${reward.completionPoints}`];
-  if (reward.earlyPoints > 0) parts.push(`early +${reward.earlyPoints}`);
+function breakdown(reward, t) {
+  const parts = [t("course", { n: reward.completionPoints })];
+  if (reward.earlyPoints > 0) parts.push(t("early", { n: reward.earlyPoints }));
   const n = reward.assessmentCount;
   if (n > 0) {
     parts.push(
-      `${n} assessment${n === 1 ? "" : "s"} ${reward.perAssessmentMin}–${reward.perAssessmentMax}`,
+      t("assessmentRange", { count: n, min: reward.perAssessmentMin, max: reward.perAssessmentMax }),
     );
   }
   return parts.join(" · ");
@@ -48,11 +49,11 @@ function breakdown(reward) {
  * left of the total after completion and the bonus is what the assessments
  * paid at their real tiers — a range would be vaguer than the facts.
  */
-function earnedBreakdown(reward) {
-  const parts = [`Course ${reward.completionPoints}`];
-  if (reward.earlyPoints > 0) parts.push(`early +${reward.earlyPoints}`);
+function earnedBreakdown(reward, t) {
+  const parts = [t("course", { n: reward.completionPoints })];
+  if (reward.earlyPoints > 0) parts.push(t("early", { n: reward.earlyPoints }));
   const assessments = reward.earnedPoints - reward.completionPoints - reward.earlyPoints;
-  if (assessments > 0) parts.push(`assessments +${assessments}`);
+  if (assessments > 0) parts.push(t("assessmentsEarned", { n: assessments }));
   return parts.join(" · ");
 }
 
@@ -61,34 +62,34 @@ function earnedBreakdown(reward) {
  * says what it is worth, a started one says what is still on the table, and a
  * finished one says what it paid.
  */
-function headline(reward, { isComplete, isSession }) {
+function headline(reward, { isComplete, isSession }, t) {
   if (isComplete) {
     return {
       icon: CheckCircle2,
-      label: "Earned",
-      value: `${reward.earnedPoints} pts`,
-      sub: `Added to your leaderboard total · ${earnedBreakdown(reward)}`,
+      label: t("earned"),
+      value: t("pts", { n: reward.earnedPoints }),
+      sub: t("earnedSub", { breakdown: earnedBreakdown(reward, t) }),
     };
   }
   if (reward.earnedPoints > 0) {
     return {
       icon: Sparkles,
-      label: "Still to earn",
-      value: `${reward.remainingPoints} pts`,
-      sub: `${reward.earnedPoints} of ${reward.totalPoints} earned so far`,
+      label: t("stillToEarn"),
+      value: t("pts", { n: reward.remainingPoints }),
+      sub: t("earnedSoFar", { earned: reward.earnedPoints, total: reward.totalPoints }),
     };
   }
   // "up to" only when a top score can genuinely pay more than the base.
-  const upTo = reward.maxPoints > reward.totalPoints ? ` · up to ${reward.maxPoints}` : "";
+  const upTo = reward.maxPoints > reward.totalPoints ? ` · ${t("upTo", { max: reward.maxPoints })}` : "";
   return {
     icon: Sparkles,
-    label: "On completion",
-    value: `${reward.totalPoints} pts`,
+    label: t("onCompletion"),
+    value: t("pts", { n: reward.totalPoints }),
     sub: isSession
       // The learner cannot complete a session themselves — the trainer marks
       // it — so the card must not imply the points are theirs to take.
-      ? "Credited when your trainer marks you present"
-      : `${breakdown(reward)}${upTo}`,
+      ? t("sessionCredit")
+      : `${breakdown(reward, t)}${upTo}`,
   };
 }
 
@@ -97,10 +98,11 @@ function headline(reward, { isComplete, isSession }) {
  * THIS one; further away it is a direction of travel, and saying "completing
  * this earns it" would be a lie.
  */
-function badgeNudge(badge) {
+function badgeNudge(badge, t) {
+  const plain = (chunks) => chunks;
   return badge.coursesToGo <= 1
-    ? `Completing this earns the ${badge.title} badge`
-    : `${badge.coursesToGo} more courses to the ${badge.title} badge`;
+    ? t.rich("completingEarns", { title: badge.title, b: plain })
+    : t.rich("moreCourses", { count: badge.coursesToGo, title: badge.title, b: plain });
 }
 
 /**
@@ -110,15 +112,16 @@ function badgeNudge(badge) {
  * nothing renders nothing rather than an empty promise of "0 pts".
  */
 export function CourseRewardStrip({ reward, isComplete = false, isSession = false, className }) {
+  const t = useTranslations("courses.reward");
   if (!reward || reward.totalPoints <= 0) return null;
 
   // Just the headline — overall points gained / to be gained. The per-source
   // breakdown ("Course 100 · early +75 · …") is deliberately not shown here.
-  const { icon: Icon, label, value } = headline(reward, { isComplete, isSession });
+  const { icon: Icon, label, value } = headline(reward, { isComplete, isSession }, t);
   const nudge = reward.onTimeBadge
-    ? { icon: Zap, text: `Finish by ${reward.onTimeBadge.by} for the ${reward.onTimeBadge.title} badge` }
+    ? { icon: Zap, text: t("finishByStrip", { by: reward.onTimeBadge.by, title: reward.onTimeBadge.title }) }
     : reward.unlocksBadge
-      ? { icon: Award, text: badgeNudge(reward.unlocksBadge) }
+      ? { icon: Award, text: badgeNudge(reward.unlocksBadge, t) }
       : null;
 
   return (
@@ -156,9 +159,11 @@ export function CourseRewardStrip({ reward, isComplete = false, isSession = fals
  * and washes out on anything lighter (TASTE §10.1).
  */
 export function CourseRewardHeroLine({ reward, isComplete = false, isSession = false, className }) {
+  const t = useTranslations("courses.reward");
   if (!reward || reward.totalPoints <= 0) return null;
 
-  const { label, value, sub } = headline(reward, { isComplete, isSession });
+  const { label, value, sub } = headline(reward, { isComplete, isSession }, t);
+  const bold = (chunks) => <b className="font-semibold text-paper">{chunks}</b>;
 
   return (
     <Box className={cn("mt-4 border-t border-paper/15 pt-3", className)}>
@@ -187,20 +192,18 @@ export function CourseRewardHeroLine({ reward, isComplete = false, isSession = f
         {reward.onTimeBadge && (
           <>
             <span className="mx-1 text-paper/30" aria-hidden>·</span>
-            <Zap className="mr-1 inline h-3.5 w-3.5 align-[-2px] text-accent-soft" />
-            Finish by {reward.onTimeBadge.by} to earn the{" "}
-            <b className="font-semibold text-paper">{reward.onTimeBadge.title}</b> badge
+            <Zap className="me-1 inline h-3.5 w-3.5 align-[-2px] text-accent-soft" />
+            {t.rich("finishByHero", { by: reward.onTimeBadge.by, title: reward.onTimeBadge.title, b: bold })}
           </>
         )}
 
         {reward.unlocksBadge && (
           <>
             <span className="mx-1 text-paper/30" aria-hidden>·</span>
-            <Award className="mr-1 inline h-3.5 w-3.5 align-[-2px] text-accent-soft" />
+            <Award className="me-1 inline h-3.5 w-3.5 align-[-2px] text-accent-soft" />
             {reward.unlocksBadge.coursesToGo <= 1
-              ? "Completing this earns the "
-              : `${reward.unlocksBadge.coursesToGo} more courses to the `}
-            <b className="font-semibold text-paper">{reward.unlocksBadge.title}</b> badge
+              ? t.rich("completingEarns", { title: reward.unlocksBadge.title, b: bold })
+              : t.rich("moreCourses", { count: reward.unlocksBadge.coursesToGo, title: reward.unlocksBadge.title, b: bold })}
           </>
         )}
       </Box>

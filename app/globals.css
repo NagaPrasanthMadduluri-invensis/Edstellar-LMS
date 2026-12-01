@@ -89,11 +89,15 @@
      Fraunces serif voice. `font-editorial` is the emphasis clause inside a
      hero title — Fraunces italic in the accent. Body stays Inter; labels and
      stat numbers stay IBM Plex Mono (set per-element, not here). */
-  --font-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
-  --font-editorial: var(--font-fraunces), Georgia, "Times New Roman", serif;
-  --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, monospace;
-  --font-heading: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  /* Arabic (specs/i18n.md): none of the three Latin faces has Arabic glyphs,
+     so IBM Plex Sans Arabic follows each one in its stack and the browser
+     takes Arabic letters from it, Latin from the face before it. Its font file
+     is subset to Arabic, so a page with no Arabic never downloads it. */
+  --font-display: var(--font-fraunces), var(--font-arabic), Georgia, "Times New Roman", serif;
+  --font-editorial: var(--font-fraunces), var(--font-arabic), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-inter), var(--font-arabic), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: var(--font-plex-mono), var(--font-arabic), ui-monospace, SFMono-Regular, monospace;
+  --font-heading: var(--font-fraunces), var(--font-arabic), Georgia, "Times New Roman", serif;
 
   /* ── shadcn semantic tokens, mapped onto the Spectra palette ── */
   --color-background: var(--background);

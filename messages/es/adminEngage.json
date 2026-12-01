@@ -1,0 +1,336 @@
+{
+  "adminEngage": {
+    "pages": {
+      "surveys": {
+        "eyebrow": "Administración · Gestión de cursos",
+        "title": "Encuestas y",
+        "emphasis": "opiniones",
+        "summary": "Los formularios que tus cursos piden rellenar a los participantes y lo que respondieron. La categoría de un curso elige su formulario automáticamente; puedes editar cualquier formulario de aquí."
+      },
+      "community": {
+        "eyebrow": "Moderación",
+        "title": "Comunidad de",
+        "emphasis": "aprendizaje",
+        "summary": "Cada pregunta, logro y debate de tu organización, con los controles para eliminar lo que no deba estar ahí."
+      },
+      "certificates": {
+        "eyebrow": "Administración · Analítica",
+        "title": "Certificados",
+        "emphasis": "emitidos",
+        "summary": "Todos los certificados obtenidos en la organización. Revoca o restablece según haga falta."
+      },
+      "dataRequests": {
+        "eyebrow": "Privacidad",
+        "title": "Solicitudes de",
+        "emphasis": "datos",
+        "summary": "Solicitudes de corrección, eliminación y retirada del consentimiento de las personas de tu organización. Revisa cada una y registra el resultado."
+      }
+    },
+    "external": {
+      "title": "Certificaciones externas pendientes de aprobación",
+      "blurb": "Formación que un participante completó en otro lugar, ya confirmada por su responsable, o enviada directamente aquí porque no tiene ninguno.",
+      "empty": "No hay nada pendiente de aprobación.",
+      "approve": "Aprobar",
+      "consequence": "Al aprobarlo se añade a Mis cursos como completado externamente y sus horas se suman a su total de aprendizaje. Cuenta como curso completado en tus informes."
+    },
+    "dataRequests": {
+      "kpi": {
+        "open": "Abiertas",
+        "inProgress": "En curso",
+        "resolved": "Resueltas",
+        "rejected": "Rechazadas",
+        "total": "Total"
+      },
+      "status": {
+        "open": "Abierta",
+        "in_progress": "En curso",
+        "resolved": "Resuelta",
+        "rejected": "Rechazada",
+        "label": "Estado"
+      },
+      "type": {
+        "correction": "Corrección",
+        "deletion": "Eliminación",
+        "withdrawal": "Retirada del consentimiento"
+      },
+      "anyStatus": "Cualquier estado",
+      "noRequests": "No hay solicitudes de datos",
+      "noRequestsBody": "Las solicitudes de corrección, eliminación y retirada del consentimiento de tu gente aparecerán aquí.",
+      "filed": "Presentada el {date}",
+      "handled": "Atendida el {date}",
+      "respond": "Responder",
+      "dialogTitle": {
+        "correction": "Solicitud de corrección de {name}",
+        "deletion": "Solicitud de eliminación de {name}",
+        "withdrawal": "Solicitud de retirada del consentimiento de {name}"
+      },
+      "withdrawalNote": "Esta persona ha pedido retirar su consentimiento. Sus opciones voluntarias (clasificación, correos de reconocimiento) puede desactivarlas ella misma en Mi perfil. Sus registros de formación se conservan por formación laboral, así que decide con RR. HH. o con tu Delegado de Protección de Datos si se debe dejar de tratar sus datos, lo que normalmente implica desactivar la cuenta. Cerrar esta solicitud como Resuelta o Rechazada queda registrado en su historial de consentimiento; indica en la nota qué se hizo.",
+      "note": "Nota para el solicitante",
+      "notePlaceholder": "Qué se hizo o por qué se rechazó (opcional).",
+      "cancel": "Cancelar",
+      "saving": "Guardando…",
+      "saveResponse": "Guardar respuesta"
+    },
+    "branding": {
+      "title": "Marca del certificado",
+      "blurb": "Lo que tus participantes ven en el certificado que descargan.",
+      "logo": "Logotipo",
+      "noLogo": "Sin logotipo",
+      "uploading": "Subiendo…",
+      "replace": "Reemplazar",
+      "uploadLogo": "Subir logotipo",
+      "removeLogo": "Quitar y usar la marca predeterminada",
+      "logoHelp": "PNG, JPG o WebP, hasta 5 MB. Se muestra con sus propias proporciones, así que un logotipo ancho no se deforma. No se acepta SVG: puede contener scripts.",
+      "orgName": "Nombre de la organización",
+      "namePlaceholder": "p. ej., Invensis Technologies",
+      "nameHelp": "Es el nombre de tu organización en todo el producto, no una etiqueta solo del certificado, así que cambiarlo aquí lo cambia en todas partes.",
+      "signedBy": "Firmado por",
+      "signatoryNamePlaceholder": "Nombre, p. ej., Arvind Rongala",
+      "signatoryTitlePlaceholder": "Cargo, p. ej., Director ejecutivo",
+      "titleNeedsName": "Añade el nombre al que pertenece este cargo o borra el cargo.",
+      "signatoryHelp": "Se imprime como firma del certificado. Déjalo en blanco para firmar con el nombre de tu organización. También se aplica a los certificados ya emitidos: se lee cada vez que se abre uno.",
+      "prefix": "Prefijo del ID del certificado",
+      "prefixInvalid": "De 2 a 10 letras o dígitos, sin espacios ni signos de puntuación. El guion separa las partes del código.",
+      "prefixExample": "Los nuevos certificados dirán <code>{example}</code>{isDefault, select, yes { (el predeterminado)} other {}}.",
+      "lockNote": "Los certificados ya emitidos conservan el ID con el que se imprimieron. Sus códigos están en documentos que los participantes tienen y son lo que consulta la verificación pública, así que cambiar esto nunca reescribe ninguno.",
+      "preview": "Vista previa",
+      "previewCaption": "El encabezado, la firma y la línea de ID del certificado descargado.",
+      "saved": "Guardado.",
+      "save": "Guardar marca",
+      "saving": "Guardando…",
+      "nameNeeded": "La organización necesita un nombre.",
+      "fixPrefix": "Corrige el prefijo antes de guardar.",
+      "titleNeedsNameTitle": "El cargo del firmante necesita un nombre.",
+      "nothingChanged": "No ha cambiado nada.",
+      "tooLarge": "{file} supera los 5 MB.",
+      "uploadFailed": "No se pudo subir el logotipo.",
+      "saveFailed": "No se pudo guardar."
+    },
+    "certificates": {
+      "title": "Certificados emitidos",
+      "shown": "Se muestran {shown} de {total} certificados",
+      "issue": "Emitir certificado",
+      "search": "Buscar por participante, curso o código…",
+      "filterBy": "Filtrar por:",
+      "allLearners": "Todos los participantes",
+      "allCourses": "Todos los cursos",
+      "clear": "× Borrar filtros",
+      "noMatch": "Ningún certificado coincide con tus filtros.",
+      "none": "Aún no se ha emitido ningún certificado.",
+      "h": {
+        "learner": "Participante",
+        "course": "Curso",
+        "code": "Código",
+        "issued": "Emitido",
+        "status": "Estado",
+        "actions": "Acciones"
+      },
+      "revoked": "Revocado",
+      "valid": "Válido",
+      "view": "Ver",
+      "viewFor": "Ver el certificado de {name}",
+      "reissue": "Reemitir",
+      "revoke": "Revocar",
+      "retry": "Reintentar",
+      "cancel": "Cancelar",
+      "revokeTitle": "Revocar certificado",
+      "revokeBody": "Esto revocará el certificado de <b>{learner}</b> en <b>{course}</b>. El participante ya no podrá descargarlo y la verificación lo mostrará como revocado.",
+      "revoking": "Revocando…",
+      "reissueTitle": "Reemitir certificado",
+      "reissueBody": "Esto restablecerá el certificado revocado de <b>{learner}</b> en <b>{course}</b> con un código y una fecha de emisión nuevos. Volverá a ser válido y el participante podrá descargarlo.",
+      "reissuing": "Reemitiendo…",
+      "issueTitle": "Emitir certificado",
+      "issueBody": "Concede un certificado directamente. Los certificados se emiten normalmente de forma automática al completar un curso; úsalo para formación que el sistema no puede ver.",
+      "learner": "Participante",
+      "course": "Curso",
+      "selectLearner": "Selecciona un participante",
+      "selectCourse": "Selecciona un curso",
+      "issuing": "Emitiendo…",
+      "notCompleted": "Emitido. Nota: este participante no ha completado el curso."
+    },
+    "community": {
+      "tab": {
+        "all": "Todo",
+        "question": "Preguntas",
+        "achievement": "Logros",
+        "discussion": "Debates"
+      },
+      "type": {
+        "question": "Pregunta",
+        "achievement": "Logro",
+        "discussion": "Debate",
+        "kudos": "Kudos"
+      },
+      "manageGroups": "Gestionar grupos",
+      "newDiscussion": "Nuevo debate",
+      "search": "Buscar publicaciones…",
+      "noPosts": "No hay publicaciones",
+      "noMatch": "Nada coincide con este filtro.",
+      "pageOf": "Página {page} de {pages} · {total, plural, one {# publicación} other {# publicaciones}}",
+      "previous": "Anterior",
+      "next": "Siguiente",
+      "removeTitle": "Eliminar {kind, select, reply {esta respuesta} other {esta publicación}}",
+      "removesLabel": "Esto elimina <b>{label}</b> para todos en tu organización{kind, select, post {, junto con sus respuestas} other {}}. Se notifica al autor. No se puede deshacer.",
+      "removesIt": "Esto lo elimina para todos en tu organización{kind, select, post {, junto con sus respuestas} other {}}. Se notifica al autor. No se puede deshacer.",
+      "cancel": "Cancelar",
+      "removing": "Eliminando…",
+      "remove": "Eliminar",
+      "yourReply": "tu respuesta",
+      "thisReply": "esta respuesta",
+      "thisPost": "esta publicación",
+      "someone": "Alguien",
+      "replies": "{count, plural, one {# respuesta} other {# respuestas}}",
+      "disc": {
+        "title": "Nuevo debate",
+        "desc": "Los debates los gestionan los administradores. Los participantes pueden responder, pero solo los administradores los inician.",
+        "titleLabel": "Título",
+        "titlePlaceholder": "¿De qué trata?",
+        "details": "Detalles",
+        "detailsPlaceholder": "Abre el tema…",
+        "hashtags": "Hashtags",
+        "hashtagsHint": "(separados por comas, al menos uno)",
+        "postIn": "Publicar en",
+        "main": "Comunidad principal",
+        "titleRequired": "Se necesita un título.",
+        "hashtagRequired": "Añade al menos un hashtag.",
+        "posting": "Publicando…",
+        "post": "Publicar debate"
+      },
+      "grp": {
+        "title": "Grupos de la comunidad",
+        "desc": "Los grupos son subcomunidades a las que se unen los participantes, cada una con su propio feed.",
+        "newName": "Nombre del nuevo grupo",
+        "descPlaceholder": "Descripción (opcional)",
+        "create": "Crear grupo",
+        "needName": "Un grupo necesita un nombre.",
+        "none": "Aún no hay grupos.",
+        "save": "Guardar",
+        "cancel": "Cancelar",
+        "archived": "Archivado",
+        "counts": "{members, plural, one {# miembro} other {# miembros}} · {posts, plural, one {# publicación} other {# publicaciones}}",
+        "edit": "Editar",
+        "editGroup": "Editar grupo",
+        "restore": "Restaurar",
+        "archive": "Archivar",
+        "restoreGroup": "Restaurar grupo",
+        "archiveGroup": "Archivar grupo"
+      }
+    },
+    "surveys": {
+      "tab": {
+        "templates": "Plantillas",
+        "responses": "Respuestas"
+      },
+      "err": {
+        "loadTemplates": "No se pudieron cargar las plantillas",
+        "openForm": "No se pudo abrir ese formulario",
+        "deleteForm": "No se pudo eliminar ese formulario",
+        "saveForm": "No se pudo guardar este formulario",
+        "loadSession": "No se pudieron cargar las opiniones de las sesiones",
+        "loadAnswers": "No se pudieron cargar las respuestas"
+      },
+      "delete": {
+        "title": "¿Eliminar \"{name}\"?",
+        "courses": "{count, plural, one {# curso usa este formulario. Vuelve al formulario que implica su categoría; no pierde su configuración de opiniones.} other {# cursos usan este formulario. Vuelven al formulario que implica su categoría; no pierden su configuración de opiniones.}}",
+        "noCourses": "Ningún curso usa este formulario.",
+        "answers": "{count, plural, one {# respuesta ya dada se conserva, pero las preguntas que respondió no; aparecerá como \"una pregunta que se ha cambiado desde entonces\".} other {# respuestas ya dadas se conservan, pero las preguntas que respondieron no; aparecerán como \"una pregunta que se ha cambiado desde entonces\".}}",
+        "noAnswers": "No se ha respondido nada en él."
+      },
+      "cancel": "Cancelar",
+      "deleting": "Eliminando…",
+      "deleteForm": "Eliminar formulario",
+      "formCount": "{count, plural, one {# formulario} other {# formularios}} · un curso usa el que implica su categoría, salvo que elijas otro en el propio curso.",
+      "newForm": "Nuevo formulario",
+      "onlyPicked": "Solo en los cursos que lo eligen",
+      "builtIn": "Integrado",
+      "stat": {
+        "questions": "Preguntas",
+        "courses": "Cursos",
+        "answers": "Respuestas"
+      },
+      "editQuestions": "Editar preguntas",
+      "builtInNoDeleteTitle": "Los formularios integrados no se pueden eliminar: todos los cursos de su categoría dependen de ellos",
+      "builtInNoDelete": "Los formularios integrados no se pueden eliminar",
+      "deleteNamed": "Eliminar {name}",
+      "newFormTitle": "Nuevo formulario de opiniones",
+      "builtInNote": "Un formulario integrado. Todos los cursos de {categories} lo piden, así que los cambios aquí llegan a todos.",
+      "formName": "Nombre del formulario",
+      "purpose": "Para qué sirve este formulario",
+      "questionsCount": "Preguntas ({count}/{max})",
+      "limitTitle": "{max} es el límite: un formulario más largo es uno que nadie termina",
+      "addQuestionTitle": "Añadir una pregunta",
+      "addQuestion": "Añadir pregunta",
+      "saving": "Guardando…",
+      "createForm": "Crear formulario",
+      "saveForm": "Guardar formulario",
+      "blocked": {
+        "name": "Ponle un nombre al formulario",
+        "questions": "Añade al menos una pregunta",
+        "wording": "Cada pregunta necesita un enunciado",
+        "choices": "Una pregunta de opción múltiple necesita al menos dos opciones"
+      },
+      "questionN": "Pregunta {n}",
+      "type": {
+        "rating": {
+          "label": "Valoración (1–5)",
+          "help": "Cinco estrellas. Es el único tipo que calcula promedios, así que prefiérelo para lo que quieras comparar."
+        },
+        "likert": {
+          "label": "Escala de acuerdo",
+          "help": "Totalmente en desacuerdo → Totalmente de acuerdo. Úsala para una afirmación, no para una pregunta."
+        },
+        "choice": {
+          "label": "Opción múltiple",
+          "help": "Una respuesta de una lista que tú escribes."
+        },
+        "yesno": {
+          "label": "Sí / No",
+          "help": "Una sola pregunta cerrada."
+        },
+        "text": {
+          "label": "Texto abierto",
+          "help": "Una respuesta libre. Nunca es obligatoria: una redacción obligatoria es como se abandona un formulario."
+        }
+      },
+      "question": "Pregunta",
+      "required": "Obligatoria",
+      "textNeverRequired": "Una pregunta de texto abierto nunca es obligatoria",
+      "moveUp": "Subir",
+      "moveDown": "Bajar",
+      "removeQuestion": "Quitar pregunta",
+      "answersList": "Respuestas: {list}",
+      "likert": {
+        "0": "Totalmente en desacuerdo",
+        "1": "En desacuerdo",
+        "2": "Neutral",
+        "3": "De acuerdo",
+        "4": "Totalmente de acuerdo"
+      },
+      "choiceN": "Opción {n}",
+      "removeChoice": "Quitar la opción {n}",
+      "addChoice": "Añadir opción",
+      "kindOfFeedback": "Tipo de opinión",
+      "courseFeedback": "Opiniones de cursos",
+      "sessionFeedback": "Opiniones de sesiones",
+      "noSessionFeedback": "Aún no hay opiniones de sesiones",
+      "noSessionFeedbackBody": "Cuando se completa una sesión, a todos los marcados como presentes, tarde o parciales se les pide por correo y en su campana que la valoren desde Encuestas y opiniones.",
+      "responses": "{count, plural, one {# respuesta} other {# respuestas}}",
+      "answersCount": "{count, plural, one {# respuesta} other {# respuestas}}",
+      "namedSession": "con nombre aquí; el formador ve las mismas valoraciones sin nombres",
+      "filterBySession": "Filtrar por sesión",
+      "allSessions": "Todas las sesiones",
+      "rate": {
+        "content": "Contenido",
+        "trainer": "Formador",
+        "delivery": "Impartición",
+        "overall": "General"
+      },
+      "noComment": "Sin comentario",
+      "notAnswered": "Sin respuesta",
+      "noFeedback": "Aún no hay opiniones",
+      "noFeedbackBody": "A los participantes se les pregunta cuando abren un curso que tiene formulario. Nada de esto retiene un curso: dar opinión nunca forma parte de terminarlo.",
+      "namedAdmin": "con nombre, porque un administrador es la única persona que las ve",
+      "allCourses": "Todos los cursos"
+    }
+  }
+}

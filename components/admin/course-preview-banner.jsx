@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { ArrowLeft, Eye } from "lucide-react";
 import Text from "@/components/ui/text";
@@ -16,6 +17,8 @@ import { backToCoursePath, courseStateLabel, previewEndpoints } from "@/lib/cour
  * assessment and the course state is fetched once.
  */
 export function CoursePreviewBanner({ courseId }) {
+  const t = useTranslations("adminCourses.previewBanner");
+  const tc = useTranslations("adminCourses.common");
   const [course, setCourse] = useState(null);
 
   useEffect(() => {
@@ -33,8 +36,8 @@ export function CoursePreviewBanner({ courseId }) {
     >
       <Eye className="size-4 shrink-0 text-navy" />
       <Text as="p" className="min-w-0 flex-1 text-[13px] text-ink">
-        <Text as="span" className="text-[length:inherit] font-semibold text-ink">Preview:</Text>{" "}
-        you are seeing this course as a learner does. Nothing you do here is recorded.
+        <Text as="span" className="text-[length:inherit] font-semibold text-ink">{t("label")}</Text>{" "}
+        {t("body")}
       </Text>
       {state && (
         <Text
@@ -45,13 +48,13 @@ export function CoursePreviewBanner({ courseId }) {
             state === "Published" ? "chip-complete" : state === "Draft" ? "chip-warning" : "chip-idle",
           )}
         >
-          {state}
+          {tc(state.toLowerCase())}
         </Text>
       )}
       <Link href={backToCoursePath(courseId, true)} className="shrink-0">
         <Button variant="outline" size="sm" className="gap-1.5 bg-background">
           <ArrowLeft className="size-3.5" />
-          Back to course editor
+          {t("back")}
         </Button>
       </Link>
     </Box>

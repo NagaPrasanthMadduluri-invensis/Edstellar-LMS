@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import Box from "@/components/ui/box";
@@ -30,26 +31,27 @@ import { DESCRIPTION_MAX_LENGTH } from "@/lib/content-limits";
  */
 export function DescriptionField({
   id,
-  label = "Description",
+  label,
   value,
   onChange,
   rows = 3,
-  placeholder = "Brief description…",
+  placeholder,
   disabled = false,
   className,
   labelClassName = "text-sm font-medium text-ink/80",
   hint,
 }) {
+  const t = useTranslations("adminCourses.description");
   const text = value || "";
   const atLimit = text.length >= DESCRIPTION_MAX_LENGTH;
 
   return (
     <Box className="space-y-1.5">
-      <Label htmlFor={id} className={labelClassName}>{label}</Label>
+      <Label htmlFor={id} className={labelClassName}>{label ?? t("label")}</Label>
       <Textarea
         id={id}
         rows={rows}
-        placeholder={placeholder}
+        placeholder={placeholder ?? t("placeholder")}
         value={text}
         disabled={disabled}
         // The browser stops at the cap, including on paste, so the admin
@@ -67,7 +69,7 @@ export function DescriptionField({
           max-width — which clipped every field in it, not just this one. */}
       <Box className="flex items-start justify-between gap-3">
         <Text as="span" className="min-w-0 text-xs text-ink/50">
-          {hint ?? "Shown on cards and lists, trimmed to two lines."}
+          {hint ?? t("hint")}
         </Text>
         {/* Weight, not colour, marks the limit — reaching it is a constraint
             working, not a failure, and `error` is reserved for those (TASTE

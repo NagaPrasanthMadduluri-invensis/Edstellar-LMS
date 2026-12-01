@@ -1,0 +1,89 @@
+{
+  "privacy": {
+    "translationNotice": "Esta página también está disponible en su idioma por comodidad. Si la traducción difiere de la versión en inglés, prevalece la versión en inglés.",
+    "intro": "Este aviso explica cómo se recopilan, utilizan, divulgan y protegen los datos personales en {product}, la plataforma de aprendizaje corporativo que ofrece Edstellar, y los derechos de que usted dispone. Se ha redactado para cumplir las leyes de protección de datos aplicables a este servicio (véase la sección 3).",
+    "s1": {
+      "title": "1. Alcance",
+      "body": "Esta política se aplica a los datos personales tratados a través de la aplicación web {product} y los servicios relacionados. Abarca a los participantes, administradores, formadores y responsables que utilizan la plataforma."
+    },
+    "s2": {
+      "title": "2. Quién es responsable de sus datos",
+      "body": "Su empleador o la organización que creó su cuenta es el <b>responsable del tratamiento</b> (el «Data Fiduciary» según la Ley DPDP de la India) y decide por qué se tratan sus datos. Edstellar actúa como <b>encargado del tratamiento</b> («Data Processor») y los trata siguiendo las instrucciones documentadas del responsable para operar la plataforma."
+    },
+    "s3": {
+      "title": "3. Leyes que cumplimos",
+      "intro": "Según dónde se encuentren usted y su organización, se aplican una o varias de las siguientes, y esta política está diseñada para cumplirlas:",
+      "i1": "Singapur - Personal Data Protection Act 2012 (PDPA) y las directrices de orientación de la PDPC.",
+      "i2": "India - Digital Personal Data Protection Act, 2023 (Ley DPDP) y la Information Technology Act, 2000 con las SPDI Rules, 2011.",
+      "i3": "Unión Europea / Reino Unido - el Reglamento General de Protección de Datos (RGPD) y el UK GDPR, cuando intervienen interesados de la UE o del Reino Unido.",
+      "outro": "Cuando estas leyes difieren, aplicamos el estándar que ofrece mayor protección a sus datos."
+    },
+    "s4": {
+      "title": "4. Información que recopilamos",
+      "i1": "Identidad y contacto: su nombre, correo de trabajo y (cuando su organización los registra) departamento, puesto, ubicación y responsable directo.",
+      "i2": "Actividad de aprendizaje: inscripciones a cursos y sesiones, progreso en lecciones y evaluaciones, puntuaciones, horas de aprendizaje, certificados e insignias.",
+      "i3": "Participación: los comentarios que envía, las publicaciones de la comunidad, los mensajes directos y las notificaciones dentro de la aplicación.",
+      "i4": "Técnicos y de seguridad: eventos de inicio de sesión, información de la sesión y del dispositivo, dirección IP, registros de auditoría de acciones relevantes y la hora de su última actividad (usada para el indicador de conexión en los mensajes).",
+      "outro": "No recopilamos a sabiendas datos personales de categoría especial o sensibles (como salud, datos biométricos o identificadores oficiales) para el servicio de aprendizaje, y no utilizamos el número del National Registration Identity Card (NRIC) ni documentos nacionales equivalentes."
+    },
+    "s5": {
+      "title": "5. Cómo los recopilamos",
+      "body": "Directamente de usted cuando utiliza la plataforma, de su organización cuando crea o importa su cuenta, y de forma automática a través de su uso del servicio (por ejemplo, eventos de inicio de sesión y de progreso)."
+    },
+    "s6": {
+      "title": "6. Por qué los usamos y cuál es nuestra base jurídica",
+      "body": "Tratamos los datos personales para impartir la formación, hacer seguimiento del progreso y de las finalizaciones, emitir certificados, informar a los administradores y responsables de su organización, enviar notificaciones del servicio y mantener la plataforma segura y trazable. Su organización gestiona la formación laboral como parte de su relación de empleo con usted, por lo que este tratamiento básico no se basa en su consentimiento. Su base es, según corresponda: los <b>fines de empleo</b> reconocidos por la PDPA (con este aviso como notificación exigida); un <b>uso legítimo</b> para el empleo conforme a la sección 7 de la Ley DPDP; y, conforme al RGPD, los <b>intereses legítimos</b> de su organización al administrar la formación laboral, la <b>ejecución de un contrato</b> y la <b>obligación legal</b>. Las funciones opcionales de la sección 7 se basan, en cambio, en su propia elección. No vendemos sus datos personales ni los usamos para decisiones automatizadas que produzcan efectos jurídicos sobre usted."
+    },
+    "s7": {
+      "title": "7. Sus opciones y la retirada del consentimiento",
+      "body": "Cuando inicia sesión por primera vez se le pide que confirme este aviso y se le muestran sus opciones voluntarias: si sus compañeros lo ven en las clasificaciones y si recibe correos de reconocimiento (insignias, posición y kudos). Esas decisiones son suyas y puede cambiarlas en cualquier momento en Mi perfil, con efecto inmediato. También puede solicitar la retirada del consentimiento desde la página <link>Mis datos</link>; como sus registros de formación los conserva su organización para la formación laboral, esa solicitud la revisa su administrador y puede implicar el cierre de su cuenta. Cada confirmación, cambio de opción y solicitud de retirada se registra con su fecha, y puede consultar ese historial en Mis datos. La retirada no afecta al tratamiento ya realizado."
+    },
+    "s8": {
+      "title": "8. A quién se los comunicamos",
+      "intro": "Sus registros de aprendizaje son visibles para los administradores y, en su caso, para su responsable dentro de su organización. Los formadores ven los nombres y la asistencia de las personas de sus sesiones, y ven las opiniones sobre la sesión sin su nombre. Otros participantes de su organización pueden ver su nombre (nombre e inicial del apellido, salvo que su organización elija nombres completos), departamento, foto de perfil, puntos y tasa de finalización en la clasificación, y su nombre e inicial del apellido en las publicaciones de la comunidad, las valoraciones de cursos y las sugerencias entre compañeros. Puede ocultarse de la clasificación en cualquier momento con «Mostrarme en las clasificaciones» en Mi perfil; seguirá ganando puntos e insignias, pero sus compañeros no podrán ver su posición. Su organización también puede desactivar la clasificación. Nadie fuera de su organización puede ver sus registros. Recurrimos a los siguientes proveedores de servicios como subencargados, con acuerdos que les obligan a proteger sus datos y a usarlos solo según nuestras instrucciones:",
+      "i1": "Amazon Web Services: alojamiento de la aplicación, la base de datos y los archivos subidos (India).",
+      "i2": "Cloudflare: entrega de red y seguridad para cada solicitud, y almacenamiento de los vídeos y documentos de los cursos.",
+      "i3": "Google: entrega de los correos que la plataforma le envía.",
+      "outro": "El personal de soporte de Edstellar puede acceder a los datos de su organización durante una sesión de soporte limitada en el tiempo y registrada cuando su organización necesita ayuda. Podemos comunicar datos cuando lo exija la ley o una solicitud legal válida."
+    },
+    "s9": {
+      "title": "9. Transferencias internacionales de datos",
+      "body": "La plataforma, su base de datos y los archivos subidos se alojan en la India (AWS Asia Pacífico, Bombay). Si su organización está fuera de la India, sus datos se transfieren por tanto a la India. Además, los correos se envían a través de Google y cada solicitud pasa por la red global de Cloudflare, por lo que algunos datos (como su nombre y dirección de correo en un mensaje, o su dirección IP) pueden tratarse en otros países. Para cada una de estas transferencias aplicamos garantías adecuadas, como cláusulas contractuales y las protecciones de limitación de transferencias exigidas por la PDPA y el RGPD, de modo que sus datos sigan recibiendo un nivel de protección comparable."
+    },
+    "s10": {
+      "title": "10. Cuánto tiempo los conservamos",
+      "body": "Conservamos los datos personales mientras su cuenta esté activa y durante el tiempo necesario para los fines de la sección 6, así como para cumplir las obligaciones legales, fiscales y de información de su organización. Tras desactivar su cuenta, sus datos personales se anonimizan transcurrido un plazo establecido (12 meses por defecto); su historial de aprendizaje puede conservarse de forma anonimizada para los informes de su organización. Los registros de correos enviados se eliminan a los 90 días. Puede solicitar a su organización el calendario completo de conservación, o pedir la eliminación antes desde la página Mis datos."
+    },
+    "s11": {
+      "title": "11. Cómo los protegemos",
+      "body": "Utilizamos controles de acceso y permisos de mínimo privilegio, un aislamiento estricto entre organizaciones, cifrado de credenciales y secretos sensibles, cifrado de los datos en tránsito, autenticación multifactor para administradores y registros de auditoría. Ningún sistema es perfectamente seguro, pero trabajamos para mantener su información a salvo y responder con rapidez ante cualquier incidente, incluida la notificación a la autoridad competente y a las personas afectadas cuando la ley lo exija."
+    },
+    "s12": {
+      "title": "12. Sus derechos",
+      "intro": "Con sujeción a la ley que le sea aplicable, usted tiene derecho a:",
+      "i1": "Acceso - obtener confirmación y una copia de los datos personales que conservamos sobre usted.",
+      "i2": "Portabilidad - recibir sus datos en un formato estructurado y legible por máquina.",
+      "i3": "Rectificación - que se corrijan los datos inexactos o incompletos.",
+      "i4": "Supresión / retirada del consentimiento - solicitar la eliminación de sus datos o retirar el consentimiento.",
+      "i5": "Reclamación / queja - plantear una preocupación y, si no se resuelve, reclamar ante la autoridad competente (por ejemplo, la PDPC en Singapur o la Data Protection Board en la India).",
+      "outro": "Puede ejercer por sí mismo el acceso y la portabilidad desde la página <link>Mis datos</link>, y presentar allí una solicitud de rectificación, eliminación o retirada del consentimiento para que un administrador la tramite. Respondemos a las solicitudes de derechos dentro del plazo que exija la ley aplicable."
+    },
+    "s13": {
+      "title": "13. Cookies y tecnologías similares",
+      "body": "Utilizamos una cookie de sesión firmada y estrictamente necesaria para mantener su sesión iniciada y segura. No utilizamos cookies publicitarias de terceros ni de seguimiento entre sitios."
+    },
+    "s14": {
+      "title": "14. Menores",
+      "body": "La plataforma está destinada al aprendizaje laboral de adultos y no se dirige a menores. No tratamos a sabiendas datos de menores, salvo cuando una organización lo hace lícitamente con el consentimiento exigido por la Ley DPDP u otra ley aplicable."
+    },
+    "s15": {
+      "title": "15. Cambios en este aviso",
+      "body": "Podemos actualizar este aviso. Cuando cambie la versión, se le pedirá que lo revise y lo confirme de nuevo la próxima vez que inicie sesión. La versión actual es {version}."
+    },
+    "s16": {
+      "title": "16. Contacto y reclamaciones",
+      "body": "Para ejercer sus derechos, retirar el consentimiento o plantear una reclamación, póngase en contacto con el administrador de su organización o con el Delegado de Protección de Datos / responsable de reclamaciones de su empleador. Para asuntos de la plataforma, diríjase al equipo de Edstellar a través de su contacto habitual. Su organización indicará aquí su DPO y su contacto de reclamaciones concretos."
+    },
+    "template": "Esta es una plantilla estándar que describe el tratamiento real de datos de la plataforma. Es seguro mostrarla, pero cada organización debe pedir a su Delegado de Protección de Datos o a su equipo jurídico que confirme los detalles (DPO y contacto de reclamaciones, y su calendario de conservación) antes de adoptarla como su aviso de privacidad vinculante."
+  }
+}

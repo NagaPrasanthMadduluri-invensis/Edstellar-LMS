@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, MessageSquare, Star } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { cn } from "@/lib/utils";
 import { ApiError } from "@/lib/api-client";
@@ -43,6 +44,7 @@ import {
  * form follows, and the footer says so.
  */
 export function CourseFeedbackCard({ courseId }) {
+  const t = useTranslations("courses.feedback");
   const [form, setForm] = useState(null);
   const [open, setOpen] = useState(false);
   const [loaded, setLoaded] = useState(false);
@@ -72,9 +74,9 @@ export function CourseFeedbackCard({ courseId }) {
   return (
     <Box>
       <Box className="mb-3 flex items-center gap-2">
-        <Text as="h2" className="text-base font-semibold">Your feedback</Text>
+        <Text as="h2" className="text-base font-semibold">{t("heading")}</Text>
         <Text as="span" className="text-[11px] text-muted-foreground">
-          optional — it does not affect completion
+          {t("optional")}
         </Text>
       </Box>
 
@@ -90,12 +92,12 @@ export function CourseFeedbackCard({ courseId }) {
 
           <Box className="min-w-0 flex-1">
             <Text as="p" className="truncate text-sm font-semibold">
-              {given ? "Thanks — you have given feedback" : form.template_name}
+              {given ? t("thanks") : form.template_name}
             </Text>
             <Text as="p" className="mt-0.5 text-[11px] text-muted-foreground">
               {given
-                ? "You can change your answers any time."
-                : `${form.questions.length} question${form.questions.length === 1 ? "" : "s"}. It takes a minute and it does not count towards finishing the course.`}
+                ? t("canChange")
+                : t("intro", { count: form.questions.length })}
             </Text>
           </Box>
 
@@ -105,7 +107,7 @@ export function CourseFeedbackCard({ courseId }) {
             className="shrink-0 cursor-pointer text-xs"
             onClick={() => setOpen(true)}
           >
-            {given ? "Edit answers" : "Give feedback"}
+            {given ? t("edit") : t("give")}
           </Button>
         </Box>
       </Card>
@@ -131,6 +133,7 @@ export function CourseFeedbackCard({ courseId }) {
  * asked and what gets saved.
  */
 export function FeedbackDialog({ courseId, form, onClose, onSaved }) {
+  const t = useTranslations("courses.feedback");
   const [answers, setAnswers] = useState(() => ({ ...(form.my_answers || {}) }));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
@@ -154,7 +157,7 @@ export function FeedbackDialog({ courseId, form, onClose, onSaved }) {
       await submitCourseFeedback(courseId, answers);
       await onSaved();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not save your feedback");
+      setError(err instanceof ApiError ? err.message : t("saveFailed"));
       setSaving(false);
     }
   }
@@ -165,8 +168,7 @@ export function FeedbackDialog({ courseId, form, onClose, onSaved }) {
         <DialogHeader className="surface-dark px-4 py-3">
           <DialogTitle className="text-white">{form.template_name}</DialogTitle>
           <Text as="p" className="mt-1 text-[12px] text-accent-soft">
-            Your answers go to your organization&apos;s admin. Nothing here
-            affects your progress, your hours or your certificate.
+            {t("dialogIntro")}
           </Text>
         </DialogHeader>
 
@@ -182,7 +184,7 @@ export function FeedbackDialog({ courseId, form, onClose, onSaved }) {
               <Text as="p" className="text-[13px] font-semibold text-ink">
                 {q.prompt}
                 {q.is_required && (
-                  <Text as="span" className="ml-1 text-danger">*</Text>
+                  <Text as="span" className="ms-1 text-danger">*</Text>
                 )}
               </Text>
               <QuestionInput
@@ -197,23 +199,23 @@ export function FeedbackDialog({ courseId, form, onClose, onSaved }) {
         {/* p-0 on the content means the footer's own -mx-4 -mb-4 has nothing
             to cancel, so both are reset (§10.3.1.11). */}
         <DialogFooter className="mx-0 mb-0 flex-col items-stretch gap-2 border-t border-line bg-surface-2 px-4 py-3 sm:flex-row sm:items-center">
-          <Text as="p" className="mr-auto text-[11px] text-text-3">
+          <Text as="p" className="me-auto text-[11px] text-text-3">
             {form.submitted_at
-              ? "This replaces your earlier answer."
+              ? t("replaces")
               : missing.length > 0
-                ? `Answer the ${missing.length} starred question${missing.length === 1 ? "" : "s"} to save.`
-                : "You can change it later."}
+                ? t("answerStarred", { count: missing.length })
+                : t("changeLater")}
           </Text>
           <Button variant="outline" onClick={onClose} disabled={saving} className="cursor-pointer">
-            Cancel
+            {t("cancel")}
           </Button>
           <Button
             onClick={save}
             disabled={saving || missing.length > 0}
             className="cursor-pointer"
-            title={missing.length > 0 ? `Answer: ${missing[0].prompt}` : undefined}
+            title={missing.length > 0 ? t("answerPrompt", { prompt: missing[0].prompt }) : undefined}
           >
-            {saving ? "Saving…" : "Send feedback"}
+            {saving ? t("saving") : t("send")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -221,13 +223,27 @@ export function FeedbackDialog({ courseId, form, onClose, onSaved }) {
   );
 }
 
+const LIKERT_KEYS = {
+  "Strongly disagree": "stronglyDisagree",
+  Disagree: "disagree",
+  Neutral: "neutral",
+  Agree: "agree",
+  "Strongly agree": "stronglyAgree",
+};
+
 function QuestionInput({ question, value, onChange }) {
+  const t = useTranslations("courses.feedback");
   switch (question.question_type) {
     case "rating":
       return <RatingInput value={value} onChange={onChange} />;
     case "likert":
       return (
-        <ChoiceRow options={LIKERT_SCALE} value={value} onChange={onChange} />
+        <ChoiceRow
+          options={LIKERT_SCALE}
+          value={value}
+          onChange={onChange}
+          labelFor={(o) => (LIKERT_KEYS[o] ? t(`likert.${LIKERT_KEYS[o]}`) : o)}
+        />
       );
     case "choice":
       return (
@@ -238,7 +254,14 @@ function QuestionInput({ question, value, onChange }) {
         />
       );
     case "yesno":
-      return <ChoiceRow options={["Yes", "No"]} value={value} onChange={onChange} />;
+      return (
+        <ChoiceRow
+          options={["Yes", "No"]}
+          value={value}
+          onChange={onChange}
+          labelFor={(o) => (o === "Yes" ? t("yes") : t("no"))}
+        />
+      );
     default:
       return (
         <Textarea
@@ -246,7 +269,7 @@ function QuestionInput({ question, value, onChange }) {
           value={value ?? ""}
           onChange={(e) => onChange(e.target.value)}
           maxLength={1000}
-          placeholder="In your own words…"
+          placeholder={t("placeholder")}
           className="resize-none"
         />
       );
@@ -254,6 +277,7 @@ function QuestionInput({ question, value, onChange }) {
 }
 
 function RatingInput({ value, onChange }) {
+  const t = useTranslations("courses.feedback");
   const current = Number(value) || 0;
   return (
     <Box className="flex items-center gap-1.5">
@@ -262,8 +286,8 @@ function RatingInput({ value, onChange }) {
           key={n}
           type="button"
           onClick={() => onChange(n)}
-          title={`${n} out of 5`}
-          aria-label={`${n} out of 5`}
+          title={t("outOfFive", { n })}
+          aria-label={t("outOfFive", { n })}
           className="cursor-pointer p-0.5"
         >
           <Star
@@ -277,13 +301,13 @@ function RatingInput({ value, onChange }) {
         </button>
       ))}
       {current > 0 && (
-        <Text as="span" className="ml-1 text-[12px] text-text-2">{current}/5</Text>
+        <Text as="span" className="ms-1 text-[12px] text-text-2">{current}/5</Text>
       )}
     </Box>
   );
 }
 
-function ChoiceRow({ options, value, onChange }) {
+function ChoiceRow({ options, value, onChange, labelFor = (o) => o }) {
   return (
     <Box className="flex flex-wrap gap-1.5">
       {options.map((o) => (
@@ -298,7 +322,7 @@ function ChoiceRow({ options, value, onChange }) {
               : "border-line bg-surface text-text-2 hover:border-accent-blue hover:text-ink",
           )}
         >
-          {o}
+          {labelFor(o)}
         </button>
       ))}
     </Box>

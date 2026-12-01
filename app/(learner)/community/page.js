@@ -1,15 +1,17 @@
+import { getTranslations } from "next-intl/server";
 import Box from "@/components/ui/box";
 import { PageHeader } from "@/components/shared/page-header";
 import { CommunityContent } from "@/components/learner/community-content";
 
-export default function CommunityPage() {
+export default async function CommunityPage() {
+  const t = await getTranslations("community.page");
   return (
     <Box className="space-y-6">
       <PageHeader
-        eyebrow="Connect"
-        title="Learning"
-        emphasis="community"
-        summary="Ask questions, share achievements and discuss — with everyone in your organization."
+        eyebrow={t("eyebrow")}
+        title={t("title")}
+        emphasis={t("emphasis")}
+        summary={t("summary")}
       />
       <CommunityContent />
     </Box>

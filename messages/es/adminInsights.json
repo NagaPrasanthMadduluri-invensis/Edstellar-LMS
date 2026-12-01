@@ -1,0 +1,630 @@
+{
+  "adminInsights": {
+    "activity": {
+      "entity": {
+        "users": "Usuarios",
+        "courses": "Cursos",
+        "modules": "Módulos",
+        "lessons": "Lecciones",
+        "resources": "Recursos",
+        "assignments": "Asignaciones",
+        "assessments": "Evaluaciones",
+        "questions": "Preguntas",
+        "sessions": "Sesiones",
+        "journeys": "Rutas de aprendizaje",
+        "scorm": "SCORM",
+        "certificates": "Certificados",
+        "skills": "Habilidades",
+        "surveys": "Encuestas",
+        "roles": "Roles",
+        "departments": "Departamentos",
+        "referrals": "Recomendaciones",
+        "services": "Servicios",
+        "data-requests": "Solicitudes de datos",
+        "external-certifications": "Certificaciones externas",
+        "organization": "Organización",
+        "seats": "Licencias",
+        "media": "Medios",
+        "notifications": "Notificaciones",
+        "auth": "Inicio de sesión",
+        "messages": "Mensajes",
+        "community": "Comunidad",
+        "posts": "Publicaciones",
+        "groups": "Grupos",
+        "feedback": "Opiniones",
+        "batches": "Tandas",
+        "incidents": "Incidentes",
+        "organizations": "Organizaciones",
+        "email": "Correo electrónico"
+      },
+      "phrase": {
+        "signedIn": "Inició sesión",
+        "signedOut": "Cerró sesión",
+        "supportStarted": "Inició una sesión de soporte",
+        "supportEnded": "Finalizó una sesión de soporte",
+        "forgot": "Solicitó restablecer la contraseña",
+        "reset": "Restableció una contraseña",
+        "change": "Cambió una contraseña",
+        "complete": "Completó",
+        "resend": "Reenvió",
+        "promote": "Promocionó",
+        "nudge": "Envió un recordatorio",
+        "enrol": "Se inscribió en",
+        "bulk": "Cambió en bloque"
+      },
+      "action": {
+        "create": "Creado",
+        "update": "Actualizado",
+        "delete": "Eliminado"
+      },
+      "portal": {
+        "admin": "Administrador",
+        "learner": "Participante",
+        "trainer": "Formador"
+      },
+      "tile": {
+        "actions": "Acciones",
+        "created": "Creados",
+        "updated": "Actualizadas",
+        "deleted": "Eliminadas",
+        "refused": "Rechazadas",
+        "people": "Personas"
+      },
+      "narrow": "Acota la búsqueda",
+      "filter": {
+        "anyAction": "Cualquier acción",
+        "admins": "Administradores",
+        "learners": "Participantes y responsables",
+        "trainers": "Formadores",
+        "anyone": "Cualquiera",
+        "anyOutcome": "Cualquier resultado",
+        "succeeded": "Con éxito",
+        "refused": "Rechazada o fallida",
+        "anything": "Cualquier cosa",
+        "anyPerson": "Cualquier persona",
+        "everyTenant": "Todos los inquilinos"
+      },
+      "search": {
+        "placeholder": "Nombre, ruta o elemento…",
+        "button": "Buscar"
+      },
+      "loading": "Cargando…",
+      "total": "{count, plural, one {# acción} other {# acciones}}",
+      "refresh": "Actualizar",
+      "col": {
+        "when": "Cuándo",
+        "who": "Quién",
+        "didWhat": "Qué hizo",
+        "to": "Sobre",
+        "tenant": "Inquilino",
+        "result": "Resultado"
+      },
+      "empty": {
+        "title": "Nada coincide con esos filtros.",
+        "note": "Cada alta, cambio y eliminación se registra desde que esto se puso en marcha; no hay historial anterior."
+      },
+      "support": "Soporte de Edstellar ({name})",
+      "range": "{from}–{to} de {total}",
+      "previous": "Anterior",
+      "next": "Siguiente",
+      "footnote": "Se registra cada alta, cambio y eliminación, incluidos los intentos rechazados. Las lecturas no, y dos escrituras de telemetría de alto volumen (seguimiento SCORM y progreso de vídeo) se omiten a propósito para que no entierren todo lo demás. Las contraseñas y los tokens nunca se almacenan."
+    },
+    "relative": {
+      "justNow": "ahora mismo",
+      "minutesAgo": "hace {count} min",
+      "hoursAgo": "hace {count} h",
+      "daysAgo": "hace {count} d"
+    },
+    "stages": {
+      "read": "Leyendo los datos de aprendizaje de tu organización",
+      "patterns": "Buscando patrones entre cursos y equipos",
+      "weigh": "Valorando riesgos, logros y lo que requiere atención",
+      "write": "Redactando tu informe"
+    },
+    "aiBriefing": {
+      "healthScore": "Índice de salud",
+      "title": "Informe de AI",
+      "badge": "AI",
+      "subtitle": "Dónde está tu organización y qué hacer a continuación, interpretado por AI a partir de tus datos de aprendizaje",
+      "regenerate": "Regenerar",
+      "noBriefing": "Esta vez no se devolvió ningún informe. Prueba a regenerarlo en un momento.",
+      "needsAttention": "Requiere atención",
+      "recommended": "Acciones recomendadas",
+      "patterns": "Patrones",
+      "wins": "Logros",
+      "severity": {
+        "high": "alta",
+        "medium": "media",
+        "low": "baja"
+      },
+      "failedGenerate": "No se pudo generar el informe en este momento. Inténtalo de nuevo en un momento.",
+      "tooMany": "Has actualizado varias veces hace poco. Inténtalo de nuevo un poco más tarde.",
+      "failedShort": "No se pudo generar en este momento. Inténtalo de nuevo.",
+      "revealTitle": "Informe de la organización",
+      "revealDescription": "Una lectura clara de cómo va el aprendizaje de tu gente, qué funciona y dónde actuar a continuación, redactada para ti por AI.",
+      "ctaView": "Ver el informe",
+      "ctaAnalyze": "Analizar mi organización"
+    },
+    "analytics": {
+      "gran": {
+        "weekly": "Semanal",
+        "monthly": "Mensual",
+        "quarterly": "Trimestral",
+        "half-yearly": "Semestral",
+        "yearly": "Anual",
+        "multi-year": "Plurianual"
+      },
+      "viewing": "Viendo tendencias <b>{label}</b>",
+      "loadError": "No se pudieron cargar las analíticas",
+      "notEnough": "{periods, plural, one {Solo # periodo} other {Solo # periodos}} de historial con esta granularidad, insuficiente para leerlo como tendencia. Los gráficos de abajo lo muestran igualmente, pero cambia a una granularidad más fina para una comparación útil.",
+      "insightsTitle": "Ideas clave: {label}",
+      "insightsSubtitle": "Generado a partir de los datos de abajo",
+      "engagement": {
+        "title": "Interacción: horas dedicadas al aprendizaje",
+        "subtitle": "Tiempo total que tu gente dedica a aprender en el LMS",
+        "orgAllTime": "Organización: histórico",
+        "avgPerLearner": "Media por participante",
+        "topDepartment": "Departamento principal",
+        "noHours": "Sin horas registradas",
+        "overTime": "Interacción a lo largo del tiempo (horas de la organización)",
+        "byDepartment": "Interacción por departamento (horas)"
+      },
+      "series": {
+        "hours": "Horas",
+        "active": "Activos",
+        "new": "Nuevos",
+        "enrolments": "Inscripciones",
+        "completions": "Finalizaciones",
+        "instructorLed": "Dirigido por instructor",
+        "selfPaced": "A tu ritmo"
+      },
+      "learnersOverTime": {
+        "title": "Participantes a lo largo del tiempo",
+        "subtitle": "Incorporados y activos, por periodo"
+      },
+      "enrolVsComp": {
+        "title": "Inscripciones frente a finalizaciones",
+        "subtitle": "Asignaciones realizadas frente a cursos terminados"
+      },
+      "hours": {
+        "title": "Horas de aprendizaje",
+        "subtitle": "Total de horas de la organización por periodo"
+      },
+      "mode": {
+        "title": "Modalidad de aprendizaje",
+        "none": "Sin modalidades registradas",
+        "Video": "Vídeo",
+        "Document": "Documento",
+        "Assessment": "Evaluación"
+      },
+      "type": {
+        "title": "Tipo de aprendizaje",
+        "subtitle": "A tu ritmo frente a dirigido por instructor, a lo largo del tiempo"
+      },
+      "learners": {
+        "title": "Interacción individual de los participantes",
+        "subtitle": "Horas dedicadas al LMS, por participante",
+        "search": "Buscar participante o departamento…",
+        "colLearner": "Participante",
+        "colDepartment": "Departamento",
+        "colJobLevel": "Nivel laboral",
+        "colThisMonth": "Este mes",
+        "colAllTime": "Histórico",
+        "colEngagement": "Interacción",
+        "noMatch": "Ningún participante coincide con «{query}»."
+      }
+    },
+    "dashboard": {
+      "loadError": "No se pudo cargar el panel",
+      "status": {
+        "Completed": "Completado",
+        "In Progress": "En curso",
+        "Not Started": "Sin empezar",
+        "Failed": "Fallido"
+      },
+      "kpi": {
+        "totalLearners": "Total de participantes",
+        "active": "Activos",
+        "activeHint": "{pct}% de todos los participantes",
+        "completion": "Finalización",
+        "inProgress": "En curso",
+        "overdue": "Vencidos",
+        "needsAttention": "Requiere atención",
+        "nothingOverdue": "Nada vencido"
+      },
+      "insightsSubtitle": "Lo que te dicen los números ahora mismo",
+      "seeFullAnalytics": "Ver analíticas completas",
+      "completionStatus": {
+        "title": "Estado de finalización",
+        "subtitle": "Distribución general de participantes"
+      },
+      "snapshot": {
+        "title": "Resumen de interacción",
+        "subtitle": "Indicadores clave de rendimiento",
+        "avgScore": "Nota media de evaluación",
+        "orgAverage": "Media de la organización",
+        "passRate": "Tasa de aprobación",
+        "ofAssessed": "De los participantes evaluados",
+        "totalHours": "Total de horas de aprendizaje",
+        "allTimeOrg": "Histórico, toda la organización",
+        "avgHours": "Horas medias / participante",
+        "allTime": "Histórico",
+        "hoursWeek": "Horas esta semana",
+        "hoursMonth": "Horas este mes",
+        "hoursQuarter": "Horas este trimestre",
+        "hoursYear": "Horas este año",
+        "orgWide": "Toda la organización",
+        "certificates": "Certificados emitidos"
+      },
+      "period": {
+        "weekly": "S",
+        "monthly": "M",
+        "quarterly": "T",
+        "yearly": "A"
+      },
+      "hoursUnit": "{n} h",
+      "departments": {
+        "title": "Progreso por departamento",
+        "subtitle": "Finalización e interacción por departamento",
+        "viewAll": "Ver todo",
+        "completed": "{completed}/{total} completados",
+        "inProgress": "{n} en curso",
+        "learning": "{n} h de aprendizaje",
+        "completedPct": "% completado",
+        "inProgressPct": "% en curso"
+      },
+      "actions": {
+        "title": "Acción requerida",
+        "subtitle": "{count, plural, one {# elemento requiere atención} other {# elementos requieren atención}}",
+        "empty": "Nada que perseguir. Todos los participantes van al día.",
+        "nudgeTitle": "Enviar a {name} un recordatorio por correo para terminar «{course}»",
+        "nudged": "Recordatorio enviado",
+        "sending": "Enviando…",
+        "retry": "Reintentar recordatorio",
+        "nudge": "Recordar"
+      },
+      "loading": "Cargando…",
+      "activity": {
+        "title": "Actividad reciente",
+        "subtitle": "Últimas acciones de administración",
+        "empty": "Aún no hay actividad registrada. Las entradas aparecerán aquí cuando tu equipo cree usuarios, publique cursos y asigne formación.",
+        "group": {
+          "users": "usuarios",
+          "content": "contenido",
+          "assign": "asignación",
+          "sessions": "sesiones",
+          "recognition": "reconocimiento"
+        }
+      }
+    },
+    "hours": {
+      "loadError": "No se pudieron cargar las horas de aprendizaje",
+      "stat": {
+        "totalTitle": "Total de horas este mes",
+        "acrossLearners": "Entre {count} participantes",
+        "avgTitle": "Media por participante",
+        "monthlyAvg": "Media mensual",
+        "onTrack": "En camino",
+        "metGoal": "Alcanzó el objetivo mensual",
+        "behindGoal": "Por debajo del objetivo",
+        "needsAttention": "Requiere atención"
+      },
+      "departmentBreakdown": "Desglose por departamento",
+      "learnersCount": "{count} participantes",
+      "avgOnTrack": "Media <b>{avg}</b> · En camino <b>{ratio}</b>",
+      "weeklyTrend": "Tendencia semanal",
+      "hoursByDepartment": "Horas de aprendizaje por departamento",
+      "departmentTotals": "Totales por departamento",
+      "cumulative": "Horas acumuladas este mes",
+      "tableTitle": "Horas por participante",
+      "clickToSort": "Haz clic en los encabezados de columna para ordenar",
+      "noLearnersExport": "Aún no hay participantes que exportar",
+      "exportCsv": "Exportar CSV",
+      "col": {
+        "number": "#",
+        "learner": "PARTICIPANTE",
+        "department": "DEPARTAMENTO",
+        "thisMonth": "ESTE MES",
+        "lastMonth": "MES ANTERIOR",
+        "goal": "OBJETIVO",
+        "progress": "PROGRESO",
+        "allTime": "HISTÓRICO",
+        "status": "ESTADO"
+      },
+      "status": {
+        "On Track": "En camino",
+        "Close": "Cerca",
+        "Behind": "Retrasado"
+      }
+    },
+    "insights": {
+      "keyInsights": "Ideas clave"
+    },
+    "common": {
+      "hoursUnit": "{n} h",
+      "unitHours": "h"
+    },
+    "intel": {
+      "title": "Learning Intelligence",
+      "intro": "Calculado directamente a partir de los datos reales de tu organización, no redactado por AI. El informe de AI de arriba lee estas cifras y te dice qué hacer con ellas.",
+      "kpi": {
+        "learners": "Participantes",
+        "activeSub": "{count} activos",
+        "completion": "Finalización",
+        "passRate": "Tasa de aprobación",
+        "avgScore": "Nota media",
+        "certificates": "Certificados",
+        "activeCourses": "Cursos activos"
+      },
+      "health": {
+        "title": "Índice de salud del aprendizaje",
+        "desc": "Una lectura única de 0 a 100 de la salud del aprendizaje de tu organización, promediada entre finalización, tasa de aprobación, participación y certificación.",
+        "overall": "Salud general",
+        "score": "Puntuación"
+      },
+      "status": {
+        "title": "Estado de los cursos",
+        "desc": "Cada curso de cada participante en la organización, dividido en completado, en curso, sin empezar y fallido.",
+        "empty": "Aún no hay inscripciones.",
+        "Completed": "Completado",
+        "In Progress": "En curso",
+        "Not Started": "Sin empezar",
+        "Failed": "Fallido"
+      },
+      "gauges": {
+        "title": "Finalización y evaluación",
+        "desc": "La proporción de cursos asignados completados y la de intentos de evaluación aprobados."
+      },
+      "risk": {
+        "title": "Radar de riesgo de aprendizaje",
+        "desc": "Cinco señales de riesgo puntuadas de 0 a 100 (0 es lo mejor): carga vencida, inactividad, baja finalización, riesgo en evaluaciones y calidad de los cursos; cuanto más alto, más motivo de preocupación.",
+        "overall": "Riesgo general (0 es lo mejor)"
+      },
+      "axis": {
+        "Overdue load": "Carga vencida",
+        "Inactivity": "Inactividad",
+        "Low completion": "Baja finalización",
+        "Assessment risk": "Riesgo en evaluaciones",
+        "Course quality": "Calidad de los cursos",
+        "Completion": "Finalización",
+        "Assessment": "Evaluación",
+        "Participation": "Participación",
+        "Certification": "Certificación"
+      },
+      "inactive": {
+        "title": "Participantes inactivos",
+        "of": "de {total} participantes activos",
+        "note": "Sin lecciones completadas ni evaluaciones en los últimos {days} días."
+      },
+      "skills": {
+        "title": "Inteligencia de habilidades",
+        "desc": "Cobertura de competencias por ámbito de habilidad, cuántos participantes la tienen y su nivel medio, que se construye a medida que completan cursos etiquetados con habilidades.",
+        "emptyBefore": "Aún no hay competencias registradas. Etiqueta las habilidades que aporta un curso en su ",
+        "emptyLink": "página del curso",
+        "emptyAfter": " (pestaña Habilidades); se acumulan a medida que los participantes completan esos cursos.",
+        "learners": "{count, plural, one {# participante} other {# participantes}} · {pct}%"
+      },
+      "map": {
+        "title": "Mapa de eficacia",
+        "desc": "Cada burbuja es un curso: cuánto de su contenido han recorrido los participantes (horizontal) frente a su nota media de aprobado (vertical), con tamaño según los inscritos. Arriba a la derecha funciona bien; abajo a la izquierda requiere atención.",
+        "contentDone": "Contenido completado",
+        "avgScore": "Nota media",
+        "enrolled": "Inscritos"
+      },
+      "eff": {
+        "title": "Eficacia de los cursos",
+        "desc": "Por curso con inscritos: cuánto contenido han recorrido los participantes, su nota media de aprobado y avisos de cursos que pueden requerir atención.",
+        "empty": "Aún no hay cursos con inscritos que medir.",
+        "course": "Curso",
+        "enrolled": "Inscritos",
+        "contentDone": "Contenido completado",
+        "avgScore": "Nota media",
+        "flags": "Avisos",
+        "ok": "correcto",
+        "flagged": "{count, plural, one {# curso señalado para atención.} other {# cursos señalados para atención.}}"
+      },
+      "flag": {
+        "no assessment": "sin evaluación",
+        "low completion": "baja finalización",
+        "low scores": "notas bajas"
+      },
+      "dept": {
+        "title": "Finalización por departamento",
+        "desc": "Finalización media de cursos por departamento (los departamentos pequeños se agrupan para proteger la privacidad).",
+        "completion": "Finalización"
+      }
+    },
+    "leaderboard": {
+      "loadError": "No se pudo cargar la clasificación",
+      "allDepartments": "Todos los departamentos",
+      "ranked": "{count, plural, one {# participante clasificado} other {# participantes clasificados}}",
+      "hidden": "{count, plural, one {# participante ha elegido no aparecer en las clasificaciones} other {# participantes han elegido no aparecer en las clasificaciones}}",
+      "stat": {
+        "totalLearners": "Total de participantes",
+        "acrossDepartments": "Entre todos los departamentos",
+        "avgHours": "Horas de aprendizaje medias",
+        "perLearnerMonth": "Este mes por participante",
+        "avgCompletion": "Finalización media",
+        "completionRate": "Tasa de finalización de cursos",
+        "topPerformer": "Mejor resultado"
+      },
+      "rec": {
+        "leaderOfMonth": "Líder del mes",
+        "quickLearner": "Aprendiz rápido",
+        "assessmentTopper": "Mejor en evaluaciones",
+        "leaderDetail": "{points} puntos este mes · {assessments, plural, one {# evaluación aprobada} other {# evaluaciones aprobadas}}",
+        "quickDetail": "{count, plural, one {# curso completado este mes} other {# cursos completados este mes}}",
+        "topperDetail": "{perPass, plural, one {# intento} other {# intentos}} por aprobado · {passed} aprobadas en {attempts, plural, one {# intento} other {# intentos}}",
+        "notEnough": "Aún no hay suficientes datos"
+      },
+      "podium": {
+        "title": "Mejores resultados",
+        "score": "Puntuación"
+      },
+      "table": {
+        "title": "Clasificación completa",
+        "subtitle": "Los 3 primeros por puntos obtenidos; el resto se clasifica por finalización de cursos."
+      },
+      "col": {
+        "rank": "POSICIÓN",
+        "learner": "PARTICIPANTE",
+        "department": "DEPARTAMENTO",
+        "thisMonth": "ESTE MES",
+        "allTime": "HISTÓRICO",
+        "completion": "FINALIZACIÓN",
+        "score": "PUNTUACIÓN",
+        "badge": "INSIGNIA"
+      },
+      "badge": {
+        "Gold": "Oro",
+        "Silver": "Plata",
+        "Bronze": "Bronce",
+        "On Track": "En camino",
+        "Rising Star": "Estrella emergente",
+        "Needs Push": "Necesita impulso"
+      }
+    },
+    "pages": {
+      "dashboard": {
+        "eyebrow": "Admin · Resumen",
+        "title": "Tu organización,",
+        "emphasis": "de un vistazo",
+        "summary": "Finalización, actividad y rendimiento en evaluaciones de todos los participantes."
+      },
+      "reports": {
+        "eyebrow": "Admin · Informes",
+        "title": "Crea un",
+        "emphasis": "informe",
+        "summary": "Elabora informes sobre una persona, un grupo entero o compara departamentos, ubicaciones, niveles y puestos lado a lado."
+      },
+      "analytics": {
+        "eyebrow": "Admin · Analíticas",
+        "title": "Rendimiento",
+        "emphasis": "histórico",
+        "summary": "Participantes, cursos, horas e interacción a lo largo del tiempo, por modalidad y tipo de aprendizaje."
+      },
+      "learningHours": {
+        "eyebrow": "Admin · Analíticas",
+        "title": "Horas de",
+        "emphasis": "aprendizaje",
+        "summary": "Tiempo invertido en formación, semana a semana y equipo a equipo."
+      },
+      "leaderboard": {
+        "eyebrow": "Admin · Analíticas",
+        "title": "Mejores",
+        "emphasis": "resultados",
+        "summary": "Participantes clasificados por finalización y nota de evaluación."
+      },
+      "activity": {
+        "eyebrow": "Admin · Registro de actividad",
+        "title": "Todo lo que",
+        "emphasis": "ha pasado aquí",
+        "summary": "Cada alta, cambio y eliminación en tu organización, de participantes, formadores, responsables y administradores por igual."
+      },
+      "aiInsights": {
+        "eyebrow": "Admin · AI",
+        "title": "Tu organización,",
+        "emphasis": "leída por AI",
+        "summary": "Una lectura clara y profesional de cómo va el aprendizaje de tu gente: qué funciona, qué requiere atención y dónde actuar a continuación."
+      }
+    },
+    "reports": {
+      "scope": {
+        "group": "Informe de grupo",
+        "individual": "Informe individual",
+        "comparison": "Comparación"
+      },
+      "type": {
+        "completion": "Finalización de cursos",
+        "hours": "Horas de aprendizaje",
+        "assessment": "Resultados de evaluaciones",
+        "attendance": "Asistencia a sesiones",
+        "trainer": "Impartición de formadores"
+      },
+      "window": {
+        "month": "Este mes",
+        "quarter": "Último trimestre",
+        "year": "Este año",
+        "all": "Todo el periodo"
+      },
+      "dimension": {
+        "department": "Departamentos",
+        "location": "Ubicaciones",
+        "jobLevel": "Niveles laborales",
+        "jobRole": "Puestos",
+        "individual": "Personas"
+      },
+      "metric": {
+        "completion": "Finalización de cursos",
+        "hours": "Horas de aprendizaje",
+        "enrolments": "Inscripciones",
+        "score": "Resultados de evaluaciones",
+        "certificates": "Certificados emitidos"
+      },
+      "summary": "Resumen",
+      "graph": "Gráfico",
+      "nothingToPlot": "Nada que representar para esta selección.",
+      "details": "Detalles",
+      "rowsTruncated": "Mostrando las primeras {shown} de {total} filas",
+      "rowCount": "{count, plural, one {# fila} other {# filas}}",
+      "noRows": "Ninguna fila coincide con esta selección. Amplía el periodo o quita un filtro.",
+      "empty": {
+        "group": {
+          "title": "Informe de grupo",
+          "body": "Marca uno o más informes, elige un periodo y los filtros que quieras, y pulsa Crear informe. Cada informe elegido aparece como su propia sección."
+        },
+        "individual": {
+          "title": "Informe individual",
+          "body": "Elige un participante y un periodo para ver cada curso, nota y hora de su expediente."
+        },
+        "comparison": {
+          "title": "Comparación",
+          "body": "Elige qué comparar (departamentos, ubicaciones, niveles laborales, puestos o personas) y luego las métricas con las que medirlos."
+        }
+      },
+      "loadOptionsFailed": "No se pudieron cargar las opciones del informe",
+      "buildFailed": "No se pudo generar ese informe",
+      "downloadFailed": "No se pudo descargar ese informe",
+      "field": {
+        "reports": "Informes (elige uno o más)",
+        "selectReports": "Selecciona informes…",
+        "reportsSelected": "{count} informes seleccionados",
+        "timePeriod": "Periodo",
+        "department": "Departamento",
+        "allDepartments": "Todos los departamentos",
+        "location": "Ubicación",
+        "allLocations": "Todas las ubicaciones",
+        "jobLevel": "Nivel laboral",
+        "allLevels": "Todos los niveles",
+        "jobRole": "Puesto",
+        "allRoles": "Todos los puestos",
+        "learner": "Participante",
+        "compare": "Comparar",
+        "items": "Elementos",
+        "selectItems": "Selecciona elementos…",
+        "itemsSelected": "{count} seleccionados",
+        "metrics": "Métricas",
+        "selectMetrics": "Selecciona métricas…",
+        "metricsSelected": "{count} métricas seleccionadas"
+      },
+      "building": "Generando…",
+      "create": "Crear informe",
+      "hint": {
+        "group": "Marca al menos un informe.",
+        "comparison": "Elige al menos un elemento y una métrica.",
+        "individual": "Elige un participante."
+      },
+      "preparing": "Preparando…",
+      "download": "Descargar .xlsx",
+      "fileFull": "El archivo incluye todas las filas, no solo las primeras {cap} mostradas.",
+      "person": {
+        "learner": "Participante",
+        "email": "Correo electrónico",
+        "department": "Departamento",
+        "location": "Ubicación",
+        "jobLevel": "Nivel laboral"
+      },
+      "noReport": "Esa selección no produjo ningún informe. Amplía el periodo o quita un filtro."
+    }
+  }
+}

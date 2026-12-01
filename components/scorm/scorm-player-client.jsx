@@ -7,6 +7,7 @@ import {
 } from "@/components/scorm/datamodel-recorder";
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { X, Loader2, AlertCircle, CheckCircle2, BookOpen, ArrowRight, Maximize2, Minimize2 } from "lucide-react";
@@ -17,11 +18,11 @@ import { useAuth } from "@/hooks/use-auth";
 import { lessonPath, previewEndpoints } from "@/lib/course-preview";
 
 const STATUS_CFG = {
-  "not attempted": { label: "Not Started",  cls: "bg-paper-warm text-ink/60 border-border"          },
-  incomplete:      { label: "In Progress",  cls: "bg-navy text-paper border-navy"           },
-  completed:       { label: "Completed",    cls: "bg-navy text-paper border-navy"     },
-  passed:          { label: "Passed",       cls: "bg-navy text-paper border-navy"     },
-  failed:          { label: "Failed",       cls: "bg-error/10 text-error border-error/30"             },
+  "not attempted": { labelKey: "notStarted",  cls: "bg-paper-warm text-ink/60 border-border"          },
+  incomplete:      { labelKey: "inProgress",  cls: "bg-navy text-paper border-navy"           },
+  completed:       { labelKey: "completed",    cls: "bg-navy text-paper border-navy"     },
+  passed:          { labelKey: "passed",       cls: "bg-navy text-paper border-navy"     },
+  failed:          { labelKey: "failed",       cls: "bg-error/10 text-error border-error/30"             },
 };
 
 /**
@@ -99,6 +100,7 @@ export function ScormPlayerClient({
   // data-model recorder. The content itself still runs against the SCORM API.
   preview = false,
 }) {
+  const t = useTranslations("lessons.scormPlayer");
   const { user } = useAuth();
   const router = useRouter();
   const apiRef  = useRef(null);
@@ -338,7 +340,7 @@ export function ScormPlayerClient({
     return (
       <Box className={cn("flex items-center justify-center bg-background gap-3", frameH)}>
         <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-        <Text as="span" className="text-sm text-muted-foreground">Loading SCORM content…</Text>
+        <Text as="span" className="text-sm text-muted-foreground">{t("loading")}</Text>
       </Box>
     );
   }
@@ -348,8 +350,8 @@ export function ScormPlayerClient({
     return (
       <Box className={cn("flex flex-col items-center justify-center gap-4", frameH)}>
         <AlertCircle className="h-10 w-10 text-error" />
-        <Text as="h2" className="text-base font-semibold">Failed to load SCORM package</Text>
-        <Button variant="outline" onClick={() => (embedded ? onExit?.() : router.back())}>Go Back</Button>
+        <Text as="h2" className="text-base font-semibold">{t("loadFailed")}</Text>
+        <Button variant="outline" onClick={() => (embedded ? onExit?.() : router.back())}>{t("goBack")}</Button>
       </Box>
     );
   }
@@ -366,7 +368,7 @@ export function ScormPlayerClient({
         <Box className="flex items-center gap-2.5 min-w-0">
           <BookOpen className="h-4 w-4 text-navy shrink-0" />
           <Text as="span" className="text-sm font-semibold truncate">{pkg.title}</Text>
-          <Badge className={cn("text-[11px] hidden sm:flex", statusCfg.cls)}>{statusCfg.label}</Badge>
+          <Badge className={cn("text-[11px] hidden sm:flex", statusCfg.cls)}>{t(`status.${statusCfg.labelKey}`)}</Badge>
           <Badge className="text-[11px] border-0 bg-paper-cream text-navy hidden md:flex">
             SCORM {pkg.version}
           </Badge>
@@ -376,28 +378,28 @@ export function ScormPlayerClient({
           {saveMsg === "saved" && (
             <Box className="flex items-center gap-1 text-navy">
               <CheckCircle2 className="h-3.5 w-3.5" />
-              <Text as="span" className="text-xs">Saved</Text>
+              <Text as="span" className="text-xs">{t("saved")}</Text>
             </Box>
           )}
           {saveMsg === "save failed" && (
-            <Text as="span" className="text-xs text-error">Save failed</Text>
+            <Text as="span" className="text-xs text-error">{t("saveFailed")}</Text>
           )}
           <Button
             variant="ghost"
             size="sm"
             className="h-8 gap-1.5"
             onClick={toggleFullscreen}
-            title={isFullscreen ? "Exit fullscreen" : "View fullscreen"}
-            aria-label={isFullscreen ? "Exit fullscreen" : "View fullscreen"}
+            title={isFullscreen ? t("exitFullscreen") : t("viewFullscreen")}
+            aria-label={isFullscreen ? t("exitFullscreen") : t("viewFullscreen")}
           >
             {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
             <Text as="span" className="hidden sm:inline">
-              {isFullscreen ? "Exit fullscreen" : "Fullscreen"}
+              {isFullscreen ? t("exitFullscreen") : t("fullscreen")}
             </Text>
           </Button>
           <Button variant="ghost" size="sm" className="h-8 gap-1.5" onClick={handleExit}>
             <X className="h-4 w-4" />
-            <Text as="span" className="hidden sm:inline">Exit</Text>
+            <Text as="span" className="hidden sm:inline">{t("exit")}</Text>
           </Button>
         </Box>
       </Box>
@@ -422,13 +424,13 @@ export function ScormPlayerClient({
           <Box className="flex items-center gap-2 text-navy min-w-0">
             <CheckCircle2 className="h-4 w-4 shrink-0" />
             <Text as="span" className="text-sm font-medium truncate">
-              Course completed
+              {t("courseCompleted")}
             </Text>
           </Box>
           <Box className="flex items-center gap-2 shrink-0">
             <Button variant="outline" size="sm" className="h-9 gap-1.5" onClick={handleExit}>
               <X className="h-4 w-4" />
-              Exit
+              {t("exit")}
             </Button>
             {courseId && nextLessonId && (
               <Button
@@ -436,8 +438,8 @@ export function ScormPlayerClient({
                 className="h-9 gap-1.5 bg-navy hover:bg-navy-soft text-paper"
                 onClick={handleNextLesson}
               >
-                Next Lesson
-                <ArrowRight className="h-4 w-4" />
+                {t("nextLesson")}
+                <ArrowRight className="h-4 w-4 rtl:-scale-x-100" />
               </Button>
             )}
           </Box>

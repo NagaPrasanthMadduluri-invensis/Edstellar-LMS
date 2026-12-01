@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Activity } from "lucide-react";
+import { useTranslations } from "next-intl";
 import {
   Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
@@ -23,14 +24,11 @@ import {
  * completion-credited time. Both series come from the server over identical
  * periods, so the bars cannot disagree with the Learning Hours page.
  */
-const GRANULARITIES = [
-  { key: "weekly", label: "Weekly" },
-  { key: "monthly", label: "Monthly" },
-  { key: "quarterly", label: "Quarterly" },
-  { key: "yearly", label: "Yearly" },
-];
+const GRANULARITIES = ["weekly", "monthly", "quarterly", "yearly"];
 
 export function EngagementVsLearning({ scope = "learner" }) {
+  const t = useTranslations("dashboard.engagement");
+  const tu = useTranslations("dashboard.units");
   const [granularity, setGranularity] = useState("weekly");
   const [data, setData] = useState(null);
 
@@ -54,35 +52,33 @@ export function EngagementVsLearning({ scope = "learner" }) {
     totals.engagementHours > 0
       ? Math.min(100, Math.round((totals.learningHours / totals.engagementHours) * 100))
       : null;
-  const whose = scope === "admin" ? "your organisation's" : "your";
 
   return (
     <Card className="gap-0 p-5">
       <Box className="mb-1 flex flex-wrap items-center justify-between gap-2">
         <Box className="flex items-center gap-2">
           <Activity className="h-4 w-4 text-accent-blue" />
-          <Text as="h3" className="text-base font-semibold">Engagement hours vs Learning hours</Text>
+          <Text as="h3" className="text-base font-semibold">{t("title")}</Text>
         </Box>
         <Box className="flex gap-1">
           {GRANULARITIES.map((g) => (
             <button
-              key={g.key}
+              key={g}
               type="button"
-              onClick={() => setGranularity(g.key)}
+              onClick={() => setGranularity(g)}
               className={`cursor-pointer rounded-md px-2 py-1 text-[11px] font-semibold transition-colors ${
-                granularity === g.key
+                granularity === g
                   ? "bg-accent-blue text-white"
                   : "bg-surface-2 text-text-2 hover:bg-surface-3"
               }`}
             >
-              {g.label}
+              {t(g)}
             </button>
           ))}
         </Box>
       </Box>
       <Text as="p" className="mb-3 text-xs text-muted-foreground">
-        Engagement hours are total active time on the platform. Learning hours
-        are the part of that time which produced course progress.
+        {t("description")}
       </Text>
 
       {!data ? (
@@ -90,7 +86,7 @@ export function EngagementVsLearning({ scope = "learner" }) {
       ) : !hasData ? (
         <Box className="flex h-40 flex-col items-center justify-center text-center">
           <Text as="p" className="text-sm text-muted-foreground">
-            No activity recorded yet for this period.
+            {t("empty")}
           </Text>
         </Box>
       ) : (
@@ -103,21 +99,23 @@ export function EngagementVsLearning({ scope = "learner" }) {
                 <YAxis tick={{ fontSize: 11, fill: BRAND.text2 }} tickLine={false} axisLine={false} width={28} />
                 <Tooltip
                   contentStyle={{ fontSize: 12, borderColor: HAIRLINE, borderRadius: 8 }}
-                  formatter={(v, name) => [`${v}h`, name]}
+                  formatter={(v, name) => [tu("hours", { hours: v }), name]}
                 />
                 <Legend wrapperStyle={{ fontSize: 11 }} />
-                <Bar dataKey="engagementHours" name="Engagement hours" fill={BRAND.navy} radius={[3, 3, 0, 0]} isAnimationActive={false} />
-                <Bar dataKey="learningHours" name="Learning hours" fill={BRAND.accent} radius={[3, 3, 0, 0]} isAnimationActive={false} />
+                <Bar dataKey="engagementHours" name={t("engagementHours")} fill={BRAND.navy} radius={[3, 3, 0, 0]} isAnimationActive={false} />
+                <Bar dataKey="learningHours" name={t("learningHours")} fill={BRAND.accent} radius={[3, 3, 0, 0]} isAnimationActive={false} />
               </BarChart>
             </ResponsiveContainer>
           </Box>
           <Box className="mt-3 flex flex-wrap gap-4 border-t border-line pt-3">
-            <Stat label="Engagement hours" value={`${totals.engagementHours}h`} color="text-navy" />
-            <Stat label="Learning hours" value={`${totals.learningHours}h`} color="text-accent-blue" />
+            <Stat label={t("engagementHours")} value={tu("hours", { hours: totals.engagementHours })} color="text-navy" />
+            <Stat label={t("learningHours")} value={tu("hours", { hours: totals.learningHours })} color="text-accent-blue" />
             {efficiency !== null && (
-              <Text as="p" className="ml-auto self-center text-xs text-text-2">
-                <Text as="span" className="font-semibold text-ink">{efficiency}%</Text>{" "}
-                of {whose} engaged time went to learning.
+              <Text as="p" className="ms-auto self-center text-xs text-text-2">
+                {t.rich(scope === "admin" ? "efficiencyAdmin" : "efficiencyLearner", {
+                  pct: efficiency,
+                  b: (chunks) => <Text as="span" className="font-semibold text-ink">{chunks}</Text>,
+                })}
               </Text>
             )}
           </Box>

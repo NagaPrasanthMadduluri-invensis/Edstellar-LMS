@@ -88,3 +88,14 @@ export async function submitCourseFeedback(courseId, answers) {
     body: { answers },
   });
 }
+
+/**
+ * Session feedback for the Responses tab (2026-11-27): every session in the
+ * organization, named, with averages over the same filter and the sessions
+ * that have any (for the filter).
+ */
+export async function fetchSessionFeedbackResponses({ sessionId, limit = 50, offset = 0 } = {}) {
+  const params = new URLSearchParams({ limit: String(limit), offset: String(offset) });
+  if (sessionId) params.set("session_id", String(sessionId));
+  return apiClient(`/api/admin/surveys/session-responses?${params.toString()}`);
+}

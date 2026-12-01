@@ -3,6 +3,7 @@
 import { apiClient } from "@/lib/api-client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -23,9 +24,9 @@ import Text from "@/components/ui/text";
 import Box from "@/components/ui/box";
 import { useAuth } from "@/hooks/use-auth";
 
-function formatDate(iso) {
+function formatDate(iso, locale) {
   if (!iso) return "";
-  return new Date(iso).toLocaleDateString("en-IN", {
+  return new Date(iso).toLocaleDateString(locale, {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -48,6 +49,8 @@ function AssessmentsSkeleton() {
 }
 
 function AssessmentCard({ assessment }) {
+  const t = useTranslations("lessons.assessments");
+  const locale = useLocale();
   const [expanded, setExpanded] = useState(false);
   const {
     id,
@@ -100,10 +103,10 @@ function AssessmentCard({ assessment }) {
             </Box>
             <Box className="flex items-center gap-2 mt-1.5 flex-wrap">
               <Text as="span" className="text-[11px] text-muted-foreground">
-                Pass: {passing_score}%
+                {t("passShort", { score: passing_score })}
               </Text>
               <Text as="span" className="text-[11px] text-muted-foreground">
-                {questions_count} questions
+                {t("questionCount", { count: questions_count })}
               </Text>
               {is_unlocked && attempt_count > 0 && (
                 <>
@@ -113,16 +116,16 @@ function AssessmentCard({ assessment }) {
                       has_passed ? "bg-paper-cream text-navy" : "bg-error/10 text-error"
                     }`}
                   >
-                    Best: {best_score}%
+                    {t("best", { score: best_score })}
                   </Badge>
                   <Text as="span" className="text-[11px] text-muted-foreground">
-                    {attempt_count} attempt{attempt_count !== 1 ? "s" : ""}
+                    {t("attemptCount", { count: attempt_count })}
                   </Text>
                 </>
               )}
               {!is_unlocked && (
                 <Badge variant="secondary" className="text-[10px] bg-paper-cream text-ink/70">
-                  Complete all lessons to unlock
+                  {t("completeToUnlock")}
                 </Badge>
               )}
             </Box>
@@ -136,11 +139,11 @@ function AssessmentCard({ assessment }) {
                 onClick={() => setExpanded((v) => !v)}
                 className="text-xs text-muted-foreground h-8 px-2"
               >
-                History
+                {t("history")}
                 {expanded ? (
-                  <ChevronUp className="h-3.5 w-3.5 ml-1" />
+                  <ChevronUp className="h-3.5 w-3.5 ms-1" />
                 ) : (
-                  <ChevronDown className="h-3.5 w-3.5 ml-1" />
+                  <ChevronDown className="h-3.5 w-3.5 ms-1" />
                 )}
               </Button>
             )}
@@ -156,21 +159,21 @@ function AssessmentCard({ assessment }) {
                 >
                   {attempt_count > 0 ? (
                     <>
-                      <RotateCcw className="h-3.5 w-3.5 mr-1.5" />
-                      Retake
+                      <RotateCcw className="h-3.5 w-3.5 me-1.5" />
+                      {t("retake")}
                     </>
                   ) : (
                     <>
-                      <ClipboardList className="h-3.5 w-3.5 mr-1.5" />
-                      Start
+                      <ClipboardList className="h-3.5 w-3.5 me-1.5" />
+                      {t("start")}
                     </>
                   )}
                 </Button>
               </Link>
             ) : (
               <Button size="sm" disabled className="text-xs opacity-50">
-                <Lock className="h-3.5 w-3.5 mr-1.5" />
-                Locked
+                <Lock className="h-3.5 w-3.5 me-1.5" />
+                {t("locked")}
               </Button>
             )}
           </Box>
@@ -180,7 +183,7 @@ function AssessmentCard({ assessment }) {
         {expanded && attempts.length > 0 && (
           <Box className="mt-3 pt-3 border-t space-y-1.5">
             <Text as="p" className="text-xs font-medium text-muted-foreground mb-2">
-              Attempt History
+              {t("attemptHistory")}
             </Text>
             {attempts.map((att, i) => (
               <Box
@@ -206,12 +209,12 @@ function AssessmentCard({ assessment }) {
                   {att.percentage}%
                 </Badge>
                 <Text as="span" className="text-[11px] text-muted-foreground">
-                  {att.score}/{att.total_questions} correct
+                  {t("scoreCorrect", { score: att.score, total: att.total_questions })}
                 </Text>
-                <Box className="flex items-center gap-1 ml-auto shrink-0">
+                <Box className="flex items-center gap-1 ms-auto shrink-0">
                   <Clock className="h-3 w-3 text-muted-foreground" />
                   <Text as="span" className="text-[11px] text-muted-foreground">
-                    {formatDate(att.submitted_at)}
+                    {formatDate(att.submitted_at, locale)}
                   </Text>
                 </Box>
               </Box>
@@ -224,6 +227,7 @@ function AssessmentCard({ assessment }) {
 }
 
 export function LearnerAssessmentsContent() {
+  const t = useTranslations("lessons.assessments");
   const { user } = useAuth();
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
@@ -251,9 +255,9 @@ export function LearnerAssessmentsContent() {
     return (
       <Card className="p-12 text-center">
         <ClipboardList className="h-12 w-12 mx-auto text-muted-foreground/30 mb-3" />
-        <Text as="h2" className="font-semibold mb-1">No assessments available</Text>
+        <Text as="h2" className="font-semibold mb-1">{t("emptyTitle")}</Text>
         <Text as="p" className="text-sm text-muted-foreground">
-          Complete your course lessons to unlock assessments.
+          {t("emptyHint")}
         </Text>
       </Card>
     );
@@ -264,10 +268,10 @@ export function LearnerAssessmentsContent() {
   const notAttempted = assessments.filter((a) => a.attempt_count === 0).length;
 
   const statCards = [
-    { label: "Total", value: assessments.length, color: "text-navy", bg: "bg-paper-cream border-navy/20" },
-    { label: "Passed", value: passed, color: "text-navy", bg: "bg-paper-cream border-navy/20" },
-    { label: "Failed", value: failed, color: "text-error", bg: "bg-error/10 border-error/30" },
-    { label: "Not Attempted", value: notAttempted, color: "text-ink/70", bg: "bg-paper-cream border-border" },
+    { label: t("statTotal"), value: assessments.length, color: "text-navy", bg: "bg-paper-cream border-navy/20" },
+    { label: t("statPassed"), value: passed, color: "text-navy", bg: "bg-paper-cream border-navy/20" },
+    { label: t("statFailed"), value: failed, color: "text-error", bg: "bg-error/10 border-error/30" },
+    { label: t("statNotAttempted"), value: notAttempted, color: "text-ink/70", bg: "bg-paper-cream border-border" },
   ];
 
   return (

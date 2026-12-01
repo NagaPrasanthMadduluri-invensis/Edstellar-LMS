@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useTranslations } from "next-intl";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -22,15 +23,15 @@ const VERSION_CFG = {
 function statusConfig(pkg) {
   const raw = pkg.lesson_status ?? pkg.completion_status ?? "not attempted";
   if (raw === "passed" || raw === "completed") {
-    return { label: "Completed", cls: "bg-navy text-paper border-navy", icon: CheckCircle2, iconCls: "text-navy" };
+    return { key: "completed", cls: "bg-navy text-paper border-navy", icon: CheckCircle2, iconCls: "text-navy" };
   }
   if (raw === "incomplete" || raw === "in_progress") {
-    return { label: "In Progress", cls: "bg-paper-cream text-ink border-navy/25", icon: Clock, iconCls: "text-navy" };
+    return { key: "inProgress", cls: "bg-paper-cream text-ink border-navy/25", icon: Clock, iconCls: "text-navy" };
   }
   if (raw === "failed") {
-    return { label: "Failed", cls: "bg-error/10 text-error border-error/30", icon: Clock, iconCls: "text-error" };
+    return { key: "failed", cls: "bg-error/10 text-error border-error/30", icon: Clock, iconCls: "text-error" };
   }
-  return { label: "Not Started", cls: "bg-paper-warm text-ink/60 border-border", icon: Play, iconCls: "bg-paper-warm text-ink/60 border-border" };
+  return { key: "notStarted", cls: "bg-paper-warm text-ink/60 border-border", icon: Play, iconCls: "bg-paper-warm text-ink/60 border-border" };
 }
 
 function ScormSkeleton() {
@@ -44,6 +45,7 @@ function ScormSkeleton() {
 }
 
 export function LearnerScormContent() {
+  const t = useTranslations("lessons.scormLibrary");
   const { user } = useAuth();
   const [packages, setPackages] = useState(null);
 
@@ -63,9 +65,9 @@ export function LearnerScormContent() {
           <FileArchive className="h-7 w-7 text-navy/70" />
         </Box>
         <Box className="text-center">
-          <Text as="h3" className="text-sm font-semibold">No SCORM courses assigned</Text>
+          <Text as="h3" className="text-sm font-semibold">{t("emptyTitle")}</Text>
           <Text as="p" className="text-xs text-muted-foreground mt-1">
-            Your admin will assign SCORM packages to you. Check back later.
+            {t("emptyHint")}
           </Text>
         </Box>
       </Card>
@@ -83,17 +85,17 @@ export function LearnerScormContent() {
         <Box className="flex items-center gap-1.5">
           <FileArchive className="h-4 w-4 text-navy/70" />
           <Text as="span" className="font-semibold">{packages.length}</Text>
-          <Text as="span" className="text-muted-foreground">Assigned</Text>
+          <Text as="span" className="text-muted-foreground">{t("assigned")}</Text>
         </Box>
         <Box className="flex items-center gap-1.5">
           <CheckCircle2 className="h-4 w-4 text-navy" />
           <Text as="span" className="font-semibold">{completed}</Text>
-          <Text as="span" className="text-muted-foreground">Completed</Text>
+          <Text as="span" className="text-muted-foreground">{t("completed")}</Text>
         </Box>
         <Box className="flex items-center gap-1.5">
           <Clock className="h-4 w-4 text-navy" />
           <Text as="span" className="font-semibold">{inProgress}</Text>
-          <Text as="span" className="text-muted-foreground">In Progress</Text>
+          <Text as="span" className="text-muted-foreground">{t("inProgress")}</Text>
         </Box>
       </Box>
 
@@ -112,8 +114,8 @@ export function LearnerScormContent() {
               <Box className="flex items-center gap-2 flex-wrap">
                 <Badge className={`text-[11px] font-medium ${vCfg.cls}`}>{vCfg.label}</Badge>
                 <Badge className={`text-[11px] font-medium ${sCfg.cls}`}>
-                  <StatusIcon className={cn("h-3 w-3 mr-1", sCfg.iconCls)} />
-                  {sCfg.label}
+                  <StatusIcon className={cn("h-3 w-3 me-1", sCfg.iconCls)} />
+                  {t(`status.${sCfg.key}`)}
                 </Badge>
               </Box>
 
@@ -133,7 +135,7 @@ export function LearnerScormContent() {
                   <Box className="flex items-center gap-1">
                     <Trophy className="h-3.5 w-3.5 text-ink/70" />
                     <Text as="span" className="font-semibold text-foreground">{score}%</Text>
-                    <Text as="span">score</Text>
+                    <Text as="span">{t("score")}</Text>
                   </Box>
                 )}
                 {pkg.total_time && (
@@ -147,7 +149,7 @@ export function LearnerScormContent() {
               {/* Launch */}
               <Button
                 className="w-full gap-2 mt-1"
-                variant={sCfg.label === "Completed" ? "outline" : "default"}
+                variant={sCfg.key === "completed" ? "outline" : "default"}
                 onClick={() =>
                   window.open(
                     // Launch by the package's PUBLIC uuid so the player URL never
@@ -160,10 +162,7 @@ export function LearnerScormContent() {
                 }
               >
                 <Play className="h-4 w-4" />
-                {sCfg.label === "Not Started"  && "Launch"}
-                {sCfg.label === "In Progress"  && "Resume"}
-                {sCfg.label === "Completed"    && "Review"}
-                {sCfg.label === "Failed"       && "Retry"}
+                {t(`action.${sCfg.key}`)}
               </Button>
             </Card>
           );

@@ -1,15 +1,17 @@
+import { getTranslations } from "next-intl/server";
 import Box from "@/components/ui/box";
 import { PageHeader } from "@/components/shared/page-header";
 import { AssignLearning } from "@/components/admin/assign-learning";
 
-export default function AdminAssignLearningPage() {
+export default async function AdminAssignLearningPage() {
+  const t = await getTranslations("adminLibrary.page");
   return (
     <Box className="space-y-6">
       <PageHeader
-        eyebrow="Admin · Training delivery"
-        title="Assign"
-        emphasis="learning"
-        summary="Choose what to assign, who gets it and when it is due — in one pass."
+        eyebrow={t("eyebrow")}
+        title={t("title")}
+        emphasis={t("emphasis")}
+        summary={t("summary")}
       />
       <AssignLearning />
     </Box>

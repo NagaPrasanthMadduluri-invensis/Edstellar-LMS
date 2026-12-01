@@ -1,0 +1,410 @@
+{
+  "courses": {
+    "categories": {
+      "softSkills": "Compétences comportementales",
+      "technical": "Technique",
+      "leadership": "Leadership",
+      "compliance": "Conformité",
+      "finance": "Finance",
+      "operations": "Opérations",
+      "hr": "RH",
+      "general": "Général"
+    },
+    "levels": {
+      "beginner": "Débutant",
+      "intermediate": "Intermédiaire",
+      "advanced": "Avancé"
+    },
+    "duration": {
+      "hm": "{h} h {m} min",
+      "h": "{h} h",
+      "m": "{m} min",
+      "min": "{n} min"
+    },
+    "card": {
+      "type": {
+        "video": "Vidéo",
+        "elearning": "E-learning",
+        "session": "Session",
+        "quiz": "Quiz",
+        "document": "Document",
+        "course": "Cours"
+      }
+    },
+    "myCourses": {
+      "header": {
+        "eyebrow": "Mon apprentissage",
+        "title": "Mes",
+        "emphasis": "cours",
+        "summary": "Tout ce qui vous est assigné, et votre progression."
+      },
+      "status": {
+        "notStarted": "Non commencé",
+        "inProgress": "En cours",
+        "completed": "Terminé"
+      },
+      "modulesStatus": "{count, plural, one {# module} other {# modules}} · {status}",
+      "pointsEarned": "{points} pts gagnés",
+      "pointsToEarn": "{points} pts à gagner",
+      "flag": {
+        "compliance": "Conformité",
+        "required": "Obligatoire"
+      },
+      "tabs": {
+        "all": "Tous",
+        "assigned": "Assignés",
+        "inProgress": "En cours",
+        "completed": "Terminés",
+        "failed": "Échoués"
+      },
+      "retry": "Réessayer",
+      "overview": {
+        "heading": "Aperçu de votre apprentissage",
+        "totalAssigned": "Total assignés",
+        "yetToStart": "{count} non commencés",
+        "inProgress": "En cours",
+        "currentlyActive": "Actuellement actifs",
+        "completed": "Terminés",
+        "completionRate": "{pct}% de taux de réussite",
+        "avgScore": "Note moyenne",
+        "acrossAssessments": "Sur l'ensemble des évaluations",
+        "failed": "Échoués",
+        "needRetake": "À repasser",
+        "nextDeadline": "Prochaine échéance",
+        "noDeadlines": "Aucune échéance à venir"
+      },
+      "searchPlaceholder": "Rechercher un cours par nom ou catégorie…",
+      "clearSearch": "Effacer la recherche",
+      "statusLabel": "Statut",
+      "showing": "Affichage de <b>{shown}</b> cours sur <b>{total}</b>",
+      "clearFilters": "Effacer les filtres",
+      "clearFiltersCount": "Effacer les filtres ({count})",
+      "emptyTitle": "Aucun cours ne correspond à votre recherche.",
+      "emptyHint": "Essayez de modifier vos filtres ou votre recherche."
+    },
+    "courseDetail": {
+      "eyebrow": "Mon apprentissage · Cours",
+      "back": {
+        "toCourse": "Retour au cours",
+        "toMyCourses": "Retour à Mes cours"
+      },
+      "hero": {
+        "compliance": "Conformité",
+        "required": "Obligatoire",
+        "modules": "{count, plural, one {<b>{count}</b> module} other {<b>{count}</b> modules}}",
+        "lessons": "{count, plural, one {<b>{count}</b> leçon} other {<b>{count}</b> leçons}}",
+        "assessments": "{count, plural, one {<b>{count}</b> évaluation} other {<b>{count}</b> évaluations}}",
+        "total": "<b>{duration}</b> au total",
+        "completed": "Terminé",
+        "inProgress": "En cours",
+        "notStarted": "Non commencé"
+      },
+      "skills": {
+        "gained": "Compétences acquises",
+        "willGain": "Compétences que vous acquerrez",
+        "earned": "Acquise",
+        "earnedAt": "Acquise ({level})",
+        "toEarn": "Terminez le cours pour l'acquérir au niveau {level}"
+      },
+      "topics": "Thèmes",
+      "content": {
+        "heading": "Contenu du cours",
+        "module": "Module {n}",
+        "lessonsCompleted": "{done} sur {total} {total, plural, one {leçon terminée} other {leçons terminées}}",
+        "done": "Terminé"
+      },
+      "lessonType": {
+        "video": "Vidéo",
+        "scorm": "SCORM",
+        "session": "Session en direct",
+        "document": "Document",
+        "quiz": "Quiz"
+      },
+      "lesson": {
+        "completed": "Terminée"
+      },
+      "assessments": {
+        "heading": "Évaluations",
+        "unlockHint": "Terminez toutes les leçons pour débloquer",
+        "lockedTitle": "Évaluations verrouillées",
+        "lockedBody": "Terminez les {total} leçons avant de passer l'évaluation. Vous en êtes à {done}/{total}.",
+        "passInfo": "Réussite : {pass}% · {count, plural, one {# question} other {# questions}}",
+        "best": "Meilleur : {score}%",
+        "attempts": "{count, plural, one {# tentative} other {# tentatives}}",
+        "retake": "Repasser",
+        "start": "Commencer",
+        "locked": "Verrouillée"
+      },
+      "about": "À propos de ce cours",
+      "instructor": "Formateur",
+      "reviews": {
+        "heading": "Avis des apprenants",
+        "count": "{count, plural, one {# avis} other {# avis}}"
+      },
+      "side": {
+        "progress": "Votre progression",
+        "review": "Revoir le cours",
+        "continue": "Continuer l'apprentissage",
+        "start": "Commencer le cours",
+        "completedMsg": "Vous avez terminé ce cours",
+        "selfPaced": "À votre rythme · apprenez quand vous voulez",
+        "contentDuration": "{duration} de contenu",
+        "modulesLessons": "{modules, plural, one {# module} other {# modules}} · {lessons, plural, one {# leçon} other {# leçons}}",
+        "graded": "Évaluation notée",
+        "certificate": "Certificat à la fin du cours",
+        "access": "Accès sur le web et le mobile"
+      },
+      "recommended": {
+        "heading": "Cours recommandés",
+        "course": "Cours",
+        "liveVirtual": "En direct · Virtuel",
+        "liveInPerson": "En direct · Présentiel",
+        "browse": "Parcourir le catalogue →"
+      }
+    },
+    "catalogue": {
+      "header": {
+        "eyebrow": "Mon apprentissage",
+        "title": "Catalogue",
+        "emphasis": "de cours",
+        "summary": "Cours et sessions en direct que votre organisation a ouverts à tous. Ajoutez-en un et il passe directement dans Mes cours ou Mes sessions, et ses heures comptent comme celles de n'importe quelle formation."
+      },
+      "learnTypes": {
+        "all": "Tous les types de formation",
+        "course": "Cours",
+        "session": "Sessions en direct",
+        "webinar": "Webinaires"
+      },
+      "mode": {
+        "ILT": "Présentiel",
+        "Virtual": "Virtuel",
+        "Webinar": "Webinaire"
+      },
+      "errors": {
+        "loadFailed": "Impossible de charger le catalogue",
+        "failed": "Cela n'a pas fonctionné"
+      },
+      "notes": {
+        "courseAdded": "« {name} » est dans Mes cours.",
+        "waitlisted": "Vous êtes numéro {position} sur la liste d'attente de « {title} ». Vous serez inscrit si une place se libère.",
+        "booked": "Votre place pour « {title} » est réservée, elle figure dans Mes sessions.",
+        "leftWaitlist": "Vous avez quitté la liste d'attente de « {title} ».",
+        "gaveUp": "Vous avez renoncé à votre place pour « {title} »."
+      },
+      "kpi": {
+        "openToJoin": "Ouverts à l'inscription",
+        "categories": "{count, plural, one {# catégorie} other {# catégories}}",
+        "alreadyJoined": "Déjà inscrit",
+        "pctOfCatalogue": "{pct}% du catalogue",
+        "availableToJoin": "Disponibles à l'inscription",
+        "readyToStart": "Prêts à démarrer",
+        "liveSessions": "Sessions en direct",
+        "keepDateFree": "Gardez une date de libre",
+        "noneScheduled": "Aucune planifiée"
+      },
+      "searchPlaceholder": "Rechercher des cours, des tags…",
+      "allCategories": "Toutes les catégories",
+      "allLearning": "Toute la formation",
+      "noMatch": "Aucune formation ne correspond à votre recherche",
+      "noMatchHint": "Essayez un autre terme ou effacez les filtres.",
+      "recommended": "Recommandé pour vous",
+      "empty": {
+        "title": "Rien n'est encore ouvert à l'inscription",
+        "body": "Le catalogue présente les cours et sessions que votre organisation a ouverts à tous. Ce qui vous est assigné directement vous attend déjà dans <courses>Mes cours</courses> et <sessions>Mes sessions</sessions>."
+      },
+      "course": {
+        "label": "Cours",
+        "mandatory": "Obligatoire",
+        "lessons": "{count, plural, one {# leçon} other {# leçons}}",
+        "alreadyYours": "Déjà à vous, ouvrez-le",
+        "adding": "Inscription…",
+        "add": "S'inscrire maintenant"
+      },
+      "session": {
+        "batchesOpen": "{count, plural, one {# groupe ouvert} other {# groupes ouverts}}",
+        "booked": "Réservée, voir Mes sessions",
+        "working": "En cours…",
+        "giveUp": "Renoncer à ma place",
+        "waitlistNumber": "Numéro {position} sur la liste d'attente",
+        "onWaitlist": "Sur liste d'attente",
+        "leaveWaitlist": "Quitter la liste d'attente",
+        "joining": "Inscription…",
+        "joinWaitlist": "Rejoindre la liste d'attente",
+        "fullNote": "Cette session est complète. Vous serez inscrit si une place se libère.",
+        "booking": "Réservation…",
+        "book": "Réserver ma place",
+        "dateTbc": "Date à confirmer"
+      },
+      "batch": {
+        "noneOpen": "Aucun groupe n'est encore ouvert à la réservation.",
+        "yours": "Vos groupes",
+        "choose": "Choisissez un groupe pour chaque date",
+        "aria": "Groupes du {date}",
+        "yourBatch": "Votre groupe",
+        "waitlisted": "En liste d'attente",
+        "waitlistedPos": "En liste d'attente (n° {position})",
+        "onlyOne": "Un seul groupe est ouvert, vous y êtes donc placé.",
+        "chooseEvery": "Choisissez un groupe pour chaque date pour réserver."
+      },
+      "seats": {
+        "booked": "{taken} / {cap} réservées",
+        "full": "Complète",
+        "fullWaiting": "Complète · {count} en attente",
+        "left": "{count} restantes"
+      },
+      "tabs": {
+        "courses": "Cours",
+        "sessions": "Sessions en direct",
+        "coursesEmpty": "Aucun cours n'est encore ouvert à l'inscription.",
+        "sessionsEmpty": "Aucune session en direct n'est ouverte à la réservation pour le moment."
+      },
+      "searchSessions": "Rechercher des sessions, formateurs…",
+      "allFormats": "Tous les formats"
+    },
+    "catalogMock": {
+      "header": {
+        "eyebrow": "Mon apprentissage",
+        "title": "Catalogue",
+        "emphasis": "de cours",
+        "summary": "Parcourez tout ce qui est disponible, puis demandez les cours dont vous avez besoin."
+      },
+      "categories": {
+        "all": "Toutes les catégories",
+        "pm": "Gestion de projet",
+        "it": "Services informatiques",
+        "agile": "Agile",
+        "quality": "Qualité"
+      },
+      "tiers": {
+        "all": "Tous les niveaux",
+        "gold": "Or",
+        "silver": "Argent",
+        "bronze": "Bronze"
+      },
+      "sort": {
+        "placeholder": "Trier par",
+        "low": "Prix : croissant",
+        "high": "Prix : décroissant",
+        "popular": "Popularité",
+        "rating": "Note"
+      },
+      "search": "Rechercher des cours...",
+      "hours": "{n} h",
+      "modules": "{count, plural, one {# module} other {# modules}}",
+      "enrol": "S'inscrire maintenant"
+    },
+    "paths": {
+      "header": {
+        "eyebrow": "Mon apprentissage",
+        "title": "Mes",
+        "emphasis": "parcours d'apprentissage",
+        "summary": "Des cours que votre équipe formation a placés dans un ordre précis, et où vous en êtes dans chacun."
+      },
+      "step": {
+        "completed": "Terminé",
+        "failed": "Échoué",
+        "inProgress": "En cours",
+        "notStarted": "Non commencé",
+        "locked": "Verrouillé"
+      },
+      "type": {
+        "video": "Vidéo",
+        "elearning": "eLearning",
+        "liveSession": "Session en direct",
+        "reading": "Lecture",
+        "assessment": "Évaluation",
+        "mixed": "Contenu mixte"
+      },
+      "art": {
+        "completed": "TERMINÉ",
+        "percent": "{pct}% TERMINÉ"
+      },
+      "pill": {
+        "courses": "{count, plural, one {# cours} other {# cours}}",
+        "allRequired": "Tous obligatoires",
+        "badge": "Badge : {label}",
+        "optional": "Facultatif"
+      },
+      "meta": {
+        "total": "{duration} au total",
+        "assigned": "Assigné le {date}",
+        "due": "Échéance le {date}",
+        "skillsEarned": "Compétences acquises",
+        "passed": "{score}% · Réussi",
+        "notPassed": "{score}% · Non réussi"
+      },
+      "nextUp": "À suivre : <b>{step}</b>",
+      "viewFull": "Voir le parcours complet",
+      "lockedHint": "Terminez l'étape précédente pour débloquer celle-ci.",
+      "action": {
+        "review": "Revoir",
+        "retake": "Repasser",
+        "continue": "Continuer",
+        "start": "Commencer"
+      },
+      "detail": {
+        "back": "Retour aux parcours d'apprentissage",
+        "finished": "Vous avez terminé toutes les étapes obligatoires de ce parcours.",
+        "reviewPath": "Revoir le parcours",
+        "continueLearning": "Continuer l'apprentissage",
+        "startLearning": "Commencer l'apprentissage",
+        "allDone": "Toutes les étapes accessibles sont terminées. Les autres se débloquent à mesure que les précédentes sont terminées.",
+        "sequence": "Séquence des cours"
+      },
+      "empty": {
+        "title": "Aucun parcours d'apprentissage pour le moment",
+        "body": "Un parcours d'apprentissage est un ensemble de cours que votre équipe formation place dans un ordre précis. Lorsqu'un parcours vous est assigné, il apparaît ici, et chaque étape se débloque lorsque vous terminez la précédente.",
+        "goToCourses": "Aller à Mes cours"
+      },
+      "assigned": "{count, plural, one {# parcours assigné} other {# parcours assignés}}",
+      "stillInProgress": "{count} encore en cours"
+    },
+    "feedback": {
+      "heading": "Votre avis",
+      "optional": "facultatif, cela n'affecte pas la validation du cours",
+      "thanks": "Merci, vous avez donné votre avis",
+      "canChange": "Vous pouvez modifier vos réponses à tout moment.",
+      "intro": "{count, plural, one {# question} other {# questions}}. Cela prend une minute et ne compte pas pour la validation du cours.",
+      "edit": "Modifier les réponses",
+      "give": "Donner mon avis",
+      "dialogIntro": "Vos réponses sont transmises à l'administrateur de votre organisation. Rien ici n'affecte votre progression, vos heures ni votre certificat.",
+      "saveFailed": "Impossible d'enregistrer votre avis",
+      "replaces": "Ceci remplace votre réponse précédente.",
+      "answerStarred": "Répondez {count, plural, one {à la question marquée} other {aux # questions marquées}} d'une étoile pour enregistrer.",
+      "changeLater": "Vous pourrez la modifier plus tard.",
+      "cancel": "Annuler",
+      "saving": "Enregistrement…",
+      "send": "Envoyer l'avis",
+      "answerPrompt": "Répondez : {prompt}",
+      "yes": "Oui",
+      "no": "Non",
+      "placeholder": "Avec vos propres mots…",
+      "outOfFive": "{n} sur 5",
+      "likert": {
+        "stronglyDisagree": "Pas du tout d'accord",
+        "disagree": "Pas d'accord",
+        "neutral": "Neutre",
+        "agree": "D'accord",
+        "stronglyAgree": "Tout à fait d'accord"
+      }
+    },
+    "reward": {
+      "course": "Cours {n}",
+      "early": "en avance +{n}",
+      "assessmentRange": "{count, plural, one {# évaluation} other {# évaluations}} {min}–{max}",
+      "assessmentsEarned": "évaluations +{n}",
+      "pts": "{n} pts",
+      "earned": "Gagnés",
+      "earnedSub": "Ajoutés à votre total du classement · {breakdown}",
+      "stillToEarn": "Encore à gagner",
+      "earnedSoFar": "{earned} sur {total} gagnés jusqu'ici",
+      "onCompletion": "À la fin du cours",
+      "upTo": "jusqu'à {max}",
+      "sessionCredit": "Crédités lorsque votre formateur vous marque présent",
+      "completingEarns": "Terminer ce cours vous donne le badge <b>{title}</b>",
+      "moreCourses": "{count} cours de plus pour le badge <b>{title}</b>",
+      "finishByStrip": "Terminez avant le {by} pour le badge {title}",
+      "finishByHero": "Terminez avant le {by} pour obtenir le badge <b>{title}</b>"
+    }
+  }
+}

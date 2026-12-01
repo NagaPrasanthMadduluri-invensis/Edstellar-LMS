@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -70,9 +71,10 @@ const RESOURCE_ICON = {
   other: Paperclip,
 };
 
-const RESOURCE_LABEL = {
-  pdf: "PDF", doc: "Word", ppt: "Slides", xls: "Sheet",
-  link: "Link", other: "File",
+/** Resource type → key under `adminCourses.resources` (`label…`). */
+const RESOURCE_LABEL_KEY = {
+  pdf: "labelPdf", doc: "labelDoc", ppt: "labelPpt", xls: "labelXls",
+  link: "labelLink", other: "labelOther",
 };
 
 /** Coarse kind from a mime type — mirrors RESOURCE_TYPE_FOR_MIME on the API. */
@@ -106,6 +108,7 @@ export function formatBytes(bytes) {
  * @param {Function} onChange   Receives the next array
  */
 export function LessonResourcesFields({ resources, onChange, disabled = false }) {
+  const t = useTranslations("adminCourses.resources");
   const fileRef = useRef(null);
   const { can } = usePermissions();
   // File uploads need upload_content; a link needs only manage_courses.
@@ -124,12 +127,12 @@ export function LessonResourcesFields({ resources, onChange, disabled = false })
     setError(null);
     const contentType = documentMimeFor(file);
     if (!contentType) {
-      setError(`${file.name} is not a supported document type.`);
+      setError(t("errUnsupported", { name: file.name }));
       return;
     }
 
     try {
-      setBusy(`Uploading ${file.name}`);
+      setBusy(t("uploading", { name: file.name }));
       const { uploadUrl, key } = await presignDocument({
         filename: file.name, contentType, sizeBytes: file.size,
       });
@@ -160,9 +163,9 @@ export function LessonResourcesFields({ resources, onChange, disabled = false })
 
   const addLink = () => {
     const href = url.trim();
-    if (!href) { setError("Enter the link to the resource."); return; }
+    if (!href) { setError(t("errEnterLink")); return; }
     if (!/^https?:\/\//i.test(href)) {
-      setError("The link must start with http:// or https://");
+      setError(t("errProtocol"));
       return;
     }
     onChange([
@@ -183,16 +186,14 @@ export function LessonResourcesFields({ resources, onChange, disabled = false })
   return (
     <Box className="space-y-3">
       <Box className="flex items-center justify-between gap-2">
-        <Label className="text-sm font-medium">Supporting resources</Label>
+        <Label className="text-sm font-medium">{t("supporting")}</Label>
         <Text as="span" className="text-[11px] text-ink/50">
-          Optional · no effect on duration
+          {t("optionalNoEffect")}
         </Text>
       </Box>
 
       <Text as="p" className="text-xs text-ink/55 leading-relaxed -mt-1">
-        Slides, handouts or links that go alongside this lesson&apos;s main
-        content. They are reference material, so they do not count toward
-        learning hours — only the lesson&apos;s own duration does.
+        {t("intro")}
       </Text>
 
       {/* Existing + staged */}
@@ -220,20 +221,21 @@ export function LessonResourcesFields({ resources, onChange, disabled = false })
                   </Text>
                 </Box>
                 <Badge className="text-[10px] bg-paper-cream text-navy border-0 shrink-0">
-                  {RESOURCE_LABEL[resource.resource_type] ?? "File"}
+                  {t(RESOURCE_LABEL_KEY[resource.resource_type] ?? "labelOther")}
                 </Badge>
                 {!resource.id && (
                   // Staged rows have not been written yet, and saying so is
                   // better than an admin wondering why closing the dialog lost
                   // one.
                   <Badge className="text-[10px] bg-paper-warm text-ink/60 border border-border shrink-0">
-                    Pending save
+                    {t("pendingSave")}
                   </Badge>
                 )}
                 <Button
                   type="button" variant="ghost" size="icon"
                   className="h-7 w-7 text-error hover:bg-error/10 shrink-0"
                   disabled={disabled}
+                  aria-label={t("remove")}
                   onClick={() => removeAt(index)}
                 >
                   <Trash2 className="h-3.5 w-3.5" />
@@ -248,8 +250,8 @@ export function LessonResourcesFields({ resources, onChange, disabled = false })
       <Box className="rounded-lg border border-dashed border-border p-3 space-y-3">
         <Box className="flex gap-1.5">
           {[
-            { key: "upload", label: "Upload file", icon: Upload },
-            { key: "link", label: "External link", icon: Link2 },
+            { key: "upload", label: t("uploadFile"), icon: Upload },
+            { key: "link", label: t("externalLink"), icon: Link2 },
           ].filter((option) => canUpload || option.key !== "upload").map((option) => (
             <Button
               key={option.key}
@@ -271,7 +273,7 @@ export function LessonResourcesFields({ resources, onChange, disabled = false })
         </Box>
 
         <Input
-          placeholder="Label shown to the learner (optional)"
+          placeholder={t("labelPlaceholder")}
           value={title}
           disabled={disabled || Boolean(busy)}
           onChange={(e) => setTitle(e.target.value)}
@@ -294,7 +296,7 @@ export function LessonResourcesFields({ resources, onChange, disabled = false })
               onClick={() => fileRef.current?.click()}
             >
               <Plus className="h-3.5 w-3.5" />
-              {busy ?? "Choose a PDF, Word, PowerPoint or Excel file"}
+              {busy ?? t("choose")}
             </Button>
           </Box>
         ) : (
@@ -312,7 +314,7 @@ export function LessonResourcesFields({ resources, onChange, disabled = false })
               disabled={disabled}
               onClick={addLink}
             >
-              Add
+              {t("add")}
             </Button>
           </Box>
         )}

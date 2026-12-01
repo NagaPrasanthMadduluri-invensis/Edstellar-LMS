@@ -1,0 +1,630 @@
+{
+  "adminInsights": {
+    "activity": {
+      "entity": {
+        "users": "Users",
+        "courses": "Courses",
+        "modules": "Modules",
+        "lessons": "Lessons",
+        "resources": "Resources",
+        "assignments": "Assignments",
+        "assessments": "Assessments",
+        "questions": "Questions",
+        "sessions": "Sessions",
+        "journeys": "Journeys",
+        "scorm": "Scorm",
+        "certificates": "Certificates",
+        "skills": "Skills",
+        "surveys": "Surveys",
+        "roles": "Roles",
+        "departments": "Departments",
+        "referrals": "Referrals",
+        "services": "Services",
+        "data-requests": "Data requests",
+        "external-certifications": "External certifications",
+        "organization": "Organization",
+        "seats": "Seats",
+        "media": "Media",
+        "notifications": "Notifications",
+        "auth": "Auth",
+        "messages": "Messages",
+        "community": "Community",
+        "posts": "Posts",
+        "groups": "Groups",
+        "feedback": "Feedback",
+        "batches": "Batches",
+        "incidents": "Incidents",
+        "organizations": "Organizations",
+        "email": "Email"
+      },
+      "phrase": {
+        "signedIn": "Signed in",
+        "signedOut": "Signed out",
+        "supportStarted": "Started a support session",
+        "supportEnded": "Ended a support session",
+        "forgot": "Asked for a password reset",
+        "reset": "Reset a password",
+        "change": "Changed a password",
+        "complete": "Completed",
+        "resend": "Resent",
+        "promote": "Promoted",
+        "nudge": "Nudged",
+        "enrol": "Enrolled in",
+        "bulk": "Bulk-changed"
+      },
+      "action": {
+        "create": "Created",
+        "update": "Updated",
+        "delete": "Deleted"
+      },
+      "portal": {
+        "admin": "Admin",
+        "learner": "Learner",
+        "trainer": "Trainer"
+      },
+      "tile": {
+        "actions": "Actions",
+        "created": "Created",
+        "updated": "Updated",
+        "deleted": "Deleted",
+        "refused": "Refused",
+        "people": "People"
+      },
+      "narrow": "Narrow it down",
+      "filter": {
+        "anyAction": "Any action",
+        "admins": "Admins",
+        "learners": "Learners & managers",
+        "trainers": "Trainers",
+        "anyone": "Anyone",
+        "anyOutcome": "Any outcome",
+        "succeeded": "Succeeded",
+        "refused": "Refused or failed",
+        "anything": "Anything",
+        "anyPerson": "Any person",
+        "everyTenant": "Every tenant"
+      },
+      "search": {
+        "placeholder": "Name, path or thing…",
+        "button": "Search"
+      },
+      "loading": "Loading…",
+      "total": "{count, plural, one {# action} other {# actions}}",
+      "refresh": "Refresh",
+      "col": {
+        "when": "When",
+        "who": "Who",
+        "didWhat": "Did what",
+        "to": "To",
+        "tenant": "Tenant",
+        "result": "Result"
+      },
+      "empty": {
+        "title": "Nothing matches those filters.",
+        "note": "Every create, update and delete is recorded from the moment this shipped, there is no history from before it."
+      },
+      "support": "Edstellar support ({name})",
+      "range": "{from}–{to} of {total}",
+      "previous": "Previous",
+      "next": "Next",
+      "footnote": "Every create, update and delete is recorded, including attempts that were refused. Reads are not, and two high-volume telemetry writes (SCORM tracking and video progress) are deliberately left out so they cannot bury everything else. Passwords and tokens are never stored."
+    },
+    "relative": {
+      "justNow": "just now",
+      "minutesAgo": "{count}m ago",
+      "hoursAgo": "{count}h ago",
+      "daysAgo": "{count}d ago"
+    },
+    "stages": {
+      "read": "Reading your organisation's learning data",
+      "patterns": "Finding patterns across courses and teams",
+      "weigh": "Weighing risks, wins and what needs attention",
+      "write": "Writing your briefing"
+    },
+    "aiBriefing": {
+      "healthScore": "Health score",
+      "title": "AI briefing",
+      "badge": "AI",
+      "subtitle": "Where your organisation stands and what to do next, read by AI from your learning data",
+      "regenerate": "Regenerate",
+      "noBriefing": "No briefing came back this time. Try regenerating in a moment.",
+      "needsAttention": "Needs attention",
+      "recommended": "Recommended actions",
+      "patterns": "Patterns",
+      "wins": "Wins",
+      "severity": {
+        "high": "high",
+        "medium": "medium",
+        "low": "low"
+      },
+      "failedGenerate": "Could not generate the briefing just now. Please try again in a moment.",
+      "tooMany": "You have refreshed a few times recently. Try again a little later.",
+      "failedShort": "Could not generate just now. Please try again.",
+      "revealTitle": "Organisation briefing",
+      "revealDescription": "A clear reading of where your people's learning stands, what is working, and where to act next, written for you by AI.",
+      "ctaView": "View the briefing",
+      "ctaAnalyze": "Analyze my organisation"
+    },
+    "analytics": {
+      "gran": {
+        "weekly": "Weekly",
+        "monthly": "Monthly",
+        "quarterly": "Quarterly",
+        "half-yearly": "Half-yearly",
+        "yearly": "Yearly",
+        "multi-year": "Multi-year"
+      },
+      "viewing": "Viewing <b>{label}</b> trends",
+      "loadError": "Failed to load analytics",
+      "notEnough": "{periods, plural, one {Only # period} other {Only # periods}} of history at this granularity, not enough to read as a trend. The charts below still show it, but switch to a finer granularity for a comparison you can act on.",
+      "insightsTitle": "Insights: {label}",
+      "insightsSubtitle": "Generated from the data below",
+      "engagement": {
+        "title": "Engagement: hours spent on learning",
+        "subtitle": "Total time your people spend learning on the LMS",
+        "orgAllTime": "Organisation: all time",
+        "avgPerLearner": "Avg per learner",
+        "topDepartment": "Top department",
+        "noHours": "No hours recorded",
+        "overTime": "Engagement over time (org hours)",
+        "byDepartment": "Engagement by department (hours)"
+      },
+      "series": {
+        "hours": "Hours",
+        "active": "Active",
+        "new": "New",
+        "enrolments": "Enrolments",
+        "completions": "Completions",
+        "instructorLed": "Instructor-led",
+        "selfPaced": "Self-paced"
+      },
+      "learnersOverTime": {
+        "title": "Learners over time",
+        "subtitle": "Joined and active, per period"
+      },
+      "enrolVsComp": {
+        "title": "Enrolments vs completions",
+        "subtitle": "Assignments made against courses finished"
+      },
+      "hours": {
+        "title": "Learning hours",
+        "subtitle": "Total org hours per period"
+      },
+      "mode": {
+        "title": "Mode of learning",
+        "none": "No modes recorded",
+        "Video": "Video",
+        "Document": "Document",
+        "Assessment": "Assessment"
+      },
+      "type": {
+        "title": "Type of learning",
+        "subtitle": "Self-paced against instructor-led, over time"
+      },
+      "learners": {
+        "title": "Individual learner engagement",
+        "subtitle": "Hours spent on the LMS, per learner",
+        "search": "Search learner or department…",
+        "colLearner": "Learner",
+        "colDepartment": "Department",
+        "colJobLevel": "Job level",
+        "colThisMonth": "This month",
+        "colAllTime": "All time",
+        "colEngagement": "Engagement",
+        "noMatch": "No learner matches “{query}”."
+      }
+    },
+    "dashboard": {
+      "loadError": "Failed to load the dashboard",
+      "status": {
+        "Completed": "Completed",
+        "In Progress": "In Progress",
+        "Not Started": "Not Started",
+        "Failed": "Failed"
+      },
+      "kpi": {
+        "totalLearners": "Total learners",
+        "active": "Active",
+        "activeHint": "{pct}% of all learners",
+        "completion": "Completion",
+        "inProgress": "In progress",
+        "overdue": "Overdue",
+        "needsAttention": "Needs attention",
+        "nothingOverdue": "Nothing overdue"
+      },
+      "insightsSubtitle": "What the numbers are telling you right now",
+      "seeFullAnalytics": "See full analytics",
+      "completionStatus": {
+        "title": "Completion status",
+        "subtitle": "Overall learner distribution"
+      },
+      "snapshot": {
+        "title": "Engagement snapshot",
+        "subtitle": "Key performance indicators",
+        "avgScore": "Avg assessment score",
+        "orgAverage": "Organisation average",
+        "passRate": "Pass rate",
+        "ofAssessed": "Of assessed learners",
+        "totalHours": "Total learning hours",
+        "allTimeOrg": "All time, org-wide",
+        "avgHours": "Avg hours / learner",
+        "allTime": "All time",
+        "hoursWeek": "Hours this week",
+        "hoursMonth": "Hours this month",
+        "hoursQuarter": "Hours this quarter",
+        "hoursYear": "Hours this year",
+        "orgWide": "Org-wide",
+        "certificates": "Certificates issued"
+      },
+      "period": {
+        "weekly": "W",
+        "monthly": "M",
+        "quarterly": "Q",
+        "yearly": "Y"
+      },
+      "hoursUnit": "{n}h",
+      "departments": {
+        "title": "Department progress",
+        "subtitle": "Completion & engagement by department",
+        "viewAll": "View all",
+        "completed": "{completed}/{total} completed",
+        "inProgress": "{n} in progress",
+        "learning": "{n}h learning",
+        "completedPct": "Completed %",
+        "inProgressPct": "In progress %"
+      },
+      "actions": {
+        "title": "Action required",
+        "subtitle": "{count, plural, one {# item need attention} other {# items need attention}}",
+        "empty": "Nothing needs chasing. Every learner is on track.",
+        "nudgeTitle": "Email {name} a reminder to finish \"{course}\"",
+        "nudged": "Nudged",
+        "sending": "Sending…",
+        "retry": "Retry nudge",
+        "nudge": "Nudge"
+      },
+      "loading": "Loading…",
+      "activity": {
+        "title": "Recent activity",
+        "subtitle": "Latest admin actions",
+        "empty": "No activity recorded yet. Entries appear here as your team creates users, publishes courses and assigns learning.",
+        "group": {
+          "users": "users",
+          "content": "content",
+          "assign": "assign",
+          "sessions": "sessions",
+          "recognition": "recognition"
+        }
+      }
+    },
+    "hours": {
+      "loadError": "Failed to load learning hours",
+      "stat": {
+        "totalTitle": "Total Hours This Month",
+        "acrossLearners": "Across {count} learners",
+        "avgTitle": "Avg. Per Learner",
+        "monthlyAvg": "Monthly average",
+        "onTrack": "On Track",
+        "metGoal": "Met monthly goal",
+        "behindGoal": "Behind Goal",
+        "needsAttention": "Needs attention"
+      },
+      "departmentBreakdown": "Department Breakdown",
+      "learnersCount": "{count} learners",
+      "avgOnTrack": "Avg <b>{avg}</b> · On track <b>{ratio}</b>",
+      "weeklyTrend": "Weekly Trend",
+      "hoursByDepartment": "Learning hours by department",
+      "departmentTotals": "Department Totals",
+      "cumulative": "Cumulative hours this month",
+      "tableTitle": "Individual Learner Hours",
+      "clickToSort": "Click column headers to sort",
+      "noLearnersExport": "No learners to export yet",
+      "exportCsv": "Export CSV",
+      "col": {
+        "number": "#",
+        "learner": "LEARNER",
+        "department": "DEPARTMENT",
+        "thisMonth": "THIS MONTH",
+        "lastMonth": "LAST MONTH",
+        "goal": "GOAL",
+        "progress": "PROGRESS",
+        "allTime": "ALL TIME",
+        "status": "STATUS"
+      },
+      "status": {
+        "On Track": "On Track",
+        "Close": "Close",
+        "Behind": "Behind"
+      }
+    },
+    "insights": {
+      "keyInsights": "Key insights"
+    },
+    "common": {
+      "hoursUnit": "{n}h",
+      "unitHours": "h"
+    },
+    "intel": {
+      "title": "Learning Intelligence",
+      "intro": "Computed directly from your organisation's real data, not AI-written. The AI briefing above reads these numbers and tells you what to do about them.",
+      "kpi": {
+        "learners": "Learners",
+        "activeSub": "{count} active",
+        "completion": "Completion",
+        "passRate": "Pass rate",
+        "avgScore": "Avg score",
+        "certificates": "Certificates",
+        "activeCourses": "Active courses"
+      },
+      "health": {
+        "title": "Learning Health Score",
+        "desc": "A single 0–100 reading of your organisation's learning health, averaged over completion, assessment pass rate, participation and certification.",
+        "overall": "Overall health",
+        "score": "Score"
+      },
+      "status": {
+        "title": "Course status",
+        "desc": "Every learner-course across the organisation, split by completed, in progress, not started and failed.",
+        "empty": "No enrolments yet.",
+        "Completed": "Completed",
+        "In Progress": "In Progress",
+        "Not Started": "Not Started",
+        "Failed": "Failed"
+      },
+      "gauges": {
+        "title": "Completion & assessment",
+        "desc": "The share of assigned courses completed, and the share of assessment attempts that passed."
+      },
+      "risk": {
+        "title": "Learning Risk Radar",
+        "desc": "Five risk signals scored 0–100 (0 is best): overdue load, inactivity, low completion, assessment risk and course quality, where higher means more to worry about.",
+        "overall": "Overall risk (0 best)"
+      },
+      "axis": {
+        "Overdue load": "Overdue load",
+        "Inactivity": "Inactivity",
+        "Low completion": "Low completion",
+        "Assessment risk": "Assessment risk",
+        "Course quality": "Course quality",
+        "Completion": "Completion",
+        "Assessment": "Assessment",
+        "Participation": "Participation",
+        "Certification": "Certification"
+      },
+      "inactive": {
+        "title": "Inactive learners",
+        "of": "of {total} active learners",
+        "note": "No lesson completion or assessment in the last {days} days."
+      },
+      "skills": {
+        "title": "Skill intelligence",
+        "desc": "Competency coverage per skill domain, how many learners hold it and their average level, built as learners complete skill-tagged courses.",
+        "emptyBefore": "No competencies recorded yet. Tag the skills a course imparts on its ",
+        "emptyLink": "course page",
+        "emptyAfter": " (Skills tab); they build as learners complete those courses.",
+        "learners": "{count, plural, one {# learner} other {# learners}} · {pct}%"
+      },
+      "map": {
+        "title": "Effectiveness map",
+        "desc": "Each bubble is a course: how much of its content learners have worked through (across) against their average passing score (up), sized by how many are enrolled. Top-right is working well; bottom-left needs attention.",
+        "contentDone": "Content done",
+        "avgScore": "Avg score",
+        "enrolled": "Enrolled"
+      },
+      "eff": {
+        "title": "Course effectiveness",
+        "desc": "Per enrolled course: how much of the content learners have worked through, their average passing score, and flags where a course may need attention.",
+        "empty": "No enrolled courses to measure yet.",
+        "course": "Course",
+        "enrolled": "Enrolled",
+        "contentDone": "Content done",
+        "avgScore": "Avg score",
+        "flags": "Flags",
+        "ok": "ok",
+        "flagged": "{count, plural, one {# course flagged for attention.} other {# courses flagged for attention.}}"
+      },
+      "flag": {
+        "no assessment": "no assessment",
+        "low completion": "low completion",
+        "low scores": "low scores"
+      },
+      "dept": {
+        "title": "Department completion",
+        "desc": "Average course completion by department (small departments are grouped to protect privacy).",
+        "completion": "Completion"
+      }
+    },
+    "leaderboard": {
+      "loadError": "Failed to load the leaderboard",
+      "allDepartments": "All Departments",
+      "ranked": "{count, plural, one {# learner ranked} other {# learners ranked}}",
+      "hidden": "{count, plural, one {# learner has chosen not to appear on leaderboards} other {# learners have chosen not to appear on leaderboards}}",
+      "stat": {
+        "totalLearners": "Total Learners",
+        "acrossDepartments": "Across all departments",
+        "avgHours": "Avg Learning Hours",
+        "perLearnerMonth": "This month per learner",
+        "avgCompletion": "Avg Completion",
+        "completionRate": "Course completion rate",
+        "topPerformer": "Top Performer"
+      },
+      "rec": {
+        "leaderOfMonth": "Leader of the Month",
+        "quickLearner": "Quick Learner",
+        "assessmentTopper": "Assessment Topper",
+        "leaderDetail": "{points} points this month · {assessments, plural, one {# assessment} other {# assessments}} passed",
+        "quickDetail": "{count, plural, one {# course completed this month} other {# courses completed this month}}",
+        "topperDetail": "{perPass, plural, one {# attempt} other {# attempts}} per pass · {passed} passed in {attempts, plural, one {# attempt} other {# attempts}}",
+        "notEnough": "Not enough data yet"
+      },
+      "podium": {
+        "title": "Top Performers",
+        "score": "Score"
+      },
+      "table": {
+        "title": "Full Rankings",
+        "subtitle": "Top 3 by points earned; everyone below is ranked by course completion."
+      },
+      "col": {
+        "rank": "RANK",
+        "learner": "LEARNER",
+        "department": "DEPARTMENT",
+        "thisMonth": "THIS MONTH",
+        "allTime": "ALL TIME",
+        "completion": "COMPLETION",
+        "score": "SCORE",
+        "badge": "BADGE"
+      },
+      "badge": {
+        "Gold": "Gold",
+        "Silver": "Silver",
+        "Bronze": "Bronze",
+        "On Track": "On Track",
+        "Rising Star": "Rising Star",
+        "Needs Push": "Needs Push"
+      }
+    },
+    "pages": {
+      "dashboard": {
+        "eyebrow": "Admin · Overview",
+        "title": "Your organisation,",
+        "emphasis": "at a glance",
+        "summary": "Completion, activity and assessment performance across every learner."
+      },
+      "reports": {
+        "eyebrow": "Admin · Reports",
+        "title": "Build a",
+        "emphasis": "report",
+        "summary": "Report on one person, a whole group, or compare departments, locations, job levels and roles side by side."
+      },
+      "analytics": {
+        "eyebrow": "Admin · Analytics",
+        "title": "Historical",
+        "emphasis": "performance",
+        "summary": "Learners, courses, hours and engagement over time, by mode and type of learning."
+      },
+      "learningHours": {
+        "eyebrow": "Admin · Analytics",
+        "title": "Learning",
+        "emphasis": "hours",
+        "summary": "Time invested in training, week by week and team by team."
+      },
+      "leaderboard": {
+        "eyebrow": "Admin · Analytics",
+        "title": "Top",
+        "emphasis": "performers",
+        "summary": "Learners ranked by completion and assessment score."
+      },
+      "activity": {
+        "eyebrow": "Admin · Activity log",
+        "title": "Everything that",
+        "emphasis": "happened here",
+        "summary": "Every create, update and delete across your organization, by learners, trainers, managers and admins alike."
+      },
+      "aiInsights": {
+        "eyebrow": "Admin · AI",
+        "title": "Your organisation,",
+        "emphasis": "read by AI",
+        "summary": "A clear, professional reading of where your people's learning stands: what is working, what needs attention, and where to act next."
+      }
+    },
+    "reports": {
+      "scope": {
+        "group": "Group report",
+        "individual": "Individual report",
+        "comparison": "Comparison"
+      },
+      "type": {
+        "completion": "Course Completion",
+        "hours": "Learning Hours",
+        "assessment": "Assessment Results",
+        "attendance": "Session Attendance",
+        "trainer": "Trainer Delivery"
+      },
+      "window": {
+        "month": "This month",
+        "quarter": "Last quarter",
+        "year": "This year",
+        "all": "All time"
+      },
+      "dimension": {
+        "department": "Departments",
+        "location": "Locations",
+        "jobLevel": "Job levels",
+        "jobRole": "Job roles",
+        "individual": "Individuals"
+      },
+      "metric": {
+        "completion": "Course completion",
+        "hours": "Learning hours",
+        "enrolments": "Enrolments",
+        "score": "Assessment results",
+        "certificates": "Certificates issued"
+      },
+      "summary": "Summary",
+      "graph": "Graph",
+      "nothingToPlot": "Nothing to plot for this selection.",
+      "details": "Details",
+      "rowsTruncated": "Showing the first {shown} of {total} rows",
+      "rowCount": "{count, plural, one {# row} other {# rows}}",
+      "noRows": "No rows match this selection. Widen the time period or clear a filter.",
+      "empty": {
+        "group": {
+          "title": "Group report",
+          "body": "Tick one or more reports, choose a time period and any filters, then press Create report. Each report you pick appears as its own section."
+        },
+        "individual": {
+          "title": "Individual report",
+          "body": "Pick a learner and a time period to see every course, score and hour on their record."
+        },
+        "comparison": {
+          "title": "Comparison",
+          "body": "Choose what to compare, departments, locations, job levels, job roles or individuals, then pick the metrics to measure them on."
+        }
+      },
+      "loadOptionsFailed": "Failed to load report options",
+      "buildFailed": "Could not build that report",
+      "downloadFailed": "Could not download that report",
+      "field": {
+        "reports": "Reports (choose one or more)",
+        "selectReports": "Select reports…",
+        "reportsSelected": "{count} reports selected",
+        "timePeriod": "Time period",
+        "department": "Department",
+        "allDepartments": "All departments",
+        "location": "Location",
+        "allLocations": "All locations",
+        "jobLevel": "Job level",
+        "allLevels": "All levels",
+        "jobRole": "Job role",
+        "allRoles": "All roles",
+        "learner": "Learner",
+        "compare": "Compare",
+        "items": "Items",
+        "selectItems": "Select items…",
+        "itemsSelected": "{count} selected",
+        "metrics": "Metrics",
+        "selectMetrics": "Select metrics…",
+        "metricsSelected": "{count} metrics selected"
+      },
+      "building": "Building…",
+      "create": "Create report",
+      "hint": {
+        "group": "Tick at least one report.",
+        "comparison": "Pick at least one item and one metric.",
+        "individual": "Pick a learner."
+      },
+      "preparing": "Preparing…",
+      "download": "Download .xlsx",
+      "fileFull": "The file carries every row, not just the first {cap} shown.",
+      "person": {
+        "learner": "Learner",
+        "email": "Email",
+        "department": "Department",
+        "location": "Location",
+        "jobLevel": "Job level"
+      },
+      "noReport": "That selection produced no report. Widen the time period or clear a filter."
+    }
+  }
+}

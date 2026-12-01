@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -66,6 +67,7 @@ const EMPTY = {
 };
 
 export function ExternalCertifications() {
+  const t = useTranslations("progress.external");
   const [rows, setRows] = useState(null);
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState(null);
@@ -78,11 +80,11 @@ export function ExternalCertifications() {
       setError(null);
     } catch (err) {
       setError(
-        err instanceof ApiError ? err.message : "Could not load your submissions",
+        err instanceof ApiError ? err.message : t("loadFailed"),
       );
       setRows([]);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     load();
@@ -93,16 +95,14 @@ export function ExternalCertifications() {
       <Box className="flex flex-wrap items-center justify-between gap-2">
         <Box>
           <Text as="h2" className="text-base font-semibold">
-            Certifications from elsewhere
+            {t("title")}
           </Text>
           <Text as="p" className="text-xs text-muted-foreground">
-            Training you completed outside this platform. Once your manager and
-            your L&amp;D team have both confirmed it, it joins My Courses and
-            its hours count towards your total.
+            {t("intro")}
           </Text>
         </Box>
         <Button size="sm" className="cursor-pointer" onClick={() => setOpen(true)}>
-          <Plus className="mr-1.5 size-4" /> Add external certification
+          <Plus className="me-1.5 size-4" /> {t("add")}
         </Button>
       </Box>
 
@@ -123,12 +123,10 @@ export function ExternalCertifications() {
         <Card className="border-dashed p-6 text-center">
           <FileText className="mx-auto size-8 text-muted-foreground/40" />
           <Text as="p" className="mt-2 text-sm font-semibold">
-            Nothing submitted yet
+            {t("emptyTitle")}
           </Text>
           <Text as="p" className="mx-auto mt-1 max-w-md text-xs text-muted-foreground">
-            Finished a qualification elsewhere? Send it here with a copy of the
-            certificate. Nothing is added to your record until it has been
-            approved.
+            {t("emptyBody")}
           </Text>
         </Card>
       ) : (
@@ -144,7 +142,7 @@ export function ExternalCertifications() {
           onClose={() => setOpen(false)}
           onDone={async (message) => {
             setOpen(false);
-            setNote(message);
+            setNote(t("sentTo", { to: message }));
             await load();
           }}
         />
@@ -154,6 +152,7 @@ export function ExternalCertifications() {
 }
 
 function SubmissionRow({ row }) {
+  const t = useTranslations("progress.external");
   const tone = STATUS_TONE[row.status] ?? STATUS_TONE.pending_admin;
   const { Icon } = tone;
 
@@ -169,8 +168,7 @@ function SubmissionRow({ row }) {
             {row.course_name}
           </Text>
           <Text as="p" className="mt-0.5 text-xs text-muted-foreground">
-            {row.authorized_body} · {row.course_hours} h · issued to{" "}
-            {row.name_on_certificate}
+            {t("meta", { body: row.authorized_body, hours: row.course_hours, name: row.name_on_certificate })}
           </Text>
 
           {/* The decisions, in the order they happen. A manager's yes is
@@ -179,14 +177,14 @@ function SubmissionRow({ row }) {
           {row.manager_note && (
             <Text as="p" className="mt-1.5 text-[11px] text-muted-foreground">
               <Text as="span" className="font-semibold">
-                {row.manager_name || "Your manager"}:
+                {row.manager_name || t("yourManager")}:
               </Text>{" "}
               {row.manager_note}
             </Text>
           )}
           {row.admin_note && (
             <Text as="p" className="mt-1 text-[11px] text-muted-foreground">
-              <Text as="span" className="font-semibold">L&amp;D:</Text>{" "}
+              <Text as="span" className="font-semibold">{t("ld")}:</Text>{" "}
               {row.admin_note}
             </Text>
           )}
@@ -199,14 +197,14 @@ function SubmissionRow({ row }) {
             rel="noreferrer"
             className="flex items-center gap-1 text-[11px] text-accent-blue hover:underline"
           >
-            <ExternalLink className="size-3.5" /> Certificate
+            <ExternalLink className="size-3.5" /> {t("certificate")}
           </a>
           <Text
             as="span"
             className="px-2 py-0.5 text-[10px] font-bold"
             style={{ background: tone.bg, color: tone.fg }}
           >
-            {row.status_label}
+            {STATUS_TONE[row.status] ? t(`status.${row.status}`) : row.status_label}
           </Text>
         </Box>
       </Box>
@@ -215,6 +213,7 @@ function SubmissionRow({ row }) {
 }
 
 function SubmitDialog({ onClose, onDone }) {
+  const t = useTranslations("progress.external");
   const [form, setForm] = useState(EMPTY);
   const [file, setFile] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -225,11 +224,11 @@ function SubmitDialog({ onClose, onDone }) {
   // Every field is required, so the button says which one is missing rather
   // than sitting disabled with no explanation (§10.3.1.2).
   const missing =
-    (!form.name_on_certificate.trim() && "the name on the certificate") ||
-    (!form.course_name.trim() && "the course name") ||
-    (!String(form.course_hours).trim() && "the course hours") ||
-    (!form.authorized_body.trim() && "the awarding body") ||
-    (!file && "a copy of the certificate") ||
+    (!form.name_on_certificate.trim() && t("missingPrefix.name")) ||
+    (!form.course_name.trim() && t("missingPrefix.course")) ||
+    (!String(form.course_hours).trim() && t("missingPrefix.hours")) ||
+    (!form.authorized_body.trim() && t("missingPrefix.body")) ||
+    (!file && t("missingPrefix.file")) ||
     null;
 
   async function save() {
@@ -240,9 +239,9 @@ function SubmitDialog({ onClose, onDone }) {
         { ...form, course_hours: Number(form.course_hours) },
         file,
       );
-      await onDone(`Sent to ${res.sent_to}`);
+      await onDone(res.sent_to);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not submit that");
+      setError(err instanceof ApiError ? err.message : t("submitFailed"));
       setSaving(false);
     }
   }
@@ -252,15 +251,12 @@ function SubmitDialog({ onClose, onDone }) {
       <DialogContent className="max-h-[90vh] gap-0 overflow-y-auto p-0 sm:max-w-lg">
         <DialogHeader className="surface-dark px-4 py-3">
           <DialogTitle className="text-white">
-            Add an external certification
+            {t("dialogTitle")}
           </DialogTitle>
           {/* Said before the form, not after it. Five fields and an upload
               look like they do something immediately; these do not. */}
           <Text as="p" className="mt-1 text-[12px] text-accent-soft">
-            Nothing is added to your record yet. Your manager confirms you
-            completed it, then your L&amp;D team gives the final approval —
-            only then does it appear in My Courses and count towards your
-            hours.
+            {t("dialogNote")}
           </Text>
         </DialogHeader>
 
@@ -273,30 +269,29 @@ function SubmitDialog({ onClose, onDone }) {
 
           <Box className="space-y-1.5">
             <Label>
-              Name as per certificate <Text as="span" className="text-danger">*</Text>
+              {t("nameLabel")} <Text as="span" className="text-danger">*</Text>
             </Label>
             <Input
               value={form.name_on_certificate}
               onChange={set("name_on_certificate")}
-              placeholder="Exactly as it is printed"
+              placeholder={t("namePlaceholder")}
               maxLength={160}
             />
             {/* Why it is asked separately from the name on their account —
                 otherwise it reads as a field the system already knows. */}
             <Text as="p" className="text-[11px] text-text-3">
-              Certificates often carry a different spelling or a former name.
-              Whoever checks it compares this against the document.
+              {t("nameHelp")}
             </Text>
           </Box>
 
           <Box className="space-y-1.5">
             <Label>
-              Course name <Text as="span" className="text-danger">*</Text>
+              {t("courseName")} <Text as="span" className="text-danger">*</Text>
             </Label>
             <Input
               value={form.course_name}
               onChange={set("course_name")}
-              placeholder="e.g. PRINCE2 Practitioner"
+              placeholder={t("courseNamePlaceholder")}
               maxLength={200}
             />
           </Box>
@@ -304,7 +299,7 @@ function SubmitDialog({ onClose, onDone }) {
           <Box className="grid gap-3 sm:grid-cols-2">
             <Box className="space-y-1.5">
               <Label>
-                Course hours <Text as="span" className="text-danger">*</Text>
+                {t("courseHours")} <Text as="span" className="text-danger">*</Text>
               </Label>
               <Input
                 type="number"
@@ -312,20 +307,20 @@ function SubmitDialog({ onClose, onDone }) {
                 step="0.25"
                 value={form.course_hours}
                 onChange={set("course_hours")}
-                placeholder="e.g. 21"
+                placeholder={t("courseHoursPlaceholder")}
               />
               <Text as="p" className="text-[11px] text-text-3">
-                Added to your learning hours once approved.
+                {t("courseHoursHelp")}
               </Text>
             </Box>
             <Box className="space-y-1.5">
               <Label>
-                Authorising body <Text as="span" className="text-danger">*</Text>
+                {t("body")} <Text as="span" className="text-danger">*</Text>
               </Label>
               <Input
                 value={form.authorized_body}
                 onChange={set("authorized_body")}
-                placeholder="e.g. AXELOS"
+                placeholder={t("bodyPlaceholder")}
                 maxLength={160}
               />
             </Box>
@@ -333,7 +328,7 @@ function SubmitDialog({ onClose, onDone }) {
 
           <Box className="space-y-1.5">
             <Label>
-              Certificate <Text as="span" className="text-danger">*</Text>
+              {t("certificateLabel")} <Text as="span" className="text-danger">*</Text>
             </Label>
             {file ? (
               <Box className="flex items-center gap-2 border border-line bg-surface-2 px-3 py-2">
@@ -344,8 +339,8 @@ function SubmitDialog({ onClose, onDone }) {
                 <button
                   type="button"
                   onClick={() => setFile(null)}
-                  title="Remove this file"
-                  aria-label="Remove this file"
+                  title={t("removeFile")}
+                  aria-label={t("removeFile")}
                   className="cursor-pointer text-text-3 hover:text-danger"
                 >
                   <X className="size-4" />
@@ -354,7 +349,7 @@ function SubmitDialog({ onClose, onDone }) {
             ) : (
               <label className="flex cursor-pointer items-center justify-center gap-2 border border-dashed border-line-strong bg-surface-2 px-3 py-4 text-[12px] text-text-2 hover:border-accent-blue">
                 <Upload className="size-4" />
-                Choose a file
+                {t("chooseFile")}
                 <input
                   type="file"
                   className="hidden"
@@ -364,8 +359,7 @@ function SubmitDialog({ onClose, onDone }) {
               </label>
             )}
             <Text as="p" className="text-[11px] text-text-3">
-              PDF, JPG, PNG or WebP, up to 10 MB. Only you, your manager and
-              your L&amp;D team can open it.
+              {t("fileHelp")}
             </Text>
           </Box>
         </Box>
@@ -373,19 +367,19 @@ function SubmitDialog({ onClose, onDone }) {
         {/* p-0 above means the footer's own -mx-4 -mb-4 has nothing to
             cancel, so both are reset (§10.3.1.11). */}
         <DialogFooter className="mx-0 mb-0 border-t border-line bg-surface-2 px-4 py-3">
-          <Text as="p" className="mr-auto text-[11px] text-text-3">
-            {missing ? `Still needs ${missing}.` : "Ready to send."}
+          <Text as="p" className="me-auto text-[11px] text-text-3">
+            {missing ? t("stillNeeds", { what: missing }) : t("ready")}
           </Text>
           <Button variant="outline" onClick={onClose} disabled={saving} className="cursor-pointer">
-            Cancel
+            {t("cancel")}
           </Button>
           <Button
             onClick={save}
             disabled={saving || !!missing}
-            title={missing ? `Still needs ${missing}` : undefined}
+            title={missing ? t("stillNeedsTitle", { what: missing }) : undefined}
             className="cursor-pointer"
           >
-            {saving ? "Sending…" : "Submit for approval"}
+            {saving ? t("sending") : t("submit")}
           </Button>
         </DialogFooter>
       </DialogContent>

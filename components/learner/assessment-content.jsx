@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -78,15 +79,16 @@ const selectCls =
   "w-full rounded-md border border-line bg-surface px-2 py-1.5 text-[13px] text-ink sm:w-56";
 
 function QuestionInput({ question: q, value, onChange }) {
+  const t = useTranslations("lessons.assessment");
   if (q.question_type === "fillblank") {
     return (
-      <Box className="ml-10">
-        <Label htmlFor={`q${q.id}-answer`} className="sr-only">Your answer</Label>
+      <Box className="ms-10">
+        <Label htmlFor={`q${q.id}-answer`} className="sr-only">{t("yourAnswerLabel")}</Label>
         <Input
           id={`q${q.id}-answer`}
           value={value ?? ""}
           onChange={(e) => onChange(e.target.value)}
-          placeholder="Type your answer"
+          placeholder={t("typeAnswer")}
           maxLength={1000}
           autoComplete="off"
         />
@@ -97,7 +99,7 @@ function QuestionInput({ question: q, value, onChange }) {
   if (q.question_type === "matching") {
     const chosen = value || {};
     return (
-      <Box className="ml-10 space-y-2">
+      <Box className="ms-10 space-y-2">
         {(q.match_left || []).map((left, i) => (
           <Box key={left} className="flex flex-col gap-1.5 rounded-lg border border-border p-3 sm:flex-row sm:items-center sm:justify-between">
             <Label htmlFor={`q${q.id}-m${i}`} className="text-sm font-normal">{left}</Label>
@@ -107,7 +109,7 @@ function QuestionInput({ question: q, value, onChange }) {
               value={chosen[left] ?? ""}
               onChange={(e) => onChange({ ...chosen, [left]: e.target.value })}
             >
-              <option value="">Choose a match</option>
+              <option value="">{t("chooseMatch")}</option>
               {(q.match_right || []).map((right) => (
                 <option key={right} value={right}>{right}</option>
               ))}
@@ -121,8 +123,8 @@ function QuestionInput({ question: q, value, onChange }) {
   if (q.question_type === "multiselect") {
     const selected = Array.isArray(value) ? value : [];
     return (
-      <Box className="ml-10 space-y-2">
-        <Text as="p" className="text-xs text-muted-foreground">Select all that apply.</Text>
+      <Box className="ms-10 space-y-2">
+        <Text as="p" className="text-xs text-muted-foreground">{t("selectAll")}</Text>
         {q.options.map((opt) => {
           const checked = selected.includes(opt.id);
           return (
@@ -148,7 +150,7 @@ function QuestionInput({ question: q, value, onChange }) {
     <RadioGroup
       value={value ? String(value) : ""}
       onValueChange={(val) => onChange(Number(val))}
-      className="space-y-2 ml-10"
+      className="space-y-2 ms-10"
     >
       {q.options.map((opt) => (
         <Box key={opt.id} className={`flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition-all hover:border-navy/20 hover:bg-paper-cream ${String(value) === String(opt.id) ? "border-navy/20 bg-paper-cream" : "border-border"}`}>
@@ -164,10 +166,14 @@ function QuestionInput({ question: q, value, onChange }) {
 
 /** Review line for the answer-based types, which have no options to list. */
 function TextAnswerReview({ review }) {
+  const t = useTranslations("lessons.assessment");
   if (review.question_type === "fillblank") {
     return (
       <Text as="p" className="text-sm text-ink/70">
-        Expected answer: <span className="font-medium text-navy">{review.correct_answer}</span>
+        {t.rich("expectedAnswer", {
+          answer: review.correct_answer,
+          b: (chunks) => <span className="font-medium text-navy">{chunks}</span>,
+        })}
       </Text>
     );
   }
@@ -177,10 +183,10 @@ function TextAnswerReview({ review }) {
     .filter((parts) => parts.length >= 2 && parts[0] && parts[1]);
   return (
     <Box className="space-y-1">
-      <Text as="p" className="text-xs text-muted-foreground">Correct matches</Text>
+      <Text as="p" className="text-xs text-muted-foreground">{t("correctMatches")}</Text>
       {pairs.map(([left, ...rest]) => (
         <Text as="p" key={left} className="text-sm text-ink/70">
-          {left} <span className="text-muted-foreground">to</span> <span className="font-medium text-navy">{rest.join("=")}</span>
+          {left} <span className="text-muted-foreground">{t("matchTo")}</span> <span className="font-medium text-navy">{rest.join("=")}</span>
         </Text>
       ))}
     </Box>
@@ -198,6 +204,7 @@ function LoadingSkeleton() {
 }
 
 function ResultView({ result, assessment, questions, optionMap, onRetake, courseId, preview = false }) {
+  const t = useTranslations("lessons.assessment");
   const router = useRouter();
   const passed = result.is_passed;
 
@@ -214,44 +221,44 @@ function ResultView({ result, assessment, questions, optionMap, onRetake, course
             }
           </Box>
           <Text as="h2" className="text-2xl font-bold mb-1">
-            {passed ? "Congratulations!" : "Keep Trying!"}
+            {passed ? t("congratulations") : t("keepTrying")}
           </Text>
           <Text as="p" className="text-muted-foreground text-sm mb-4">
             {passed
-              ? "You passed the assessment successfully."
-              : `You need ${assessment.passing_score}% to pass. Keep learning and try again.`
+              ? t("passedMessage")
+              : t("failedMessage", { score: assessment.passing_score })
             }
           </Text>
 
           <Box className="flex items-center justify-center gap-6 mb-5">
             <Box className="text-center">
               <Text as="h3" className="text-3xl font-bold">{result.percentage}%</Text>
-              <Text as="span" className="text-xs text-muted-foreground">Your Score</Text>
+              <Text as="span" className="text-xs text-muted-foreground">{t("yourScore")}</Text>
             </Box>
             <Separator orientation="vertical" className="h-10" />
             <Box className="text-center">
               <Text as="h3" className="text-3xl font-bold">{result.score}/{result.total_questions}</Text>
-              <Text as="span" className="text-xs text-muted-foreground">Correct</Text>
+              <Text as="span" className="text-xs text-muted-foreground">{t("correct")}</Text>
             </Box>
             <Separator orientation="vertical" className="h-10" />
             <Box className="text-center">
               <Text as="h3" className="text-3xl font-bold">{assessment.passing_score}%</Text>
-              <Text as="span" className="text-xs text-muted-foreground">Pass Mark</Text>
+              <Text as="span" className="text-xs text-muted-foreground">{t("passMark")}</Text>
             </Box>
           </Box>
 
           <Box className="flex items-center justify-center gap-3 flex-wrap">
             <Button variant="outline" size="sm" onClick={() => router.push(courseBasePath(courseId, preview))}>
-              <ArrowLeft className="h-3.5 w-3.5 mr-1.5" />
-              Back to Course
+              <ArrowLeft className="h-3.5 w-3.5 me-1.5 rtl:-scale-x-100" />
+              {t("backToCourse")}
             </Button>
             <Button
               size="sm"
               onClick={onRetake}
               className="bg-navy hover:bg-navy-soft text-paper"
             >
-              <RotateCcw className="h-3.5 w-3.5 mr-1.5" />
-              Retake Assessment
+              <RotateCcw className="h-3.5 w-3.5 me-1.5" />
+              {t("retake")}
             </Button>
           </Box>
         </CardContent>
@@ -260,7 +267,7 @@ function ResultView({ result, assessment, questions, optionMap, onRetake, course
       {/* ── Answer Review (only on pass) ── */}
       {passed ? (
         <Box>
-          <Text as="h3" className="text-base font-semibold mb-3">Answer Review</Text>
+          <Text as="h3" className="text-base font-semibold mb-3">{t("answerReview")}</Text>
           <Box className="space-y-3">
             {result.questions_review.map((qr, idx) => {
               const question = questions.find((q) => q.id === qr.question_id);
@@ -273,21 +280,21 @@ function ResultView({ result, assessment, questions, optionMap, onRetake, course
                 : qr.correct_option_id != null ? [qr.correct_option_id] : [];
 
               return (
-                <Card key={qr.question_id} className={`border-l-4 ${qr.is_correct ? "border-l-emerald-500" : "border-l-red-500"}`}>
+                <Card key={qr.question_id} className={`border-s-4 ${qr.is_correct ? "border-s-emerald-500" : "border-s-red-500"}`}>
                   <CardContent className="p-4">
                     <Box className="flex items-start gap-2 mb-3">
                       {qr.is_correct
                         ? <CheckCircle2 className="h-5 w-5 text-navy shrink-0 mt-0.5" />
                         : <XCircle className="h-5 w-5 text-error shrink-0 mt-0.5" />
                       }
-                      <Text as="p" className="text-sm font-semibold">Q{idx + 1}. {question.question_text}</Text>
+                      <Text as="p" className="text-sm font-semibold">{t("questionNumber", { n: idx + 1 })} {question.question_text}</Text>
                     </Box>
                     {question.options.length === 0 ? (
-                      <Box className="ml-7">
+                      <Box className="ms-7">
                         <TextAnswerReview review={qr} />
                       </Box>
                     ) : (
-                    <Box className="space-y-1.5 ml-7">
+                    <Box className="space-y-1.5 ms-7">
                       {question.options.map((opt) => {
                         const isSelected = selectedIds.includes(opt.id);
                         const isCorrectOpt = correctIds.includes(opt.id);
@@ -304,7 +311,7 @@ function ResultView({ result, assessment, questions, optionMap, onRetake, course
                             {isSelected && !isCorrectOpt && <XCircle className="h-3.5 w-3.5 text-error shrink-0" />}
                             {!isCorrectOpt && !isSelected && <Box className="w-3.5 h-3.5 shrink-0" />}
                             {opt.option_text}
-                            {isSelected && <Badge className="ml-auto text-[10px]">{isCorrectOpt ? "Your answer ✓" : "Your answer"}</Badge>}
+                            {isSelected && <Badge className="ms-auto text-[10px]">{isCorrectOpt ? t("yourAnswerCorrect") : t("yourAnswer")}</Badge>}
                           </Box>
                         );
                       })}
@@ -322,22 +329,22 @@ function ResultView({ result, assessment, questions, optionMap, onRetake, course
             <Box className="w-14 h-14 rounded-full bg-paper-cream flex items-center justify-center">
               <RotateCcw className="h-7 w-7 text-ink/70" />
             </Box>
-            <Text as="h3" className="text-base font-semibold text-ink/70">Don&apos;t give up!</Text>
+            <Text as="h3" className="text-base font-semibold text-ink/70">{t("dontGiveUp")}</Text>
             <Text as="p" className="text-sm text-ink/70 max-w-md">
-              Re-watch the course videos to strengthen your understanding, then retake the assessment to improve your score.
+              {t("rewatchHint")}
             </Text>
             <Box className="flex items-center gap-3 mt-2 flex-wrap justify-center">
               <Button variant="outline" size="sm" onClick={() => router.push(courseBasePath(courseId, preview))}>
-                <ArrowLeft className="h-3.5 w-3.5 mr-1.5" />
-                Back to Course
+                <ArrowLeft className="h-3.5 w-3.5 me-1.5 rtl:-scale-x-100" />
+                {t("backToCourse")}
               </Button>
               <Button
                 size="sm"
                 onClick={onRetake}
                 className="bg-navy hover:bg-navy-soft text-paper"
               >
-                <RotateCcw className="h-3.5 w-3.5 mr-1.5" />
-                Retake Assessment
+                <RotateCcw className="h-3.5 w-3.5 me-1.5" />
+                {t("retake")}
               </Button>
             </Box>
           </Box>
@@ -353,6 +360,7 @@ function ResultView({ result, assessment, questions, optionMap, onRetake, course
  * nothing, so there is no attempt history either.
  */
 export function AssessmentContent({ courseId, assessmentId, preview = false }) {
+  const t = useTranslations("lessons.assessment");
   const { user } = useAuth();
   const router = useRouter();
   const [data, setData] = useState(null);
@@ -393,7 +401,7 @@ export function AssessmentContent({ courseId, assessmentId, preview = false }) {
   const handleSubmit = async () => {
     const unanswered = data.questions.filter((q) => !isAnswered(q, answers[q.id]));
     if (unanswered.length > 0) {
-      setError(`Please answer all questions. ${unanswered.length} unanswered.`);
+      setError(t("answerAll", { count: unanswered.length }));
       return;
     }
     setError(null);
@@ -423,7 +431,7 @@ export function AssessmentContent({ courseId, assessmentId, preview = false }) {
       <Card className="p-8 text-center">
         <Text as="p" className="text-error text-sm">{error}</Text>
         <Button variant="outline" size="sm" className="mt-3" onClick={() => router.push(courseBasePath(courseId, preview))}>
-          Back to Course
+          {t("backToCourse")}
         </Button>
       </Card>
     );
@@ -452,8 +460,8 @@ export function AssessmentContent({ courseId, assessmentId, preview = false }) {
           under the top bar on a long assessment. */}
       <Box className="sticky top-0 z-30 -mx-4 -mt-4 mb-1 flex border-b border-line/60 glass px-4 py-2 sm:-mx-5 sm:px-5 lg:-mx-6 lg:px-6">
         <Button variant="ghost" size="sm" onClick={() => router.push(courseBasePath(courseId, preview))} className="w-fit">
-          <ArrowLeft className="h-4 w-4 mr-1.5" />
-          Back to Course
+          <ArrowLeft className="h-4 w-4 me-1.5 rtl:-scale-x-100" />
+          {t("backToCourse")}
         </Button>
       </Box>
 
@@ -472,19 +480,19 @@ export function AssessmentContent({ courseId, assessmentId, preview = false }) {
                   <Text as="p" className="text-sm text-muted-foreground mt-0.5">{assessment.description}</Text>
                 )}
                 <Box className="flex items-center gap-3 mt-1.5 flex-wrap">
-                  <Text as="span" className="text-xs text-muted-foreground">{questions.length} questions</Text>
-                  <Text as="span" className="text-xs text-muted-foreground">Pass: {assessment.passing_score}%</Text>
+                  <Text as="span" className="text-xs text-muted-foreground">{t("questionCount", { count: questions.length })}</Text>
+                  <Text as="span" className="text-xs text-muted-foreground">{t("passShort", { score: assessment.passing_score })}</Text>
                   {attempt_count > 0 && (
                     <Badge variant="secondary" className="text-[10px] bg-paper-cream text-ink/70">
-                      Attempt #{attempt_count + 1}
+                      {t("attemptNumber", { n: attempt_count + 1 })}
                     </Badge>
                   )}
                 </Box>
               </Box>
             </Box>
-            <Box className="text-right shrink-0">
+            <Box className="text-end shrink-0">
               <Text as="p" className="text-2xl font-bold text-navy">{answered}/{questions.length}</Text>
-              <Text as="span" className="text-xs text-muted-foreground">Answered</Text>
+              <Text as="span" className="text-xs text-muted-foreground">{t("answered")}</Text>
             </Box>
           </Box>
         </CardContent>
@@ -493,7 +501,7 @@ export function AssessmentContent({ courseId, assessmentId, preview = false }) {
       {/* ── Previous attempts ── */}
       {attempts.length > 0 && (
         <Card className="p-4">
-          <Text as="p" className="text-sm font-semibold mb-2">Previous Attempts</Text>
+          <Text as="p" className="text-sm font-semibold mb-2">{t("previousAttempts")}</Text>
           <Box className="flex items-center gap-2 flex-wrap">
             {attempts.map((att, i) => (
               <Box key={att.id} className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-muted/50 text-xs">
@@ -539,15 +547,15 @@ export function AssessmentContent({ courseId, assessmentId, preview = false }) {
       <Card className="p-4">
         <Box className="flex items-center justify-between gap-4 flex-wrap">
           <Text as="p" className="text-sm text-muted-foreground">
-            {answered} of {questions.length} questions answered
+            {t("answeredProgress", { answered, total: questions.length })}
           </Text>
           <Button
             onClick={handleSubmit}
             disabled={submitting || answered < questions.length}
             className="bg-navy hover:bg-navy-soft text-paper"
           >
-            <Send className="h-4 w-4 mr-2" />
-            {submitting ? "Submitting..." : "Submit Assessment"}
+            <Send className="h-4 w-4 me-2" />
+            {submitting ? t("submitting") : t("submit")}
           </Button>
         </Box>
       </Card>

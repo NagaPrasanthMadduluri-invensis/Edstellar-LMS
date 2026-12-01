@@ -1,16 +1,18 @@
+import { getTranslations } from "next-intl/server";
 import Box from "@/components/ui/box";
 import { PageHeader } from "@/components/shared/page-header";
 import { TeamLearningContent } from "@/components/learner/team-learning-content";
 import { ManagerCertificationApprovals } from "@/components/learner/manager-certification-approvals";
 
-export default function TeamLearningPage() {
+export default async function TeamLearningPage() {
+  const t = await getTranslations("sessions.pages.team");
   return (
     <Box className="space-y-6">
       <PageHeader
-        eyebrow="My team"
-        title="Team"
-        emphasis="learning"
-        summary="How your direct reports are progressing."
+        eyebrow={t("eyebrow")}
+        title={t("title")}
+        emphasis={t("emphasis")}
+        summary={t("summary")}
       />
       {/* Above the team table for the same reason the admin queue is above
           the certificate list: it is the part that is waiting on this

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import {
   Award, BookMarked, CheckCircle2, ChevronRight, Clock, FileText,
   ArrowRight, Percent, Send, TrendingUp, Users, UserCheck, UserPlus, AlertTriangle,
@@ -90,13 +91,15 @@ function DashboardSkeleton() {
  * costs no request and cannot switch which definition of an hour is in play.
  */
 const HOURS_PERIODS = [
-  { key: "weekly", label: "W", noun: "this week" },
-  { key: "monthly", label: "M", noun: "this month" },
-  { key: "quarterly", label: "Q", noun: "this quarter" },
-  { key: "yearly", label: "Y", noun: "this year" },
+  { key: "weekly", noun: "hoursWeek" },
+  { key: "monthly", noun: "hoursMonth" },
+  { key: "quarterly", noun: "hoursQuarter" },
+  { key: "yearly", noun: "hoursYear" },
 ];
 
 export function AdminDashboardContent() {
+  const t = useTranslations("adminInsights.dashboard");
+  const locale = useLocale();
   const { can } = usePermissions();
   // Analytics, the AI briefing and the engagement trend are all view_reports.
   const canReports = can("view_reports");
@@ -123,7 +126,7 @@ export function AdminDashboardContent() {
     let alive = true;
     fetchAdminDashboard()
       .then((d) => alive && setData(d))
-      .catch((e) => alive && setError(e.message || "Failed to load the dashboard"));
+      .catch((e) => alive && setError(e.message || t("loadError")));
 
     // The two panels below the fold load independently, so the KPI strip is
     // never waiting on the slowest query on the page. Each fails to an empty
@@ -158,20 +161,20 @@ export function AdminDashboardContent() {
      not asking for it, and make the two that ARE asking harder to find. */
   const activePct = h.totalLearners ? Math.round((h.activeLearners / h.totalLearners) * 100) : null;
   const kpis = [
-    { label: "Total learners", value: h.totalLearners ?? 0, icon: Users, tone: NEUTRAL_TONE },
+    { label: t("kpi.totalLearners"), value: h.totalLearners ?? 0, icon: Users, tone: NEUTRAL_TONE },
     {
-      label: "Active", value: h.activeLearners ?? 0, icon: UserCheck,
-      hint: activePct !== null ? `${activePct}% of all learners` : undefined,
+      label: t("kpi.active"), value: h.activeLearners ?? 0, icon: UserCheck,
+      hint: activePct !== null ? t("kpi.activeHint", { pct: activePct }) : undefined,
       tone: metricTone(activePct, { good: 80, warn: 60 }),
     },
     {
-      label: "Completion", value: `${h.completionRate ?? 0}%`, icon: Percent,
+      label: t("kpi.completion"), value: `${h.completionRate ?? 0}%`, icon: Percent,
       tone: metricTone(h.completionRate),
     },
-    { label: "In progress", value: h.inProgress ?? 0, icon: TrendingUp, tone: NEUTRAL_TONE },
+    { label: t("kpi.inProgress"), value: h.inProgress ?? 0, icon: TrendingUp, tone: NEUTRAL_TONE },
     {
-      label: "Overdue", value: h.overdue ?? 0, icon: Clock,
-      hint: (h.overdue ?? 0) > 0 ? "Needs attention" : "Nothing overdue",
+      label: t("kpi.overdue"), value: h.overdue ?? 0, icon: Clock,
+      hint: (h.overdue ?? 0) > 0 ? t("kpi.needsAttention") : t("kpi.nothingOverdue"),
       /* Zero overdue is genuinely GOOD and says so in green. A red zero is
          the false alarm §10.3.1.8 warns about, and it is the reason this
          tile was a flat rust before — it could not tell the two apart. */
@@ -185,7 +188,7 @@ export function AdminDashboardContent() {
 
       <InsightPanel
         insights={data.insights}
-        subtitle="What the numbers are telling you right now"
+        subtitle={t("insightsSubtitle")}
         /* The dashboard says what is true NOW; Analytics says how it got
            there (BACKEND_STRUCTURE §10.12). A reader who has just been told
            something is wrong wants the trend behind it, and until now had to
@@ -196,7 +199,7 @@ export function AdminDashboardContent() {
               size="sm"
               className="h-8 cursor-pointer gap-1.5 bg-navy px-3.5 text-xs text-white hover:bg-navy-soft"
             >
-              See full analytics<ArrowRight className="h-3.5 w-3.5" />
+              {t("seeFullAnalytics")}<ArrowRight className="h-3.5 w-3.5" />
             </Button>
           </Link>
         ) : undefined}
@@ -211,7 +214,7 @@ export function AdminDashboardContent() {
       {canReports && <EngagementVsLearning scope="admin" />}
 
       <Box className="grid gap-4 lg:grid-cols-2">
-        <Panel title="Completion status" subtitle="Overall learner distribution">
+        <Panel title={t("completionStatus.title")} subtitle={t("completionStatus.subtitle")}>
           <Box className="grid items-center gap-4 p-4 sm:grid-cols-[180px_1fr]">
             <Box className="h-[180px]">
               <ResponsiveContainer width="100%" height="100%">
@@ -248,7 +251,7 @@ export function AdminDashboardContent() {
                 return (
                   <Box key={s.status}>
                     <Box className="flex items-baseline justify-between gap-2">
-                      <Text as="span" className="text-[12.5px] text-ink">{s.status}</Text>
+                      <Text as="span" className="text-[12.5px] text-ink">{t.has(`status.${s.status}`) ? t(`status.${s.status}`) : s.status}</Text>
                       <Text as="span" className="text-[12.5px] text-text-2">
                         <Text as="span" className="font-bold text-ink">{s.value}</Text>{" "}
                         ({pct}%)
@@ -273,8 +276,8 @@ export function AdminDashboardContent() {
         </Panel>
 
         <Panel
-          title="Engagement snapshot"
-          subtitle="Key performance indicators"
+          title={t("snapshot.title")}
+          subtitle={t("snapshot.subtitle")}
           /* ONE tile here is period-scoped and the rest are all-time, so
              the control sits on the panel and its effect is named on the
              tile it moves. A selector over figures it cannot change would
@@ -291,7 +294,7 @@ export function AdminDashboardContent() {
                     hoursPeriod === p.key ? "bg-navy text-white hover:bg-navy" : "hover:bg-surface-2",
                   )}
                 >
-                  {p.label}
+                  {t(`period.${p.key}`)}
                 </Button>
               ))}
             </Box>
@@ -300,40 +303,40 @@ export function AdminDashboardContent() {
           <Box className="grid grid-cols-2 gap-2.5 p-4">
             {/* Two of these six are scored and four are scale. Only the
                 scored ones take a verdict colour. */}
-            <StatTile label="Avg assessment score" value={`${e.avgScore ?? 0}%`} hint="Organisation average" icon={Percent}
+            <StatTile label={t("snapshot.avgScore")} value={`${e.avgScore ?? 0}%`} hint={t("snapshot.orgAverage")} icon={Percent}
               tone={metricTone(e.avgScore)} />
-            <StatTile label="Pass rate" value={`${e.passRate ?? 0}%`} hint="Of assessed learners" icon={CheckCircle2}
+            <StatTile label={t("snapshot.passRate")} value={`${e.passRate ?? 0}%`} hint={t("snapshot.ofAssessed")} icon={CheckCircle2}
               tone={metricTone(e.passRate)} />
             {/* An hours figure has no target to be judged against, so any
                 positive number stays neutral — but ZERO is unambiguous and
                 was rendering in the same blue as a healthy one. */}
-            <StatTile label="Total learning hours" value={`${e.totalHours ?? 0}h`} hint="All time, org-wide" icon={Clock}
+            <StatTile label={t("snapshot.totalHours")} value={t("hoursUnit", { n: e.totalHours ?? 0 })} hint={t("snapshot.allTimeOrg")} icon={Clock}
               tone={metricTone(e.totalHours, { zeroIsBad: true })} />
-            <StatTile label="Avg hours / learner" value={`${e.avgHoursPerLearner ?? 0}h`} hint="All time" icon={TrendingUp}
+            <StatTile label={t("snapshot.avgHours")} value={t("hoursUnit", { n: e.avgHoursPerLearner ?? 0 })} hint={t("snapshot.allTime")} icon={TrendingUp}
               tone={metricTone(e.avgHoursPerLearner, { zeroIsBad: true })} />
             <StatTile
-              label={`Hours ${HOURS_PERIODS.find((p) => p.key === hoursPeriod).noun}`}
-              value={`${e.hoursByPeriod?.[hoursPeriod] ?? e.hoursThisMonth ?? 0}h`}
-              hint="Org-wide"
+              label={t(`snapshot.${HOURS_PERIODS.find((p) => p.key === hoursPeriod).noun}`)}
+              value={t("hoursUnit", { n: e.hoursByPeriod?.[hoursPeriod] ?? e.hoursThisMonth ?? 0 })}
+              hint={t("snapshot.orgWide")}
               icon={Clock}
               /* The tile most likely to read zero, and the one where zero
                  matters most: nobody has learned anything this period. */
               tone={metricTone(e.hoursByPeriod?.[hoursPeriod] ?? e.hoursThisMonth, { zeroIsBad: true })}
             />
-            <StatTile label="Certificates issued" value={e.certificatesIssued ?? 0} hint="All time" icon={Award} />
+            <StatTile label={t("snapshot.certificates")} value={e.certificatesIssued ?? 0} hint={t("snapshot.allTime")} icon={Award} />
           </Box>
         </Panel>
       </Box>
 
       <Panel
-        title="Department progress"
-        subtitle="Completion & engagement by department"
+        title={t("departments.title")}
+        subtitle={t("departments.subtitle")}
         action={
           <Link
             href="/admin/departments"
             className="flex items-center gap-1 text-[12px] font-semibold text-accent-blue hover:underline"
           >
-            View all <ChevronRight className="size-3.5" />
+            {t("departments.viewAll")} <ChevronRight className="size-3.5" />
           </Link>
         }
       >
@@ -345,22 +348,22 @@ export function AdminDashboardContent() {
             /* The whole point of this grid is spotting the department that
                is behind. One accent blue across all of them made that a
                reading exercise rather than a glance. */
-            const t = metricTone(d.pct);
+            const tone = metricTone(d.pct);
             return (
             <Box key={d.dept} className="border-b border-r border-line px-4 py-3 last:border-r-0">
               <Text as="p" className="text-[12.5px] font-semibold text-ink">{d.dept}</Text>
-              <Text as="p" className={cn("mt-1 text-2xl font-bold leading-none", t.text)}>
+              <Text as="p" className={cn("mt-1 text-2xl font-bold leading-none", tone.text)}>
                 {d.pct}%
               </Text>
               <Text as="p" className="mt-1 text-[11px] text-text-3">
-                {d.completed}/{d.total} completed
+                {t("departments.completed", { completed: d.completed, total: d.total })}
               </Text>
               <Box className="mt-2 h-1.5 w-full bg-surface-3">
-                <Box className={cn("h-full", t.bar)} style={{ width: `${d.pct}%` }} />
+                <Box className={cn("h-full", tone.bar)} style={{ width: `${d.pct}%` }} />
               </Box>
               <Box className="mt-1.5 flex justify-between text-[10.5px] text-text-3">
-                <Text as="span">{d.in_progress} in progress</Text>
-                <Text as="span">{d.hours_learning}h learning</Text>
+                <Text as="span">{t("departments.inProgress", { n: d.in_progress })}</Text>
+                <Text as="span">{t("departments.learning", { n: d.hours_learning })}</Text>
               </Box>
             </Box>
           );})}
@@ -378,8 +381,8 @@ export function AdminDashboardContent() {
                   contentStyle={{ background: BRAND.surface, border: `1px solid ${BRAND.line}`, borderRadius: 0, fontSize: 12 }}
                 />
                 <Legend wrapperStyle={{ fontSize: 11 }} />
-                <Bar dataKey="pct" name="Completed %" fill={BRAND.accent} maxBarSize={38} />
-                <Bar dataKey="in_progress_pct" name="In progress %" fill={BRAND.navy} maxBarSize={38} />
+                <Bar dataKey="pct" name={t("departments.completedPct")} fill={BRAND.accent} maxBarSize={38} />
+                <Bar dataKey="in_progress_pct" name={t("departments.inProgressPct")} fill={BRAND.navy} maxBarSize={38} />
               </BarChart>
             </ResponsiveContainer>
           </Box>
@@ -388,8 +391,8 @@ export function AdminDashboardContent() {
 
       <Box className="grid gap-4 lg:grid-cols-2">
         <Panel
-          title="Action required"
-          subtitle={actions ? `${actions.length} item${actions.length === 1 ? "" : "s"} need attention` : "Loading…"}
+          title={t("actions.title")}
+          subtitle={actions ? t("actions.subtitle", { count: actions.length }) : t("loading")}
           /* The one panel on the page whose whole reason to exist is that
              somebody has to do something. The count is stated in its own
              colour so the panel announces itself from across the page —
@@ -419,7 +422,7 @@ export function AdminDashboardContent() {
             <Box className="px-4 py-10 text-center">
               <CheckCircle2 className="mx-auto mb-2 size-7 text-success" />
               <Text as="p" className="text-[12.5px] text-text-2">
-                Nothing needs chasing. Every learner is on track.
+                {t("actions.empty")}
               </Text>
             </Box>
           ) : (
@@ -455,21 +458,21 @@ export function AdminDashboardContent() {
                           disabled={state === "sending" || state === "done"}
                           onClick={() => sendNudge(a.user_id, a.course_id)}
                           className="h-7 shrink-0 gap-1.5 px-2.5 text-[11px]"
-                          title={`Email ${a.name} a reminder to finish "${a.course_name}"`}
+                          title={t("actions.nudgeTitle", { name: a.name, course: a.course_name })}
                         >
                           {state === "done" ? (
                             <>
                               <CheckCircle2 className="size-3.5 text-success" />
-                              Nudged
+                              {t("actions.nudged")}
                             </>
                           ) : state === "sending" ? (
-                            "Sending…"
+                            t("actions.sending")
                           ) : state === "error" ? (
-                            "Retry nudge"
+                            t("actions.retry")
                           ) : (
                             <>
                               <Send className="size-3.5" />
-                              Nudge
+                              {t("actions.nudge")}
                             </>
                           )}
                         </Button>
@@ -482,7 +485,7 @@ export function AdminDashboardContent() {
           )}
         </Panel>
 
-        <Panel title="Recent activity" subtitle="Latest admin actions">
+        <Panel title={t("activity.title")} subtitle={t("activity.subtitle")}>
           {!activity ? (
             <Box className="space-y-2 p-4">
               {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-12" />)}
@@ -490,8 +493,7 @@ export function AdminDashboardContent() {
           ) : activity.length === 0 ? (
             <Box className="px-4 py-10 text-center">
               <Text as="p" className="text-[12.5px] text-text-3">
-                No activity recorded yet. Entries appear here as your team creates
-                users, publishes courses and assigns learning.
+                {t("activity.empty")}
               </Text>
             </Box>
           ) : (
@@ -510,14 +512,14 @@ export function AdminDashboardContent() {
                         <Text as="p" className="truncate text-[11px] text-text-2">{a.detail}</Text>
                       )}
                       <Text as="p" className="text-[11px] text-text-3">
-                        {a.actor_name} · {formatWhen(a.created_at)}
+                        {a.actor_name} · {formatWhen(a.created_at, locale)}
                       </Text>
                     </Box>
                     <Text
                       as="span"
                       className="shrink-0 font-mono text-[9.5px] uppercase tracking-[0.12em] text-text-3"
                     >
-                      {a.group}
+                      {t.has(`activity.group.${a.group}`) ? t(`activity.group.${a.group}`) : a.group}
                     </Text>
                   </Box>
                 );
@@ -531,11 +533,11 @@ export function AdminDashboardContent() {
 }
 
 /** `28 Apr 2026, 09:14` — the reference's format, in the user's locale. */
-function formatWhen(iso) {
+function formatWhen(iso, locale) {
   if (!iso) return "—";
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "—";
-  return d.toLocaleString(undefined, {
+  return d.toLocaleString(locale, {
     day: "2-digit",
     month: "short",
     year: "numeric",

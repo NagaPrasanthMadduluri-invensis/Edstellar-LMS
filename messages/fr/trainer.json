@@ -1,0 +1,112 @@
+{
+  "trainer": {
+    "pages": {
+      "sessions": {
+        "eyebrow": "Formateur",
+        "title": "Mes",
+        "emphasis": "sessions",
+        "summary": "Les sessions que vous animez. Ouvrez-en une pour voir qui y participe et enregistrer la présence."
+      },
+      "calendar": {
+        "eyebrow": "Formateur",
+        "title": "Calendrier de",
+        "emphasis": "formation",
+        "summary": "Toutes les sessions qui vous sont assignées, par mois. Cliquez sur l'une d'elles pour voir la salle, la liste des participants et ce qu'il vous reste à faire."
+      },
+      "feedback": {
+        "eyebrow": "Formateur",
+        "title": "Avis sur les",
+        "emphasis": "sessions",
+        "summary": "Ce que les apprenants ont dit des sessions que vous avez terminées. Les notes et les commentaires sont anonymes."
+      },
+      "changePassword": {
+        "eyebrow": "Formateur",
+        "title": "Changer le",
+        "emphasis": "mot de passe",
+        "summary": "Mettez à jour le mot de passe que vous utilisez pour vous connecter."
+      }
+    },
+    "sessions": {
+      "emptyBody": "Aucune session ne vous est encore assignée. Un administrateur vous désigne comme formateur lorsqu'il en planifie une.",
+      "statSessions": "Sessions",
+      "statSessionsSub": "Assignées à vous",
+      "statUpcoming": "À venir",
+      "statUpcomingSub": "Pas encore commencées",
+      "statNeedAttendance": "Présence à saisir",
+      "statNeedAttendanceSub": "Pas encore saisie",
+      "statParticipants": "Participants",
+      "statParticipantsSub": "Sur toutes les sessions",
+      "attendanceNotMarkedBadge": "Présence non saisie",
+      "rescheduled": "Replanifiée",
+      "registered": "Inscrits <b>{value}</b>",
+      "attendanceMarkedFor": "Présence saisie pour {marked} sur {total}",
+      "attendanceNotMarkedYet": "Présence pas encore saisie",
+      "openSession": "Ouvrir la session"
+    },
+    "detail": {
+      "back": "Mes sessions",
+      "backError": "Retour à mes sessions",
+      "datesMoved": "Une ou plusieurs dates de cette session ont changé. Vérifiez les dates ci-dessus.",
+      "registered": "Inscrits <b>{value}</b>",
+      "attendanceMarkedFor": "Présence saisie pour {marked} sur {total}",
+      "attendanceMarkedForOn": "Présence saisie pour {marked} sur {total} le {date}",
+      "participants": "Participants",
+      "helpMulti": "Chaque apprenant participe à toutes les dates. Saisissez chaque date ; le statut global en est déduit. Présent, en retard et partiel créditent la formation à l'apprenant.",
+      "helpSingle": "Enregistrez qui était présent. Présent, en retard et partiel créditent la formation à l'apprenant.",
+      "saved": "Enregistré",
+      "saving": "Enregistrement…",
+      "save": "Enregistrer la présence",
+      "dateGroup": "Date de présence",
+      "overall": "Global : {status}",
+      "notMarked": "Non saisi",
+      "emptyRoster": "Personne n'est encore sur cette liste. Un administrateur ajoute les participants, et vous enregistrez leur présence une fois qu'ils y figurent."
+    },
+    "calendar": {
+      "nothingScheduled": "Rien de planifié",
+      "emptyBody": "Aucune session ne vous est encore assignée. Un administrateur vous désigne comme formateur lorsqu'il en planifie une, et elle apparaît ici dès cet instant.",
+      "nothingThisMonth": "Rien ce mois-ci",
+      "sittingDays": "{count, plural, one {# jour de session} other {# jours de session}} ce mois-ci",
+      "assignedToYou": "{count} assignées à vous",
+      "upcomingCount": "{count} à venir",
+      "previousMonth": "Mois précédent",
+      "nextMonth": "Mois suivant",
+      "today": "Aujourd'hui",
+      "todayMark": "· Aujourd'hui",
+      "undated": "Date à définir pour {count, plural, one {# séance} other {# séances}} : {titles}. Les séances en attente ne peuvent pas être affichées dans la grille et figurent dans Mes sessions.",
+      "dayNumber": "(jour {no} sur {count})",
+      "noVenue": "Aucun lieu enregistré",
+      "registeredFallback": "{registered} inscrits sur {capacity}",
+      "capacityLine": "Capacité {capacity} · {registered} inscrits · {available} disponibles · {waiting} en attente",
+      "allDates": "Toutes les dates de cette session",
+      "multiBatch": "Cette session se déroule en plusieurs groupes par jour ; chaque apprenant participe à toutes les dates.",
+      "attendanceWarning": "La présence n'est pas saisie. Tant qu'elle ne l'est pas, personne sur cette liste n'a la formation créditée.",
+      "openSession": "Ouvrir la session"
+    },
+    "feedback": {
+      "outOf": "{value} sur {max}",
+      "noCompletedTitle": "Aucune session terminée pour l'instant",
+      "noCompletedBody": "Les avis s'ouvrent dès que vous marquez une session comme terminée. Toutes les personnes que vous avez marquées présentes, en retard ou partielles sont alors invitées à la noter.",
+      "owner": {
+        "trainer": "À vous d'agir",
+        "admin": "Le contenu est défini par votre administrateur",
+        "shared": "Partagé avec votre administrateur"
+      },
+      "responses": "Réponses",
+      "ofAttended": "sur {count} participants",
+      "acrossSessions": "Sur {with} des {completed, plural, one {# session} other {# sessions}}",
+      "anonymous": "<b>Les réponses sont anonymes.</b> Vous voyez ce qui a été dit, jamais qui l'a dit, et c'est ce qui rend la critique utile à lire. Seuls les apprenants que vous avez marqués présents, en retard ou partiels peuvent noter une session, et la moyenne est masquée tant qu'une session n'a pas {min, plural, one {# réponse} other {# réponses}}.",
+      "bySession": "Par session",
+      "completedCount": "{count} terminées",
+      "respondedOf": "{responses} sur {eligible} ont répondu",
+      "noResponsesYet": "Aucune réponse pour l'instant",
+      "tooFew": "{count, plural, one {# réponse} other {# réponses}}, trop peu pour calculer une moyenne",
+      "whatPeopleSaid": "Ce qui a été dit",
+      "totalResponses": "{count, plural, one {# réponse} other {# réponses}}",
+      "allSessions": "Toutes les sessions",
+      "nothingYet": "Rien pour l'instant",
+      "nobodyRatedAll": "Personne n'a encore noté vos sessions terminées.",
+      "nobodyRatedOne": "Personne n'a encore noté cette session.",
+      "showing": "Affichage de {shown} sur {total}. Filtrez par session pour réduire la liste."
+    }
+  }
+}

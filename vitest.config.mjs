@@ -15,7 +15,7 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./test/setup.js'],
-    include: ['{lib,components,hooks}/**/*.test.{js,jsx}'],
+    include: ['{lib,components,hooks,i18n}/**/*.test.{js,jsx}'],
     coverage: { provider: 'v8', reportsDirectory: './coverage' },
     // The gate must not fail a package that has no tests yet.
     passWithNoTests: true,

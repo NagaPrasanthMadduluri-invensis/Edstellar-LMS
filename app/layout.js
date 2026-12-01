@@ -1,4 +1,7 @@
-import { Inter, IBM_Plex_Mono, Fraunces } from "next/font/google";
+import { Inter, IBM_Plex_Mono, IBM_Plex_Sans_Arabic, Fraunces } from "next/font/google";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale, getMessages } from "next-intl/server";
+import { dirFor } from "@/i18n/config";
 import { PRODUCT_FULL } from "@/lib/brand";
 import { ThemeProvider } from "@/components/layout/theme-provider";
 import "./globals.css";
@@ -22,6 +25,14 @@ const plexMono = IBM_Plex_Mono({
   variable: "--font-plex-mono",
   subsets: ["latin"],
   weight: ["400", "500", "600"],
+  display: "swap",
+});
+
+/* Arabic letters for every stack (globals.css); see specs/i18n.md. */
+const plexArabic = IBM_Plex_Sans_Arabic({
+  variable: "--font-arabic",
+  subsets: ["arabic"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
@@ -58,12 +69,17 @@ export const viewport = {
   initialScale: 1,
 };
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  // The account's language when signed in, else the sign-in cookie / browser
+  // (`i18n/request.js`). `dir` flips the whole layout for Arabic.
+  const locale = await getLocale();
+  const messages = await getMessages();
   return (
     <html
-      lang="en"
+      lang={locale}
+      dir={dirFor(locale)}
       suppressHydrationWarning
-      className={`${inter.variable} ${plexMono.variable} ${fraunces.variable} h-full antialiased`}
+      className={`${inter.variable} ${plexMono.variable} ${plexArabic.variable} ${fraunces.variable} h-full antialiased`}
     >
       {/* suppressHydrationWarning: next-themes sets data-theme on <html> before
           hydration, so the server/client attribute differ by design. */}
@@ -78,7 +94,9 @@ export default function RootLayout({ children }) {
         }}
       />
       <body className="h-full">
-        <ThemeProvider>{children}</ThemeProvider>
+        <NextIntlClientProvider locale={locale} messages={messages}>
+          <ThemeProvider>{children}</ThemeProvider>
+        </NextIntlClientProvider>
       </body>
     </html>
   );

@@ -1,10 +1,10 @@
+import { getTranslations } from "next-intl/server";
 import { CertificateVerify } from "@/components/shared/certificate-verify";
 
-export const metadata = {
-  title: "Verify certificate",
-  description:
-    "Confirm that a Spectra LMS certificate is genuine — the holder, the training, the issuing organisation and whether it is still valid.",
-};
+export async function generateMetadata() {
+  const t = await getTranslations("progress.verify");
+  return { title: t("metaTitle"), description: t("metaDescription") };
+}
 
 /**
  * Public certificate verification — reached by scanning the QR printed on a

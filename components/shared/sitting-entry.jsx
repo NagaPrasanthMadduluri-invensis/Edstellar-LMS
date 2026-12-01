@@ -2,7 +2,8 @@
 
 import Text from "@/components/ui/text";
 import { cn } from "@/lib/utils";
-import { formatTimeRange, seatsText } from "@/lib/sittings";
+import { useTranslations } from "next-intl";
+import { useSessionFormat } from "@/lib/use-session-format";
 import { DateChangeChip } from "@/components/shared/session-dates";
 
 /**
@@ -19,9 +20,11 @@ const TONE = {
 };
 
 export function SittingEntry({ entry, onSelect, tone = "default", showSeats = true }) {
+  const t = useTranslations("sessions.sitting");
+  const fmt = useSessionFormat();
   const { session, sitting, dayNo, dayCount } = entry;
-  const range = formatTimeRange(sitting.start_time, sitting.end_time);
-  const seats = showSeats ? seatsText(sitting) : "";
+  const range = fmt.timeRange(sitting.start_time, sitting.end_time);
+  const seats = showSeats ? fmt.seats(sitting) : "";
   const cancelled = sitting.status === "cancelled";
   return (
     <button
@@ -29,7 +32,7 @@ export function SittingEntry({ entry, onSelect, tone = "default", showSeats = tr
       onClick={() => onSelect(entry)}
       title={`${session.title} · ${range}`}
       className={cn(
-        "block w-full cursor-pointer rounded border-l-2 px-1.5 py-1 text-left transition-opacity hover:opacity-80",
+        "block w-full cursor-pointer rounded border-s-2 px-1.5 py-1 text-start transition-opacity hover:opacity-80",
         TONE[tone] || TONE.default,
         cancelled && "line-through decoration-ink/30",
       )}
@@ -44,7 +47,7 @@ export function SittingEntry({ entry, onSelect, tone = "default", showSeats = tr
       )}
       {tone === "mine" && (
         <Text as="span" className="block text-[10px] font-bold uppercase leading-tight tracking-wide text-accent-blue">
-          Your batch
+          {t("yourBatch")}
         </Text>
       )}
       {range && (
@@ -54,7 +57,7 @@ export function SittingEntry({ entry, onSelect, tone = "default", showSeats = tr
       )}
       {dayCount > 1 && (
         <Text as="span" className="block text-[10px] leading-tight text-inherit">
-          Day {dayNo} of {dayCount}
+          {t("dayOf", { day: dayNo, count: dayCount })}
         </Text>
       )}
       {entry.change && <DateChangeChip change={entry.change} className="mt-0.5" />}

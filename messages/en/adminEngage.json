@@ -1,0 +1,336 @@
+{
+  "adminEngage": {
+    "pages": {
+      "surveys": {
+        "eyebrow": "Admin · Course Management",
+        "title": "Surveys &",
+        "emphasis": "feedback",
+        "summary": "The forms your courses ask learners to fill in, and what they said. A course's category picks its form automatically; every form here is yours to edit."
+      },
+      "community": {
+        "eyebrow": "Moderation",
+        "title": "Learning",
+        "emphasis": "community",
+        "summary": "Every question, achievement and discussion in your organization, with the controls to remove anything that should not be there."
+      },
+      "certificates": {
+        "eyebrow": "Admin · Analytics",
+        "title": "Issued",
+        "emphasis": "certificates",
+        "summary": "Every certificate earned across the organisation. Revoke or reinstate as needed."
+      },
+      "dataRequests": {
+        "eyebrow": "Privacy",
+        "title": "Data",
+        "emphasis": "requests",
+        "summary": "Correction, deletion and consent-withdrawal requests from people in your organization. Review each one and record the outcome."
+      }
+    },
+    "external": {
+      "title": "External certifications awaiting approval",
+      "blurb": "Training a learner completed elsewhere, already confirmed by their manager, or sent straight here because they have none.",
+      "empty": "Nothing waiting for approval.",
+      "approve": "Approve",
+      "consequence": "Approving adds this to their My Courses as completed externally and puts its hours into their learning total. It counts as a completed course in your reports."
+    },
+    "dataRequests": {
+      "kpi": {
+        "open": "Open",
+        "inProgress": "In progress",
+        "resolved": "Resolved",
+        "rejected": "Rejected",
+        "total": "Total"
+      },
+      "status": {
+        "open": "Open",
+        "in_progress": "In progress",
+        "resolved": "Resolved",
+        "rejected": "Rejected",
+        "label": "Status"
+      },
+      "type": {
+        "correction": "Correction",
+        "deletion": "Deletion",
+        "withdrawal": "Consent withdrawal"
+      },
+      "anyStatus": "Any status",
+      "noRequests": "No data requests",
+      "noRequestsBody": "Correction, deletion and consent-withdrawal requests from your people will appear here.",
+      "filed": "Filed {date}",
+      "handled": "Handled {date}",
+      "respond": "Respond",
+      "dialogTitle": {
+        "correction": "Correction request from {name}",
+        "deletion": "Deletion request from {name}",
+        "withdrawal": "Consent withdrawal request from {name}"
+      },
+      "withdrawalNote": "This person has asked to withdraw consent. Their optional choices (leaderboard, recognition emails) they can switch off themselves in My Profile. Their training records are kept for workplace training, so decide with HR or your Data Protection Officer whether to stop processing, which usually means deactivating the account. Closing this request as Resolved or Rejected is written to their consent history; say what was done in the note.",
+      "note": "Note to the requester",
+      "notePlaceholder": "What was done, or why it was declined (optional).",
+      "cancel": "Cancel",
+      "saving": "Saving…",
+      "saveResponse": "Save response"
+    },
+    "branding": {
+      "title": "Certificate branding",
+      "blurb": "What your learners see on the certificate they download.",
+      "logo": "Logo",
+      "noLogo": "No logo",
+      "uploading": "Uploading…",
+      "replace": "Replace",
+      "uploadLogo": "Upload logo",
+      "removeLogo": "Remove, use the default mark",
+      "logoHelp": "PNG, JPG or WebP, up to 5 MB. Shown at its own proportions, so a wide wordmark is not squashed. SVG is not accepted: it can carry script.",
+      "orgName": "Organisation name",
+      "namePlaceholder": "e.g. Invensis Technologies",
+      "nameHelp": "This is your organisation's name everywhere in the product, not a certificate-only label, so changing it here changes it everywhere.",
+      "signedBy": "Signed by",
+      "signatoryNamePlaceholder": "Name, e.g. Arvind Rongala",
+      "signatoryTitlePlaceholder": "Title, e.g. Chief Executive Officer",
+      "titleNeedsName": "Add the name this title belongs to, or clear the title.",
+      "signatoryHelp": "Printed as the certificate's signature. Leave blank to sign with your organisation's name. Applies to certificates already issued, too: it is read whenever one is opened.",
+      "prefix": "Certificate ID prefix",
+      "prefixInvalid": "2–10 letters or digits, no spaces or punctuation. The hyphen separates the parts of the code.",
+      "prefixExample": "New certificates will read <code>{example}</code>{isDefault, select, yes { (the default)} other {}}.",
+      "lockNote": "Certificates already issued keep the ID they were printed with. Their codes are on documents learners hold and are what the public verification check looks up, so changing this never rewrites one.",
+      "preview": "Preview",
+      "previewCaption": "The header, signature and ID line of the downloaded certificate.",
+      "saved": "Saved.",
+      "save": "Save branding",
+      "saving": "Saving…",
+      "nameNeeded": "The organisation needs a name.",
+      "fixPrefix": "Fix the prefix before saving.",
+      "titleNeedsNameTitle": "A signatory title needs a name.",
+      "nothingChanged": "Nothing has changed.",
+      "tooLarge": "{file} is larger than 5 MB.",
+      "uploadFailed": "The logo could not be uploaded.",
+      "saveFailed": "Could not save."
+    },
+    "certificates": {
+      "title": "Issued Certificates",
+      "shown": "{shown} of {total} certificates shown",
+      "issue": "Issue Certificate",
+      "search": "Search by learner, course or code…",
+      "filterBy": "Filter by:",
+      "allLearners": "All Learners",
+      "allCourses": "All Courses",
+      "clear": "× Clear filters",
+      "noMatch": "No certificates match your filters.",
+      "none": "No certificates issued yet.",
+      "h": {
+        "learner": "Learner",
+        "course": "Course",
+        "code": "Code",
+        "issued": "Issued",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "revoked": "Revoked",
+      "valid": "Valid",
+      "view": "View",
+      "viewFor": "View the certificate for {name}",
+      "reissue": "Re-issue",
+      "revoke": "Revoke",
+      "retry": "Retry",
+      "cancel": "Cancel",
+      "revokeTitle": "Revoke Certificate",
+      "revokeBody": "This will revoke the certificate for <b>{learner}</b> on <b>{course}</b>. The learner will no longer be able to download it and verification will show it as revoked.",
+      "revoking": "Revoking…",
+      "reissueTitle": "Re-issue Certificate",
+      "reissueBody": "This will reinstate the revoked certificate for <b>{learner}</b> on <b>{course}</b> with a fresh certificate code and issue date. It will become valid again and the learner will be able to download it.",
+      "reissuing": "Re-issuing…",
+      "issueTitle": "Issue Certificate",
+      "issueBody": "Grants a certificate directly. Certificates are normally issued automatically on course completion, use this for training the system cannot see.",
+      "learner": "Learner",
+      "course": "Course",
+      "selectLearner": "Select a learner",
+      "selectCourse": "Select a course",
+      "issuing": "Issuing…",
+      "notCompleted": "Issued. Note: this learner has not completed the course."
+    },
+    "community": {
+      "tab": {
+        "all": "All",
+        "question": "Questions",
+        "achievement": "Achievements",
+        "discussion": "Discussions"
+      },
+      "type": {
+        "question": "Question",
+        "achievement": "Achievement",
+        "discussion": "Discussion",
+        "kudos": "Kudos"
+      },
+      "manageGroups": "Manage groups",
+      "newDiscussion": "New discussion",
+      "search": "Search posts…",
+      "noPosts": "No posts",
+      "noMatch": "Nothing matches this filter.",
+      "pageOf": "Page {page} of {pages} · {total, plural, one {# post} other {# posts}}",
+      "previous": "Previous",
+      "next": "Next",
+      "removeTitle": "Remove this {kind, select, reply {reply} other {post}}",
+      "removesLabel": "This removes <b>{label}</b> for everyone in your organization{kind, select, post {, along with its replies} other {}}. The author is notified. This cannot be undone.",
+      "removesIt": "This removes it for everyone in your organization{kind, select, post {, along with its replies} other {}}. The author is notified. This cannot be undone.",
+      "cancel": "Cancel",
+      "removing": "Removing…",
+      "remove": "Remove",
+      "yourReply": "your reply",
+      "thisReply": "this reply",
+      "thisPost": "this post",
+      "someone": "Someone",
+      "replies": "{count, plural, one {# reply} other {# replies}}",
+      "disc": {
+        "title": "New discussion",
+        "desc": "Discussions are admin-curated. Learners can reply, but only admins start them.",
+        "titleLabel": "Title",
+        "titlePlaceholder": "What is this about?",
+        "details": "Details",
+        "detailsPlaceholder": "Open the topic…",
+        "hashtags": "Hashtags",
+        "hashtagsHint": "(comma separated, at least one)",
+        "postIn": "Post in",
+        "main": "Main community",
+        "titleRequired": "A title is required.",
+        "hashtagRequired": "Add at least one hashtag.",
+        "posting": "Posting…",
+        "post": "Post discussion"
+      },
+      "grp": {
+        "title": "Community groups",
+        "desc": "Groups are sub-communities learners join, each with its own feed.",
+        "newName": "New group name",
+        "descPlaceholder": "Description (optional)",
+        "create": "Create group",
+        "needName": "A group needs a name.",
+        "none": "No groups yet.",
+        "save": "Save",
+        "cancel": "Cancel",
+        "archived": "Archived",
+        "counts": "{members, plural, one {# member} other {# members}} · {posts, plural, one {# post} other {# posts}}",
+        "edit": "Edit",
+        "editGroup": "Edit group",
+        "restore": "Restore",
+        "archive": "Archive",
+        "restoreGroup": "Restore group",
+        "archiveGroup": "Archive group"
+      }
+    },
+    "surveys": {
+      "tab": {
+        "templates": "Templates",
+        "responses": "Responses"
+      },
+      "err": {
+        "loadTemplates": "Could not load templates",
+        "openForm": "Could not open that form",
+        "deleteForm": "Could not delete that form",
+        "saveForm": "Could not save this form",
+        "loadSession": "Could not load session feedback",
+        "loadAnswers": "Could not load answers"
+      },
+      "delete": {
+        "title": "Delete \"{name}\"?",
+        "courses": "{count, plural, one {# course point at this form. They go back to the form their category implies, they do not lose their feedback setting.} other {# courses point at this form. They go back to the form their category implies, they do not lose their feedback setting.}}",
+        "noCourses": "No course points at this form.",
+        "answers": "{count, plural, one {# answer already given stay, but the questions they answered do not, they will read as \"a question that has since been changed\".} other {# answers already given stay, but the questions they answered do not, they will read as \"a question that has since been changed\".}}",
+        "noAnswers": "Nothing has been answered on it."
+      },
+      "cancel": "Cancel",
+      "deleting": "Deleting…",
+      "deleteForm": "Delete form",
+      "formCount": "{count, plural, one {# form} other {# forms}} · a course uses the one its category implies unless you pick another on the course itself.",
+      "newForm": "New form",
+      "onlyPicked": "Only on courses that pick it",
+      "builtIn": "Built in",
+      "stat": {
+        "questions": "Questions",
+        "courses": "Courses",
+        "answers": "Answers"
+      },
+      "editQuestions": "Edit questions",
+      "builtInNoDeleteTitle": "Built-in forms cannot be deleted: every course in their category resolves to them",
+      "builtInNoDelete": "Built-in forms cannot be deleted",
+      "deleteNamed": "Delete {name}",
+      "newFormTitle": "New feedback form",
+      "builtInNote": "A built-in form. Every {categories} course asks it, so edits here reach all of them.",
+      "formName": "Form name",
+      "purpose": "What this form is for",
+      "questionsCount": "Questions ({count}/{max})",
+      "limitTitle": "{max} is the limit, a longer form is one nobody finishes",
+      "addQuestionTitle": "Add a question",
+      "addQuestion": "Add question",
+      "saving": "Saving…",
+      "createForm": "Create form",
+      "saveForm": "Save form",
+      "blocked": {
+        "name": "Give the form a name",
+        "questions": "Add at least one question",
+        "wording": "Every question needs wording",
+        "choices": "A multiple choice question needs at least two choices"
+      },
+      "questionN": "Question {n}",
+      "type": {
+        "rating": {
+          "label": "Rating (1–5)",
+          "help": "Five stars. The only type that averages, so prefer it for anything you will want to compare."
+        },
+        "likert": {
+          "label": "Agree scale",
+          "help": "Strongly disagree → Strongly agree. Use for a statement, not a question."
+        },
+        "choice": {
+          "label": "Multiple choice",
+          "help": "One answer from a list you write."
+        },
+        "yesno": {
+          "label": "Yes / No",
+          "help": "A single closed question."
+        },
+        "text": {
+          "label": "Open text",
+          "help": "A free answer. Never required, a mandatory essay is how a form gets abandoned."
+        }
+      },
+      "question": "Question",
+      "required": "Required",
+      "textNeverRequired": "An open text question is never required",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "removeQuestion": "Remove question",
+      "answersList": "Answers: {list}",
+      "likert": {
+        "0": "Strongly disagree",
+        "1": "Disagree",
+        "2": "Neutral",
+        "3": "Agree",
+        "4": "Strongly agree"
+      },
+      "choiceN": "Choice {n}",
+      "removeChoice": "Remove choice {n}",
+      "addChoice": "Add choice",
+      "kindOfFeedback": "Kind of feedback",
+      "courseFeedback": "Course feedback",
+      "sessionFeedback": "Session feedback",
+      "noSessionFeedback": "No session feedback yet",
+      "noSessionFeedbackBody": "When a session is completed, everyone marked present, late or partial is asked by email and in their bell to rate it from Surveys & feedback.",
+      "responses": "{count, plural, one {# response} other {# responses}}",
+      "answersCount": "{count, plural, one {# answer} other {# answers}}",
+      "namedSession": "named here; the trainer sees the same ratings without names",
+      "filterBySession": "Filter by session",
+      "allSessions": "All sessions",
+      "rate": {
+        "content": "Content",
+        "trainer": "Trainer",
+        "delivery": "Delivery",
+        "overall": "Overall"
+      },
+      "noComment": "No comment",
+      "notAnswered": "Not answered",
+      "noFeedback": "No feedback yet",
+      "noFeedbackBody": "Learners are asked once they open a course that has a form. Nothing here holds a course back, giving feedback is never part of finishing one.",
+      "namedAdmin": "named, because an admin is the only person who sees these",
+      "allCourses": "All courses"
+    }
+  }
+}

@@ -13,6 +13,8 @@ import Box from "@/components/ui/box";
 import { useAuth } from "@/hooks/use-auth";
 import { AuthProvider } from "@/providers/auth-provider";
 import { resendMfaCode } from "@/services/api/auth";
+import { useTranslations } from "next-intl";
+import { LanguagePicker } from "@/components/shared/language-picker";
 
 /**
  * Why the user is looking at this form.
@@ -30,6 +32,7 @@ import { resendMfaCode } from "@/services/api/auth";
  */
 function SessionExpiredNotice() {
   const params = useSearchParams();
+  const t = useTranslations("auth.login");
 
   // Two different faults, and they must not wear the same message. Telling
   // someone their session ended when the server simply could not reach the
@@ -38,8 +41,7 @@ function SessionExpiredNotice() {
     return (
       <Box className="mb-4 rounded-lg border border-error/30 bg-error/10 px-3 py-2.5">
         <Text as="p" className="text-xs font-medium text-error">
-          We couldn&rsquo;t reach the server to check your sign-in. Your account
-          is fine — this is a problem on our side. Try again in a moment.
+          {t("unavailable")}
         </Text>
       </Box>
     );
@@ -49,8 +51,7 @@ function SessionExpiredNotice() {
     return (
       <Box className="mb-4 rounded-lg border border-navy/20 bg-paper-cream px-3 py-2.5">
         <Text as="p" className="text-xs text-ink">
-          Your session has ended — please sign in again. This also happens after
-          your organization&rsquo;s roles or permissions change.
+          {t("expired")}
         </Text>
       </Box>
     );
@@ -60,6 +61,7 @@ function SessionExpiredNotice() {
 }
 
 function LoginForm() {
+  const t = useTranslations("auth.login");
   const { login, completeMfa } = useAuth();
   // Set when the password was right but this admin has a second factor. The
   // token is held here, never in storage, and the step renders inline.
@@ -131,7 +133,7 @@ function LoginForm() {
           </Text>
         </CardTitle>
         <Text as="p" className="text-muted-foreground text-sm">
-          {mfaToken ? "Two-step sign-in" : "Sign in to your account"}
+          {mfaToken ? t("mfaSubtitle") : t("subtitle")}
         </Text>
       </CardHeader>
       <CardContent>
@@ -142,7 +144,7 @@ function LoginForm() {
           {mfaToken ? (
             <Box className="space-y-2">
               <Label htmlFor="mfa-code">
-                {useRecovery ? "Recovery code" : "6-digit code"}
+                {useRecovery ? t("recoveryCode") : t("sixDigitCode")}
               </Label>
               <Input
                 id="mfa-code"
@@ -157,10 +159,10 @@ function LoginForm() {
               />
               <Text as="p" className="text-xs text-muted-foreground">
                 {useRecovery
-                  ? "Enter one of the recovery codes you saved. Each works once."
+                  ? t("recoveryHelp")
                   : mfaMethod === "email"
-                    ? `We emailed a 6-digit code to ${sentTo ?? "your address"}. It expires in 10 minutes.`
-                    : "Enter the code from your authenticator app."}
+                    ? t("emailHelp", { address: sentTo ?? t("yourAddress") })
+                    : t("appHelp")}
               </Text>
               {mfaMethod === "email" && !useRecovery && (
                 <button
@@ -169,7 +171,7 @@ function LoginForm() {
                   disabled={resendState === "sending"}
                   className="text-[11.5px] text-accent-blue hover:underline disabled:opacity-60"
                 >
-                  {resendState === "sending" ? "Sending…" : resendState === "sent" ? "New code sent. Send another" : "Send a new code"}
+                  {resendState === "sending" ? t("sending") : resendState === "sent" ? t("sentAgain") : t("sendNew")}
                 </button>
               )}
               <Box className="flex items-center justify-between">
@@ -182,7 +184,7 @@ function LoginForm() {
                   }}
                   className="text-[11.5px] text-accent-blue hover:underline"
                 >
-                  {useRecovery ? (mfaMethod === "email" ? "Use the emailed code" : "Use authenticator code") : "Use a recovery code"}
+                  {useRecovery ? (mfaMethod === "email" ? t("useEmailed") : t("useApp")) : t("useRecovery")}
                 </button>
                 <button
                   type="button"
@@ -196,18 +198,18 @@ function LoginForm() {
                   }}
                   className="text-[11.5px] text-text-2 hover:underline"
                 >
-                  Back to sign in
+                  {t("back")}
                 </button>
               </Box>
             </Box>
           ) : (
             <>
           <Box className="space-y-2">
-            <Label htmlFor="email">Email</Label>
+            <Label htmlFor="email">{t("email")}</Label>
             <Input
               id="email"
               type="email"
-              placeholder="you@example.com"
+              placeholder={t("emailPlaceholder")}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
@@ -218,7 +220,7 @@ function LoginForm() {
           </Box>
           <Box className="space-y-2">
             <Box className="flex items-baseline justify-between">
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password">{t("password")}</Label>
               {/* The way out of the one dead end this form has. Before it
                   existed the only recovery was asking an admin to set a
                   password and read it out. */}
@@ -226,13 +228,13 @@ function LoginForm() {
                 href="/forgot-password"
                 className="text-[11.5px] text-accent-blue hover:underline"
               >
-                Forgot password?
+                {t("forgot")}
               </Link>
             </Box>
             <Input
               id="password"
               type="password"
-              placeholder="Enter your password"
+              placeholder={t("passwordPlaceholder")}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
@@ -254,7 +256,7 @@ function LoginForm() {
             className="w-full bg-navy hover:bg-navy-soft text-paper"
             disabled={loading}
           >
-            {loading ? (mfaToken ? "Verifying..." : "Signing in...") : mfaToken ? "Verify" : "Sign In"}
+            {loading ? (mfaToken ? t("verifying") : t("submitting")) : mfaToken ? t("verify") : t("submit")}
           </Button>
 
           {/* Self-registration was retired with multi-tenancy: a public signup
@@ -262,9 +264,14 @@ function LoginForm() {
               default would place strangers inside a real customer's tenant.
               Accounts are created by an organization's admin. */}
           <Text as="p" className="text-sm text-center text-muted-foreground">
-            Need an account? Ask your organization&apos;s administrator.
+            {t("noAccount")}
           </Text>
         </form>
+        {/* Before sign-in only the browser knows the language; this sets it
+            (cookie), and the account's own choice takes over once signed in. */}
+        <Box className="mt-5 flex justify-center">
+          <LanguagePicker id="login-language" />
+        </Box>
       </CardContent>
     </Card>
   );

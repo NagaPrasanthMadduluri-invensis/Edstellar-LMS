@@ -2,7 +2,7 @@
   "name": "edstellar-lms-client",
   "version": "0.1.0",
   "private": true,
-  "description": "Edstellar LMS frontend. Pure Next.js \u2014 no database driver, no server-side business logic. All data comes from the API in server/.",
+  "description": "Edstellar LMS frontend. Pure Next.js — no database driver, no server-side business logic. All data comes from the API in server/.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -24,6 +24,7 @@
     "input-otp": "^1.4.2",
     "lucide-react": "^1.8.0",
     "next": "^15.2.4",
+    "next-intl": "4.3.12",
     "next-themes": "^0.4.6",
     "react": "^19.0.0",
     "react-day-picker": "^9.14.0",
@@ -39,6 +40,7 @@
     "xlsx": "^0.18.5"
   },
   "devDependencies": {
+    "@formatjs/icu-messageformat-parser": "3.5.23",
     "@playwright/test": "1.56",
     "@tailwindcss/postcss": "^4",
     "@testing-library/dom": "^10.4.2",

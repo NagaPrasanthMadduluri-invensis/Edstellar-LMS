@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import {
   Archive, ArchiveRestore, Award, CheckCircle2, Clock, Layers, Pencil,
   Percent, Plus, Search, Trash2, TrendingUp, Users, X,
@@ -34,12 +35,7 @@ import {
 } from "@/services/api/admin/admin-api";
 import { cn } from "@/lib/utils";
 
-const SORTS = [
-  { key: "newest", label: "Newest first" },
-  { key: "alpha", label: "A → Z" },
-  { key: "enrolled", label: "Most enrolled" },
-  { key: "completion", label: "Highest completion" },
-];
+const SORTS = ["newest", "alpha", "enrolled", "completion"];
 
 const EMPTY_FORM = {
   title: "", description: "", tag: "",
@@ -57,6 +53,7 @@ const EMPTY_FORM = {
  * wiring, not styling.
  */
 export function LearningPaths() {
+  const t = useTranslations("adminContent.paths");
   const { user } = useAuth();
   const { can } = usePermissions();
   const canManage = can("manage_journeys");
@@ -161,10 +158,7 @@ export function LearningPaths() {
       // platform-owned path affects fewer rows than it named, and saying so is
       // better than a silent partial success.
       if (res.affected < res.requested) {
-        setError(
-          `${res.affected} of ${res.requested} updated — the rest are not this ` +
-          `organisation's to change, or were archived.`,
-        );
+        setError(t("partial", { affected: res.affected, requested: res.requested }));
       }
       setSelected(new Set());
       setConfirm(null);
@@ -191,8 +185,8 @@ export function LearningPaths() {
   }
 
   async function save() {
-    if (!form.title.trim()) { setFormError("Path title is required"); return; }
-    if (!form.badge_label.trim()) { setFormError("Badge label is required — it is what a learner earns."); return; }
+    if (!form.title.trim()) { setFormError(t("errTitle")); return; }
+    if (!form.badge_label.trim()) { setFormError(t("errBadge")); return; }
     setSaving(true); setFormError(null);
     try {
       const body = {
@@ -226,45 +220,45 @@ export function LearningPaths() {
     <Box className="space-y-4">
       {/* ── KPI tiles ── */}
       <Box className="grid gap-px border border-line bg-line sm:grid-cols-3 xl:grid-cols-6">
-        <Kpi icon={TrendingUp} tone="accent" value={kpis.total} label="Total paths" />
-        <Kpi icon={Users} tone="warning" value={kpis.enrolled} label="Total enrolled" />
-        <Kpi icon={Percent} tone="accent" value={`${kpis.avgCompletion}%`} label="Avg completion" />
-        <Kpi icon={Award} tone="success" value={kpis.avgScore === null ? "—" : `${kpis.avgScore}%`} label="Avg score" />
-        <Kpi icon={CheckCircle2} tone="success" value={kpis.active} label="Active" />
-        <Kpi icon={Clock} tone="rust" value={kpis.draft} label="Draft" />
+        <Kpi icon={TrendingUp} tone="accent" value={kpis.total} label={t("kpi.total")} />
+        <Kpi icon={Users} tone="warning" value={kpis.enrolled} label={t("kpi.enrolled")} />
+        <Kpi icon={Percent} tone="accent" value={`${kpis.avgCompletion}%`} label={t("kpi.avgCompletion")} />
+        <Kpi icon={Award} tone="success" value={kpis.avgScore === null ? "—" : `${kpis.avgScore}%`} label={t("kpi.avgScore")} />
+        <Kpi icon={CheckCircle2} tone="success" value={kpis.active} label={t("kpi.active")} />
+        <Kpi icon={Clock} tone="rust" value={kpis.draft} label={t("kpi.draft")} />
       </Box>
 
       {/* ── Toolbar ── */}
       <Box className="flex flex-wrap items-center gap-2">
         <Box className="relative min-w-[200px] flex-1">
-          <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-text-3" />
+          <Search className="pointer-events-none absolute start-2.5 top-1/2 size-3.5 -translate-y-1/2 text-text-3" />
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search path title, tag…"
-            className="h-9 bg-surface pl-8 text-[12.5px]"
+            placeholder={t("searchPlaceholder")}
+            className="h-9 bg-surface ps-8 text-[12.5px]"
           />
         </Box>
 
         <Select value={statusFilter} onValueChange={setStatusFilter}>
           <SelectTrigger className="h-9 w-[140px] text-[12.5px]">
             <SelectValue>
-              {statusFilter === "all" ? "All status" : statusFilter === "active" ? "Active" : "Draft"}
+              {statusFilter === "all" ? t("allStatus") : statusFilter === "active" ? t("active") : t("draft")}
             </SelectValue>
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All status</SelectItem>
-            <SelectItem value="active">Active</SelectItem>
-            <SelectItem value="draft">Draft</SelectItem>
+            <SelectItem value="all">{t("allStatus")}</SelectItem>
+            <SelectItem value="active">{t("active")}</SelectItem>
+            <SelectItem value="draft">{t("draft")}</SelectItem>
           </SelectContent>
         </Select>
 
         <Select value={sortOrder} onValueChange={setSortOrder}>
           <SelectTrigger className="h-9 w-[180px] text-[12.5px]">
-            <SelectValue>{SORTS.find((s) => s.key === sortOrder)?.label}</SelectValue>
+            <SelectValue>{t(`sorts.${sortOrder}`)}</SelectValue>
           </SelectTrigger>
           <SelectContent>
-            {SORTS.map((s) => <SelectItem key={s.key} value={s.key}>{s.label}</SelectItem>)}
+            {SORTS.map((s) => <SelectItem key={s} value={s}>{t(`sorts.${s}`)}</SelectItem>)}
           </SelectContent>
         </Select>
 
@@ -277,7 +271,7 @@ export function LearningPaths() {
           )}
         >
           {showArchived ? <ArchiveRestore className="size-3.5" /> : <Archive className="size-3.5" />}
-          {showArchived ? "Active paths" : `Archived${data.archived_count ? ` (${data.archived_count})` : ""}`}
+          {showArchived ? t("activePaths") : data.archived_count ? t("archivedWithCount", { count: data.archived_count }) : t("archived")}
         </Button>
 
         {canManage && (
@@ -286,7 +280,7 @@ export function LearningPaths() {
             disabled={showArchived}
             className="h-9 cursor-pointer gap-1.5 rounded-none bg-navy px-3.5 text-[12.5px] font-bold text-accent-soft hover:bg-accent-blue hover:text-white"
           >
-            <Plus className="size-3.5" />Create path
+            <Plus className="size-3.5" />{t("createPath")}
           </Button>
         )}
       </Box>
@@ -301,27 +295,27 @@ export function LearningPaths() {
       {canManage && selected.size > 0 && (
         <Box className="flex flex-wrap items-center gap-2 bg-navy px-4 py-2.5">
           <Text as="span" className="text-[12.5px] font-semibold text-white">
-            {selected.size} selected
+            {t("bulk.selected", { count: selected.size })}
           </Text>
           <Box className="flex-1" />
           {!showArchived ? (
             <>
-              <BulkBtn onClick={() => runBulk("activate")} disabled={busy}>Activate</BulkBtn>
-              <BulkBtn onClick={() => runBulk("draft")} disabled={busy}>Move to draft</BulkBtn>
-              <BulkBtn onClick={() => runBulk("archive")} disabled={busy}>Archive</BulkBtn>
+              <BulkBtn onClick={() => runBulk("activate")} disabled={busy}>{t("bulk.activate")}</BulkBtn>
+              <BulkBtn onClick={() => runBulk("draft")} disabled={busy}>{t("bulk.moveToDraft")}</BulkBtn>
+              <BulkBtn onClick={() => runBulk("archive")} disabled={busy}>{t("bulk.archive")}</BulkBtn>
             </>
           ) : (
-            <BulkBtn onClick={() => runBulk("restore")} disabled={busy}>Restore</BulkBtn>
+            <BulkBtn onClick={() => runBulk("restore")} disabled={busy}>{t("bulk.restore")}</BulkBtn>
           )}
           <BulkBtn danger onClick={() => setConfirm({ bulk: true, count: selected.size })} disabled={busy}>
-            Delete
+            {t("bulk.delete")}
           </BulkBtn>
           <button
             type="button"
             onClick={() => setSelected(new Set())}
             className="cursor-pointer px-2 text-[11.5px] text-white/80 hover:text-white"
           >
-            Clear
+            {t("bulk.clear")}
           </button>
         </Box>
       )}
@@ -333,13 +327,12 @@ export function LearningPaths() {
             <Checkbox
               checked={allVisibleSelected}
               onCheckedChange={toggleAll}
-              aria-label="Select all paths"
+              aria-label={t("selectAll")}
               className="cursor-pointer"
             />
           )}
           <Text as="p" className="text-[12px] text-text-3">
-            {visible.length} path{visible.length === 1 ? "" : "s"}
-            {showArchived && " · archived"}
+            {t(showArchived ? "pathCountArchived" : "pathCount", { count: visible.length })}
           </Text>
         </Box>
       )}
@@ -389,28 +382,27 @@ export function LearningPaths() {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              {confirm?.bulk ? `Delete ${confirm.count} learning paths` : "Delete learning path"}
+              {confirm?.bulk ? t("confirm.titleBulk", { count: confirm.count }) : t("confirm.title")}
             </AlertDialogTitle>
             <AlertDialogDescription>
               {confirm?.bulk
-                ? "These paths and every learner's place on them will be permanently deleted."
-                : <>
-                    <strong>{confirm?.path?.title}</strong> will be permanently deleted,
-                    along with {confirm?.path?.learners_count ?? 0} learner
-                    {confirm?.path?.learners_count === 1 ? "'s" : "s'"} place on it.
-                  </>}
-              {" "}Courses inside the path are not deleted. To take a path out of
-              circulation without losing anybody's progress, archive it instead.
+                ? t("confirm.bodyBulk")
+                : t.rich("confirm.body", {
+                    title: confirm?.path?.title ?? "",
+                    count: confirm?.path?.learners_count ?? 0,
+                    b: (chunks) => <strong>{chunks}</strong>,
+                  })}
+              {" "}{t("confirm.tail")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={busy}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={busy}>{t("confirm.cancel")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={() => runBulk("delete", confirm?.bulk ? [...selected] : [confirm.path.id])}
               disabled={busy}
               className="bg-danger text-white hover:bg-danger/90"
             >
-              {busy ? "Deleting…" : "Delete"}
+              {busy ? t("confirm.deleting") : t("confirm.delete")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -464,6 +456,7 @@ function PathCard({
   path, selected, archived, busy, canManage = false,
   onToggle, onEdit, onCourses, onRoster, onArchive, onDelete,
 }) {
+  const t = useTranslations("adminContent.paths");
   return (
     <Box
       className={cn(
@@ -476,17 +469,17 @@ function PathCard({
           <Checkbox
             checked={selected}
             onCheckedChange={onToggle}
-            aria-label={`Select ${path.title}`}
+            aria-label={t("select", { title: path.title })}
             className="mt-0.5 cursor-pointer"
           />
         )}
         <Box className="min-w-0 flex-1">
           <Box className="flex flex-wrap items-center gap-2">
             <Text as="span" className={path.is_active ? "chip chip-complete" : "chip chip-idle"}>
-              {path.is_active ? "Active" : "Draft"}
+              {path.is_active ? t("active") : t("draft")}
             </Text>
             {path.tag && <Text as="span" className="chip chip-progress">{path.tag}</Text>}
-            {archived && <Text as="span" className="chip chip-warning">Archived</Text>}
+            {archived && <Text as="span" className="chip chip-warning">{t("archived")}</Text>}
           </Box>
           <Text as="h3" className="mt-2 line-clamp-2 text-[14px] font-bold leading-snug text-ink">
             {path.title}
@@ -500,35 +493,35 @@ function PathCard({
       </Box>
 
       <Box className="mt-1 grid grid-cols-3 gap-px border-y border-line bg-line">
-        <Stat value={path.courses_count} label="Courses" />
+        <Stat value={path.courses_count} label={t("stats.courses")} />
         {/* Clickable, so it says so (§10.3.1.2). */}
         <button
           type="button"
           onClick={onRoster}
-          className="cursor-pointer bg-surface px-3 py-2.5 text-left transition-colors hover:bg-surface-2"
+          className="cursor-pointer bg-surface px-3 py-2.5 text-start transition-colors hover:bg-surface-2"
         >
           <Text as="p" className="text-[15px] font-bold leading-none text-accent-blue underline-offset-2 hover:underline">
             {path.learners_count}
           </Text>
           <Text as="p" className="mt-1 font-mono text-[9.5px] uppercase tracking-[0.1em] text-text-3">
-            Enrolled
+            {t("stats.enrolled")}
           </Text>
         </button>
-        <Stat value={`${path.completion_pct}%`} label="Complete" />
+        <Stat value={`${path.completion_pct}%`} label={t("stats.complete")} />
       </Box>
 
       {canManage && (
         <Box className="flex items-center gap-1 px-3 py-2">
-          <CardAction icon={Layers} label="Manage courses" onClick={onCourses} disabled={archived || busy} />
-          <CardAction icon={Pencil} label="Edit path" onClick={onEdit} disabled={archived || busy} />
+          <CardAction icon={Layers} label={t("actions.manageCourses")} onClick={onCourses} disabled={archived || busy} />
+          <CardAction icon={Pencil} label={t("actions.edit")} onClick={onEdit} disabled={archived || busy} />
           <CardAction
             icon={archived ? ArchiveRestore : Archive}
-            label={archived ? "Restore path" : "Archive path"}
+            label={archived ? t("actions.restore") : t("actions.archive")}
             onClick={onArchive}
             disabled={busy}
           />
           <Box className="flex-1" />
-          <CardAction icon={Trash2} label="Delete path" danger onClick={onDelete} disabled={busy} />
+          <CardAction icon={Trash2} label={t("actions.delete")} danger onClick={onDelete} disabled={busy} />
         </Box>
       )}
     </Box>
@@ -569,25 +562,26 @@ function CardAction({ icon: Icon, label, onClick, danger = false, disabled = fal
 }
 
 function EmptyState({ showArchived, filtered, canManage = false, onCreate }) {
+  const t = useTranslations("adminContent.paths");
   return (
     <Box className="border border-dashed border-line-strong bg-surface px-6 py-16 text-center">
       <TrendingUp className="mx-auto mb-3 size-8 text-text-3" />
       <Text as="h3" className="text-[14px] font-bold text-ink">
-        {showArchived ? "No archived paths" : filtered ? "Nothing matches those filters" : "No learning paths yet"}
+        {showArchived ? t("empty.noArchived") : filtered ? t("empty.noMatch") : t("empty.none")}
       </Text>
       <Text as="p" className="mx-auto mt-1.5 max-w-md text-[12.5px] leading-relaxed text-text-2">
         {showArchived
-          ? "Archived paths are taken out of circulation without losing anybody's progress."
+          ? t("empty.archivedBody")
           : filtered
-            ? "Clear the search or widen the status filter."
-            : "A path is an ordered run of existing courses with a badge at the end. Create one, then add its courses."}
+            ? t("empty.noMatchBody")
+            : t("empty.noneBody")}
       </Text>
       {canManage && !showArchived && !filtered && (
         <Button
           onClick={onCreate}
           className="mt-4 cursor-pointer gap-1.5 rounded-none bg-navy text-accent-soft hover:bg-accent-blue hover:text-white"
         >
-          <Plus className="size-3.5" />Create path
+          <Plus className="size-3.5" />{t("createPath")}
         </Button>
       )}
     </Box>
@@ -597,20 +591,21 @@ function EmptyState({ showArchived, filtered, canManage = false, onCreate }) {
 /* ── Create / edit ──────────────────────────────────────────────────────── */
 
 function PathDialog({ open, onOpenChange, editing, form, setForm, saving, error, onSave }) {
+  const t = useTranslations("adminContent.paths.dialog");
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[88vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{editing ? "Edit learning path" : "Create learning path"}</DialogTitle>
+          <DialogTitle>{editing ? t("editTitle") : t("createTitle")}</DialogTitle>
         </DialogHeader>
 
         <Box className="space-y-4">
           <Box className="space-y-1.5">
-            <Label>Title <Text as="span" className="text-danger">*</Text></Label>
+            <Label>{t("title")} <Text as="span" className="text-danger">*</Text></Label>
             <Input
               value={form.title} maxLength={120}
               onChange={(e) => setForm((p) => ({ ...p, title: e.target.value }))}
-              placeholder="e.g. First-Time Manager Path"
+              placeholder={t("titlePlaceholder")}
             />
           </Box>
 
@@ -621,45 +616,45 @@ function PathDialog({ open, onOpenChange, editing, form, setForm, saving, error,
 
           <Box className="grid gap-3 sm:grid-cols-2">
             <Box className="space-y-1.5">
-              <Label>Tag</Label>
+              <Label>{t("tag")}</Label>
               <Input
                 value={form.tag} maxLength={60}
                 onChange={(e) => setForm((p) => ({ ...p, tag: e.target.value }))}
-                placeholder="e.g. Sales · Role Path"
+                placeholder={t("tagPlaceholder")}
               />
               <Text as="p" className="text-[10.5px] text-text-3">
-                Shown on the card and searchable. Free text.
+                {t("tagHint")}
               </Text>
             </Box>
             <Box className="space-y-1.5">
-              <Label>Points bonus</Label>
+              <Label>{t("pointsBonus")}</Label>
               <Input
                 type="number" min="0" value={form.points_bonus}
                 onChange={(e) => setForm((p) => ({ ...p, points_bonus: e.target.value }))}
               />
               <Text as="p" className="text-[10.5px] text-text-3">
-                Awarded on completion, on top of the courses&apos; own points.
+                {t("pointsHint")}
               </Text>
             </Box>
           </Box>
 
           <Box className="space-y-1.5">
-            <Label>Badge label <Text as="span" className="text-danger">*</Text></Label>
+            <Label>{t("badgeLabel")} <Text as="span" className="text-danger">*</Text></Label>
             <Input
               value={form.badge_label} maxLength={80}
               onChange={(e) => setForm((p) => ({ ...p, badge_label: e.target.value }))}
-              placeholder="e.g. Certified People Manager"
+              placeholder={t("badgePlaceholder")}
             />
             <Text as="p" className="text-[10.5px] text-text-3">
-              What the learner earns. Shown on their achievements page.
+              {t("badgeHint")}
             </Text>
           </Box>
 
           <Box className="flex items-center justify-between border border-line bg-surface-2 px-3 py-2.5">
             <Box>
-              <Text as="p" className="text-[13px] font-semibold text-ink">Active</Text>
+              <Text as="p" className="text-[13px] font-semibold text-ink">{t("activeLabel")}</Text>
               <Text as="p" className="text-[11px] text-text-3">
-                A draft path can be built up before anybody is put on it.
+                {t("activeHint")}
               </Text>
             </Box>
             <Switch
@@ -677,17 +672,16 @@ function PathDialog({ open, onOpenChange, editing, form, setForm, saving, error,
           {!editing && (
             <Box className="border-l-2 border-accent-blue bg-accent-tint px-3 py-2">
               <Text as="p" className="text-[11.5px] leading-relaxed text-text-2">
-                Courses are added after the path exists — the API needs at least
-                two before it will accept an ordering.
+                {t("createNote")}
               </Text>
             </Box>
           )}
         </Box>
 
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={saving}>Cancel</Button>
+          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={saving}>{t("cancel")}</Button>
           <Button onClick={onSave} disabled={saving} className="bg-navy text-accent-soft hover:bg-accent-blue hover:text-white">
-            {saving ? "Saving…" : editing ? "Save changes" : "Create path"}
+            {saving ? t("saving") : editing ? t("saveChanges") : t("create")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -701,6 +695,7 @@ function PathDialog({ open, onOpenChange, editing, form, setForm, saving, error,
 ────────────────────────────────────────────────────────────────────────── */
 
 function CoursesDialog({ path, onClose, onSaved }) {
+  const t = useTranslations("adminContent.paths.courses");
   const [steps, setSteps] = useState(null);
   const [library, setLibrary] = useState([]);
   const [picker, setPicker] = useState("");
@@ -746,7 +741,7 @@ function CoursesDialog({ path, onClose, onSaved }) {
 
   async function save() {
     if (steps.length < 2) {
-      setError("A path needs at least two courses — one course is just a course.");
+      setError(t("errMinTwo"));
       return;
     }
     setSaving(true); setError(null);
@@ -768,17 +763,17 @@ function CoursesDialog({ path, onClose, onSaved }) {
     <Dialog open onOpenChange={(o) => { if (!o) onClose(); }}>
       <DialogContent className="max-h-[88vh] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>Courses in {path.title}</DialogTitle>
+          <DialogTitle>{t("title", { title: path.title })}</DialogTitle>
         </DialogHeader>
 
         {steps === null ? (
-          <Text as="p" className="py-6 text-center text-[12.5px] text-text-3">Loading…</Text>
+          <Text as="p" className="py-6 text-center text-[12.5px] text-text-3">{t("loading")}</Text>
         ) : (
           <Box className="space-y-4">
             <Box className="flex gap-2">
               <Select value={picker} onValueChange={setPicker}>
                 <SelectTrigger className="flex-1">
-                  <SelectValue placeholder={available.length ? "Choose a course to add" : "No more published courses"}>
+                  <SelectValue placeholder={available.length ? t("choose") : t("noMore")}>
                     {library.find((c) => String(c.id) === picker)?.name}
                   </SelectValue>
                 </SelectTrigger>
@@ -799,14 +794,14 @@ function CoursesDialog({ path, onClose, onSaved }) {
                 }}
                 className="cursor-pointer gap-1.5 rounded-none"
               >
-                <Plus className="size-3.5" />Add
+                <Plus className="size-3.5" />{t("add")}
               </Button>
             </Box>
 
             {steps.length === 0 ? (
               <Box className="border border-dashed border-line-strong bg-surface-2 px-4 py-10 text-center">
                 <Text as="p" className="text-[12.5px] text-text-2">
-                  No courses yet. Add at least two — the order is the path.
+                  {t("empty")}
                 </Text>
               </Box>
             ) : (
@@ -824,25 +819,25 @@ function CoursesDialog({ path, onClose, onSaved }) {
                         checked={step.is_required}
                         onCheckedChange={(v) =>
                           setSteps((prev) => prev.map((s, idx) => (idx === i ? { ...s, is_required: Boolean(v) } : s)))}
-                        aria-label={`${step.name} is required`}
+                        aria-label={t("requiredAria", { name: step.name })}
                         className="cursor-pointer"
                       />
-                      Required
+                      {t("required")}
                     </label>
                     <Box className="flex shrink-0 flex-col">
                       <button
-                        type="button" aria-label="Move up" title="Move up"
+                        type="button" aria-label={t("moveUp")} title={t("moveUp")}
                         disabled={i === 0} onClick={() => move(i, -1)}
                         className="h-3.5 w-6 cursor-pointer border border-line text-[8px] leading-none text-text-2 hover:bg-accent-blue hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
                       >▲</button>
                       <button
-                        type="button" aria-label="Move down" title="Move down"
+                        type="button" aria-label={t("moveDown")} title={t("moveDown")}
                         disabled={i === steps.length - 1} onClick={() => move(i, 1)}
                         className="h-3.5 w-6 cursor-pointer border border-line text-[8px] leading-none text-text-2 hover:bg-accent-blue hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
                       >▼</button>
                     </Box>
                     <button
-                      type="button" aria-label={`Remove ${step.name}`} title="Remove"
+                      type="button" aria-label={t("removeAria", { name: step.name })} title={t("remove")}
                       onClick={() => setSteps((prev) => prev.filter((_, idx) => idx !== i))}
                       className="shrink-0 cursor-pointer text-text-3 hover:text-danger"
                     >
@@ -854,8 +849,7 @@ function CoursesDialog({ path, onClose, onSaved }) {
             )}
 
             <Text as="p" className="text-[10.5px] leading-relaxed text-text-3">
-              A required step must be finished before the next one unlocks. An
-              optional step is offered but never blocks the path.
+              {t("hint")}
             </Text>
 
             {error && (
@@ -867,9 +861,9 @@ function CoursesDialog({ path, onClose, onSaved }) {
         )}
 
         <DialogFooter>
-          <Button variant="outline" onClick={onClose} disabled={saving}>Cancel</Button>
+          <Button variant="outline" onClick={onClose} disabled={saving}>{t("cancel")}</Button>
           <Button onClick={save} disabled={saving || steps === null} className="bg-navy text-accent-soft hover:bg-accent-blue hover:text-white">
-            {saving ? "Saving…" : "Save order"}
+            {saving ? t("saving") : t("saveOrder")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -880,6 +874,7 @@ function CoursesDialog({ path, onClose, onSaved }) {
 /* ── Who is on this path ────────────────────────────────────────────────── */
 
 function RosterDialog({ path, onClose }) {
+  const t = useTranslations("adminContent.paths.roster");
   const [rows, setRows] = useState(null);
   const [error, setError] = useState(null);
 
@@ -895,18 +890,18 @@ function RosterDialog({ path, onClose }) {
     <Dialog open onOpenChange={(o) => { if (!o) onClose(); }}>
       <DialogContent className="max-h-[80vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Learners on {path.title}</DialogTitle>
+          <DialogTitle>{t("title", { title: path.title })}</DialogTitle>
         </DialogHeader>
 
         {error && <Text as="p" className="text-[12.5px] text-danger">{error}</Text>}
         {rows === null && !error && (
-          <Text as="p" className="py-6 text-center text-[12.5px] text-text-3">Loading…</Text>
+          <Text as="p" className="py-6 text-center text-[12.5px] text-text-3">{t("loading")}</Text>
         )}
         {rows?.length === 0 && (
           <Box className="border border-dashed border-line-strong bg-surface-2 px-4 py-10 text-center">
             <Users className="mx-auto mb-2 size-6 text-text-3" />
             <Text as="p" className="text-[12.5px] text-text-2">
-              Nobody is on this path yet. Put people on it from Assign Learning.
+              {t("empty")}
             </Text>
           </Box>
         )}
@@ -924,7 +919,7 @@ function RosterDialog({ path, onClose }) {
                   as="span"
                   className={cn("chip shrink-0", r.completed_at ? "chip-complete" : "chip-progress")}
                 >
-                  {r.completed_at ? "Completed" : `${r.progress_pct ?? 0}%`}
+                  {r.completed_at ? t("completed") : `${r.progress_pct ?? 0}%`}
                 </Text>
               </Box>
             ))}
@@ -932,7 +927,7 @@ function RosterDialog({ path, onClose }) {
         )}
 
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>Close</Button>
+          <Button variant="outline" onClick={onClose}>{t("close")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

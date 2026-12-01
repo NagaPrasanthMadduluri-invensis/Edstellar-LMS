@@ -1,0 +1,410 @@
+{
+  "courses": {
+    "categories": {
+      "softSkills": "المهارات الشخصية",
+      "technical": "تقنية",
+      "leadership": "القيادة",
+      "compliance": "الامتثال",
+      "finance": "المالية",
+      "operations": "العمليات",
+      "hr": "الموارد البشرية",
+      "general": "عام"
+    },
+    "levels": {
+      "beginner": "مبتدئ",
+      "intermediate": "متوسط",
+      "advanced": "متقدم"
+    },
+    "duration": {
+      "hm": "{h} س {m} د",
+      "h": "{h} س",
+      "m": "{m} د",
+      "min": "{n} د"
+    },
+    "card": {
+      "type": {
+        "video": "فيديو",
+        "elearning": "التعلم الإلكتروني",
+        "session": "جلسة",
+        "quiz": "اختبار قصير",
+        "document": "مستند",
+        "course": "دورة"
+      }
+    },
+    "myCourses": {
+      "header": {
+        "eyebrow": "تعلّمي",
+        "title": "الدورات",
+        "emphasis": "الخاصة بي",
+        "summary": "كل ما أُسند إليك، وما قطعته من تقدم."
+      },
+      "status": {
+        "notStarted": "لم يبدأ",
+        "inProgress": "قيد التقدم",
+        "completed": "مكتمل"
+      },
+      "modulesStatus": "{count, plural, zero {لا وحدات} one {وحدة واحدة} two {وحدتان} few {# وحدات} many {# وحدة} other {# وحدة}} · {status}",
+      "pointsEarned": "تم كسب {points} نقطة",
+      "pointsToEarn": "{points} نقطة متاحة للكسب",
+      "flag": {
+        "compliance": "الامتثال",
+        "required": "إلزامي"
+      },
+      "tabs": {
+        "all": "الكل",
+        "assigned": "مُسندة",
+        "inProgress": "قيد التقدم",
+        "completed": "مكتملة",
+        "failed": "غير ناجحة"
+      },
+      "retry": "إعادة المحاولة",
+      "overview": {
+        "heading": "نظرة عامة على تعلّمك",
+        "totalAssigned": "إجمالي المُسند",
+        "yetToStart": "{count} لم تبدأ بعد",
+        "inProgress": "قيد التقدم",
+        "currentlyActive": "نشطة حاليًا",
+        "completed": "مكتملة",
+        "completionRate": "نسبة الإكمال {pct}%",
+        "avgScore": "متوسط الدرجات",
+        "acrossAssessments": "عبر جميع التقييمات",
+        "failed": "غير ناجحة",
+        "needRetake": "تحتاج إلى إعادة",
+        "nextDeadline": "الموعد النهائي القادم",
+        "noDeadlines": "لا توجد مواعيد نهائية قادمة"
+      },
+      "searchPlaceholder": "ابحث عن الدورات بالاسم أو الفئة…",
+      "clearSearch": "مسح البحث",
+      "statusLabel": "الحالة",
+      "showing": "عرض <b>{shown}</b> من <b>{total}</b> دورة",
+      "clearFilters": "مسح عوامل التصفية",
+      "clearFiltersCount": "مسح عوامل التصفية ({count})",
+      "emptyTitle": "لا توجد دورات تطابق بحثك.",
+      "emptyHint": "جرّب تعديل عوامل التصفية أو كلمة البحث."
+    },
+    "courseDetail": {
+      "eyebrow": "تعلّمي · دورة",
+      "back": {
+        "toCourse": "العودة إلى الدورة",
+        "toMyCourses": "العودة إلى دوراتي"
+      },
+      "hero": {
+        "compliance": "الامتثال",
+        "required": "إلزامي",
+        "modules": "{count, plural, zero {لا وحدات} one {<b>{count}</b> وحدة} two {<b>{count}</b> وحدتان} few {<b>{count}</b> وحدات} many {<b>{count}</b> وحدة} other {<b>{count}</b> وحدة}}",
+        "lessons": "{count, plural, zero {لا دروس} one {<b>{count}</b> درس} two {<b>{count}</b> درسان} few {<b>{count}</b> دروس} many {<b>{count}</b> درسًا} other {<b>{count}</b> درس}}",
+        "assessments": "{count, plural, zero {لا تقييمات} one {<b>{count}</b> تقييم} two {<b>{count}</b> تقييمان} few {<b>{count}</b> تقييمات} many {<b>{count}</b> تقييمًا} other {<b>{count}</b> تقييم}}",
+        "total": "<b>{duration}</b> في المجموع",
+        "completed": "مكتمل",
+        "inProgress": "قيد التقدم",
+        "notStarted": "لم يبدأ"
+      },
+      "skills": {
+        "gained": "المهارات التي اكتسبتها",
+        "willGain": "المهارات التي ستكتسبها",
+        "earned": "مكتسبة",
+        "earnedAt": "مكتسبة ({level})",
+        "toEarn": "أكمل الدورة لاكتسابها بمستوى {level}"
+      },
+      "topics": "المواضيع",
+      "content": {
+        "heading": "محتوى الدورة",
+        "module": "الوحدة {n}",
+        "lessonsCompleted": "اكتمل {done} من {total} {total, plural, zero {دروس} one {درس} two {درسين} few {دروس} many {درسًا} other {درس}}",
+        "done": "تم"
+      },
+      "lessonType": {
+        "video": "فيديو",
+        "scorm": "SCORM",
+        "session": "جلسة مباشرة",
+        "document": "مستند",
+        "quiz": "اختبار قصير"
+      },
+      "lesson": {
+        "completed": "مكتمل"
+      },
+      "assessments": {
+        "heading": "التقييمات",
+        "unlockHint": "أكمل جميع الدروس لفتح التقييمات",
+        "lockedTitle": "التقييمات مقفلة",
+        "lockedBody": "أكمل جميع الدروس البالغ عددها {total} قبل إجراء التقييم. أنت الآن عند {done}/{total}.",
+        "passInfo": "النجاح: {pass}% · {count, plural, zero {لا أسئلة} one {سؤال واحد} two {سؤالان} few {# أسئلة} many {# سؤالًا} other {# سؤال}}",
+        "best": "الأفضل: {score}%",
+        "attempts": "{count, plural, zero {لا محاولات} one {محاولة واحدة} two {محاولتان} few {# محاولات} many {# محاولة} other {# محاولة}}",
+        "retake": "إعادة",
+        "start": "ابدأ",
+        "locked": "مقفلة"
+      },
+      "about": "عن هذه الدورة",
+      "instructor": "المدرّس",
+      "reviews": {
+        "heading": "تقييمات المتعلمين",
+        "count": "{count, plural, zero {لا تقييمات} one {تقييم واحد} two {تقييمان} few {# تقييمات} many {# تقييمًا} other {# تقييم}}"
+      },
+      "side": {
+        "progress": "تقدمك",
+        "review": "مراجعة الدورة",
+        "continue": "متابعة التعلم",
+        "start": "ابدأ الدورة",
+        "completedMsg": "لقد أكملت هذه الدورة",
+        "selfPaced": "بوتيرتك الخاصة · تعلّم في أي وقت",
+        "contentDuration": "{duration} من المحتوى",
+        "modulesLessons": "{modules, plural, zero {لا وحدات} one {وحدة واحدة} two {وحدتان} few {# وحدات} many {# وحدة} other {# وحدة}} · {lessons, plural, zero {لا دروس} one {درس واحد} two {درسان} few {# دروس} many {# درسًا} other {# درس}}",
+        "graded": "تقييم بدرجات",
+        "certificate": "شهادة عند الإكمال",
+        "access": "الوصول عبر الويب والجوال"
+      },
+      "recommended": {
+        "heading": "دورات موصى بها",
+        "course": "دورة",
+        "liveVirtual": "مباشر · افتراضي",
+        "liveInPerson": "مباشر · حضوري",
+        "browse": "تصفّح الكتالوج ←"
+      }
+    },
+    "catalogue": {
+      "header": {
+        "eyebrow": "تعلّمي",
+        "title": "كتالوج",
+        "emphasis": "الدورات",
+        "summary": "الدورات والجلسات المباشرة التي فتحتها مؤسستك للجميع. أضف إحداها لتنتقل مباشرة إلى دوراتي أو جلساتي، وتُحتسب ساعاتها مثل أي تدريب آخر."
+      },
+      "learnTypes": {
+        "all": "جميع أنواع التعلم",
+        "course": "الدورات",
+        "session": "الجلسات المباشرة",
+        "webinar": "الندوات عبر الإنترنت"
+      },
+      "mode": {
+        "ILT": "حضوري",
+        "Virtual": "افتراضي",
+        "Webinar": "ندوة عبر الإنترنت"
+      },
+      "errors": {
+        "loadFailed": "تعذّر تحميل الكتالوج",
+        "failed": "لم تنجح العملية"
+      },
+      "notes": {
+        "courseAdded": "أصبحت \"{name}\" في دوراتي.",
+        "waitlisted": "ترتيبك {position} في قائمة الانتظار لـ \"{title}\". سيتم تسجيلك إذا توفر مقعد.",
+        "booked": "تم حجز مقعدك في \"{title}\"، وهو في جلساتي.",
+        "leftWaitlist": "لقد غادرت قائمة الانتظار لـ \"{title}\".",
+        "gaveUp": "لقد تخليت عن مقعدك في \"{title}\"."
+      },
+      "kpi": {
+        "openToJoin": "متاحة للانضمام",
+        "categories": "{count, plural, zero {لا فئات} one {فئة واحدة} two {فئتان} few {# فئات} many {# فئة} other {# فئة}}",
+        "alreadyJoined": "منضم بالفعل",
+        "pctOfCatalogue": "{pct}% من الكتالوج",
+        "availableToJoin": "متاح للانضمام",
+        "readyToStart": "جاهز للبدء",
+        "liveSessions": "الجلسات المباشرة",
+        "keepDateFree": "احجز موعدًا",
+        "noneScheduled": "لا توجد جلسات مجدولة"
+      },
+      "searchPlaceholder": "ابحث عن الدورات والوسوم…",
+      "allCategories": "جميع الفئات",
+      "allLearning": "كل التعلم",
+      "noMatch": "لا يوجد تعلّم يطابق بحثك",
+      "noMatchHint": "جرّب كلمة أخرى أو امسح عوامل التصفية.",
+      "recommended": "موصى به لك",
+      "empty": {
+        "title": "لا يوجد ما هو متاح للانضمام بعد",
+        "body": "يعرض الكتالوج الدورات والجلسات التي فتحتها مؤسستك للجميع. أما ما أُسند إليك مباشرة فهو بانتظارك في <courses>دوراتي</courses> و<sessions>جلساتي</sessions>."
+      },
+      "course": {
+        "label": "دورة",
+        "mandatory": "إلزامي",
+        "lessons": "{count, plural, zero {لا دروس} one {درس واحد} two {درسان} few {# دروس} many {# درسًا} other {# درس}}",
+        "alreadyYours": "أصبحت لك بالفعل، افتحها",
+        "adding": "جارٍ التسجيل…",
+        "add": "سجّل الآن"
+      },
+      "session": {
+        "batchesOpen": "{count, plural, zero {لا دفعات مفتوحة} one {دفعة واحدة مفتوحة} two {دفعتان مفتوحتان} few {# دفعات مفتوحة} many {# دفعة مفتوحة} other {# دفعة مفتوحة}}",
+        "booked": "تم الحجز، راجع جلساتي",
+        "working": "جارٍ التنفيذ…",
+        "giveUp": "التخلي عن مقعدي",
+        "waitlistNumber": "الرقم {position} في قائمة الانتظار",
+        "onWaitlist": "في قائمة الانتظار",
+        "leaveWaitlist": "مغادرة قائمة الانتظار",
+        "joining": "جارٍ الانضمام…",
+        "joinWaitlist": "الانضمام إلى قائمة الانتظار",
+        "fullNote": "هذه الجلسة مكتملة. سيتم تسجيلك إذا توفر مقعد.",
+        "booking": "جارٍ الحجز…",
+        "book": "احجز مقعدي",
+        "dateTbc": "الموعد سيُحدد لاحقًا"
+      },
+      "batch": {
+        "noneOpen": "لا توجد دفعة مفتوحة للحجز بعد.",
+        "yours": "دفعاتك",
+        "choose": "اختر دفعة لكل تاريخ",
+        "aria": "دفعات {date}",
+        "yourBatch": "دفعتك",
+        "waitlisted": "في قائمة الانتظار",
+        "waitlistedPos": "في قائمة الانتظار (#{position})",
+        "onlyOne": "هناك دفعة واحدة فقط مفتوحة، لذا سيتم وضعك فيها.",
+        "chooseEvery": "اختر دفعة لكل تاريخ لإتمام الحجز."
+      },
+      "seats": {
+        "booked": "{taken} / {cap} محجوزة",
+        "full": "مكتملة",
+        "fullWaiting": "مكتملة · {count} في الانتظار",
+        "left": "{count} متبقية"
+      },
+      "tabs": {
+        "courses": "الدورات",
+        "sessions": "الجلسات المباشرة",
+        "coursesEmpty": "لا توجد دورات مفتوحة للانضمام بعد.",
+        "sessionsEmpty": "لا توجد جلسات مباشرة مفتوحة للحجز حاليًا."
+      },
+      "searchSessions": "ابحث في الجلسات والمدربين…",
+      "allFormats": "جميع الصيغ"
+    },
+    "catalogMock": {
+      "header": {
+        "eyebrow": "تعلّمي",
+        "title": "كتالوج",
+        "emphasis": "الدورات",
+        "summary": "تصفّح كل ما هو متاح، ثم اطلب الدورات التي تحتاجها."
+      },
+      "categories": {
+        "all": "جميع الفئات",
+        "pm": "إدارة المشاريع",
+        "it": "خدمات تقنية المعلومات",
+        "agile": "أجايل",
+        "quality": "الجودة"
+      },
+      "tiers": {
+        "all": "جميع المستويات",
+        "gold": "ذهبي",
+        "silver": "فضي",
+        "bronze": "برونزي"
+      },
+      "sort": {
+        "placeholder": "ترتيب حسب",
+        "low": "السعر: من الأقل إلى الأعلى",
+        "high": "السعر: من الأعلى إلى الأقل",
+        "popular": "الأكثر شعبية",
+        "rating": "التقييم"
+      },
+      "search": "ابحث عن الدورات...",
+      "hours": "{n} ساعة",
+      "modules": "{count, plural, zero {لا وحدات} one {وحدة واحدة} two {وحدتان} few {# وحدات} many {# وحدة} other {# وحدة}}",
+      "enrol": "سجّل الآن"
+    },
+    "paths": {
+      "header": {
+        "eyebrow": "تعلّمي",
+        "title": "مسارات",
+        "emphasis": "التعلم الخاصة بي",
+        "summary": "دورات رتّبها فريق التعلم والتطوير لديك بترتيب مقصود، ومكانك في كل مسار."
+      },
+      "step": {
+        "completed": "مكتمل",
+        "failed": "غير ناجح",
+        "inProgress": "قيد التقدم",
+        "notStarted": "لم يبدأ",
+        "locked": "مقفل"
+      },
+      "type": {
+        "video": "فيديو",
+        "elearning": "التعلم الإلكتروني",
+        "liveSession": "جلسة مباشرة",
+        "reading": "قراءة",
+        "assessment": "تقييم",
+        "mixed": "محتوى متنوع"
+      },
+      "art": {
+        "completed": "مكتمل",
+        "percent": "اكتمل {pct}%"
+      },
+      "pill": {
+        "courses": "{count, plural, zero {لا دورات} one {دورة واحدة} two {دورتان} few {# دورات} many {# دورة} other {# دورة}}",
+        "allRequired": "جميعها إلزامية",
+        "badge": "الشارة: {label}",
+        "optional": "اختياري"
+      },
+      "meta": {
+        "total": "{duration} في المجموع",
+        "assigned": "أُسند في {date}",
+        "due": "يستحق في {date}",
+        "skillsEarned": "المهارات المكتسبة",
+        "passed": "{score}% · ناجح",
+        "notPassed": "{score}% · غير ناجح"
+      },
+      "nextUp": "التالي: <b>{step}</b>",
+      "viewFull": "عرض المسار كاملًا",
+      "lockedHint": "أنهِ الخطوة التي تسبق هذه الخطوة لفتحها.",
+      "action": {
+        "review": "مراجعة",
+        "retake": "إعادة",
+        "continue": "متابعة",
+        "start": "ابدأ"
+      },
+      "detail": {
+        "back": "العودة إلى مسارات التعلم",
+        "finished": "لقد أنهيت جميع الخطوات الإلزامية في هذا المسار.",
+        "reviewPath": "مراجعة المسار",
+        "continueLearning": "متابعة التعلم",
+        "startLearning": "ابدأ التعلم",
+        "allDone": "أنهيت كل خطوة يمكنك فتحها. وتُفتح البقية عند إكمال الخطوات السابقة.",
+        "sequence": "تسلسل الدورات"
+      },
+      "empty": {
+        "title": "لا توجد مسارات تعلم بعد",
+        "body": "مسار التعلم هو مجموعة من الدورات يرتّبها فريق التعلم والتطوير لديك بترتيب مقصود. عند إسناد مسار إليك سيظهر هنا، وتُفتح كل خطوة عند إنهاء الخطوة التي تسبقها.",
+        "goToCourses": "الانتقال إلى دوراتي"
+      },
+      "assigned": "{count, plural, zero {لا مسارات مُسندة} one {مسار واحد مُسند} two {مساران مُسندان} few {# مسارات مُسندة} many {# مسارًا مُسندًا} other {# مسار مُسند}}",
+      "stillInProgress": "{count} لا تزال قيد التقدم"
+    },
+    "feedback": {
+      "heading": "ملاحظاتك",
+      "optional": "اختياري، ولا يؤثر على إكمال الدورة",
+      "thanks": "شكرًا، لقد قدّمت ملاحظاتك",
+      "canChange": "يمكنك تغيير إجاباتك في أي وقت.",
+      "intro": "{count, plural, zero {لا أسئلة} one {سؤال واحد} two {سؤالان} few {# أسئلة} many {# سؤالًا} other {# سؤال}}. يستغرق الأمر دقيقة ولا يُحتسب ضمن إكمال الدورة.",
+      "edit": "تعديل الإجابات",
+      "give": "قدّم ملاحظاتك",
+      "dialogIntro": "تذهب إجاباتك إلى مسؤول مؤسستك. لا شيء هنا يؤثر على تقدمك أو ساعاتك أو شهادتك.",
+      "saveFailed": "تعذّر حفظ ملاحظاتك",
+      "replaces": "هذا يستبدل إجابتك السابقة.",
+      "answerStarred": "أجب عن الأسئلة المميّزة بنجمة ({count}) للحفظ.",
+      "changeLater": "يمكنك تغييرها لاحقًا.",
+      "cancel": "إلغاء",
+      "saving": "جارٍ الحفظ…",
+      "send": "إرسال الملاحظات",
+      "answerPrompt": "أجب: {prompt}",
+      "yes": "نعم",
+      "no": "لا",
+      "placeholder": "بكلماتك الخاصة…",
+      "outOfFive": "{n} من 5",
+      "likert": {
+        "stronglyDisagree": "غير موافق بشدة",
+        "disagree": "غير موافق",
+        "neutral": "محايد",
+        "agree": "موافق",
+        "stronglyAgree": "موافق بشدة"
+      }
+    },
+    "reward": {
+      "course": "الدورة {n}",
+      "early": "مبكر +{n}",
+      "assessmentRange": "{count, plural, zero {لا تقييمات} one {تقييم واحد} two {تقييمان} few {# تقييمات} many {# تقييمًا} other {# تقييم}} {min}–{max}",
+      "assessmentsEarned": "التقييمات +{n}",
+      "pts": "{n} نقطة",
+      "earned": "المكتسبة",
+      "earnedSub": "أُضيفت إلى مجموعك في لوحة المتصدرين · {breakdown}",
+      "stillToEarn": "لا تزال متاحة للكسب",
+      "earnedSoFar": "تم كسب {earned} من {total} حتى الآن",
+      "onCompletion": "عند الإكمال",
+      "upTo": "حتى {max}",
+      "sessionCredit": "تُمنح عندما يسجّل المدرب حضورك",
+      "completingEarns": "إكمال هذه الدورة يمنحك شارة <b>{title}</b>",
+      "moreCourses": "{count} دورات أخرى للحصول على شارة <b>{title}</b>",
+      "finishByStrip": "أنهِ قبل {by} للحصول على شارة {title}",
+      "finishByHero": "أنهِ قبل {by} لتحصل على شارة <b>{title}</b>"
+    }
+  }
+}

@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Smile } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import Box from "@/components/ui/box";
 import Text from "@/components/ui/text";
@@ -19,6 +20,7 @@ import { cn } from "@/lib/utils";
  * plain text field. Pair it with `insertEmoji` below to drop it at the caret.
  */
 export function EmojiPicker({ onSelect, disabled = false, className }) {
+  const t = useTranslations("community.emoji");
   const [query, setQuery] = useState("");
   const [cat, setCat] = useState(EMOJI_CATEGORIES[0].id);
 
@@ -34,8 +36,8 @@ export function EmojiPicker({ onSelect, disabled = false, className }) {
           itself, where asChild used to nest a button inside a button. */}
       <PopoverTrigger
         disabled={disabled}
-        aria-label="Add emoji"
-        title="Add emoji"
+        aria-label={t("add")}
+        title={t("add")}
         render={
           <Button
             type="button"
@@ -57,7 +59,7 @@ export function EmojiPicker({ onSelect, disabled = false, className }) {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search emoji…"
+            placeholder={t("search")}
             className="w-full rounded-md border border-line bg-surface-2 px-2.5 py-1.5 text-sm text-ink outline-none focus:border-accent-blue"
           />
         </Box>
@@ -69,8 +71,8 @@ export function EmojiPicker({ onSelect, disabled = false, className }) {
                 key={c.id}
                 type="button"
                 onClick={() => setCat(c.id)}
-                aria-label={c.label}
-                title={c.label}
+                aria-label={t(c.id)}
+                title={t(c.id)}
                 className={cn(
                   "flex h-7 w-7 items-center justify-center rounded-md text-lg leading-none transition-colors hover:bg-surface-2",
                   cat === c.id && "bg-accent-tint",
@@ -85,7 +87,7 @@ export function EmojiPicker({ onSelect, disabled = false, className }) {
         <Box className="max-h-[220px] overflow-y-auto p-1.5">
           {shown.length === 0 ? (
             <Text as="p" className="px-2 py-6 text-center text-[12px] text-text-3">
-              No emoji match &ldquo;{query}&rdquo;
+              {t("noMatch", { query })}
             </Text>
           ) : (
             <Box className="grid grid-cols-8 gap-0.5">

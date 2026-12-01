@@ -25,7 +25,7 @@ test('admin switches Analytics from monthly to weekly and quarterly trends', asy
     const body = await res.json();
     expect(body.periods.length).toBeGreaterThan(0);
     await expect(viewing).toHaveText(new RegExp(`Viewing\\s+${label}\\s+trends`));
-    await expect(admin.getByText(`Insights — ${label}`)).toBeVisible();
+    await expect(admin.getByText(`Insights: ${label}`)).toBeVisible();
     await expect(admin.getByText('Enrolments vs completions')).toBeVisible();
   }
 });

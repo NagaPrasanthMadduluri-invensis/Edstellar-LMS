@@ -1,0 +1,344 @@
+{
+  "adminContent": {
+    "pages": {
+      "eyebrow": "Administration · Gestion des cours",
+      "paths": {
+        "title": "Parcours",
+        "emphasis": "d'apprentissage",
+        "summary": "Une suite ordonnée de cours existants avec un badge à la fin. Créez-en un, ordonnez ses étapes, puis assignez-le."
+      },
+      "scorm": {
+        "title": "Packages",
+        "emphasis": "SCORM",
+        "summary": "Importez du contenu e-learning interactif et assignez-le aux apprenants."
+      }
+    },
+    "assessments": {
+      "loading": "Chargement des évaluations…",
+      "count": "{count, plural, one {# évaluation} other {# évaluations}}",
+      "add": "Ajouter une évaluation",
+      "emptyTitle": "Aucune évaluation pour le moment",
+      "emptyBody": "Rattachez-en une à une leçon, à un module ou au cours comme évaluation finale. Il n'y a pas d'éditeur séparé : les questions se rédigent ici.",
+      "hidden": "Masquée",
+      "questionsCount": "{count, plural, one {# question} other {# questions}}",
+      "marksCount": "{count, plural, one {# point} other {# points}}",
+      "passAt": "réussite à {score}%",
+      "attemptsCount": "{count, plural, one {# tentative} other {# tentatives}}",
+      "learnerAttempts": "{count, plural, one {# tentative d'apprenant} other {# tentatives d'apprenants}}",
+      "edit": "Modifier l'évaluation",
+      "delete": "Supprimer l'évaluation",
+      "attemptsWarning": "{count, plural, one {# apprenant a déjà passé cette évaluation. Modifier une question ne recalcule pas les tentatives déjà effectuées.} other {# apprenants ont déjà passé cette évaluation. Modifier une question ne recalcule pas les tentatives déjà effectuées.}}",
+      "loadingDetail": "Chargement…",
+      "noQuestions": "Aucune question pour le moment.",
+      "addQuestion": "Ajouter une question",
+      "deleteBody": "<b>{title}</b>, ses {questions} seront définitivement supprimées.",
+      "deleteBodyWithAttempts": "<b>{title}</b>, ses {questions} et {attempts} seront définitivement supprimées.",
+      "cancel": "Annuler",
+      "deleteAction": "Supprimer",
+      "deleting": "Suppression…",
+      "deleteQuestionTitle": "Supprimer la question",
+      "deleteQuestionBody": "Cette question et ses réponses seront retirées de l'évaluation.",
+      "questionShort": "Q{n}",
+      "questionMeta": "{type} · {marks}",
+      "expectedAnswer": "Réponse attendue",
+      "editQuestion": "Modifier la question",
+      "deleteQuestion": "Supprimer la question",
+      "dialog": {
+        "editTitle": "Modifier l'évaluation",
+        "addTitle": "Ajouter une évaluation",
+        "title": "Titre",
+        "titlePlaceholder": "p. ex. Contrôle des connaissances du module 1",
+        "whereItSits": "Emplacement",
+        "module": "Module",
+        "chooseModule": "Choisissez un module",
+        "noModules": "Aucun module pour le moment",
+        "lesson": "Leçon",
+        "chooseLesson": "Choisissez une leçon",
+        "noPlacedLessons": "Aucune leçon placée pour le moment",
+        "stagedNote": "Les leçons en préparation ne sont pas listées : rien ne les diffuse, donc une évaluation rattachée à l'une d'elles ne pourrait jamais être atteinte.",
+        "passMark": "Note de réussite (%)",
+        "live": "En ligne",
+        "liveHint": "La rendre disponible aux apprenants.",
+        "startsHidden": "Elle démarre masquée. Rédigez les questions, puis mettez-la en ligne depuis sa boîte de modification.",
+        "cancel": "Annuler",
+        "saving": "Enregistrement…",
+        "saveChanges": "Enregistrer les modifications",
+        "errTitle": "Le titre de l'évaluation est obligatoire",
+        "errModule": "Choisissez le module auquel la rattacher.",
+        "errLesson": "Choisissez la leçon à laquelle la rattacher.",
+        "errPassMark": "La note de réussite doit être comprise entre 0 et 100."
+      },
+      "linkTypes": {
+        "course": {
+          "label": "Évaluation finale",
+          "hint": "Se place à la fin de tout le cours."
+        },
+        "module": {
+          "label": "Module",
+          "hint": "Se place à la fin d'un module."
+        },
+        "lesson": {
+          "label": "Leçon",
+          "hint": "Se place avec une leçon."
+        },
+        "none": {
+          "label": "Non placée",
+          "hint": "Rédigée mais pas encore diffusée."
+        }
+      },
+      "questionTypes": {
+        "mcq": {
+          "label": "Choix multiple",
+          "hint": "Une seule bonne réponse parmi plusieurs options."
+        },
+        "truefalse": {
+          "label": "Vrai / Faux",
+          "hint": "Deux options fixes. Indiquez laquelle est correcte."
+        },
+        "multiselect": {
+          "label": "Sélection multiple",
+          "hint": "Plusieurs options, plus d'une correcte. Il faut toutes les choisir."
+        },
+        "fillblank": {
+          "label": "Texte à trous",
+          "hint": "L'apprenant saisit la réponse. Comparaison sans tenir compte de la casse."
+        },
+        "matching": {
+          "label": "Association",
+          "hint": "Des paires d'éléments que l'apprenant relie."
+        }
+      },
+      "qdialog": {
+        "editTitle": "Modifier la question",
+        "addTitle": "Ajouter une question",
+        "type": "Type de question",
+        "marks": "Points",
+        "question": "Question",
+        "questionPlaceholder": "Que souhaitez-vous demander ?",
+        "options": "Options",
+        "tickMany": "Cochez chaque option correcte",
+        "tickOne": "Cochez l'option correcte",
+        "correctAnswer": "Bonne réponse",
+        "markCorrect": "Marquer comme correcte",
+        "optionPlaceholder": "Option {n}",
+        "removeOption": "Retirer l'option",
+        "addOption": "Ajouter une option",
+        "pairs": "Paires",
+        "expectedAnswer": "Réponse attendue",
+        "pairsPlaceholder": "Périmètre = Ce qui est inclus\nCalendrier = Quand cela a lieu",
+        "answerPlaceholder": "La réponse, telle que l'apprenant doit la saisir",
+        "pairsHint": "Une paire par ligne, gauche et droite séparées par =",
+        "answerHint": "Comparaison sans tenir compte de la casse, espaces autour ignorés.",
+        "cancel": "Annuler",
+        "saving": "Enregistrement…",
+        "saveChanges": "Enregistrer les modifications",
+        "errText": "Le texte de la question est obligatoire",
+        "errTwoOptions": "Donnez au moins deux options à la question.",
+        "errMarkCorrect": "Indiquez quelle option est correcte.",
+        "errMultiTwo": "Une question à sélection multiple exige au moins deux options correctes. Utilisez Choix multiple pour une seule.",
+        "errOnlyOne": "Une seule option peut être correcte pour ce type.",
+        "errPairs": "Saisissez les paires, une par ligne, sous la forme `gauche = droite`.",
+        "errAnswer": "Saisissez la réponse que l'apprenant doit taper."
+      }
+    },
+    "paths": {
+      "sorts": {
+        "newest": "Les plus récents d'abord",
+        "alpha": "A → Z",
+        "enrolled": "Les plus suivis",
+        "completion": "Meilleur taux d'achèvement"
+      },
+      "kpi": {
+        "total": "Total des parcours",
+        "enrolled": "Total des inscrits",
+        "avgCompletion": "Achèvement moyen",
+        "avgScore": "Score moyen",
+        "active": "Actifs",
+        "draft": "Brouillons"
+      },
+      "searchPlaceholder": "Rechercher un titre ou une étiquette de parcours…",
+      "allStatus": "Tous les statuts",
+      "active": "Actif",
+      "draft": "Brouillon",
+      "activePaths": "Parcours actifs",
+      "archived": "Archivés",
+      "archivedWithCount": "Archivés ({count})",
+      "createPath": "Créer un parcours",
+      "partial": "{affected} sur {requested} mis à jour : les autres ne relèvent pas de cette organisation ou étaient déjà archivés.",
+      "errTitle": "Le titre du parcours est obligatoire",
+      "errBadge": "Le libellé du badge est obligatoire : c'est ce que l'apprenant obtient.",
+      "bulk": {
+        "selected": "{count} sélectionnés",
+        "activate": "Activer",
+        "moveToDraft": "Passer en brouillon",
+        "archive": "Archiver",
+        "restore": "Restaurer",
+        "delete": "Supprimer",
+        "clear": "Effacer"
+      },
+      "selectAll": "Sélectionner tous les parcours",
+      "pathCount": "{count, plural, one {# parcours} other {# parcours}}",
+      "pathCountArchived": "{count, plural, one {# parcours · archivé} other {# parcours · archivés}}",
+      "select": "Sélectionner {title}",
+      "stats": {
+        "courses": "Cours",
+        "enrolled": "Inscrits",
+        "complete": "Terminé"
+      },
+      "actions": {
+        "manageCourses": "Gérer les cours",
+        "edit": "Modifier le parcours",
+        "restore": "Restaurer le parcours",
+        "archive": "Archiver le parcours",
+        "delete": "Supprimer le parcours"
+      },
+      "empty": {
+        "noArchived": "Aucun parcours archivé",
+        "noMatch": "Aucun résultat pour ces filtres",
+        "none": "Aucun parcours d'apprentissage pour le moment",
+        "archivedBody": "Les parcours archivés sont retirés de la circulation sans perdre la progression de personne.",
+        "noMatchBody": "Effacez la recherche ou élargissez le filtre de statut.",
+        "noneBody": "Un parcours est une suite ordonnée de cours existants avec un badge à la fin. Créez-en un, puis ajoutez ses cours."
+      },
+      "confirm": {
+        "titleBulk": "Supprimer {count} parcours d'apprentissage",
+        "title": "Supprimer le parcours d'apprentissage",
+        "bodyBulk": "Ces parcours et la place de chaque apprenant dans ceux-ci seront définitivement supprimés.",
+        "body": "{count, plural, one {<b>{title}</b> sera définitivement supprimé, ainsi que la place de # apprenant dans celui-ci.} other {<b>{title}</b> sera définitivement supprimé, ainsi que la place de # apprenants dans celui-ci.}}",
+        "tail": "Les cours du parcours ne sont pas supprimés. Pour retirer un parcours de la circulation sans perdre la progression de personne, archivez-le plutôt.",
+        "cancel": "Annuler",
+        "delete": "Supprimer",
+        "deleting": "Suppression…"
+      },
+      "dialog": {
+        "editTitle": "Modifier le parcours d'apprentissage",
+        "createTitle": "Créer un parcours d'apprentissage",
+        "title": "Titre",
+        "titlePlaceholder": "p. ex. Parcours du nouveau manager",
+        "tag": "Étiquette",
+        "tagPlaceholder": "p. ex. Ventes · Parcours par poste",
+        "tagHint": "Affichée sur la carte et utilisable pour la recherche. Texte libre.",
+        "pointsBonus": "Points bonus",
+        "pointsHint": "Attribués à l'achèvement, en plus des points propres aux cours.",
+        "badgeLabel": "Libellé du badge",
+        "badgePlaceholder": "p. ex. Responsable d'équipe certifié",
+        "badgeHint": "Ce que l'apprenant obtient. Affiché sur sa page de réussites.",
+        "activeLabel": "Actif",
+        "activeHint": "Un parcours en brouillon peut être construit avant d'y inscrire qui que ce soit.",
+        "createNote": "Les cours s'ajoutent une fois le parcours créé : l'API en exige au moins deux avant d'accepter un ordre.",
+        "cancel": "Annuler",
+        "saving": "Enregistrement…",
+        "saveChanges": "Enregistrer les modifications",
+        "create": "Créer un parcours"
+      },
+      "courses": {
+        "title": "Cours dans {title}",
+        "loading": "Chargement…",
+        "choose": "Choisissez un cours à ajouter",
+        "noMore": "Plus aucun cours publié",
+        "add": "Ajouter",
+        "empty": "Aucun cours pour le moment. Ajoutez-en au moins deux : l'ordre fait le parcours.",
+        "required": "Obligatoire",
+        "requiredAria": "{name} est obligatoire",
+        "moveUp": "Monter",
+        "moveDown": "Descendre",
+        "remove": "Retirer",
+        "removeAria": "Retirer {name}",
+        "hint": "Une étape obligatoire doit être terminée avant que la suivante ne se débloque. Une étape facultative est proposée mais ne bloque jamais le parcours.",
+        "errMinTwo": "Un parcours exige au moins deux cours : un seul cours n'est qu'un cours.",
+        "cancel": "Annuler",
+        "saving": "Enregistrement…",
+        "saveOrder": "Enregistrer l'ordre"
+      },
+      "roster": {
+        "title": "Apprenants dans {title}",
+        "loading": "Chargement…",
+        "empty": "Personne n'est encore inscrit à ce parcours. Inscrivez des personnes depuis Assigner une formation.",
+        "completed": "Terminé",
+        "close": "Fermer"
+      }
+    },
+    "scorm": {
+      "status": {
+        "notStarted": "Non commencé",
+        "inProgress": "En cours",
+        "completed": "Terminé",
+        "passed": "Réussi",
+        "failed": "Échoué",
+        "unknown": "Inconnu"
+      },
+      "stats": {
+        "packages": "Packages",
+        "learnersAssigned": "Apprenants assignés",
+        "completions": "Achèvements",
+        "activePackages": "Packages actifs"
+      },
+      "heading": "Packages SCORM",
+      "upload": "Importer un package SCORM",
+      "empty": {
+        "title": "Aucun package SCORM pour le moment",
+        "uploadHint": "Importez un package SCORM au format .zip pour commencer.",
+        "viewerHint": "Les packages importés par votre équipe apparaîtront ici.",
+        "uploadFirst": "Importez votre premier package"
+      },
+      "inactive": "Inactif",
+      "entry": "Point d'entrée : {entry}",
+      "learnersAssignedCount": "{count, plural, one {# apprenant assigné} other {# apprenants assignés}}",
+      "completedCount": "{count} terminés",
+      "assign": "Assigner",
+      "deletePackageAria": "Supprimer le package",
+      "uploadDialog": {
+        "title": "Importer un package SCORM",
+        "browse": "Cliquez pour parcourir ou glissez-déposez",
+        "zipOnly": "Packages SCORM .zip uniquement",
+        "sizeChange": "{size} Mo · Cliquez pour changer",
+        "packageTitle": "Titre du package",
+        "packageTitleHint": "(facultatif, détecté depuis le manifeste)",
+        "packageTitlePlaceholder": "Laissez vide pour utiliser le titre de imsmanifest.xml",
+        "linkCourse": "Lier à un cours",
+        "optional": "(facultatif)",
+        "selectCourse": "Sélectionnez un cours",
+        "none": "Aucun",
+        "cancel": "Annuler",
+        "extracting": "Extraction…",
+        "uploading": "Importation… {percent}%",
+        "uploadProcess": "Importer et traiter"
+      },
+      "assignDialog": {
+        "title": "Assigner : {title}",
+        "currentlyAssigned": "Actuellement assignés ({count})",
+        "attempts": "{count, plural, one {# tentative} other {# tentatives}}",
+        "unassignAria": "Retirer l'assignation",
+        "addLearners": "Ajouter des apprenants",
+        "allDepartments": "Tous les départements",
+        "searchLearners": "Rechercher des apprenants…",
+        "noneLeft": "Tous les apprenants sont déjà assignés ou aucun résultat",
+        "close": "Fermer",
+        "assigning": "Assignation…",
+        "assignCount": "{count, plural, =0 {Assigner des apprenants} one {Assigner # apprenant} other {Assigner # apprenants}}"
+      },
+      "deleteDialog": {
+        "title": "Supprimer le package SCORM ?",
+        "body": "<b>{title}</b> sera définitivement supprimé avec tous ses fichiers, assignations et données de suivi. Cette action est irréversible.",
+        "cancel": "Annuler",
+        "deleting": "Suppression…",
+        "delete": "Supprimer le package"
+      }
+    },
+    "scormAttempts": {
+      "passed": "Réussi",
+      "failed": "Échoué",
+      "notGraded": "Non noté",
+      "question": "Question {n}",
+      "answered": "Réponse :",
+      "correct": "Correcte :",
+      "attemptN": "Tentative {n}",
+      "correctCount": "{correct}/{total} correctes",
+      "title": "Tentatives : {name}",
+      "loadError": "Impossible de charger les tentatives.",
+      "none": "Aucune tentative enregistrée pour le moment.",
+      "noneHint": "Une tentative est enregistrée lorsque l'apprenant termine le package.",
+      "noPerQuestion": "Ce package ne fournit pas de données par question, seuls les scores sont donc disponibles."
+    }
+  }
+}

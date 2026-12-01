@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { CalendarDays, Trash2 } from "lucide-react";
 
 import Box from "@/components/ui/box";
@@ -9,7 +10,8 @@ import { Calendar } from "@/components/ui/calendar";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { DateChangeChip } from "@/components/shared/session-dates";
-import { formatDayDate, formatSessionDates, planSchedule } from "@/lib/sittings";
+import { formatSessionDates, planSchedule } from "@/lib/sittings";
+import { useSessionFormat } from "@/lib/use-session-format";
 
 /**
  * A session's dates, edited (0076, BACKEND_STRUCTURE 10.67).
@@ -27,6 +29,10 @@ import { formatDayDate, formatSessionDates, planSchedule } from "@/lib/sittings"
  * attendance, labelled postponed or preponed.
  */
 export function SessionScheduleEditor({ saved = [], value, onChange, disabled = false }) {
+  const t = useTranslations("adminSessions.scheduleEditor");
+  const tDates = useTranslations("sessions.dates");
+  const locale = useLocale();
+  const { dayDate: formatDayDate } = useSessionFormat();
   const savedDates = useMemo(() => saved.map((d) => d.date), [saved]);
   const sorted = useMemo(() => [...new Set(value)].sort(), [value]);
   const plan = useMemo(() => planSchedule(savedDates, sorted), [savedDates, sorted]);
@@ -43,16 +49,19 @@ export function SessionScheduleEditor({ saved = [], value, onChange, disabled = 
   };
   const remove = (d) => onChange(sorted.filter((x) => x !== d));
 
+  const datesText = locale === "en" ? formatSessionDates(sorted) : sorted.map(formatDayDate).join(", ");
+  const bold = { b: (chunks) => <strong className="font-semibold">{chunks}</strong> };
+
   const changed = plan.moves.length + plan.added.length + plan.removed.length > 0;
 
   return (
     <Box className="space-y-3" data-testid="schedule-editor">
       <Box className="flex items-center gap-2">
         <CalendarDays className="size-4 text-accent-blue" />
-        <Label className="text-sm font-medium">Session dates</Label>
+        <Label className="text-sm font-medium">{t("title")}</Label>
         <Text as="span" className="text-[11px] text-text-3">
-          {sorted.length} date{sorted.length === 1 ? "" : "s"}
-          {sorted.length > 0 && ` · ${formatSessionDates(sorted)}`}
+          {t("dateCount", { count: sorted.length })}
+          {sorted.length > 0 && ` · ${datesText}`}
         </Text>
       </Box>
 
@@ -74,7 +83,7 @@ export function SessionScheduleEditor({ saved = [], value, onChange, disabled = 
 
         <Box className="space-y-1.5">
           {sorted.length === 0 && (
-            <Text as="p" className="text-[12px] text-text-3">Pick at least one date on the calendar.</Text>
+            <Text as="p" className="text-[12px] text-text-3">{t("pickOne")}</Text>
           )}
           <ul className="divide-y divide-line rounded-md border border-line bg-surface" data-testid="schedule-dates">
             {sorted.map((d) => {
@@ -87,21 +96,21 @@ export function SessionScheduleEditor({ saved = [], value, onChange, disabled = 
                     <Box className="mt-0.5 flex flex-wrap items-center gap-1.5">
                       {stored && <DateChangeChip change={stored.change} />}
                       {stored?.change && stored.previous_date && (
-                        <Text as="span" className="text-[10.5px] text-text-3">moved from {formatDayDate(stored.previous_date)}</Text>
+                        <Text as="span" className="text-[10.5px] text-text-3">{tDates("movedFrom", { date: formatDayDate(stored.previous_date) })}</Text>
                       )}
                       {move && (
                         <Text as="span" className="text-[10.5px] text-text-2">
-                          Will be {move.change} from {formatDayDate(move.from)}
+                          {t(move.change === "postponed" ? "willBePostponed" : "willBePreponed", { date: formatDayDate(move.from) })}
                         </Text>
                       )}
                       {!stored && !move && (
-                        <Text as="span" className="text-[10.5px] text-text-2">New date</Text>
+                        <Text as="span" className="text-[10.5px] text-text-2">{t("newDate")}</Text>
                       )}
                     </Box>
                   </Box>
                   <Input
                     type="date"
-                    aria-label={`Change ${formatDayDate(d)}`}
+                    aria-label={t("changeAria", { date: formatDayDate(d) })}
                     value={d}
                     onChange={(e) => replace(d, e.target.value)}
                     disabled={disabled}
@@ -111,8 +120,8 @@ export function SessionScheduleEditor({ saved = [], value, onChange, disabled = 
                     type="button"
                     onClick={() => remove(d)}
                     disabled={disabled || sorted.length <= 1}
-                    title={sorted.length <= 1 ? "A session needs at least one date" : `Delete ${formatDayDate(d)}`}
-                    aria-label={`Delete ${formatDayDate(d)}`}
+                    title={sorted.length <= 1 ? t("needOne") : t("deleteAria", { date: formatDayDate(d) })}
+                    aria-label={t("deleteAria", { date: formatDayDate(d) })}
                     className="flex size-8 cursor-pointer items-center justify-center rounded border border-line text-text-3 transition-colors hover:bg-danger hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <Trash2 className="size-3.5" />
@@ -126,27 +135,26 @@ export function SessionScheduleEditor({ saved = [], value, onChange, disabled = 
 
       {saved.length > 0 && changed && (
         <Box className="rounded-md border-l-2 border-warning bg-surface-2 px-3 py-2" data-testid="schedule-preview">
-          <Text as="p" className="text-[11.5px] font-semibold text-ink">When you save:</Text>
+          <Text as="p" className="text-[11.5px] font-semibold text-ink">{t("whenYouSave")}</Text>
           <ul className="mt-1 space-y-0.5">
             {plan.moves.map((m) => (
               <li key={`m${m.from}`} className="text-[11.5px] text-text-2">
-                <strong className="font-semibold">{m.change === "postponed" ? "Postponed" : "Preponed"}:</strong>{" "}
-                {formatDayDate(m.from)} moves to {formatDayDate(m.to)}, keeping its batches, people and attendance.
+                {t.rich("movedRow", { ...bold, label: tDates(m.change), from: formatDayDate(m.from), to: formatDayDate(m.to) })}
               </li>
             ))}
             {plan.added.map((d) => (
               <li key={`a${d}`} className="text-[11.5px] text-text-2">
-                <strong className="font-semibold">Added:</strong> {formatDayDate(d)}, with the batches of the nearest date.
+                {t.rich("addedRow", { ...bold, date: formatDayDate(d) })}
               </li>
             ))}
             {plan.removed.map((d) => (
               <li key={`r${d}`} className="text-[11.5px] text-text-2">
-                <strong className="font-semibold">Removed:</strong> {formatDayDate(d)} and its batches.
+                {t.rich("removedRow", { ...bold, date: formatDayDate(d) })}
               </li>
             ))}
           </ul>
           <Text as="p" className="mt-1 text-[11px] text-text-3">
-            Enrolled learners and the trainer are told by notification and email.
+            {t("told")}
           </Text>
         </Box>
       )}

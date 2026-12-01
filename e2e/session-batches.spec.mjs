@@ -49,7 +49,9 @@ test('dates and day batches: a batch per date from the picker, a postponed date 
   // ── First learner chooses Morning on both dates ──
   const p1 = await pageAs(browser, first);
   await p1.goto('/catalogue');
-  await p1.getByPlaceholder('Search courses, tags…').fill(title);
+  // Sessions live on the catalogue's second tab.
+  await p1.getByRole('tab', { name: /Live sessions/ }).click();
+  await p1.getByPlaceholder('Search sessions, trainers…').fill(title);
   await expect(p1.getByText('Choose a batch for each date')).toBeVisible();
   const g1 = p1.getByTestId(`batch-choice-${dates[0].id}`);
   const g2 = p1.getByTestId(`batch-choice-${dates[1].id}`);
@@ -66,7 +68,9 @@ test('dates and day batches: a batch per date from the picker, a postponed date 
   // ── Second learner wants the full first Morning: the booking queues for it ──
   const p2 = await pageAs(browser, second);
   await p2.goto('/catalogue');
-  await p2.getByPlaceholder('Search courses, tags…').fill(title);
+  // Sessions live on the catalogue's second tab.
+  await p2.getByRole('tab', { name: /Live sessions/ }).click();
+  await p2.getByPlaceholder('Search sessions, trainers…').fill(title);
   await expect(p2.getByTestId(`batch-choice-${dates[0].id}`).getByRole('radio', { name: /Batch 1 · Morning/ })).toContainText('Full');
   await p2.getByTestId(`batch-choice-${dates[0].id}`).getByRole('radio', { name: /Batch 1 · Morning/ }).click();
   await p2.getByTestId(`batch-choice-${dates[1].id}`).getByRole('radio', { name: /Batch 2 · Afternoon/ }).click();

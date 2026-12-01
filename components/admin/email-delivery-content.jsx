@@ -1,6 +1,8 @@
 "use client";
 
+import { useAppFormatter } from "@/lib/use-app-formatter";
 import { useCallback, useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import {
   AlertTriangle, CheckCircle2, Clock, Filter, Mail, RefreshCw, Search, Send, Ban,
 } from "lucide-react";
@@ -33,31 +35,36 @@ import { cn } from "@/lib/utils";
  */
 
 const STATUS = {
-  sent:       { label: "Handed to Gmail", icon: CheckCircle2, tone: "bg-success/10 text-success border-success/25" },
-  pending:    { label: "Queued",          icon: Clock,        tone: "bg-warning/10 text-warning border-warning/25" },
-  sending:    { label: "Sending",         icon: Send,         tone: "bg-accent-blue/10 text-accent-blue border-accent-blue/25" },
-  failed:     { label: "Failed",          icon: AlertTriangle, tone: "bg-error/10 text-error border-error/25" },
-  suppressed: { label: "Withheld",        icon: Ban,          tone: "bg-muted text-text-3 border-border" },
+  sent:       { icon: CheckCircle2, tone: "bg-success/10 text-success border-success/25" },
+  pending:    { icon: Clock,        tone: "bg-warning/10 text-warning border-warning/25" },
+  sending:    { icon: Send,         tone: "bg-accent-blue/10 text-accent-blue border-accent-blue/25" },
+  failed:     { icon: AlertTriangle, tone: "bg-error/10 text-error border-error/25" },
+  suppressed: { icon: Ban,          tone: "bg-muted text-text-3 border-border" },
 };
 
 const PAGE = 50;
 
-function timeOf(iso) {
+function timeOf(iso, format) {
   if (!iso) return "—";
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "—";
-  return d.toLocaleString("en-GB", {
+  return format.dateTime(d, {
     day: "numeric", month: "short", hour: "2-digit", minute: "2-digit",
   });
 }
 
-function prettyType(value) {
+/** The message type, in words: translated when it is a known type, else the code made readable. */
+function prettyType(value, t) {
   if (!value) return "—";
+  if (t.has(`emailTypes.${value}`)) return t(`emailTypes.${value}`);
   const words = String(value).replace(/[-_]/g, " ");
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
 export function EmailDeliveryContent() {
+  const t = useTranslations("adminOrg.email");
+  const tAll = useTranslations("adminOrg");
+  const format = useAppFormatter();
   const { can } = usePermissions();
   const canResend = can("manage_users");
   const [data, setData]       = useState(null);
@@ -90,7 +97,7 @@ export function EmailDeliveryContent() {
     setNotice(null);
     try {
       await resendEmail(row.id);
-      setNotice({ tone: "success", text: `Queued again for ${row.to_email}. The worker picks it up within a minute.` });
+      setNotice({ tone: "success", text: t("requeued", { email: row.to_email }) });
       /* Refetched rather than patched locally: the row's status and attempt
        * count both changed server-side, and a hand-patched row is how a
        * tile comes to disagree with the list under it. */
@@ -126,7 +133,7 @@ export function EmailDeliveryContent() {
               </Text>
             )}
             <Text as="p" className="text-[11px] text-text-3 mt-0.5 uppercase tracking-wide">
-              {meta.label}
+              {t(`status.${key}`)}
             </Text>
           </Card>
         ))}
@@ -136,8 +143,7 @@ export function EmailDeliveryContent() {
         <Box className="flex items-start gap-2 rounded-xl border border-error/30 bg-error/10 px-4 py-3 text-xs text-error">
           <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
           <Text as="span">
-            {failed} message{failed === 1 ? "" : "s"} gave up after their retries. Filter to
-            <strong> Failed</strong> to see why, and resend once the cause is fixed.
+            {t.rich("gaveUp", { count: failed, b: (chunks) => <strong>{chunks}</strong> })}
           </Text>
         </Box>
       )}
@@ -155,7 +161,7 @@ export function EmailDeliveryContent() {
         <Box className="flex items-center gap-2">
           <Filter className="h-3.5 w-3.5 text-text-3" />
           <Text as="p" className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-text-3">
-            Narrow it down
+            {t("narrow")}
           </Text>
         </Box>
         <Box className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
@@ -163,27 +169,27 @@ export function EmailDeliveryContent() {
             {/* Explicit children — this Select does not resolve the item
                 label on its own, and renders the raw value without them. */}
             <SelectTrigger className="h-9 text-sm">
-              <SelectValue placeholder="Any status">
-                {status === "all" ? "Any status" : (STATUS[status]?.label ?? status)}
+              <SelectValue placeholder={t("anyStatus")}>
+                {status === "all" ? t("anyStatus") : (STATUS[status] ? t(`status.${status}`) : status)}
               </SelectValue>
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Any status</SelectItem>
-              {Object.entries(STATUS).map(([k, m]) => (
-                <SelectItem key={k} value={k}>{m.label}</SelectItem>
+              <SelectItem value="all">{t("anyStatus")}</SelectItem>
+              {Object.keys(STATUS).map((k) => (
+                <SelectItem key={k} value={k}>{t(`status.${k}`)}</SelectItem>
               ))}
             </SelectContent>
           </Select>
           <Select value={type} onValueChange={(v) => { setOffset(0); setType(v); }}>
             <SelectTrigger className="h-9 text-sm">
-              <SelectValue placeholder="Any message">
-                {type === "all" ? "Any message" : prettyType(type)}
+              <SelectValue placeholder={t("anyMessage")}>
+                {type === "all" ? t("anyMessage") : prettyType(type, tAll)}
               </SelectValue>
             </SelectTrigger>
             <SelectContent className="max-h-72">
-              <SelectItem value="all">Any message</SelectItem>
-              {(data?.types ?? []).map((t) => (
-                <SelectItem key={t} value={t}>{prettyType(t)}</SelectItem>
+              <SelectItem value="all">{t("anyMessage")}</SelectItem>
+              {(data?.types ?? []).map((ty) => (
+                <SelectItem key={ty} value={ty}>{prettyType(ty, tAll)}</SelectItem>
               ))}
             </SelectContent>
           </Select>
@@ -192,12 +198,12 @@ export function EmailDeliveryContent() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter") { setOffset(0); setQ(search); } }}
-              placeholder="Address, name or subject…"
+              placeholder={t("searchPh")}
               className="h-9 text-sm"
             />
             <Button variant="outline" size="sm" className="h-9 gap-1.5 shrink-0"
                     onClick={() => { setOffset(0); setQ(search); }}>
-              <Search className="h-3.5 w-3.5" />Search
+              <Search className="h-3.5 w-3.5" />{t("search")}
             </Button>
           </Box>
         </Box>
@@ -206,10 +212,10 @@ export function EmailDeliveryContent() {
       <Card className="overflow-hidden">
         <Box className="px-4 py-2.5 border-b flex items-center justify-between gap-3">
           <Text as="p" className="text-xs font-semibold text-text-3 uppercase tracking-wide">
-            {loading && !data ? "Loading…" : `${data?.total ?? 0} message${data?.total === 1 ? "" : "s"}`}
+            {loading && !data ? t("loading") : t("total", { count: data?.total ?? 0 })}
           </Text>
           <Button variant="ghost" size="sm" className="h-7 gap-1.5 text-xs" onClick={load} disabled={loading}>
-            <RefreshCw className={cn("h-3.5 w-3.5", loading && "animate-spin")} />Refresh
+            <RefreshCw className={cn("h-3.5 w-3.5", loading && "animate-spin")} />{t("refresh")}
           </Button>
         </Box>
 
@@ -217,8 +223,8 @@ export function EmailDeliveryContent() {
           <table className="w-full text-xs">
             <thead className="bg-muted/30">
               <tr>
-                {["Queued", "To", "Message", "Status", "Attempts", ""].map((h, i) => (
-                  <th key={i} className="px-4 py-2.5 text-left font-semibold text-text-3 whitespace-nowrap">{h}</th>
+                {["queued", "to", "message", "status", "attempts", null].map((h, i) => (
+                  <th key={i} className="px-4 py-2.5 text-start font-semibold text-text-3 whitespace-nowrap">{h ? t(`cols.${h}`) : ""}</th>
                 ))}
               </tr>
             </thead>
@@ -230,34 +236,35 @@ export function EmailDeliveryContent() {
               {!loading && rows.length === 0 && (
                 <tr><td colSpan={6} className="px-4 py-12 text-center">
                   <Mail className="h-8 w-8 text-text-3/40 mx-auto mb-2" />
-                  <Text as="p" className="text-sm text-text-3">No messages match.</Text>
+                  <Text as="p" className="text-sm text-text-3">{t("noMatch")}</Text>
                 </td></tr>
               )}
 
               {rows.map((r) => {
-                const meta = STATUS[r.status] ?? { label: r.status, icon: Mail, tone: "bg-muted text-text-3" };
+                const meta = STATUS[r.status] ?? { icon: Mail, tone: "bg-muted text-text-3" };
+                const statusLabel = STATUS[r.status] ? t(`status.${r.status}`) : r.status;
                 const Icon = meta.icon;
                 return (
                   <tr key={r.id} className={cn("border-t align-top", r.status === "failed" && "bg-error/[0.035]")}>
-                    <td className="px-4 py-2.5 whitespace-nowrap text-text-3">{timeOf(r.enqueued_at)}</td>
+                    <td className="px-4 py-2.5 whitespace-nowrap text-text-3">{timeOf(r.enqueued_at, format)}</td>
                     <td className="px-4 py-2.5">
                       <Text as="p" className="font-medium">{r.to_name || "—"}</Text>
                       <Text as="p" className="text-[10.5px] text-text-3">{r.to_email}</Text>
                     </td>
                     <td className="px-4 py-2.5 max-w-[20rem]">
                       <Text as="p">{r.subject}</Text>
-                      <Text as="p" className="text-[10.5px] text-text-3">{prettyType(r.type)}</Text>
+                      <Text as="p" className="text-[10.5px] text-text-3">{prettyType(r.type, tAll)}</Text>
                     </td>
                     <td className="px-4 py-2.5">
                       <Badge variant="outline" className={cn("text-[10px] gap-1 whitespace-nowrap", meta.tone)}>
-                        <Icon className="h-3 w-3" />{meta.label}
+                        <Icon className="h-3 w-3" />{statusLabel}
                       </Badge>
                       {r.last_error && (
                         <Text as="p" className="mt-1 text-[10.5px] text-error max-w-[18rem]">{r.last_error}</Text>
                       )}
                     </td>
                     <td className="px-4 py-2.5 text-text-3">{r.attempts}</td>
-                    <td className="px-4 py-2.5 text-right">
+                    <td className="px-4 py-2.5 text-end">
                       {/*
                         Offered ONLY for a failed row. A `sent` one would
                         deliver a duplicate nobody can recall, and a
@@ -270,7 +277,7 @@ export function EmailDeliveryContent() {
                                 disabled={resending === r.id}
                                 onClick={() => onResend(r)}>
                           <Send className="h-3 w-3" />
-                          {resending === r.id ? "Queueing…" : "Resend"}
+                          {resending === r.id ? t("queueing") : t("resend")}
                         </Button>
                       )}
                     </td>
@@ -284,25 +291,21 @@ export function EmailDeliveryContent() {
         {(data?.total ?? 0) > PAGE && (
           <Box className="px-4 py-3 border-t flex items-center justify-between">
             <Text as="p" className="text-xs text-text-3">
-              {offset + 1}–{Math.min(offset + PAGE, data.total)} of {data.total}
+              {t("range", { from: offset + 1, to: Math.min(offset + PAGE, data.total), total: data.total })}
             </Text>
             <Box className="flex gap-2">
               <Button variant="outline" size="sm" className="h-7 text-xs" disabled={offset === 0 || loading}
-                      onClick={() => setOffset(Math.max(offset - PAGE, 0))}>Previous</Button>
+                      onClick={() => setOffset(Math.max(offset - PAGE, 0))}>{t("previous")}</Button>
               <Button variant="outline" size="sm" className="h-7 text-xs"
                       disabled={offset + PAGE >= (data?.total ?? 0) || loading}
-                      onClick={() => setOffset(offset + PAGE)}>Next</Button>
+                      onClick={() => setOffset(offset + PAGE)}>{t("next")}</Button>
             </Box>
           </Box>
         )}
       </Card>
 
       <Text as="p" className="text-[11px] text-text-3 leading-relaxed">
-        <strong>&ldquo;Handed to Gmail&rdquo; is not the same as delivered.</strong> It means Google
-        accepted the message for sending. Bounce and complaint feedback is not wired up for Gmail,
-        so a message that was accepted and then rejected by the recipient&rsquo;s mail server will
-        still show here as handed over. Anything that failed before that point — a bad address we
-        rejected, a credential problem, a daily limit — does show as Failed, with the reason.
+        {t.rich("footnote", { b: (chunks) => <strong>{chunks}</strong> })}
       </Text>
     </Box>
   );

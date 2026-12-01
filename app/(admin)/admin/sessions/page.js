@@ -1,17 +1,19 @@
 import { Suspense } from "react";
+import { getTranslations } from "next-intl/server";
 
 import Box from "@/components/ui/box";
 import { PageHeader } from "@/components/shared/page-header";
 import { AdminSessionsContent } from "@/components/admin/admin-sessions-content";
 
-export default function AdminSessionsPage() {
+export default async function AdminSessionsPage() {
+  const t = await getTranslations("adminSessions.page");
   return (
     <Box className="space-y-6">
       <PageHeader
-        eyebrow="Admin · Course management"
-        title="Sessions and"
-        emphasis="attendance"
-        summary="Schedule training, manage rosters and record who attended."
+        eyebrow={t("eyebrow")}
+        title={t("title")}
+        emphasis={t("emphasis")}
+        summary={t("summary")}
       />
       {/* The content reads `?session=` to open on a specific session, which
           Next requires a Suspense boundary for. */}

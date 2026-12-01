@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { ChevronDown, ChevronRight, Loader2, Check, X, Minus } from "lucide-react";
 
 import Box from "@/components/ui/box";
@@ -20,24 +21,25 @@ import { fetchScormAttempts } from "@/services/api/admin/admin-api";
 
 /** Status carried by fill weight, not by extra hues (TASTE §10.3). */
 function verdictChip(isPassed) {
-  if (isPassed === true) return { label: "Passed", cls: "bg-navy text-paper border-0" };
-  if (isPassed === false) return { label: "Failed", cls: "bg-error/10 text-error border-0" };
-  return { label: "Not graded", cls: "bg-paper-warm text-ink/60 border border-border" };
+  if (isPassed === true) return { labelKey: "passed", cls: "bg-navy text-paper border-0" };
+  if (isPassed === false) return { labelKey: "failed", cls: "bg-error/10 text-error border-0" };
+  return { labelKey: "notGraded", cls: "bg-paper-warm text-ink/60 border border-border" };
 }
 
-function formatSubmitted(iso) {
+function formatSubmitted(iso, locale) {
   if (!iso) return "";
   // Postgres renders timestamptz as "2026-08-17 12:39:20.53+00"; the raw string
   // parses correctly, whereas rewriting the space to a "T" does not.
   const d = new Date(iso);
   if (isNaN(d)) return iso;
-  return d.toLocaleString("en-GB", {
+  return d.toLocaleString(locale === "en" ? "en-GB" : locale, {
     day: "numeric", month: "short", year: "numeric",
     hour: "2-digit", minute: "2-digit",
   });
 }
 
 function QuestionRow({ q }) {
+  const t = useTranslations("adminContent.scormAttempts");
   const Icon = q.isCorrect === true ? Check : q.isCorrect === false ? X : Minus;
   const tone =
     q.isCorrect === true ? "text-navy"
@@ -49,7 +51,7 @@ function QuestionRow({ q }) {
       <Icon className={`h-3.5 w-3.5 mt-0.5 shrink-0 ${tone}`} />
       <Box className="min-w-0 flex-1">
         <Text as="p" className="text-xs font-medium text-ink/80 truncate">
-          {q.description || q.id || `Question ${q.index + 1}`}
+          {q.description || q.id || t("question", { n: q.index + 1 })}
           {q.type && (
             <Text as="span" className="ml-1.5 font-mono text-[10px] text-ink/40 uppercase">
               {q.type}
@@ -57,10 +59,10 @@ function QuestionRow({ q }) {
           )}
         </Text>
         <Text as="p" className="text-[11px] text-ink/60 mt-0.5 break-words">
-          Answered: <Text as="span" className="font-mono">{q.learnerResponse ?? "—"}</Text>
+          {t("answered")} <Text as="span" className="font-mono">{q.learnerResponse ?? "—"}</Text>
           {q.isCorrect === false && q.correctResponse && (
             <>
-              {"  ·  "}Correct: <Text as="span" className="font-mono">{q.correctResponse}</Text>
+              {"  ·  "}{t("correct")} <Text as="span" className="font-mono">{q.correctResponse}</Text>
             </>
           )}
         </Text>
@@ -70,6 +72,8 @@ function QuestionRow({ q }) {
 }
 
 function AttemptCard({ attempt }) {
+  const t = useTranslations("adminContent.scormAttempts");
+  const locale = useLocale();
   const [open, setOpen] = useState(false);
   const chip = verdictChip(attempt.is_passed);
   const hasQuestions = attempt.question_count > 0;
@@ -89,7 +93,7 @@ function AttemptCard({ attempt }) {
             : <Box className="w-4 shrink-0" />}
           <Box className="min-w-0">
             <Text as="p" className="text-sm font-semibold text-navy">
-              Attempt {attempt.attempt_number}
+              {t("attemptN", { n: attempt.attempt_number })}
               {attempt.score_max
                 ? ` — ${attempt.score_raw ?? 0}/${attempt.score_max}`
                 : ""}
@@ -98,13 +102,13 @@ function AttemptCard({ attempt }) {
               )}
             </Text>
             <Text as="p" className="text-[11px] text-ink/55 mt-0.5">
-              {formatSubmitted(attempt.submitted_at)}
+              {formatSubmitted(attempt.submitted_at, locale)}
               {attempt.total_time ? `  ·  ${attempt.total_time.replace("PT", "")}` : ""}
-              {hasQuestions ? `  ·  ${attempt.correct_count}/${attempt.question_count} correct` : ""}
+              {hasQuestions ? `  ·  ${t("correctCount", { correct: attempt.correct_count, total: attempt.question_count })}` : ""}
             </Text>
           </Box>
         </Box>
-        <Badge className={`text-[10px] shrink-0 ${chip.cls}`}>{chip.label}</Badge>
+        <Badge className={`text-[10px] shrink-0 ${chip.cls}`}>{t(chip.labelKey)}</Badge>
       </Box>
 
       {open && hasQuestions && (
@@ -117,6 +121,7 @@ function AttemptCard({ attempt }) {
 }
 
 export function ScormAttemptsDialog({ packageId, learner, open, onClose }) {
+  const t = useTranslations("adminContent.scormAttempts");
   const [data, setData] = useState(undefined);
 
   useEffect(() => {
@@ -132,7 +137,7 @@ export function ScormAttemptsDialog({ packageId, learner, open, onClose }) {
       <DialogContent className="sm:max-w-xl max-h-[85dvh] flex flex-col">
         <DialogHeader>
           <DialogTitle className="text-base">
-            Attempts — {learner?.first_name} {learner?.last_name}
+            {t("title", { name: `${learner?.first_name ?? ""} ${learner?.last_name ?? ""}`.trim() })}
           </DialogTitle>
           {data?.package && (
             <Text as="p" className="text-xs text-ink/55">
@@ -151,15 +156,15 @@ export function ScormAttemptsDialog({ packageId, learner, open, onClose }) {
 
           {data === null && (
             <Box className="py-8 text-center">
-              <Text as="p" className="text-sm text-error">Could not load attempts.</Text>
+              <Text as="p" className="text-sm text-error">{t("loadError")}</Text>
             </Box>
           )}
 
           {data?.attempts?.length === 0 && (
             <Box className="py-10 text-center">
-              <Text as="p" className="text-sm text-ink/60">No attempts recorded yet.</Text>
+              <Text as="p" className="text-sm text-ink/60">{t("none")}</Text>
               <Text as="p" className="text-xs text-ink/45 mt-1">
-                An attempt is recorded when the learner finishes the package.
+                {t("noneHint")}
               </Text>
             </Box>
           )}
@@ -168,7 +173,7 @@ export function ScormAttemptsDialog({ packageId, learner, open, onClose }) {
 
           {data?.attempts?.length > 0 && !data.reportsQuestions && (
             <Text as="p" className="text-[11px] text-ink/45 pt-1">
-              This package does not report per-question data, so only scores are available.
+              {t("noPerQuestion")}
             </Text>
           )}
         </Box>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import { useTranslations } from "next-intl";
 import { Film, Subtitles, Upload, X, CheckCircle2 } from "lucide-react";
 
 import Box from "@/components/ui/box";
@@ -40,6 +41,7 @@ function FileSlot({
   label, hint, accept, icon: Icon, file, attached, statusText,
   onSelect, onClear, disabled,
 }) {
+  const t = useTranslations("adminCourses.media");
   const inputRef = useRef(null);
   const chosen = file || attached;
 
@@ -79,11 +81,11 @@ function FileSlot({
           ) : attached ? (
             <Box className="flex items-center gap-1.5">
               <CheckCircle2 className="h-3.5 w-3.5 text-navy shrink-0" />
-              <Text as="p" className="text-sm font-medium text-navy">Uploaded — click to replace</Text>
+              <Text as="p" className="text-sm font-medium text-navy">{t("uploadedReplace")}</Text>
             </Box>
           ) : (
             <>
-              <Text as="p" className="text-sm font-medium text-ink/80">Choose a file</Text>
+              <Text as="p" className="text-sm font-medium text-ink/80">{t("chooseFile")}</Text>
               <Text as="p" className="text-xs text-ink/50">{hint}</Text>
             </>
           )}
@@ -94,6 +96,7 @@ function FileSlot({
             variant="ghost"
             size="icon"
             className="h-7 w-7 shrink-0"
+            aria-label={t("clear")}
             onClick={(e) => { e.stopPropagation(); onClear(); }}
           >
             <X className="h-4 w-4" />
@@ -115,6 +118,7 @@ export function LessonMediaFields({
   onVideoSelect, onVideoClear, onCaptionSelect, onCaptionClear,
   progress, disabled,
 }) {
+  const t = useTranslations("adminCourses.media");
   const { can } = usePermissions();
   const uploading = Boolean(progress?.stage);
 
@@ -124,29 +128,29 @@ export function LessonMediaFields({
   return (
     <Box className="space-y-4">
       <FileSlot
-        label="Video file"
-        hint="MP4, WebM or MOV — uploaded straight to R2"
+        label={t("videoFile")}
+        hint={t("videoHint")}
         accept="video/mp4,video/webm,video/ogg,video/quicktime,.mp4,.webm,.mov"
         icon={Film}
         file={videoFile}
         attached={hasVideo}
         // The video is already in storage by the time this reads "uploaded" —
         // it goes up on selection, not on save.
-        statusText={videoUploaded ? "uploaded" : "uploading…"}
+        statusText={videoUploaded ? t("statusUploaded") : t("statusUploading")}
         disabled={disabled || uploading}
         onSelect={onVideoSelect}
         onClear={onVideoClear}
       />
 
       <FileSlot
-        label="Captions (optional)"
-        hint="VTT or SRT — SRT is converted to WebVTT automatically"
+        label={t("captions")}
+        hint={t("captionsHint")}
         accept=".vtt,.srt,text/vtt"
         icon={Subtitles}
         file={captionFile}
         attached={hasCaptions}
         // Captions are kilobytes and ride along with the save request.
-        statusText="ready to upload"
+        statusText={t("captionsReady")}
         disabled={disabled || uploading}
         onSelect={onCaptionSelect}
         onClear={onCaptionClear}

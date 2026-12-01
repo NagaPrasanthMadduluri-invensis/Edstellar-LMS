@@ -124,6 +124,18 @@ test('admin builds, publishes and assigns a course; the learner completes it and
   await expect(page.getByText(courseName).first()).toBeVisible();
 
   await page.context().close();
+
+  // The admin previews the same certificate from Issued Certificates.
+  const ap = await pageAs(browser, A.admin);
+  await ap.goto('/admin/certificates');
+  const row = ap.getByRole('row').filter({ hasText: cert.certificate_code });
+  await row.getByRole('button', { name: /^View the certificate for/ }).click();
+  const dlg = ap.getByRole('dialog');
+  const doc = dlg.frameLocator('iframe[title="Certificate preview"]');
+  await expect(doc.getByText(courseName).first()).toBeVisible();
+  await expect(doc.getByText(cert.certificate_code).first()).toBeVisible();
+  await expect(dlg.getByRole('button', { name: 'Download PDF' })).toBeEnabled();
+  await ap.context().close();
 });
 
 test('"Edit course" on the Course page opens the course editor', async ({ browser }) => {

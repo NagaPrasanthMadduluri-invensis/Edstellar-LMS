@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import {
   Download,
   FilePenLine,
@@ -38,13 +39,9 @@ import { useAuth } from "@/hooks/use-auth";
 import { DATA_REQUEST_DETAILS_MAX } from "@/lib/content-limits";
 import { PRIVACY_POLICY_URL } from "@/lib/consent";
 import {
-  CONSENT_EVENT_LABELS,
-  CONSENT_SOURCE_LABELS,
   DATA_COUNT_LABELS,
   DATA_REQUEST_TYPES,
-  statusLabel,
   statusTone,
-  typeLabel,
 } from "@/lib/data-requests";
 import {
   createDataRequest,
@@ -54,7 +51,13 @@ import {
   fetchMyDataRequests,
 } from "@/services/api/learner/data-privacy-api";
 
+/** A translated label for `prefix.key`, or the raw key when it has none. */
+function label(t, prefix, key) {
+  return t.has(`${prefix}.${key}`) ? t(`${prefix}.${key}`) : key;
+}
+
 export function MyDataContent() {
+  const t = useTranslations("account.myData");
   const { user } = useAuth();
   const [summary, setSummary] = useState(null);
   const [requests, setRequests] = useState(null);
@@ -112,10 +115,9 @@ export function MyDataContent() {
       <Box className="space-y-3">
         <Box className="flex flex-wrap items-center justify-between gap-3">
           <Box>
-            <Text as="p" className="font-semibold text-ink">Your requests</Text>
+            <Text as="p" className="font-semibold text-ink">{t("requests.title")}</Text>
             <Text as="p" className="text-sm text-ink/60">
-              Corrections, deletions and consent withdrawals are reviewed by an
-              administrator. They are not applied instantly.
+              {t("requests.help")}
             </Text>
           </Box>
           <Button
@@ -123,17 +125,16 @@ export function MyDataContent() {
             className="cursor-pointer gap-1.5 rounded-none bg-navy text-accent-soft hover:bg-accent-blue hover:text-white"
           >
             <FilePenLine className="size-4" />
-            New request
+            {t("requests.new")}
           </Button>
         </Box>
 
         {requests.length === 0 ? (
           <Card className="p-8 text-center">
             <ShieldCheck className="mx-auto mb-3 size-8 text-ink/30" />
-            <Text as="p" className="font-semibold text-ink">No requests yet</Text>
+            <Text as="p" className="font-semibold text-ink">{t("requests.emptyTitle")}</Text>
             <Text as="p" className="mx-auto mt-1 max-w-md text-sm text-ink/60">
-              If something we hold about you is wrong, or you want it removed,
-              file a request and an administrator will review it.
+              {t("requests.emptyBody")}
             </Text>
           </Card>
         ) : (
@@ -159,6 +160,7 @@ export function MyDataContent() {
 }
 
 function ExportCard({ note }) {
+  const t = useTranslations("account.myData.export");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
 
@@ -178,23 +180,25 @@ function ExportCard({ note }) {
     <Card className="p-5">
       <Box className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <Box className="min-w-0">
-          <Text as="p" className="font-semibold text-ink">Download your data</Text>
+          <Text as="p" className="font-semibold text-ink">{t("title")}</Text>
           <Text as="p" className="mt-1 text-sm text-ink/60">
-            Get a copy of everything we hold about you as a JSON file.
+            {t("help")}
           </Text>
           {note && (
             <Text as="p" className="mt-2 text-xs text-ink/50">{note}</Text>
           )}
           <Text as="p" className="mt-2 text-xs text-ink/50">
-            See our{" "}
-            <Link
-              href={PRIVACY_POLICY_URL}
-              target="_blank"
-              className="font-medium text-accent-blue underline-offset-2 hover:underline"
-            >
-              Privacy Policy
-            </Link>{" "}
-            for how we handle your data.
+            {t.rich("policy", {
+              link: (chunks) => (
+                <Link
+                  href={PRIVACY_POLICY_URL}
+                  target="_blank"
+                  className="font-medium text-accent-blue underline-offset-2 hover:underline"
+                >
+                  {chunks}
+                </Link>
+              ),
+            })}
           </Text>
           {error && (
             <Text as="p" className="mt-2 text-sm text-error">{error}</Text>
@@ -206,7 +210,7 @@ function ExportCard({ note }) {
           className="cursor-pointer gap-1.5 rounded-none bg-navy text-accent-soft hover:bg-accent-blue hover:text-white"
         >
           <Download className="size-4" />
-          {busy ? "Preparing…" : "Download my data"}
+          {busy ? t("preparing") : t("download")}
         </Button>
       </Box>
     </Card>
@@ -220,28 +224,32 @@ function ExportCard({ note }) {
  * some browsers (screens-shared §10.3.1.15).
  */
 function PrivacyRecord({ record }) {
+  const t = useTranslations("account.myData");
   const { notice, events = [] } = record;
   return (
     <Card className="p-5">
       <Box className="flex flex-wrap items-start justify-between gap-3">
         <Box className="min-w-0">
-          <Text as="p" className="font-semibold text-ink">Your privacy record</Text>
+          <Text as="p" className="font-semibold text-ink">{t("record.title")}</Text>
           <Text as="p" className="mt-1 text-sm text-ink/60">
             {notice.acknowledged_at
-              ? `You acknowledged privacy notice ${notice.acknowledged_version} on ${notice.acknowledged_at.slice(0, 10)}.`
-              : "You have not acknowledged a privacy notice yet."}
+              ? t("record.acknowledged", {
+                  version: notice.acknowledged_version,
+                  date: notice.acknowledged_at.slice(0, 10),
+                })
+              : t("record.notAcknowledged")}
             {!notice.up_to_date &&
-              ` A newer notice (${notice.current_version}) will be shown at your next sign-in.`}
+              ` ${t("record.newer", { version: notice.current_version })}`}
           </Text>
           <Text as="p" className="mt-1 text-xs text-ink/50">
-            Change your leaderboard and email choices at any time in My Profile.
+            {t("record.choices")}
           </Text>
         </Box>
         <Text
           as="span"
           className={cn("chip", notice.up_to_date ? "chip-complete" : "chip-warning")}
         >
-          {notice.up_to_date ? "Up to date" : "New notice pending"}
+          {notice.up_to_date ? t("record.upToDate") : t("record.pending")}
         </Text>
       </Box>
 
@@ -249,7 +257,7 @@ function PrivacyRecord({ record }) {
         <Box className="mt-4 border-t border-line pt-3">
           <Text as="p" className="mb-2 inline-flex items-center gap-1.5 text-xs font-semibold text-ink/60">
             <History className="size-3.5" />
-            Consent history
+            {t("record.history")}
           </Text>
           <Box as="ul" className="space-y-1.5">
             {events.map((e) => (
@@ -259,14 +267,14 @@ function PrivacyRecord({ record }) {
                 className="flex flex-wrap items-baseline justify-between gap-x-3 text-xs"
               >
                 <Text as="span" className="text-ink">
-                  {CONSENT_EVENT_LABELS[e.event] ?? e.event}
-                  {describeEvent(e) && (
-                    <Text as="span" className="text-ink/60"> · {describeEvent(e)}</Text>
+                  {label(t, "consentEvents", e.event)}
+                  {describeEvent(e, t) && (
+                    <Text as="span" className="text-ink/60"> · {describeEvent(e, t)}</Text>
                   )}
                 </Text>
                 <Text as="span" className="font-mono text-[11px] text-ink/40">
                   {e.created_at?.slice(0, 10)}
-                  {e.source ? ` · ${CONSENT_SOURCE_LABELS[e.source] ?? e.source}` : ""}
+                  {e.source ? ` · ${label(t, "consentSources", e.source)}` : ""}
                 </Text>
               </Box>
             ))}
@@ -278,38 +286,39 @@ function PrivacyRecord({ record }) {
 }
 
 /** One plain sentence for an event's details, or null. */
-function describeEvent(e) {
+function describeEvent(e, t) {
   const d = e.details ?? {};
   if (e.event === "acknowledged") {
     const parts = [];
-    if (e.notice_version) parts.push(`version ${e.notice_version}`);
+    if (e.notice_version) parts.push(t("describe.version", { version: e.notice_version }));
     const c = d.choices ?? {};
     if (c.leaderboard_visible !== undefined)
-      parts.push(c.leaderboard_visible ? "on leaderboards" : "hidden from leaderboards");
+      parts.push(c.leaderboard_visible ? t("describe.onLeaderboards") : t("describe.hiddenFromLeaderboards"));
     if (c.recognition_emails !== undefined)
-      parts.push(c.recognition_emails ? "recognition emails on" : "recognition emails off");
+      parts.push(c.recognition_emails ? t("describe.recognitionOn") : t("describe.recognitionOff"));
     return parts.join(", ") || null;
   }
   if (e.event === "choice_changed") {
     if (d.leaderboard_visible !== undefined)
-      return d.leaderboard_visible ? "shown on leaderboards" : "hidden from leaderboards";
-    if (d.email_all_off) return "all optional emails off";
+      return d.leaderboard_visible ? t("describe.shownOnLeaderboards") : t("describe.hiddenFromLeaderboards");
+    if (d.email_all_off) return t("describe.allOff");
     if (Array.isArray(d.email_groups_off))
       return d.email_groups_off.length
-        ? `emails off for: ${d.email_groups_off.join(", ")}`
-        : "all emails on";
+        ? t("describe.offFor", { groups: d.email_groups_off.join(", ") })
+        : t("describe.allOn");
   }
   return null;
 }
 
 function HoldingGrid({ counts }) {
+  const t = useTranslations("account.myData");
   const keys = Object.keys(DATA_COUNT_LABELS);
   return (
     <Box className="space-y-3">
       <Box>
-        <Text as="p" className="font-semibold text-ink">What we hold</Text>
+        <Text as="p" className="font-semibold text-ink">{t("holding.title")}</Text>
         <Text as="p" className="text-sm text-ink/60">
-          The number of records linked to your account, by kind.
+          {t("holding.help")}
         </Text>
       </Box>
       <Box className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
@@ -319,7 +328,7 @@ function HoldingGrid({ counts }) {
               {counts[k] ?? 0}
             </Text>
             <Text as="p" className="mt-1.5 text-xs font-medium text-text-2">
-              {DATA_COUNT_LABELS[k]}
+              {label(t, "counts", k)}
             </Text>
           </Card>
         ))}
@@ -329,6 +338,7 @@ function HoldingGrid({ counts }) {
 }
 
 function RequestRow({ request: r }) {
+  const t = useTranslations("account.myData");
   const Icon =
     r.type === "deletion" ? Trash2 : r.type === "withdrawal" ? ShieldOff : FilePenLine;
   return (
@@ -338,10 +348,10 @@ function RequestRow({ request: r }) {
           <Box className="flex flex-wrap items-center gap-2">
             <Text as="span" className="inline-flex items-center gap-1.5 font-semibold text-ink">
               <Icon className="size-4 shrink-0 text-ink/40" />
-              {typeLabel(r.type)} request
+              {t("request.titled", { type: label(t, "types", r.type) })}
             </Text>
             <Text as="span" className={cn("chip", statusTone(r.status))}>
-              {statusLabel(r.status)}
+              {label(t, "statuses", r.status)}
             </Text>
           </Box>
           {r.details && (
@@ -349,18 +359,18 @@ function RequestRow({ request: r }) {
           )}
           {r.admin_note && (
             <Box className="mt-2 rounded-md bg-surface-2 px-3 py-2">
-              <Text as="p" className="text-xs font-semibold text-ink/60">Administrator note</Text>
+              <Text as="p" className="text-xs font-semibold text-ink/60">{t("request.adminNote")}</Text>
               <Text as="p" className="text-xs text-ink/70">{r.admin_note}</Text>
             </Box>
           )}
         </Box>
-        <Box className="text-right">
+        <Box className="text-end">
           <Text as="p" className="text-[11px] text-ink/40">
-            Filed {r.created_at?.slice(0, 10)}
+            {t("request.filed", { date: r.created_at?.slice(0, 10) ?? "" })}
           </Text>
           {r.handled_at && (
             <Text as="p" className="text-[11px] text-ink/40">
-              Handled {r.handled_at.slice(0, 10)}
+              {t("request.handled", { date: r.handled_at.slice(0, 10) })}
             </Text>
           )}
         </Box>
@@ -370,6 +380,8 @@ function RequestRow({ request: r }) {
 }
 
 function RequestDialog({ onClose, onSaved }) {
+  const t = useTranslations("account.myData.dialog");
+  const tm = useTranslations("account.myData");
   const [type, setType] = useState("correction");
   const [details, setDetails] = useState("");
   const [saving, setSaving] = useState(false);
@@ -394,24 +406,23 @@ function RequestDialog({ onClose, onSaved }) {
     <Dialog open onOpenChange={(o) => { if (!saving && !o) onClose(); }}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>New data request</DialogTitle>
+          <DialogTitle>{t("title")}</DialogTitle>
         </DialogHeader>
 
         <Box className="space-y-4">
           <Text as="p" className="text-sm text-ink/60">
-            An administrator will review your request. Nothing is changed or
-            deleted until they have done so.
+            {t("intro")}
           </Text>
 
           <Box className="space-y-1.5">
-            <Label>Request type</Label>
+            <Label>{t("type")}</Label>
             <Select value={type} onValueChange={setType}>
               <SelectTrigger className="h-9 text-sm">
-                <SelectValue placeholder="Choose a type">{typeLabel(type)}</SelectValue>
+                <SelectValue placeholder={t("chooseType")}>{label(tm, "types", type)}</SelectValue>
               </SelectTrigger>
               <SelectContent>
-                {DATA_REQUEST_TYPES.map((t) => (
-                  <SelectItem key={t.key} value={t.key}>{t.label}</SelectItem>
+                {DATA_REQUEST_TYPES.map((opt) => (
+                  <SelectItem key={opt.key} value={opt.key}>{label(tm, "types", opt.key)}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -420,20 +431,13 @@ function RequestDialog({ onClose, onSaved }) {
           {type === "withdrawal" && (
             <Box className="border border-line bg-surface-2 px-3 py-2.5">
               <Text as="p" className="text-xs leading-relaxed text-text-2">
-                Two parts of your data work differently. Your optional choices,
-                appearing on leaderboards and recognition emails, you can switch
-                off yourself straight away in My Profile, with no request
-                needed. Your training records are kept by your organization to
-                run workplace training, so withdrawing from that part is
-                reviewed by your administrator and may mean your account is
-                closed. This request and its outcome are recorded in your
-                consent history.
+                {t("withdrawalNote")}
               </Text>
             </Box>
           )}
 
           <Box className="space-y-1.5">
-            <Label>Details</Label>
+            <Label>{t("details")}</Label>
             <Textarea
               rows={4}
               value={details}
@@ -441,13 +445,13 @@ function RequestDialog({ onClose, onSaved }) {
               onChange={(e) => setDetails(e.target.value)}
               placeholder={
                 type === "deletion"
-                  ? "What would you like deleted, and why? (optional)"
+                  ? t("placeholderDeletion")
                   : type === "withdrawal"
-                    ? "What would you like to stop, and why? (optional)"
-                    : "What is wrong, and what should it say? (optional)"
+                    ? t("placeholderWithdrawal")
+                    : t("placeholderCorrection")
               }
             />
-            <Text as="p" className="text-right text-[11px] text-ink/40">
+            <Text as="p" className="text-end text-[11px] text-ink/40">
               {details.length}/{DATA_REQUEST_DETAILS_MAX}
             </Text>
           </Box>
@@ -460,14 +464,14 @@ function RequestDialog({ onClose, onSaved }) {
         </Box>
 
         <DialogFooter>
-          <Button variant="outline" onClick={onClose} disabled={saving}>Cancel</Button>
+          <Button variant="outline" onClick={onClose} disabled={saving}>{t("cancel")}</Button>
           <Button
             onClick={save}
             disabled={saving}
             className="cursor-pointer gap-1.5 rounded-none bg-navy text-accent-soft hover:bg-accent-blue hover:text-white"
           >
             <Send className="size-3.5" />
-            {saving ? "Sending…" : "Submit request"}
+            {saving ? t("sending") : t("submit")}
           </Button>
         </DialogFooter>
       </DialogContent>

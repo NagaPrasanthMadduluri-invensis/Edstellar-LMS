@@ -1,15 +1,17 @@
+import { getTranslations } from "next-intl/server";
 import Box from "@/components/ui/box";
 import { PageHeader } from "@/components/shared/page-header";
 import { TrainerTrainingCalendar } from "@/components/trainer/trainer-training-calendar";
 
-export default function TrainerCalendarPage() {
+export default async function TrainerCalendarPage() {
+  const t = await getTranslations("trainer.pages.calendar");
   return (
     <Box className="space-y-6">
       <PageHeader
-        eyebrow="Trainer"
-        title="Training"
-        emphasis="calendar"
-        summary="Every session assigned to you, by month. Click one to see the room, the roster and what you still owe on it."
+        eyebrow={t("eyebrow")}
+        title={t("title")}
+        emphasis={t("emphasis")}
+        summary={t("summary")}
       />
       <TrainerTrainingCalendar />
     </Box>

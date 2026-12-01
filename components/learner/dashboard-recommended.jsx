@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { ArrowRight, BookOpen, CheckCircle2, Clock, Plus } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -37,6 +38,7 @@ import { fetchCatalogue } from "@/services/api/catalogue-api";
  * makes, so nothing here can offer a course that page would not.
  */
 export function DashboardRecommended({ limit = 6 }) {
+  const t = useTranslations("dashboard.recommended");
   const [courses, setCourses] = useState(null);
 
   useEffect(() => {
@@ -55,15 +57,14 @@ export function DashboardRecommended({ limit = 6 }) {
     <Box className="space-y-3">
       <Box className="flex flex-wrap items-center justify-between gap-2">
         <Box>
-          <Text as="h3" className="text-base font-semibold">Recommended Courses</Text>
+          <Text as="h3" className="text-base font-semibold">{t("title")}</Text>
           <Text as="p" className="text-xs text-muted-foreground">
-            Open to everyone at your organization — add one and it moves
-            straight into My Courses.
+            {t("subtitle")}
           </Text>
         </Box>
         <Link href="/catalogue">
           <Button variant="outline" size="sm" className="cursor-pointer text-xs">
-            Explore more courses <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
+            {t("explore")} <ArrowRight className="ms-1.5 h-3.5 w-3.5 rtl:-scale-x-100" />
           </Button>
         </Link>
       </Box>
@@ -78,6 +79,8 @@ export function DashboardRecommended({ limit = 6 }) {
 }
 
 function RecommendedCard({ course }) {
+  const t = useTranslations("dashboard.recommended");
+  const tu = useTranslations("dashboard.units");
   const colour = categoryColor(course.category);
   // Already theirs → the course itself. Not yet → the catalogue, which is
   // the only place the Add button lives. A card that landed somewhere with
@@ -106,7 +109,7 @@ function RecommendedCard({ course }) {
               as="p"
               className="font-mono text-[10px] uppercase tracking-[0.14em] text-text-3"
             >
-              Course
+              {t("course")}
             </Text>
             {course.category && (
               <Text
@@ -126,21 +129,21 @@ function RecommendedCard({ course }) {
           <Box className="mt-auto flex items-center gap-3 border-t border-line pt-2 text-[11px] text-text-2">
             <Text as="span" className="flex items-center gap-1">
               <BookOpen className="size-3.5 text-text-3" />
-              {course.lessons_count} lesson{course.lessons_count === 1 ? "" : "s"}
+              {t("lessons", { count: course.lessons_count })}
             </Text>
             {course.duration_minutes > 0 && (
               <Text as="span" className="flex items-center gap-1">
                 <Clock className="size-3.5 text-text-3" />
-                {formatMinutes(course.duration_minutes)}
+                {formatMinutes(course.duration_minutes, tu)}
               </Text>
             )}
             {course.is_enrolled ? (
-              <Text as="span" className="ml-auto flex items-center gap-1 font-semibold text-success">
-                <CheckCircle2 className="size-3.5" /> Already yours
+              <Text as="span" className="ms-auto flex items-center gap-1 font-semibold text-success">
+                <CheckCircle2 className="size-3.5" /> {t("alreadyYours")}
               </Text>
             ) : (
-              <Text as="span" className="ml-auto flex items-center gap-1 font-semibold text-accent-blue">
-                <Plus className="size-3.5" /> Add
+              <Text as="span" className="ms-auto flex items-center gap-1 font-semibold text-accent-blue">
+                <Plus className="size-3.5" /> {t("add")}
               </Text>
             )}
           </Box>
@@ -150,9 +153,9 @@ function RecommendedCard({ course }) {
   );
 }
 
-function formatMinutes(total) {
+function formatMinutes(total, tu) {
   const h = Math.floor(total / 60);
   const m = total % 60;
-  if (h === 0) return `${m}m`;
-  return m === 0 ? `${h}h` : `${h}h ${m}m`;
+  if (h === 0) return tu("minutes", { minutes: m });
+  return m === 0 ? tu("hours", { hours: h }) : tu("hoursMinutes", { hours: h, minutes: m });
 }

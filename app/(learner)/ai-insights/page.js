@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import Box from "@/components/ui/box";
 import { PageHeader } from "@/components/shared/page-header";
 import { DashboardAiInsights } from "@/components/learner/dashboard-ai-insights";
@@ -9,14 +10,15 @@ import { LearnerInsightsCharts } from "@/components/learner/learner-insights-cha
 import { EngagementVsLearning } from "@/components/shared/engagement-vs-learning";
 import { MySkillsCard } from "@/components/learner/my-skills-card";
 
-export default function LearnerAiInsightsPage() {
+export default async function LearnerAiInsightsPage() {
+  const t = await getTranslations("dashboard.aiPage");
   return (
     <Box className="space-y-5">
       <PageHeader
-        eyebrow="AI"
-        title="Your learning,"
-        emphasis="guided by AI"
-        summary="Your personal AI is ready when you are. Each option reads your own learning story and turns it into clear, confident next steps — choose one to begin."
+        eyebrow={t("eyebrow")}
+        title={t("title")}
+        emphasis={t("emphasis")}
+        summary={t("summary")}
       />
       <Box className="grid gap-4 md:grid-cols-2">
         <DashboardAiInsights />

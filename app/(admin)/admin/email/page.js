@@ -1,15 +1,18 @@
+import { getTranslations } from "next-intl/server";
+
 import Box from "@/components/ui/box";
 import { PageHeader } from "@/components/shared/page-header";
 import { EmailDeliveryContent } from "@/components/admin/email-delivery-content";
 
-export default function AdminEmailPage() {
+export default async function AdminEmailPage() {
+  const t = await getTranslations("adminOrg.pages.email");
   return (
     <Box className="space-y-6">
       <PageHeader
-        eyebrow="Admin · Email delivery"
-        title="What your people"
-        emphasis="were sent"
-        summary="Every message this organization has queued, what became of it, and why anything failed."
+        eyebrow={t("eyebrow")}
+        title={t("title")}
+        emphasis={t("emphasis")}
+        summary={t("summary")}
       />
       <EmailDeliveryContent />
     </Box>

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { PieChart, Pie, Cell, ResponsiveContainer } from "recharts";
 import {
   Award,
@@ -27,7 +28,7 @@ import Box from "@/components/ui/box";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
 import { apiClient } from "@/lib/api-client";
-import { CertificatePrintView } from "@/components/learner/certificate-print-view";
+import { CertificatePrintView } from "@/components/shared/certificate-print-view";
 import { BRAND } from "@/lib/brand";
 
 /**
@@ -64,22 +65,28 @@ import { BRAND } from "@/lib/brand";
 
 /* The donut's three slices, in the reference's order and colours. */
 const SLICES = [
-  { key: "certified", label: "Certified", color: BRAND.success },
-  { key: "progress", label: "In Progress", color: BRAND.accent },
-  { key: "retake", label: "Needs Retake", color: BRAND.danger },
+  { key: "certified", color: BRAND.success },
+  { key: "progress", color: BRAND.accent },
+  { key: "retake", color: BRAND.danger },
 ];
+
+/** The API's course status, as a message key (or null when it is not a known one). */
+function statusKey(status) {
+  const k = String(status).replace(/-/g, "_");
+  return { not_started: "notStarted", in_progress: "inProgress", completed: "completed", overdue: "overdue" }[k] ?? null;
+}
 
 /**
  * Postgres hands back `2026-06-06 02:54:34.739+00`, which is not ISO.
  * Chrome parses it, Safari historically does not — and §10.3.1.15 records a
  * whole column of em dashes caused by exactly this. Normalised first.
  */
-function formatDate(value) {
+function formatDate(value, locale) {
   if (!value) return "—";
   const iso = String(value).trim().replace(" ", "T").replace(/([+-]\d{2})$/, "$1:00");
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "—";
-  return d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+  return d.toLocaleDateString(locale === "en" ? "en-IN" : locale, { day: "numeric", month: "short", year: "numeric" });
 }
 
 function isCompleted(status) {
@@ -116,21 +123,22 @@ function StatTile({ icon: Icon, label, value, sub, tone }) {
 /* ── Certification progress ────────────────────────────────────────────── */
 
 function CertificationProgress({ counts, certRate, courses }) {
+  const t = useTranslations("progress.certificates");
   const data = SLICES.map((s) => ({ ...s, value: counts[s.key] }));
   const hasAny = data.some((d) => d.value > 0);
 
   return (
     <Card className="gap-0 py-0">
       <Box className="border-b border-line px-4 py-3">
-        <Text as="h3" className="text-[13px] font-semibold text-ink">Certification Progress</Text>
-        <Text as="p" className="text-[11px] text-text-3">All assigned courses</Text>
+        <Text as="h3" className="text-[13px] font-semibold text-ink">{t("progressTitle")}</Text>
+        <Text as="p" className="text-[11px] text-text-3">{t("allAssigned")}</Text>
       </Box>
 
       <Box className="p-4">
         {courses.length === 0 ? (
           <Box className="py-8 text-center">
             <ClipboardList className="mx-auto mb-2 h-8 w-8 text-text-3" />
-            <Text as="p" className="text-[13px] text-text-3">No courses assigned yet.</Text>
+            <Text as="p" className="text-[13px] text-text-3">{t("noCourses")}</Text>
           </Box>
         ) : (
           <>
@@ -165,7 +173,7 @@ function CertificationProgress({ counts, certRate, courses }) {
                 {data.map((s) => (
                   <Box key={s.key} className="flex items-center gap-2">
                     <Box className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: s.color }} />
-                    <Text as="span" className="flex-1 text-xs text-ink">{s.label}</Text>
+                    <Text as="span" className="flex-1 text-xs text-ink">{t(`slice.${s.key}`)}</Text>
                     <Text as="span" className="text-xs font-bold" style={{ color: s.color }}>{s.value}</Text>
                   </Box>
                 ))}
@@ -192,7 +200,7 @@ function CertificationProgress({ counts, certRate, courses }) {
                     <Icon className="h-4 w-4 shrink-0" style={{ color }} />
                     <Box className="min-w-0 flex-1">
                       <Text as="p" className="truncate text-xs font-semibold text-ink">{lc.course.name}</Text>
-                      <Text as="p" className="text-[11px] text-text-3">Due: {lc.dueFmt || "—"}</Text>
+                      <Text as="p" className="text-[11px] text-text-3">{t("due", { date: lc.dueFmt || "—" })}</Text>
                     </Box>
                     {lc.bestScore != null && (
                       <Text as="span" className="shrink-0 text-xs font-bold" style={{ color }}>
@@ -200,7 +208,7 @@ function CertificationProgress({ counts, certRate, courses }) {
                       </Text>
                     )}
                     <Text as="span" className="shrink-0 text-[10px] font-semibold uppercase tracking-wide text-text-3">
-                      {String(lc.status).replace(/[-_]/g, " ")}
+                      {statusKey(lc.status) ? t(`status.${statusKey(lc.status)}`) : String(lc.status).replace(/[-_]/g, " ")}
                     </Text>
                   </Box>
                 );
@@ -216,6 +224,8 @@ function CertificationProgress({ counts, certRate, courses }) {
 /* ── Earned certificate card ───────────────────────────────────────────── */
 
 function EarnedCard({ cert, onView }) {
+  const t = useTranslations("progress.certificates");
+  const locale = useLocale();
   return (
     <Box
       className="flex items-start gap-4 border p-5"
@@ -227,7 +237,7 @@ function EarnedCard({ cert, onView }) {
       >
         <Trophy className="h-6 w-6" style={{ color: BRAND.success }} />
         <Text as="span" className="text-[8px] font-extrabold uppercase tracking-wider" style={{ color: BRAND.success }}>
-          Cert
+          {t("cert")}
         </Text>
       </Box>
 
@@ -239,15 +249,15 @@ function EarnedCard({ cert, onView }) {
           <Text as="span" className="chip-progress text-[9px] font-bold">
             {/* The kind comes from the API, so the chip and the document's
                 own heading cannot disagree. */}
-            {cert.kind === "path" ? "Learning path" : cert.kind === "session" ? "Live session" : "Course"}
+            {cert.kind === "path" ? t("kind.path") : cert.kind === "session" ? t("kind.session") : t("kind.course")}
           </Text>
           <Text as="span" className={cert.isRevoked ? "chip-error text-[10px] font-bold" : "chip-complete text-[10px] font-bold"}>
-            {cert.isRevoked ? "Revoked" : "Valid"}
+            {cert.isRevoked ? t("revoked") : t("valid")}
           </Text>
         </Box>
 
         <Box className="mb-2 flex flex-wrap gap-4 text-xs">
-          <Text as="span" className="text-text-2">Issued: {formatDate(cert.issuedAt)}</Text>
+          <Text as="span" className="text-text-2">{t("issued", { date: formatDate(cert.issuedAt, locale) })}</Text>
           <Text as="span" className="font-mono text-text-3">{cert.certificateCode}</Text>
         </Box>
       </Box>
@@ -261,17 +271,17 @@ function EarnedCard({ cert, onView }) {
           className="gap-1.5 text-xs"
         >
           <Download className="h-3.5 w-3.5" />
-          {cert.isRevoked ? "Unavailable" : "Download"}
+          {cert.isRevoked ? t("unavailable") : t("download")}
         </Button>
         <Button
           size="sm"
           variant="outline"
           disabled={cert.isRevoked}
-          onClick={() => shareCertificate(cert)}
+          onClick={() => shareCertificate(cert, t)}
           className="gap-1.5 text-xs"
         >
           <Share2 className="h-3.5 w-3.5" />
-          Share
+          {t("share")}
         </Button>
       </Box>
     </Box>
@@ -286,11 +296,9 @@ function EarnedCard({ cert, onView }) {
  * exist for, and half the time the learner sees nothing happen at all. The
  * text lands on their clipboard and they choose where it goes.
  */
-function shareCertificate(cert) {
-  const name = cert.courseName || cert.journeyName || "a course";
-  const text =
-    `I've earned a certificate in "${name}". `
-    + `Certificate ID: ${cert.certificateCode}.`;
+function shareCertificate(cert, t) {
+  const name = cert.courseName || cert.journeyName || t("shareFallbackName");
+  const text = t("shareText", { name, code: cert.certificateCode });
   try {
     navigator.clipboard?.writeText(text);
   } catch {
@@ -315,6 +323,8 @@ function CertificationsSkeleton() {
 /* ── Page ──────────────────────────────────────────────────────────────── */
 
 export function CertificationsContent() {
+  const t = useTranslations("progress.certificates");
+  const tc = useTranslations("progress.common");
   const { user } = useAuth();
   const params = useSearchParams();
   const [certificates, setCertificates] = useState(null);
@@ -402,7 +412,7 @@ export function CertificationsContent() {
       <Card className="p-8 text-center">
         <Text as="p" className="text-sm text-danger">{error}</Text>
         <Button size="sm" variant="outline" className="mt-3" onClick={() => window.location.reload()}>
-          Retry
+          {tc("retry")}
         </Button>
       </Card>
     );
@@ -417,9 +427,9 @@ export function CertificationsContent() {
       <Card className="flex flex-col items-center justify-center gap-4 border-dashed py-20">
         <Target className="h-12 w-12 text-text-3" />
         <Box className="max-w-sm text-center">
-          <Text as="p" className="text-base font-bold text-ink">No certificates yet</Text>
+          <Text as="p" className="text-base font-bold text-ink">{t("emptyTitle")}</Text>
           <Text as="p" className="mt-1.5 text-[13px] leading-relaxed text-text-2">
-            Complete an assigned course and pass the assessment to earn your first certificate.
+            {t("emptyBody")}
           </Text>
         </Box>
         {/* A Link styled with `buttonVariants`, not `<Button asChild>` — this
@@ -427,7 +437,7 @@ export function CertificationsContent() {
             the DOM and React warns about an unrecognised attribute. Nesting a
             <button> inside an <a> would be invalid markup. */}
         <Link href="/my-courses" className={cn(buttonVariants({ size: "sm" }), "bg-navy text-paper hover:bg-navy-soft")}>
-          Go to My Courses
+          {t("goToCourses")}
         </Link>
       </Card>
     );
@@ -437,37 +447,37 @@ export function CertificationsContent() {
     <Box className="space-y-5">
       <Box>
         <Text as="h2" className="mb-2.5 font-mono text-[11px] uppercase tracking-wider text-text-3">
-          Your Certification Summary
+          {t("summaryTitle")}
         </Text>
         <Box className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
           <StatTile
             icon={Award} tone="success"
-            label="Certificates Earned" value={earned.length}
-            sub="Issued and valid"
+            label={t("stat.earned")} value={earned.length}
+            sub={t("stat.issuedValid")}
           />
           <StatTile
             icon={TrendingUp} tone="success"
-            label="Certification Rate" value={`${certRate}%`}
-            sub={`${earned.length} of ${enriched.length} courses`}
+            label={t("stat.rate")} value={`${certRate}%`}
+            sub={t("stat.ofCourses", { earned: earned.length, total: enriched.length })}
           />
           <StatTile
             icon={Star} tone="warning"
-            label="Avg Score"
+            label={t("stat.avgScore")}
             /* An em dash, never a 0 — "no score yet" and "scored zero" are
                different facts, and several certificates here are session
                trainings that carry no score at all. */
             value={avgScore == null ? "—" : `${avgScore}%`}
-            sub="Across earned certificates"
+            sub={t("stat.acrossEarned")}
           />
           <StatTile
             icon={Clock} tone="warning"
-            label="In Progress" value={pending.length}
-            sub="Pending certificate"
+            label={t("stat.inProgress")} value={pending.length}
+            sub={t("stat.pending")}
           />
           <StatTile
             icon={TrendingUp} tone={failed.length > 0 ? "danger" : "success"}
-            label="Needs Retake" value={failed.length}
-            sub={failed.length > 0 ? "Below pass mark" : "All passed"}
+            label={t("stat.needsRetake")} value={failed.length}
+            sub={failed.length > 0 ? t("stat.belowPass") : t("stat.allPassed")}
           />
         </Box>
       </Box>
@@ -481,7 +491,7 @@ export function CertificationsContent() {
       {earned.length > 0 && (
         <Box>
           <Text as="h2" className="mb-2.5 font-mono text-[11px] uppercase tracking-wider text-text-3">
-            Earned Certificates
+            {t("earnedHeading")}
           </Text>
           <Box className="flex flex-col gap-3.5">
             {earned.map((c) => <EarnedCard key={c.id} cert={c} onView={setViewId} />)}
@@ -492,7 +502,7 @@ export function CertificationsContent() {
       {pending.length > 0 && (
         <Box>
           <Text as="h2" className="mb-2.5 font-mono text-[11px] uppercase tracking-wider text-text-3">
-            Pending Certificates
+            {t("pendingHeading")}
           </Text>
           <Box className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {pending.map((lc) => {
@@ -507,14 +517,14 @@ export function CertificationsContent() {
                     </Box>
                     <Box className="min-w-0 flex-1">
                       <Text as="p" className="truncate text-[13px] font-bold text-ink">{lc.course.name}</Text>
-                      <Text as="p" className="text-[11px] text-text-3">Due: {lc.dueFmt || "—"}</Text>
+                      <Text as="p" className="text-[11px] text-text-3">{t("due", { date: lc.dueFmt || "—" })}</Text>
                     </Box>
                   </Box>
 
                   {started && (
                     <Box>
                       <Box className="mb-1 flex justify-between text-[11px] text-text-3">
-                        <Text as="span">Progress</Text>
+                        <Text as="span">{t("progressLabel")}</Text>
                         <Text as="span" className="font-bold text-accent-blue">{lc.progressPct}%</Text>
                       </Box>
                       <Box className="h-1.5 w-full bg-surface-3">
@@ -527,7 +537,7 @@ export function CertificationsContent() {
                     href={`/my-courses/${lc.course.public_id ?? lc.course.id}`}
                     className={cn(buttonVariants({ size: "sm" }), "w-full bg-navy text-paper hover:bg-navy-soft")}
                   >
-                    {started ? "Continue" : "Start course"}
+                    {started ? t("continue") : t("startCourse")}
                   </Link>
                 </Box>
               );
@@ -539,7 +549,7 @@ export function CertificationsContent() {
       {failed.length > 0 && (
         <Box>
           <Text as="h2" className="mb-2.5 font-mono text-[11px] uppercase tracking-wider text-text-3">
-            Needs Retake
+            {t("retakeHeading")}
           </Text>
           <Box className="flex flex-col gap-3">
             {failed.map((lc) => (
@@ -558,14 +568,14 @@ export function CertificationsContent() {
                   <Text as="p" className="mb-1 text-sm font-bold text-ink">{lc.course.name}</Text>
                   <Box className="flex flex-wrap gap-3 text-xs">
                     {lc.bestScore != null && (
-                      <Text as="span" className="font-bold text-danger">Score: {lc.bestScore}%</Text>
+                      <Text as="span" className="font-bold text-danger">{t("score", { score: lc.bestScore })}</Text>
                     )}
                     {lc.passingScore != null && (
-                      <Text as="span" className="text-text-3">Pass mark: {lc.passingScore}%</Text>
+                      <Text as="span" className="text-text-3">{t("passMark", { score: lc.passingScore })}</Text>
                     )}
                     {lc.bestScore != null && lc.passingScore != null && (
                       <Text as="span" className="text-text-3">
-                        Gap: {Math.max(0, lc.passingScore - lc.bestScore)}% needed
+                        {t("gap", { gap: Math.max(0, lc.passingScore - lc.bestScore) })}
                       </Text>
                     )}
                   </Box>
@@ -574,7 +584,7 @@ export function CertificationsContent() {
                   href={`/my-courses/${lc.course.public_id ?? lc.course.id}`}
                   className={cn(buttonVariants({ size: "sm" }), "shrink-0 bg-danger text-white hover:bg-danger/90")}
                 >
-                  Retake
+                  {t("retake")}
                 </Link>
               </Box>
             ))}

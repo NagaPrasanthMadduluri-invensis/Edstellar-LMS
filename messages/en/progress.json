@@ -1,0 +1,533 @@
+{
+  "progress": {
+    "common": {
+      "retry": "Retry",
+      "hours": "{n}h",
+      "hoursUnit": "h",
+      "you": "You",
+      "allDepartments": "All Departments",
+      "goalBand": {
+        "reached": "Goal Reached!",
+        "close": "Almost There",
+        "ontrack": "On Track",
+        "behind": "Behind"
+      },
+      "learningTypes": {
+        "course": "Courses",
+        "path": "Learning Paths",
+        "session": "Sessions"
+      }
+    },
+    "myProgress": {
+      "eyebrow": "My progress",
+      "title": "Lifetime learning",
+      "emphasis": "record",
+      "summary": "Completions, scores and time spent across every course.",
+      "status": {
+        "notStarted": "not started",
+        "inProgress": "in progress",
+        "completed": "completed",
+        "failed": "failed",
+        "cancelled": "cancelled",
+        "upcoming": "upcoming"
+      },
+      "tabs": {
+        "courses": "Courses",
+        "paths": "Learning Paths",
+        "sessions": "Sessions"
+      },
+      "kpi": {
+        "assigned": "Courses assigned",
+        "direct": "{count} direct",
+        "completed": "Completed",
+        "pctOfAssigned": "{pct}% of assigned",
+        "completionRate": "Completion rate",
+        "ofAssigned": "Of assigned",
+        "avgScore": "Avg score",
+        "best": "Best {score}%",
+        "noScores": "No scores yet",
+        "certificates": "Certificates",
+        "earned": "Earned",
+        "allTimeHours": "All-time hours",
+        "acrossEvery": "Across every course"
+      },
+      "deadlines": {
+        "title": "Deadlines & at-risk",
+        "sub": "Assigned learning that is due soon or overdue",
+        "counts": "{overdue} overdue · {dueSoon} due soon",
+        "onTrack": "On track",
+        "caughtUp": "Nothing overdue or due within two weeks. You are all caught up.",
+        "statusProgress": "{status} · {progress}% done",
+        "daysOverdue": "{days}d overdue",
+        "dueToday": "Due today",
+        "dueIn": "Due in {days}d",
+        "resume": "Resume"
+      },
+      "skills": {
+        "title": "Learning path skills",
+        "sub": "What your learning paths build towards",
+        "none": "No competency paths assigned yet. Your admin builds these from existing courses.",
+        "gained": "Skills you have gained",
+        "earned": "✓ Earned",
+        "inProgress": "◐ In progress",
+        "notStarted": "○ Not started"
+      },
+      "hours": {
+        "title": "Learning hours",
+        "sub": "This month against your goal",
+        "pctOfGoal": "{pct}% of {goal}h goal",
+        "thisMonth": "This month",
+        "vsLast": "{n}h vs last",
+        "lastMonth": "Last month",
+        "monthlyGoal": "Monthly goal",
+        "remaining": "Remaining",
+        "avgWeek": "Avg / week",
+        "allTime": "All time",
+        "need": "You need <b>{n}h more</b> to reach your {goal}h goal this month.",
+        "met": "You have met this month’s {goal}h goal. Everything from here is ahead of it."
+      },
+      "history": {
+        "title": "Learning history",
+        "sub": "Your record across courses, paths and sessions",
+        "course": "Course",
+        "status": "Status",
+        "progress": "Progress",
+        "score": "Score",
+        "timeSpent": "Time spent",
+        "learningPath": "Learning path",
+        "nextStep": "Next step",
+        "assigned": "Assigned",
+        "session": "Session",
+        "type": "Type",
+        "when": "When",
+        "trainer": "Trainer",
+        "noCourses": "No courses assigned yet.",
+        "noPaths": "No learning paths assigned yet. Your admin builds these from existing courses.",
+        "noSessions": "No sessions booked yet.",
+        "completedExternally": "completed externally"
+      }
+    },
+    "learningHours": {
+      "eyebrow": "My progress",
+      "title": "Learning",
+      "emphasis": "hours",
+      "summary": "Time you have invested, by week, month, quarter or year, each measured against the goal for that period.",
+      "granularity": {
+        "weekly": "Weekly",
+        "monthly": "Monthly",
+        "quarterly": "Quarterly",
+        "yearly": "Yearly"
+      },
+      "shownAs": "Everything below is shown <b>{grain}</b>. The goal scales with the period.",
+      "shownGrain": {
+        "weekly": "weekly",
+        "monthly": "monthly",
+        "quarterly": "quarterly",
+        "yearly": "yearly"
+      },
+      "noHoursTitle": "No learning hours yet",
+      "noHoursBody": "Hours are credited as you finish lessons, and for a live session once your trainer marks you present.",
+      "thisSoFar": "{grain, select, weekly {This week so far} monthly {This month so far} quarterly {This quarter so far} other {This year so far}}",
+      "latest": "{grain, select, weekly {Latest week · {label}} monthly {Latest month · {label}} quarterly {Latest quarter · {label}} other {Latest year · {label}}}",
+      "previous": "{grain, select, weekly {Previous week} monthly {Previous month} quarterly {Previous quarter} other {Previous year}}",
+      "goalN": "Goal {goal}h",
+      "moreNow": "{delta}h more now",
+      "lessNow": "{delta}h less now",
+      "noChange": "No change",
+      "nothingBefore": "Nothing before this",
+      "ofTheGoal": "Of the goal",
+      "toGo": "{n}h to go",
+      "goalReached": "Goal reached",
+      "allTime": "All time",
+      "everyPeriod": "Every period",
+      "goalForCurrent": "{grain, select, weekly {Goal for this week} monthly {Goal for this month} quarterly {Goal for this quarter} other {Goal for this year}}",
+      "goalForPeriod": "Goal for {label}",
+      "measuredPartial": "{grain, select, weekly {Measured against the part of the week that has happened so far} monthly {Measured against the part of the month that has happened so far} quarterly {Measured against the part of the quarter that has happened so far} other {Measured against the part of the year that has happened so far}}",
+      "wholePeriod": "{grain, select, weekly {The whole week} monthly {The whole month} quarterly {The whole quarter} other {The whole year}}",
+      "ofGoalLine": "{total}h of {goal}h · {pct}%",
+      "remainingLine": "<b>{remaining}h more</b> to reach the {grain, select, weekly {week's} monthly {month's} quarterly {quarter's} other {year's}} {goal}h goal{current, select, yes { at this point in it.} other {.}}",
+      "goalMet": "{grain, select, weekly {Goal met for this week. Everything from here is ahead of it.} monthly {Goal met for this month. Everything from here is ahead of it.} quarterly {Goal met for this quarter. Everything from here is ahead of it.} other {Goal met for this year. Everything from here is ahead of it.}}",
+      "everyTitle": "{grain, select, weekly {Every week} monthly {Every month} quarterly {Every quarter} other {Every year}}",
+      "everySub": "Hours by kind of learning, against the goal for each one",
+      "unit": "{grain, select, weekly {week} monthly {month} quarterly {quarter} other {year}}",
+      "total": "Total",
+      "goal": "Goal",
+      "vsGoal": "Vs goal",
+      "standing": "Standing",
+      "soFar": "(so far)",
+      "hoursOverTime": "Hours over time",
+      "totalPerUnit": "{grain, select, weekly {Your total per week, against the goal line} monthly {Your total per month, against the goal line} quarterly {Your total per quarter, against the goal line} other {Your total per year, against the goal line}}",
+      "chartGoal": "goal",
+      "seriesHours": "Hours",
+      "noneRecorded": "No learning hours recorded yet.",
+      "tooFew": "Only {rows, plural, one {# period} other {# periods}} of activity at this granularity, too few to draw a trend. Try a finer one.",
+      "whereFrom": "Where the hours came from",
+      "whereFromSub": "The same hours, split by kind of learning",
+      "dept": {
+        "title": "Your department: {dept}",
+        "sub": "This month only: the rest of this page follows the control above",
+        "rank": "#{rank} of {total}",
+        "learner": "Learner",
+        "thisMonth": "This month",
+        "lastMonth": "Last month",
+        "nobody": "Nobody else in your department yet.",
+        "you": "you"
+      },
+      "org": {
+        "title": "Across the organisation",
+        "sub": "This month only · average hours per person in each department",
+        "avgPrefix": "avg · ",
+        "atGoal": "{onTrack} of {total} at goal",
+        "noneAtGoal": "none at goal yet"
+      }
+    },
+    "leaderboard": {
+      "tabs": {
+        "rankings": "Rankings",
+        "points": "How Points Work",
+        "kudos": "Kudos"
+      },
+      "filterDept": "Filter by department",
+      "how": {
+        "title": "How you earn points",
+        "sub": "Your total across these is what places you on the board.",
+        "activity": "Activity",
+        "earnedBy": "What earns it",
+        "points": "Points",
+        "varies": "varies",
+        "unavailable": "Point rules are unavailable right now."
+      },
+      "kudos": {
+        "emptyTitle": "No kudos yet",
+        "emptyBody": "Recognise a colleague in the community and it will show here.",
+        "title": "Most kudos received",
+        "sub": "Recognition from colleagues, separate from points."
+      },
+      "privacy": {
+        "hiddenTitle": "You are hidden from the leaderboard",
+        "hiddenBody": "Colleagues cannot see you here, and you are not ranked. You still earn points and badges: {all} points so far, {month} this month. To appear again, turn on \"Show me on leaderboards\" in My Profile (your account menu).",
+        "hiddenCount": "{count, plural, one {# colleague has chosen not to appear on the leaderboard.} other {# colleagues have chosen not to appear on the leaderboard.}}"
+      },
+      "disabledTitle": "The leaderboard is turned off",
+      "disabledBody": "Your organization has chosen not to show a leaderboard. You still earn points and badges, which you can see in My Achievements.",
+      "hero": {
+        "title": "Leaderboard & Recognition",
+        "body": "Points come from finishing lessons, passing assessments and completing learning paths. Recognition is worked out automatically."
+      },
+      "recognition": {
+        "title": "This Month's Recognition",
+        "learnerOfMonth": "Learner of the Month",
+        "quickLearner": "Quick Learner",
+        "assessmentTopper": "Assessment Topper",
+        "noData": "No data yet",
+        "pointsBadges": "{points} points · {badges, plural, one {# badge} other {# badges}}",
+        "coursesCompleted": "{count, plural, one {# course completed} other {# courses completed}}",
+        "attempts": "{attempts, plural, one {# attempt} other {# attempts}} per pass · {passed} passed",
+        "avgScore": "Avg score {score}%"
+      },
+      "points": "Points",
+      "full": {
+        "title": "Full Rankings",
+        "allTimeSub": "All-time points",
+        "monthSub": "This month's points",
+        "allTime": "All-time",
+        "month": "This Month",
+        "rank": "RANK",
+        "learner": "LEARNER",
+        "department": "DEPARTMENT",
+        "badges": "BADGES",
+        "completion": "COMPLETION",
+        "pointsCol": "POINTS",
+        "none": "No learners found."
+      }
+    },
+    "achievements": {
+      "tier": {
+        "BRONZE": "BRONZE",
+        "SILVER": "SILVER",
+        "GOLD": "GOLD",
+        "PLATINUM": "PLATINUM"
+      },
+      "earned": "EARNED",
+      "locked": "Locked",
+      "totalPoints": "Total Points",
+      "rankOf": "Rank of {total}",
+      "leaderboardOff": "Leaderboard off",
+      "hiddenFromRanking": "Hidden from ranking",
+      "badgesEarned": "Badges Earned",
+      "nextBadge": "Next Badge",
+      "collection": "Badge Collection",
+      "history": "Points History",
+      "noHistory": "No points history yet. Start learning to earn points!",
+      "activity": "ACTIVITY",
+      "detail": "DETAIL",
+      "date": "DATE",
+      "pointsCol": "POINTS"
+    },
+    "certificates": {
+      "eyebrow": "My achievements",
+      "title": "My",
+      "emphasis": "certificates",
+      "summary": "Every course you have completed, verified and ready to share.",
+      "slice": {
+        "certified": "Certified",
+        "progress": "In Progress",
+        "retake": "Needs Retake"
+      },
+      "status": {
+        "notStarted": "not started",
+        "inProgress": "in progress",
+        "completed": "completed",
+        "overdue": "overdue"
+      },
+      "progressTitle": "Certification Progress",
+      "allAssigned": "All assigned courses",
+      "noCourses": "No courses assigned yet.",
+      "due": "Due: {date}",
+      "cert": "Cert",
+      "kind": {
+        "path": "Learning path",
+        "session": "Live session",
+        "course": "Course"
+      },
+      "revoked": "Revoked",
+      "valid": "Valid",
+      "issued": "Issued: {date}",
+      "unavailable": "Unavailable",
+      "download": "Download",
+      "share": "Share",
+      "shareText": "I've earned a certificate in \"{name}\". Certificate ID: {code}.",
+      "shareFallbackName": "a course",
+      "emptyTitle": "No certificates yet",
+      "emptyBody": "Complete an assigned course and pass the assessment to earn your first certificate.",
+      "goToCourses": "Go to My Courses",
+      "summaryTitle": "Your Certification Summary",
+      "stat": {
+        "earned": "Certificates Earned",
+        "issuedValid": "Issued and valid",
+        "rate": "Certification Rate",
+        "ofCourses": "{earned} of {total} courses",
+        "avgScore": "Avg Score",
+        "acrossEarned": "Across earned certificates",
+        "inProgress": "In Progress",
+        "pending": "Pending certificate",
+        "needsRetake": "Needs Retake",
+        "belowPass": "Below pass mark",
+        "allPassed": "All passed"
+      },
+      "earnedHeading": "Earned Certificates",
+      "pendingHeading": "Pending Certificates",
+      "retakeHeading": "Needs Retake",
+      "progressLabel": "Progress",
+      "continue": "Continue",
+      "startCourse": "Start course",
+      "score": "Score: {score}%",
+      "passMark": "Pass mark: {score}%",
+      "gap": "Gap: {gap}% needed",
+      "retake": "Retake"
+    },
+    "external": {
+      "loadFailed": "Could not load your submissions",
+      "title": "Certifications from elsewhere",
+      "intro": "Training you completed outside this platform. Once your manager and your L&D team have both confirmed it, it joins My Courses and its hours count towards your total.",
+      "add": "Add external certification",
+      "emptyTitle": "Nothing submitted yet",
+      "emptyBody": "Finished a qualification elsewhere? Send it here with a copy of the certificate. Nothing is added to your record until it has been approved.",
+      "sentTo": "Sent to {to}",
+      "status": {
+        "pending_manager": "Waiting for your manager",
+        "pending_admin": "Waiting for L&D",
+        "approved": "Approved",
+        "rejected": "Not approved"
+      },
+      "meta": "{body} · {hours} h · issued to {name}",
+      "yourManager": "Your manager",
+      "ld": "L&D",
+      "certificate": "Certificate",
+      "dialogTitle": "Add an external certification",
+      "dialogNote": "Nothing is added to your record yet. Your manager confirms you completed it, then your L&D team gives the final approval, only then does it appear in My Courses and count towards your hours.",
+      "nameLabel": "Name as per certificate",
+      "namePlaceholder": "Exactly as it is printed",
+      "nameHelp": "Certificates often carry a different spelling or a former name. Whoever checks it compares this against the document.",
+      "courseName": "Course name",
+      "courseNamePlaceholder": "e.g. PRINCE2 Practitioner",
+      "courseHours": "Course hours",
+      "courseHoursPlaceholder": "e.g. 21",
+      "courseHoursHelp": "Added to your learning hours once approved.",
+      "body": "Authorising body",
+      "bodyPlaceholder": "e.g. AXELOS",
+      "certificateLabel": "Certificate",
+      "removeFile": "Remove this file",
+      "chooseFile": "Choose a file",
+      "fileHelp": "PDF, JPG, PNG or WebP, up to 10 MB. Only you, your manager and your L&D team can open it.",
+      "missingPrefix": {
+        "name": "the name on the certificate",
+        "course": "the course name",
+        "hours": "the course hours",
+        "body": "the awarding body",
+        "file": "a copy of the certificate"
+      },
+      "stillNeeds": "Still needs {what}.",
+      "stillNeedsTitle": "Still needs {what}",
+      "ready": "Ready to send.",
+      "cancel": "Cancel",
+      "sending": "Sending…",
+      "submit": "Submit for approval",
+      "submitFailed": "Could not submit that"
+    },
+    "print": {
+      "dialogFallbackTitle": "Certificate",
+      "previewTitle": "Certificate preview",
+      "revokedNote": "This certificate is revoked. Its verification page says so, and the learner no longer has it.",
+      "close": "Close",
+      "downloadPdf": "Download PDF",
+      "printBtn": "Download / Print",
+      "label": {
+        "course": "Certificate of Completion",
+        "path": "Certificate of Achievement",
+        "session": "Certificate of Participation"
+      },
+      "pill": {
+        "course": "E-learning · Self-paced",
+        "path": "Learning path · Multi-course",
+        "virtual": "Virtual · Live, instructor-led",
+        "ilt": "ILT · Live, instructor-led"
+      },
+      "seal": {
+        "course": {
+          "l1": "Course",
+          "l2": "Certified"
+        },
+        "path": {
+          "l1": "Pathway",
+          "l2": "Certified"
+        },
+        "session": {
+          "l1": "Session",
+          "l2": "Attended"
+        }
+      },
+      "lead": {
+        "course": "has successfully completed the e-learning course",
+        "path": "has successfully completed the structured learning path",
+        "session": "attended and actively participated in the live training session"
+      },
+      "meta": {
+        "coursesCompleted": "Courses Completed",
+        "courseCount": "{count, plural, one {# course} other {# courses}}",
+        "totalDuration": "Total Duration",
+        "completionDate": "Completion Date",
+        "deliveryMode": "Delivery Mode",
+        "virtualMode": "Virtual (Live Online)",
+        "iltMode": "Instructor-Led (Classroom)",
+        "trainer": "Trainer",
+        "dates": "Dates",
+        "date": "Date",
+        "duration": "Duration",
+        "venue": "Venue",
+        "category": "Category",
+        "issueDate": "Issue Date"
+      },
+      "duration": {
+        "min": "{m} min",
+        "hm": "{h}h {m}m",
+        "h": "{h}h"
+      },
+      "pathTitle": "Courses completed in this path",
+      "certify": "This is to certify that",
+      "learnerFallback": "Learner",
+      "issuingOrg": "Issuing organisation",
+      "scan": "Scan to verify",
+      "disclaimer": "This certificate is digitally generated and does not require a signature.",
+      "disclaimerQr": "Scan the QR code to verify its authenticity.",
+      "certId": "Certificate ID: {code}"
+    },
+    "verify": {
+      "metaTitle": "Verify certificate",
+      "metaDescription": "Confirm that a Spectra LMS certificate is genuine: the holder, the training, the issuing organisation and whether it is still valid.",
+      "heading": "Certificate verification",
+      "failed": "We could not check this certificate right now. Please try again shortly.",
+      "footer": "This page confirms a certificate issued through {product}. The certificate ID is printed on the document and encoded in its QR code.",
+      "notFoundTitle": "No certificate found",
+      "notFoundSub": "No certificate matches the ID {code}. Check the ID and try again.",
+      "revokedTitle": "This certificate has been revoked",
+      "revokedSub": "It was issued but is no longer valid. Contact the issuing organisation.",
+      "verifiedTitle": "Verified: this certificate is genuine",
+      "verifiedSub": "Issued through {product}.",
+      "kind": {
+        "course": "Certificate of Completion",
+        "path": "Certificate of Achievement",
+        "session": "Certificate of Participation"
+      },
+      "awardedTo": "Awarded to",
+      "issuedBy": "Issued by",
+      "issuedOn": "Issued on",
+      "durationLabel": "Duration",
+      "category": "Category",
+      "path": "Path",
+      "format": "Format",
+      "sessionDates": "Session dates",
+      "sessionDate": "Session date",
+      "trainer": "Trainer",
+      "certificateId": "Certificate ID"
+    },
+    "badgeCatalogue": {
+      "first_steps": {
+        "title": "First Steps",
+        "desc": "Completed your first course"
+      },
+      "quick_learner": {
+        "title": "Quick Learner",
+        "desc": "Completed a course before its due date"
+      },
+      "assessment_topper": {
+        "title": "Assessment Topper",
+        "desc": "Scored 90% or higher on an assessment"
+      },
+      "perfectionist": {
+        "title": "Perfectionist",
+        "desc": "Achieved a perfect 100% on an assessment"
+      },
+      "committed_learner": {
+        "title": "Committed Learner",
+        "desc": "Completed 3 or more courses"
+      },
+      "scholar": {
+        "title": "Scholar",
+        "desc": "Completed 5 or more courses"
+      },
+      "feedback_hero": {
+        "title": "Feedback Hero",
+        "desc": "Submitted feedback on 3 or more courses"
+      },
+      "high_flyer": {
+        "title": "High Flyer",
+        "desc": "Earned 500 or more points"
+      },
+      "learning_champion": {
+        "title": "Learning Champion",
+        "desc": "Earned 1000 or more points"
+      },
+      "journey_first": {
+        "title": "Journey Starter",
+        "desc": "Completed your first learning journey"
+      },
+      "journey_three": {
+        "title": "Path Finder",
+        "desc": "Completed 3 or more learning journeys"
+      },
+      "journey_five": {
+        "title": "Trailblazer",
+        "desc": "Completed 5 or more learning journeys"
+      }
+    },
+    "badgeHint": {
+      "completedCourses": "Complete {remaining, plural, one {# more course} other {# more courses}}",
+      "completedBeforeDue": "Finish a course before its due date",
+      "maxAssessmentScore": "Score {threshold}% or higher on any assessment",
+      "feedbackCount": "Submit feedback on {remaining, plural, one {# more course} other {# more courses}}",
+      "points": "Earn {remaining, plural, one {# more point} other {# more points}}",
+      "journeysCompleted": "{remaining, plural, =0 {Complete a learning journey} one {Complete a learning journey} other {Complete # learning journeys}}"
+    }
+  }
+}

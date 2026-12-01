@@ -1,7 +1,9 @@
 "use client";
 
+import { useAppFormatter } from "@/lib/use-app-formatter";
 import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
@@ -38,21 +40,24 @@ import { ThumbnailField } from "@/components/admin/thumbnail-field";
 import { DescriptionField } from "@/components/shared/description-field";
 import { CourseArt } from "@/components/shared/course-art";
 
-function formatDuration(minutes) {
+function formatDuration(minutes, t) {
   if (!minutes) return null;
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;
-  if (h && m) return `${h}h ${m}m`;
-  if (h) return `${h}h`;
-  return `${m}m`;
+  if (h && m) return t("duration.hm", { h, m });
+  if (h) return t("duration.h", { h });
+  return t("duration.m", { m });
 }
 
-function formatDate(iso) {
+function formatDate(iso, format) {
   if (!iso) return "—";
-  return new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+  return format.dateTime(new Date(iso), { day: "numeric", month: "short", year: "numeric" });
 }
 
 export function CourseSelector() {
+  const t = useTranslations("adminLibrary");
+  const ts = useTranslations("adminLibrary.selector");
+  const format = useAppFormatter();
   const { user } = useAuth();
   const { can } = usePermissions();
   const canManage = can("manage_courses");
@@ -85,7 +90,7 @@ export function CourseSelector() {
   useEffect(() => { load(); }, [load]);
 
   const handleCreate = async () => {
-    if (!form.name.trim()) { setFormError("Course name is required"); return; }
+    if (!form.name.trim()) { setFormError(ts("form.nameRequired")); return; }
     setSaving(true); setFormError(null);
 
     /**
@@ -141,7 +146,7 @@ export function CourseSelector() {
   if (error) return (
     <Card className="p-6 text-center">
       <Text as="p" className="text-error text-sm">{error}</Text>
-      <Button size="sm" variant="outline" className="mt-3" onClick={load}>Retry</Button>
+      <Button size="sm" variant="outline" className="mt-3" onClick={load}>{t("common.retry")}</Button>
     </Card>
   );
 
@@ -166,10 +171,10 @@ export function CourseSelector() {
     : 0;
 
   const statCards = [
-    { label: "Total Courses",  value: totalCourses,        sub: null,                           icon: Layers,       iconBg: "bg-paper-cream",    iconColor: "text-navy",    circle: "bg-paper-cream"    },
-    { label: "Published",      value: published,           sub: `${drafts} draft${drafts !== 1 ? "s" : ""}`, icon: CheckCircle,  iconBg: "bg-paper-cream", iconColor: "text-navy", circle: "bg-paper-cream" },
-    { label: "Total Enrolled", value: totalEnrolled,       sub: null,                           icon: Users,        iconBg: "bg-paper-cream",  iconColor: "text-ink/70",  circle: "bg-paper-cream"  },
-    { label: "Avg Completion", value: `${avgCompletion}%`, sub: null,                           icon: TrendingUp,   iconBg: "bg-paper-cream",    iconColor: "text-navy",    circle: "bg-paper-cream"    },
+    { label: ts("stats.total"),      value: totalCourses,        sub: null,                           icon: Layers,       iconBg: "bg-paper-cream",    iconColor: "text-navy",    circle: "bg-paper-cream"    },
+    { label: ts("stats.published"),  value: published,           sub: ts("stats.drafts", { count: drafts }), icon: CheckCircle,  iconBg: "bg-paper-cream", iconColor: "text-navy", circle: "bg-paper-cream" },
+    { label: ts("stats.enrolled"),   value: totalEnrolled,       sub: null,                           icon: Users,        iconBg: "bg-paper-cream",  iconColor: "text-ink/70",  circle: "bg-paper-cream"  },
+    { label: ts("stats.completion"), value: `${avgCompletion}%`, sub: null,                           icon: TrendingUp,   iconBg: "bg-paper-cream",    iconColor: "text-navy",    circle: "bg-paper-cream"    },
   ];
 
   let filtered = courses.filter((c) => {
@@ -215,7 +220,7 @@ export function CourseSelector() {
         <Box className="relative flex-1 min-w-[200px]">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder="Search title, description..."
+            placeholder={ts("search")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="pl-10 h-11 bg-white border-border shadow-sm text-sm"
@@ -223,23 +228,27 @@ export function CourseSelector() {
         </Box>
         <Select value={filterStatus} onValueChange={setFilterStatus}>
           <SelectTrigger className="h-11 w-[140px] text-sm bg-white border-border shadow-sm">
-            <SelectValue placeholder="All Status" />
+            <SelectValue placeholder={ts("allStatus")}>
+              {{ all: ts("allStatus"), active: ts("published"), inactive: ts("draft") }[filterStatus]}
+            </SelectValue>
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All Status</SelectItem>
-            <SelectItem value="active">Published</SelectItem>
-            <SelectItem value="inactive">Draft</SelectItem>
+            <SelectItem value="all">{ts("allStatus")}</SelectItem>
+            <SelectItem value="active">{ts("published")}</SelectItem>
+            <SelectItem value="inactive">{ts("draft")}</SelectItem>
           </SelectContent>
         </Select>
         <Select value={sortOrder} onValueChange={setSortOrder}>
           <SelectTrigger className="h-11 w-[155px] text-sm bg-white border-border shadow-sm">
-            <SelectValue />
+            <SelectValue>
+              {{ newest: ts("sortNewest"), oldest: ts("sortOldest"), name: ts("sortName"), enrolled: ts("sortEnrolled") }[sortOrder]}
+            </SelectValue>
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="newest">Newest First</SelectItem>
-            <SelectItem value="oldest">Oldest First</SelectItem>
-            <SelectItem value="name">Name A–Z</SelectItem>
-            <SelectItem value="enrolled">Most Enrolled</SelectItem>
+            <SelectItem value="newest">{ts("sortNewest")}</SelectItem>
+            <SelectItem value="oldest">{ts("sortOldest")}</SelectItem>
+            <SelectItem value="name">{ts("sortName")}</SelectItem>
+            <SelectItem value="enrolled">{ts("sortEnrolled")}</SelectItem>
           </SelectContent>
         </Select>
         {canManage && (
@@ -253,13 +262,13 @@ export function CourseSelector() {
             }}
           >
             <Plus className="h-4 w-4" />
-            Add Course
+            {ts("addCourse")}
           </Button>
         )}
       </Box>
 
       <Text as="p" className="text-sm text-muted-foreground -mt-1">
-        {filtered.length} of {totalCourses} course{totalCourses !== 1 ? "s" : ""}
+        {ts("count", { filtered: filtered.length, total: totalCourses })}
       </Text>
 
       {/* ── Course List ── */}
@@ -268,14 +277,14 @@ export function CourseSelector() {
           <BookOpen className="h-10 w-10 mx-auto text-muted-foreground/25 mb-3" />
           <Text as="p" className="text-sm text-muted-foreground">
             {search || filterStatus !== "all"
-              ? "No courses match your filters."
-              : "No courses yet. Create your first course."}
+              ? ts("emptyFiltered")
+              : ts("emptyNone")}
           </Text>
         </Card>
       ) : (
         <Box className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {filtered.map((course) => {
-            const duration = formatDuration(course.total_duration_minutes);
+            const duration = formatDuration(course.total_duration_minutes, t);
             // A live session's companion training. It is generated from the
             // session and kept in step with it, so the API refuses edits here
             // (422) — the buttons say so rather than offering an action that
@@ -322,22 +331,22 @@ export function CourseSelector() {
                       <Box className="flex items-center gap-1.5 flex-wrap mb-1.5">
                         {course.assessments_count > 0 && (
                           <Badge className="text-[11px] bg-paper-cream text-ink/70 border-0 font-medium px-2 py-0.5">
-                            <ClipboardList className="h-3 w-3 mr-1" />Assessment
+                            <ClipboardList className="h-3 w-3 mr-1" />{ts("assessment")}
                           </Badge>
                         )}
                         {isSessionTraining && (
                           <Badge className="text-[11px] bg-navy text-paper border-0 font-medium px-2 py-0.5">
-                            <CalendarCheck className="h-3 w-3 mr-1" />Live session
+                            <CalendarCheck className="h-3 w-3 mr-1" />{ts("liveSession")}
                           </Badge>
                         )}
                         <Badge className="text-[11px] bg-paper-cream text-ink/70 border-0 font-medium px-2 py-0.5">
                           <Layers className="h-3 w-3 mr-1" />
-                          {course.modules_count} Module{course.modules_count !== 1 ? "s" : ""}
+                          {ts("modules", { count: course.modules_count })}
                         </Badge>
                         <Box className="flex items-center gap-1.5">
                           <Box className={`w-2 h-2 rounded-full ${course.is_active ? "bg-navy" : "bg-ink/45"}`} />
                           <Text as="span" className={`text-xs font-semibold ${course.is_active ? "text-navy" : "text-ink/60"}`}>
-                            {course.is_active ? "Published" : "Draft"}
+                            {course.is_active ? ts("published") : ts("draft")}
                           </Text>
                         </Box>
                       </Box>
@@ -351,28 +360,28 @@ export function CourseSelector() {
                     {/* Action buttons — horizontal row at top right */}
                     <Box className="ml-auto flex flex-wrap items-center justify-end gap-1" onClick={(e) => e.stopPropagation()}>
                       {canManage && !isSessionTraining && (
-                        <Button variant="ghost" size="icon" className="h-8 w-8" title="Edit"
+                        <Button variant="ghost" size="icon" className="h-8 w-8" title={ts("edit")}
                           onClick={(e) => { e.stopPropagation(); router.push(href); }}>
                           <Pencil className="h-3.5 w-3.5" />
                         </Button>
                       )}
                       <Button variant="ghost" size="icon" className="h-8 w-8"
-                        title={isSessionTraining ? "Open in Sessions" : "View"}
+                        title={isSessionTraining ? ts("openInSessions") : ts("view")}
                         onClick={(e) => { e.stopPropagation(); router.push(href); }}>
                         <Eye className="h-3.5 w-3.5" />
                       </Button>
                       {isSessionTraining ? (
                         <Button variant="ghost" size="sm" className="h-8 text-xs px-2.5 text-navy"
-                          title="Managed from Sessions"
+                          title={ts("managedFromSessions")}
                           onClick={(e) => { e.stopPropagation(); router.push("/admin/sessions"); }}>
-                          Manage in Sessions
+                          {ts("manageInSessions")}
                         </Button>
                       ) : canManage && (
                         <>
                           <Button
                             variant="ghost" size="icon"
                             className={`h-8 w-8 ${course.is_active ? "text-ink/70 hover:bg-paper-cream" : "text-navy hover:bg-paper-cream"}`}
-                            title={course.is_active ? "Deactivate" : "Activate"}
+                            title={course.is_active ? ts("deactivate") : ts("activate")}
                             disabled={toggling === course.id}
                             onClick={(e) => handleToggleActive(course, e)}
                           >
@@ -381,7 +390,7 @@ export function CourseSelector() {
                           <Button
                             variant="ghost" size="icon"
                             className="h-8 w-8 text-error hover:bg-error/10"
-                            title="Delete"
+                            title={ts("delete")}
                             onClick={(e) => { e.stopPropagation(); setConfirmDelete({ id: course.id, name: course.name }); }}
                           >
                             <Trash2 className="h-3.5 w-3.5" />
@@ -401,7 +410,7 @@ export function CourseSelector() {
                     )}
                     <Box className="flex items-center gap-1.5">
                       <CalendarDays className="h-3.5 w-3.5" />
-                      <Text as="span">{formatDate(course.created_at)}</Text>
+                      <Text as="span">{formatDate(course.created_at, format)}</Text>
                     </Box>
                     {course.first_assessment_title && (
                       <Box className="flex items-center gap-1.5 text-navy">
@@ -432,16 +441,16 @@ export function CourseSelector() {
                   <Box className="flex items-center gap-5 flex-wrap">
                     <Box>
                       <Text as="p" className="text-xl font-extrabold text-navy leading-none">{course.enrollments_count}</Text>
-                      <Text as="p" className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mt-0.5">Enrolled</Text>
+                      <Text as="p" className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mt-0.5">{ts("enrolled")}</Text>
                     </Box>
                     <Box>
                       <Text as="p" className="text-xl font-extrabold text-ink/70 leading-none">{course.completion_pct ?? 0}%</Text>
-                      <Text as="p" className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mt-0.5">Completion</Text>
+                      <Text as="p" className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mt-0.5">{ts("completion")}</Text>
                     </Box>
                     {course.avg_score != null && (
                       <Box>
                         <Text as="p" className="text-xl font-extrabold text-navy leading-none">{course.avg_score}%</Text>
-                        <Text as="p" className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mt-0.5">Avg Score</Text>
+                        <Text as="p" className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mt-0.5">{ts("avgScore")}</Text>
                       </Box>
                     )}
                     <Box className="flex-1 flex items-center gap-2.5 min-w-[80px]">
@@ -460,15 +469,18 @@ export function CourseSelector() {
       <AlertDialog open={!!confirmDelete} onOpenChange={(o) => { if (!o) setConfirmDelete(null); }}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete Course</AlertDialogTitle>
+            <AlertDialogTitle>{ts("confirm.title")}</AlertDialogTitle>
             <AlertDialogDescription>
-              This will permanently delete <strong>{confirmDelete?.name}</strong> along with all its modules, lessons, and assessments. This cannot be undone.
+              {ts.rich("confirm.body", {
+                name: confirmDelete?.name ?? "",
+                b: (chunks) => <strong>{chunks}</strong>,
+              })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={deleting}>{t("common.cancel")}</AlertDialogCancel>
             <AlertDialogAction onClick={handleDelete} disabled={deleting} className="bg-error hover:bg-error text-white">
-              {deleting ? "Deleting…" : "Delete Course"}
+              {deleting ? ts("confirm.deleting") : ts("confirm.action")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -479,18 +491,18 @@ export function CourseSelector() {
         <DialogContent className="sm:max-w-md gap-0 p-0 overflow-hidden">
           <Box className="px-6 py-5 border-b bg-white">
             <DialogHeader>
-              <DialogTitle className="text-lg font-bold">Create New Course</DialogTitle>
-              <Text as="p" className="text-sm text-muted-foreground mt-0.5">Fill in the details to set up your course structure.</Text>
+              <DialogTitle className="text-lg font-bold">{ts("form.title")}</DialogTitle>
+              <Text as="p" className="text-sm text-muted-foreground mt-0.5">{ts("form.subtitle")}</Text>
             </DialogHeader>
           </Box>
           <Box className="px-6 py-5 space-y-4">
             <Box className="space-y-1.5">
               <Label htmlFor="course-name" className="text-sm font-medium text-ink/80">
-                Course Name <Text as="span" className="text-error">*</Text>
+                {ts("form.name")} <Text as="span" className="text-error">*</Text>
               </Label>
               <Input
                 id="course-name"
-                placeholder="e.g. Project Management Fundamentals"
+                placeholder={ts("form.namePlaceholder")}
                 value={form.name}
                 onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
                 className="h-10 bg-paper-warm border-border placeholder:text-ink/35 focus-visible:ring-2 focus-visible:ring-navy/20 focus-visible:border-navy/20 transition-colors"
@@ -498,7 +510,7 @@ export function CourseSelector() {
             </Box>
             <DescriptionField
               id="course-desc"
-              placeholder="Brief description of what learners will achieve..."
+              placeholder={ts("form.descPlaceholder")}
               value={form.description}
               onChange={(v) => setForm((p) => ({ ...p, description: v }))}
             />
@@ -511,8 +523,8 @@ export function CourseSelector() {
             />
             <Box className="flex items-center justify-between rounded-xl border border-border bg-paper-warm px-4 py-3.5">
               <Box>
-                <Text as="p" className="text-sm font-medium text-ink">Publish immediately</Text>
-                <Text as="p" className="text-xs text-muted-foreground mt-0.5">Off = saved as Draft; only published courses appear in Assign Learning</Text>
+                <Text as="p" className="text-sm font-medium text-ink">{ts("form.publishNow")}</Text>
+                <Text as="p" className="text-xs text-muted-foreground mt-0.5">{ts("form.publishHint")}</Text>
               </Box>
               <Switch
                 checked={!!form.is_active}
@@ -526,9 +538,9 @@ export function CourseSelector() {
             )}
           </Box>
           <Box className="px-6 py-4 border-t bg-paper-warm flex justify-end gap-2">
-            <Button variant="outline" onClick={() => setDialogOpen(false)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setDialogOpen(false)}>{t("common.cancel")}</Button>
             <Button onClick={handleCreate} disabled={saving} className="bg-navy hover:bg-navy-soft text-paper">
-              {saving ? "Creating…" : form.is_active ? "Create & Publish" : "Save as Draft"}
+              {saving ? ts("form.creating") : form.is_active ? ts("form.createPublish") : ts("form.saveDraft")}
             </Button>
           </Box>
         </DialogContent>

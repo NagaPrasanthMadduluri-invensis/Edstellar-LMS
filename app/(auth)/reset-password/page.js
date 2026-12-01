@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Check, Eye, EyeOff, X } from "lucide-react";
 
@@ -36,36 +37,24 @@ import { checkResetToken, resetPassword } from "@/services/api/auth";
  */
 
 const RULES = [
-  { key: "minLength", label: "At least 8 characters", test: (v) => v.length >= 8 },
-  { key: "uppercase", label: "One uppercase letter", test: (v) => /[A-Z]/.test(v) },
-  { key: "number", label: "One number", test: (v) => /[0-9]/.test(v) },
+  { key: "minLength", test: (v) => v.length >= 8 },
+  { key: "uppercase", test: (v) => /[A-Z]/.test(v) },
+  { key: "number", test: (v) => /[0-9]/.test(v) },
   {
     key: "special",
-    label: "One special character",
     test: (v) => /[^A-Za-z0-9]/.test(v),
   },
 ];
 
 /** What each refusal means, and what to do about it. */
 const REFUSALS = {
-  not_found: {
-    title: "This link is not valid",
-    body:
-      "It may have been altered in transit, or copied incompletely. Ask for a new one and open it directly from the email.",
-  },
-  used: {
-    title: "This link has already been used",
-    body:
-      "A reset link works once. If you have already set a new password, sign in with it. If not, ask for another link.",
-  },
-  expired: {
-    title: "This link has expired",
-    body:
-      "Reset links are good for 60 minutes, which keeps an old email in an inbox from staying a way into the account. Ask for a new one.",
-  },
+  not_found: "notFound",
+  used: "used",
+  expired: "expired",
 };
 
 function ResetForm() {
+  const t = useTranslations("auth.reset");
   const params = useSearchParams();
   const router = useRouter();
   const token = params.get("token") ?? "";
@@ -113,9 +102,9 @@ function ResetForm() {
   // Named so the button can say WHY it is off, rather than being a dead
   // control the reader has to work out (§10.3.1.2).
   const blockedReason = !allPassed
-    ? "Meet all four requirements to continue."
+    ? t("meetAll")
     : !matches
-      ? "The two passwords do not match."
+      ? t("noMatch")
       : null;
 
   const handleSubmit = async (e) => {
@@ -126,7 +115,7 @@ function ResetForm() {
       await resetPassword({ token, newPassword: password });
       setState("done");
     } catch (err) {
-      setError(err?.message ?? "We could not change your password.");
+      setError(err?.message ?? t("changeFailed"));
       // A used or expired token can only be discovered here if the link
       // aged out while the form was open. Swap to the refusal screen
       // rather than leaving a form that will never submit.
@@ -154,8 +143,7 @@ function ResetForm() {
       <Box className="space-y-4">
         <Box className="border border-error/30 bg-error/[0.06] px-3 py-3">
           <Text as="p" className="text-[13px] leading-relaxed text-error">
-            We could not reach the server to check this link. Your account is
-            fine — this is a problem on our side. Try again in a moment.
+            {t("unreachable")}
           </Text>
         </Box>
         <Button
@@ -163,29 +151,29 @@ function ResetForm() {
           className="w-full cursor-pointer"
           onClick={() => router.refresh()}
         >
-          Try again
+          {t("tryAgain")}
         </Button>
       </Box>
     );
   }
 
   if (state === "invalid") {
-    const copy = REFUSALS[reason] ?? REFUSALS.not_found;
+    const refusal = REFUSALS[reason] ?? REFUSALS.not_found;
     return (
       <Box className="space-y-4">
-        <Box className="border-l-[3px] border-warning bg-warning/[0.08] px-3 py-3">
+        <Box className="border-s-[3px] border-warning bg-warning/[0.08] px-3 py-3">
           <Text as="p" className="text-[13px] font-semibold text-ink">
-            {copy.title}
+            {t(`refusals.${refusal}.title`)}
           </Text>
           <Text as="p" className="mt-1 text-[12.5px] leading-relaxed text-text-2">
-            {copy.body}
+            {t(`refusals.${refusal}.body`)}
           </Text>
         </Box>
         <Button
           asChild
           className="w-full bg-navy hover:bg-navy-soft text-paper cursor-pointer"
         >
-          <Link href="/forgot-password">Send me a new link</Link>
+          <Link href="/forgot-password">{t("newLink")}</Link>
         </Button>
       </Box>
     );
@@ -194,9 +182,9 @@ function ResetForm() {
   if (state === "done") {
     return (
       <Box className="space-y-4">
-        <Box className="border-l-[3px] border-success bg-success/[0.08] px-3 py-3">
+        <Box className="border-s-[3px] border-success bg-success/[0.08] px-3 py-3">
           <Text as="p" className="text-[13px] font-semibold text-ink">
-            {purpose === "welcome" ? "Your password is set" : "Your password has been changed"}
+            {purpose === "welcome" ? t("welcomeDoneTitle") : t("resetDoneTitle")}
           </Text>
           {/* For a RESET, said explicitly: somebody who reset a password they
               believed was compromised needs to know the other sessions are
@@ -204,15 +192,15 @@ function ResetForm() {
               sessions were ended reads as something having gone wrong. */}
           <Text as="p" className="mt-1 text-[12.5px] leading-relaxed text-text-2">
             {purpose === "welcome"
-              ? "Your account is ready. Sign in with your email address and the password you just chose."
-              : "Every signed-in session has been ended, on every device. Sign in again with your new password."}
+              ? t("welcomeDoneBody")
+              : t("resetDoneBody")}
           </Text>
         </Box>
         <Button
           asChild
           className="w-full bg-navy hover:bg-navy-soft text-paper cursor-pointer"
         >
-          <Link href="/login">Go to sign in</Link>
+          <Link href="/login">{t("goSignIn")}</Link>
         </Button>
       </Box>
     );
@@ -221,14 +209,14 @@ function ResetForm() {
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <Box className="space-y-2">
-        <Label htmlFor="new-password">New password</Label>
+        <Label htmlFor="new-password">{t("newPassword")}</Label>
         <Box className="relative">
           <Input
             id="new-password"
             type={show ? "text" : "password"}
             autoComplete="new-password"
             autoFocus
-            className="pr-9"
+            className="pe-9"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
@@ -236,9 +224,9 @@ function ResetForm() {
           <button
             type="button"
             onClick={() => setShow((v) => !v)}
-            title={show ? "Hide password" : "Show password"}
-            aria-label={show ? "Hide password" : "Show password"}
-            className="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer p-1 text-text-3 hover:text-ink"
+            title={show ? t("hide") : t("show")}
+            aria-label={show ? t("hide") : t("show")}
+            className="absolute end-2 top-1/2 -translate-y-1/2 cursor-pointer p-1 text-text-3 hover:text-ink"
           >
             {show ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
           </button>
@@ -261,7 +249,7 @@ function ResetForm() {
                 as="span"
                 className={`text-[11.5px] ${ok ? "font-medium text-success" : "text-text-3"}`}
               >
-                {rule.label}
+                {t(`rules.${rule.key}`)}
               </Text>
             </Box>
           );
@@ -269,7 +257,7 @@ function ResetForm() {
       </Box>
 
       <Box className="space-y-2">
-        <Label htmlFor="confirm-password">Confirm new password</Label>
+        <Label htmlFor="confirm-password">{t("confirmPassword")}</Label>
         <Input
           id="confirm-password"
           type={show ? "text" : "password"}
@@ -280,7 +268,7 @@ function ResetForm() {
         />
         {confirm.length > 0 && !matches && (
           <Text as="p" className="text-[11px] text-error">
-            The two passwords do not match.
+            {t("noMatch")}
           </Text>
         )}
       </Box>
@@ -303,13 +291,14 @@ function ResetForm() {
         disabled={saving || Boolean(blockedReason)}
         title={blockedReason ?? undefined}
       >
-        {saving ? "Saving…" : "Set my new password"}
+        {saving ? t("saving") : t("submit")}
       </Button>
     </form>
   );
 }
 
 export default function ResetPasswordPage() {
+  const t = useTranslations("auth.reset");
   return (
     <Card className="w-full max-w-md">
       <CardHeader className="text-center">
@@ -325,7 +314,7 @@ export default function ResetPasswordPage() {
           </Text>
         </CardTitle>
         <Text as="p" className="text-muted-foreground text-sm">
-          Choose your password
+          {t("title")}
         </Text>
       </CardHeader>
       <CardContent>

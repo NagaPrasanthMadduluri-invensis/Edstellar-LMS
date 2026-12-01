@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { CheckCircle2, Clock, PenLine, TrendingUp, Trophy, User } from "lucide-react";
 
 import Box from "@/components/ui/box";
@@ -46,7 +47,8 @@ const ICONS = {
  * `action` fills the slot the header's `justify-between` already reserved.
  * It is a link, not a control with state, so this stays a Server Component.
  */
-export function InsightPanel({ insights, title = "Key insights", subtitle, action }) {
+export function InsightPanel({ insights, title, subtitle, action }) {
+  const tr = useTranslations("adminInsights.insights");
   if (!insights || insights.length === 0) return null;
 
   return (
@@ -57,7 +59,7 @@ export function InsightPanel({ insights, title = "Key insights", subtitle, actio
         <Box className="flex flex-wrap items-start justify-between gap-3 px-4 pt-3.5 pb-2">
           <Box>
             <Text as="h3" className="text-[13px] font-bold text-ink">
-              {title}
+              {title ?? tr("keyInsights")}
             </Text>
             {subtitle && (
               <Text as="p" className="mt-0.5 text-[11px] text-text-3">

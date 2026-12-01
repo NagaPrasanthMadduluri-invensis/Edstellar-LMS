@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { CheckCircle2, Clock, Infinity as InfinityIcon, UserPlus, Users, XCircle } from "lucide-react";
 
 import Box from "@/components/ui/box";
@@ -36,6 +37,8 @@ import { usePermissions } from "@/hooks/use-permissions";
  * longer pending.
  */
 export function SeatUsagePanel({ state, onChanged }) {
+  const t = useTranslations("adminPeople.seats");
+  const locale = useLocale();
   const [open, setOpen] = useState(false);
   const { can } = usePermissions();
   const canRequest = can("manage_users");
@@ -53,8 +56,10 @@ export function SeatUsagePanel({ state, onChanged }) {
       <Box className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 border border-line bg-surface px-4 py-2.5">
         <InfinityIcon className="size-4 shrink-0 text-text-3" />
         <Text as="p" className="text-[12px] text-text-2">
-          <Text as="span" className="font-semibold text-ink">{seats.used}</Text> active
-          learners · no seat limit is set on this account.
+          {t.rich("noLimit", {
+            used: seats.used,
+            b: (chunks) => <Text as="span" className="font-semibold text-ink">{chunks}</Text>,
+          })}
         </Text>
         <Roster breakdown={breakdown} muted />
       </Box>
@@ -69,18 +74,18 @@ export function SeatUsagePanel({ state, onChanged }) {
     tone === "danger" ? "text-danger" : tone === "warning" ? "text-warning" : "text-success";
   // A left rule in the state's colour, the way the reference marks the panel.
   const edge =
-    tone === "danger" ? "border-l-danger" : tone === "warning" ? "border-l-warning" : "border-l-success";
+    tone === "danger" ? "border-s-danger" : tone === "warning" ? "border-s-warning" : "border-s-success";
 
   return (
-    <Box className={cn("mb-4 border border-line border-l-2 bg-surface", edge)}>
+    <Box className={cn("mb-4 border border-line border-s-2 bg-surface", edge)}>
       <Box className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 px-4 pt-3">
         <Box className="min-w-0">
           <Text as="p" className="text-[13px] font-bold text-ink">
-            Seat Licence — {seats.used} of {seats.limit} seats used
+            {t("title", { used: seats.used, limit: seats.limit })}
           </Text>
           {seats.onboarded_at && (
             <Text as="p" className="mt-0.5 text-[11px] text-text-3">
-              onboarded {formatOnboarded(seats.onboarded_at)}
+              {t("onboarded", { date: formatOnboarded(seats.onboarded_at, locale) })}
             </Text>
           )}
         </Box>
@@ -88,13 +93,13 @@ export function SeatUsagePanel({ state, onChanged }) {
         <Box className="flex shrink-0 flex-col items-end gap-1.5">
           <Text as="p" className={cn("text-[12.5px] font-bold", remainingTone)}>
             {seats.is_full
-              ? "No seats remaining"
-              : `${seats.remaining} seat${seats.remaining === 1 ? "" : "s"} remaining`}
+              ? t("noneRemaining")
+              : t("remaining", { count: seats.remaining })}
           </Text>
           {pending ? (
             <Text as="span" className="inline-flex items-center gap-1.5 border border-warning/40 bg-[color-mix(in_oklab,var(--spectra-warning)_8%,transparent)] px-2 py-1 text-[11px] text-ink">
               <Clock className="size-3 shrink-0 text-warning" />
-              Awaiting Edstellar — asked for {pending.requested_seats}
+              {t("awaiting", { count: pending.requested_seats })}
             </Text>
           ) : canRequest && (
             <button
@@ -102,7 +107,7 @@ export function SeatUsagePanel({ state, onChanged }) {
               onClick={() => setOpen(true)}
               className="inline-flex cursor-pointer items-center gap-1 border border-line bg-surface px-2.5 py-1 text-[11.5px] font-semibold text-text-2 transition-colors hover:bg-accent-blue hover:text-white"
             >
-              <UserPlus className="size-3" />Request more seats
+              <UserPlus className="size-3" />{t("requestMore")}
             </button>
           )}
         </Box>
@@ -119,9 +124,7 @@ export function SeatUsagePanel({ state, onChanged }) {
       </Box>
 
       <Text as="p" className="px-4 pb-3 pt-1.5 text-[11px] text-text-3">
-        Your seat allowance is set by Edstellar during onboarding. To change it,
-        request more seats above. Only active learners use a seat — deactivating
-        one frees it.
+        {t("footnote")}
       </Text>
 
       {/* The answer to the last ask stays on screen. An approval that silently
@@ -134,8 +137,8 @@ export function SeatUsagePanel({ state, onChanged }) {
           <Box className="min-w-0">
             <Text as="p" className="text-[11.5px] font-semibold text-ink">
               {lastAnswered.status === "approved"
-                ? `Approved — ${lastAnswered.approved_seats} seats granted`
-                : `Declined — you asked for ${lastAnswered.requested_seats}`}
+                ? t("approved", { count: lastAnswered.approved_seats })
+                : t("declined", { count: lastAnswered.requested_seats })}
             </Text>
             {lastAnswered.response_note && (
               <Text as="p" className="mt-0.5 text-[11.5px] leading-relaxed text-text-2">
@@ -167,9 +170,10 @@ export function SeatUsagePanel({ state, onChanged }) {
  * last item looks like it applies only to that item.
  */
 function Roster({ breakdown, muted = false }) {
+  const t = useTranslations("adminPeople.seats");
   const exempt = [
-    breakdown.admins ? `${breakdown.admins} admin${breakdown.admins === 1 ? "" : "s"}` : null,
-    breakdown.trainers ? `${breakdown.trainers} trainer${breakdown.trainers === 1 ? "" : "s"}` : null,
+    breakdown.admins ? t("admins", { count: breakdown.admins }) : null,
+    breakdown.trainers ? t("trainers", { count: breakdown.trainers }) : null,
   ].filter(Boolean);
 
   return (
@@ -177,15 +181,15 @@ function Roster({ breakdown, muted = false }) {
       <Text as="span" className="inline-flex items-center gap-1.5 text-[11.5px] text-text-2">
         <Text as="span" className="size-2.5 shrink-0 bg-success" />
         <Text as="span" className="font-semibold text-ink">
-          {breakdown.learners} learner{breakdown.learners === 1 ? "" : "s"}
+          {t("learners", { count: breakdown.learners })}
         </Text>
-        {!muted && "using seats"}
+        {!muted && t("usingSeats")}
       </Text>
 
       {exempt.length > 0 && (
         <Text as="span" className="inline-flex items-center gap-1.5 text-[11.5px] text-text-3">
           <Text as="span" className="size-2.5 shrink-0 border border-line-strong bg-surface-3" />
-          {exempt.join(" and ")} — no seat used
+          {t("noSeatUsed", { list: exempt.join(t("listAnd")) })}
         </Text>
       )}
     </>
@@ -193,14 +197,15 @@ function Roster({ breakdown, muted = false }) {
 }
 
 /** "12 Jan 2024", the reference's format. */
-function formatOnboarded(value) {
+function formatOnboarded(value, locale) {
   const d = new Date(value);
   return Number.isNaN(d.getTime())
     ? null
-    : d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+    : d.toLocaleDateString(locale === "en" ? "en-GB" : locale, { day: "numeric", month: "short", year: "numeric" });
 }
 
 function RequestSeatsDialog({ seats, onClose, onSaved }) {
+  const t = useTranslations("adminPeople.seats");
   const suggested = (seats.limit ?? seats.used) + 10;
   const [requested, setRequested] = useState(String(suggested));
   const [reason, setReason] = useState("");
@@ -226,50 +231,49 @@ function RequestSeatsDialog({ seats, onClose, onSaved }) {
   return (
     <Dialog open onOpenChange={(o) => { if (!o) onClose(); }}>
       <DialogContent className="sm:max-w-md">
-        <DialogHeader><DialogTitle>Request more seats</DialogTitle></DialogHeader>
+        <DialogHeader><DialogTitle>{t("requestMore")}</DialogTitle></DialogHeader>
 
         <Box className="space-y-4">
           <Box className="grid gap-px border border-line bg-line sm:grid-cols-2">
             <Box className="bg-surface px-3 py-2">
               <Text as="p" className="font-mono text-[9.5px] uppercase tracking-[0.1em] text-text-3">
-                Current limit
+                {t("currentLimit")}
               </Text>
               <Text as="p" className="mt-0.5 text-[13px] font-bold text-ink">{seats.limit}</Text>
             </Box>
             <Box className="bg-surface px-3 py-2">
               <Text as="p" className="font-mono text-[9.5px] uppercase tracking-[0.1em] text-text-3">
-                Active learners
+                {t("activeLearners")}
               </Text>
               <Text as="p" className="mt-0.5 text-[13px] font-bold text-ink">{seats.used}</Text>
             </Box>
           </Box>
 
           <Box className="space-y-1.5">
-            <Label>New limit you need</Label>
+            <Label>{t("newLimit")}</Label>
             <Input
               type="number" min={(seats.limit ?? 0) + 1} value={requested}
               onChange={(e) => setRequested(e.target.value)}
             />
             <Text as="p" className="text-[10.5px] text-text-3">
-              The TOTAL you want, not how many to add.
+              {t("totalHint")}
             </Text>
             {tooLow && (
               <Text as="p" className="text-[11px] font-semibold text-danger">
-                You already have {seats.limit} seats — ask for more than that.
+                {t("tooLow", { limit: seats.limit })}
               </Text>
             )}
           </Box>
 
           <Box className="space-y-1.5">
-            <Label>Why you need them</Label>
+            <Label>{t("why")}</Label>
             <Textarea
               rows={3} maxLength={450} value={reason}
               onChange={(e) => setReason(e.target.value)}
-              placeholder="e.g. Onboarding 12 people into the support team in October."
+              placeholder={t("reasonPlaceholder")}
             />
             <Text as="p" className="text-[10.5px] text-text-3">
-              Optional, but a reason is what lets Edstellar approve it without
-              coming back to ask. You can have one open request at a time.
+              {t("reasonHint")}
             </Text>
           </Box>
 
@@ -281,13 +285,13 @@ function RequestSeatsDialog({ seats, onClose, onSaved }) {
         </Box>
 
         <DialogFooter>
-          <Button variant="outline" onClick={onClose} disabled={saving}>Cancel</Button>
+          <Button variant="outline" onClick={onClose} disabled={saving}>{t("cancel")}</Button>
           <Button
             onClick={save}
             disabled={saving || tooLow || !n}
             className="cursor-pointer rounded-none bg-navy text-accent-soft hover:bg-accent-blue hover:text-white"
           >
-            {saving ? "Sending…" : "Send request"}
+            {saving ? t("sending") : t("send")}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -8,6 +8,8 @@ import Box from "@/components/ui/box";
 import Text from "@/components/ui/text";
 import { courseArtFor } from "@/components/shared/course-art";
 import { cn } from "@/lib/utils";
+import { categoryKey } from "@/lib/course-taxonomy";
+import { useTranslations } from "next-intl";
 
 /**
  * The course card, Harbor "spotlight" format (reference `.lx-card`).
@@ -24,18 +26,18 @@ import { cn } from "@/lib/utils";
  */
 
 const TYPE = {
-  video:   { label: "Video",      Icon: Play },
-  scorm:   { label: "E-learning", Icon: Package },
-  session: { label: "Session",    Icon: Users },
-  quiz:    { label: "Quiz",       Icon: ClipboardList },
-  document:{ label: "Document",   Icon: FileText },
-  pdf:     { label: "Document",   Icon: FileText },
-  doc:     { label: "Document",   Icon: FileText },
-  ppt:     { label: "Document",   Icon: FileText },
-  xls:     { label: "Document",   Icon: FileText },
-  image:   { label: "Document",   Icon: FileText },
+  video:   { labelKey: "video",    Icon: Play },
+  scorm:   { labelKey: "elearning", Icon: Package },
+  session: { labelKey: "session",  Icon: Users },
+  quiz:    { labelKey: "quiz",     Icon: ClipboardList },
+  document:{ labelKey: "document", Icon: FileText },
+  pdf:     { labelKey: "document", Icon: FileText },
+  doc:     { labelKey: "document", Icon: FileText },
+  ppt:     { labelKey: "document", Icon: FileText },
+  xls:     { labelKey: "document", Icon: FileText },
+  image:   { labelKey: "document", Icon: FileText },
 };
-const typeInfo = (t) => TYPE[(t || "").toLowerCase()] || { label: "Course", Icon: Play };
+const typeInfo = (t) => TYPE[(t || "").toLowerCase()] || { labelKey: "course", Icon: Play };
 
 /**
  * A real cover photo per category, so a course with no uploaded thumbnail still
@@ -52,6 +54,12 @@ const CATEGORY_PHOTO = {
   Operations:    "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=640&q=70",
   HR:            "https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=640&q=70",
 };
+
+/** The cover a course shows anywhere: its upload, else its category photo,
+ *  else the derived illustration. Shared so Home's course rows match the cards. */
+export function courseCoverFor({ thumbnailUrl, category, contentType } = {}) {
+  return thumbnailUrl || CATEGORY_PHOTO[category] || courseArtFor({ contentType });
+}
 
 const CTA_CLASS = {
   solid:  "bg-accent-blue text-white hover:brightness-110",
@@ -78,7 +86,11 @@ export function CourseCard({
   sizes = "(max-width:640px) 100vw, (max-width:1050px) 50vw, 33vw",
   className,
 }) {
-  const { label: typeLabel, Icon } = typeInfo(contentType);
+  const t = useTranslations("courses");
+  const { labelKey, Icon } = typeInfo(contentType);
+  const typeLabel = t(`card.type.${labelKey}`);
+  const catKey = categoryKey(category);
+  const categoryLabel = catKey ? t(`categories.${catKey}`) : category;
   const img =
     thumbnailUrl ||
     CATEGORY_PHOTO[category] ||
@@ -135,7 +147,7 @@ export function CourseCard({
       {/* Frosted glass panel — text over blur */}
       <Box className="absolute inset-x-3 bottom-3 z-10 rounded-xl border border-white/20 bg-white/15 p-3.5 backdrop-blur-md">
         <Text as="p" className="mb-1 font-mono text-[9px] uppercase tracking-[0.12em] text-white/85">
-          {eyebrow ?? `${category}${meta ? ` · ${meta}` : ""}`}
+          {eyebrow ?? `${categoryLabel}${meta ? ` · ${meta}` : ""}`}
         </Text>
         <Text as="h3" className="line-clamp-2 text-base font-semibold leading-tight text-white">
           {title}
@@ -170,7 +182,7 @@ export function CourseCard({
           >
             {locked && <Lock className="h-3.5 w-3.5" />}
             {ctaLabel}
-            {!locked && ctaVariant !== "done" && <ArrowRight className="h-3.5 w-3.5" />}
+            {!locked && ctaVariant !== "done" && <ArrowRight className="h-3.5 w-3.5 rtl:-scale-x-100" />}
           </Box>
         )}
       </Box>

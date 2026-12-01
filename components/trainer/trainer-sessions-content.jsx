@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import {
   CalendarCheck,
   CalendarDays,
@@ -20,6 +21,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import Box from "@/components/ui/box";
 import Text from "@/components/ui/text";
 import { cn } from "@/lib/utils";
+import { useSessionFormat } from "@/lib/use-session-format";
 import { DateChangeChip, SessionDateList } from "@/components/shared/session-dates";
 
 /**
@@ -32,10 +34,10 @@ import { DateChangeChip, SessionDateList } from "@/components/shared/session-dat
 
 /** Session status carried by fill weight, per TASTE §10.3 — no new hues. */
 const STATUS_CFG = {
-  upcoming: { label: "Upcoming", cls: "bg-paper-warm text-ink/60 border border-border" },
-  in_progress: { label: "In progress", cls: "bg-paper-cream text-ink border border-navy/20" },
-  completed: { label: "Completed", cls: "bg-navy text-paper border-0" },
-  cancelled: { label: "Cancelled", cls: "bg-error/10 text-error border-0" },
+  upcoming: { key: "upcoming", cls: "bg-paper-warm text-ink/60 border border-border" },
+  in_progress: { key: "inProgress", cls: "bg-paper-cream text-ink border border-navy/20" },
+  completed: { key: "completed", cls: "bg-navy text-paper border-0" },
+  cancelled: { key: "cancelled", cls: "bg-error/10 text-error border-0" },
 };
 
 function LoadingState() {
@@ -54,6 +56,10 @@ function LoadingState() {
 }
 
 export function TrainerSessionsContent() {
+  const t = useTranslations("trainer.sessions");
+  const tStatus = useTranslations("sessions.status");
+  const locale = useLocale();
+  const { timeRange } = useSessionFormat();
   const [sessions, setSessions] = useState(null);
   const [error, setError] = useState(null);
 
@@ -80,8 +86,7 @@ export function TrainerSessionsContent() {
       <Card className="flex flex-col items-center justify-center gap-3 py-16 text-center">
         <CalendarCheck className="h-10 w-10 text-muted-foreground/25" />
         <Text as="p" className="text-sm text-muted-foreground">
-          No sessions are assigned to you yet. An admin assigns you as the trainer
-          when they schedule one.
+          {t("emptyBody")}
         </Text>
       </Card>
     );
@@ -97,10 +102,10 @@ export function TrainerSessionsContent() {
   };
 
   const stats = [
-    { icon: CalendarCheck, value: counts.total, label: "Sessions", sub: "Assigned to you" },
-    { icon: CalendarDays, value: counts.upcoming, label: "Upcoming", sub: "Not yet started" },
-    { icon: Clock, value: counts.awaiting, label: "Need attendance", sub: "Not marked yet" },
-    { icon: Users, value: counts.learners, label: "Participants", sub: "Across all sessions" },
+    { icon: CalendarCheck, value: counts.total, label: t("statSessions"), sub: t("statSessionsSub") },
+    { icon: CalendarDays, value: counts.upcoming, label: t("statUpcoming"), sub: t("statUpcomingSub") },
+    { icon: Clock, value: counts.awaiting, label: t("statNeedAttendance"), sub: t("statNeedAttendanceSub") },
+    { icon: Users, value: counts.learners, label: t("statParticipants"), sub: t("statParticipantsSub") },
   ];
 
   return (
@@ -142,7 +147,7 @@ export function TrainerSessionsContent() {
                 <Box className="flex flex-wrap items-start gap-4">
                   <Box className="min-w-0 flex-1 basis-[14rem] space-y-2">
                     <Box className="flex flex-wrap items-center gap-2">
-                      <Badge className={cn("text-[11px] font-medium", cfg.cls)}>{cfg.label}</Badge>
+                      <Badge className={cn("text-[11px] font-medium", cfg.cls)}>{tStatus(cfg.key)}</Badge>
                       {s.course_name && (
                         <Badge
                           variant="outline"
@@ -162,7 +167,7 @@ export function TrainerSessionsContent() {
                       )}
                       {needsAttendance && (
                         <Badge className="border-0 bg-paper-cream text-[11px] font-medium text-ink">
-                          Attendance not marked
+                          {t("attendanceNotMarkedBadge")}
                         </Badge>
                       )}
                     </Box>
@@ -177,7 +182,7 @@ export function TrainerSessionsContent() {
                     </Box>
                     {s.rescheduled && (
                       <Text as="p" className="text-xs font-medium text-warning">
-                        Rescheduled
+                        {t("rescheduled")}
                       </Text>
                     )}
 
@@ -185,7 +190,7 @@ export function TrainerSessionsContent() {
                       <Box className="flex items-center gap-1.5">
                         <Clock className="h-3.5 w-3.5 shrink-0" />
                         <Text as="span">
-                          {s.start_time}–{s.end_time} IST
+                          {locale === "en" ? `${s.start_time}–${s.end_time}` : timeRange(s.start_time, s.end_time)} IST
                         </Text>
                       </Box>
                       <Box className="flex items-center gap-1.5">
@@ -201,22 +206,26 @@ export function TrainerSessionsContent() {
                     </Box>
                   </Box>
 
-                  <Box className="ml-auto flex w-full shrink-0 flex-col items-start gap-1 sm:w-auto sm:items-end">
+                  <Box className="ms-auto flex w-full shrink-0 flex-col items-start gap-1 sm:w-auto sm:items-end">
                     <Text as="p" className="text-sm font-semibold text-muted-foreground">
-                      Registered{" "}
-                      <Text as="span" className="text-foreground">
-                        {s.roster_count}/{s.capacity}
-                      </Text>
+                      {t.rich("registered", {
+                        value: `${s.roster_count}/${s.capacity}`,
+                        b: (chunks) => (
+                          <Text as="span" className="text-foreground">
+                            {chunks}
+                          </Text>
+                        ),
+                      })}
                     </Text>
                     <Text as="p" className="text-xs text-muted-foreground">
                       {s.attendance_marked_count > 0
-                        ? `Attendance marked for ${s.attendance_marked_count} of ${s.roster_count}`
-                        : "Attendance not marked yet"}
+                        ? t("attendanceMarkedFor", { marked: s.attendance_marked_count, total: s.roster_count })
+                        : t("attendanceNotMarkedYet")}
                     </Text>
                     <Box className="mt-1 flex items-center gap-1 text-xs font-semibold text-navy">
                       <UserCircle className="h-3.5 w-3.5" />
-                      Open session
-                      <ChevronRight className="h-3.5 w-3.5" />
+                      {t("openSession")}
+                      <ChevronRight className="h-3.5 w-3.5 rtl:-scale-x-100" />
                     </Box>
                   </Box>
                 </Box>

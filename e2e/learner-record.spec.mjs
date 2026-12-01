@@ -106,7 +106,7 @@ test('after finishing a course the learner sees it on My Progress, Learning Hour
   const anon = await browser.newContext();
   const pub = await anon.newPage();
   await pub.goto(`/verify/${cert.certificate_code}`);
-  await expect(pub.getByText(/Verified .* this certificate is genuine/)).toBeVisible();
+  await expect(pub.getByText(/Verified: this certificate is genuine/)).toBeVisible();
   await expect(pub.getByRole('heading', { name: course.name })).toBeVisible();
   await expect(pub.getByText('Awarded to').locator('xpath=..')).toContainText(learner.name);
   await expect(pub.getByText(cert.certificate_code, { exact: true })).toBeVisible();

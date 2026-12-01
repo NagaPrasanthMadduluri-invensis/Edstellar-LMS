@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { LogOut, ShieldAlert } from "lucide-react";
 
@@ -30,6 +31,7 @@ import { exitSupportSession } from "@/services/api/platform/platform-api";
  * to see what they see.
  */
 export function SupportSessionBanner({ session }) {
+  const t = useTranslations("account.supportBanner");
   const router = useRouter();
   const [leaving, setLeaving] = useState(false);
   const [error, setError] = useState(null);
@@ -56,7 +58,7 @@ export function SupportSessionBanner({ session }) {
     <Box className="sticky top-0 z-50 flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-danger bg-danger px-4 py-2 text-white">
       <ShieldAlert className="size-4 shrink-0" />
       <Text as="p" className="min-w-0 flex-1 text-[12.5px] leading-snug text-white">
-        Support session — you are signed in to{" "}
+        {t("prefix")}{" "}
         {/* `text-white` restated: Text's default ink colour wins over the
             parent's otherwise, and the tenant name — the one word on this bar
             that must be legible — came out muddy against the red. */}
@@ -65,8 +67,7 @@ export function SupportSessionBanner({ session }) {
         </Text>
         {". "}
         <Text as="span" className="text-white/80">
-          Anything you change here is their live data, and their activity log
-          records that {session.byName} opened this session.
+          {t("warning", { name: session.byName })}
         </Text>
       </Text>
 
@@ -83,7 +84,7 @@ export function SupportSessionBanner({ session }) {
         className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 border border-white/70 px-2.5 py-1 text-[11.5px] font-bold text-white transition-colors hover:bg-white hover:text-danger disabled:cursor-wait disabled:opacity-70"
       >
         <LogOut className="size-3.5" />
-        {leaving ? "Leaving…" : "Exit to platform"}
+        {leaving ? t("leaving") : t("exit")}
       </button>
     </Box>
   );

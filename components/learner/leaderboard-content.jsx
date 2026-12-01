@@ -2,6 +2,7 @@
 
 import { apiClient } from "@/lib/api-client";
 import { useEffect, useState, useMemo } from "react";
+import { useTranslations } from "next-intl";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -62,9 +63,9 @@ const PODIUM_CFG = {
 };
 
 const RECOGNITION_CFG = {
-  learnerOfMonth:   { icon: "🌟", label: "Learner of the Month",  border: "border-l-amber-400",  iconBg: "bg-paper-cream", tag: "text-ink/70" },
-  quickLearner:     { icon: "⚡", label: "Quick Learner",          border: "border-l-purple-400", iconBg: "bg-paper-cream",tag: "text-navy" },
-  assessmentTopper: { icon: "🎯", label: "Assessment Topper",      border: "border-l-red-400",    iconBg: "bg-error/10",   tag: "text-error"   },
+  learnerOfMonth:   { icon: "🌟", border: "border-s-amber-400",  iconBg: "bg-paper-cream", tag: "text-ink/70" },
+  quickLearner:     { icon: "⚡", border: "border-s-purple-400", iconBg: "bg-paper-cream",tag: "text-navy" },
+  assessmentTopper: { icon: "🎯", border: "border-s-red-400",    iconBg: "bg-error/10",   tag: "text-error"   },
 };
 
 /* ── Skeleton ── */
@@ -95,12 +96,13 @@ function LBSkeleton() {
  * does appear is paid by `LeaderboardRepository.pointEvents`.
  */
 function HowPointsWork({ rules = [], notes = [] }) {
+  const t = useTranslations("progress.leaderboard.how");
   return (
     <Card className="gap-0 overflow-hidden p-0">
       <Box className="border-b border-line px-4 py-3">
-        <Text as="h3" className="text-sm font-semibold">How you earn points</Text>
+        <Text as="h3" className="text-sm font-semibold">{t("title")}</Text>
         <Text as="p" className="mt-0.5 text-[11px] text-text-3">
-          Your total across these is what places you on the board.
+          {t("sub")}
         </Text>
       </Box>
 
@@ -108,15 +110,15 @@ function HowPointsWork({ rules = [], notes = [] }) {
         <table className="w-full text-xs">
           <thead className="bg-surface-2">
             <tr>
-              <th className="px-3 py-2 pl-4 text-left text-[10px] font-semibold uppercase tracking-wider text-text-3">Activity</th>
-              <th className="px-3 py-2 text-left text-[10px] font-semibold uppercase tracking-wider text-text-3">What earns it</th>
-              <th className="px-3 py-2 pr-4 text-right text-[10px] font-semibold uppercase tracking-wider text-text-3">Points</th>
+              <th className="px-3 py-2 ps-4 text-start text-[10px] font-semibold uppercase tracking-wider text-text-3">{t("activity")}</th>
+              <th className="px-3 py-2 text-start text-[10px] font-semibold uppercase tracking-wider text-text-3">{t("earnedBy")}</th>
+              <th className="px-3 py-2 pe-4 text-end text-[10px] font-semibold uppercase tracking-wider text-text-3">{t("points")}</th>
             </tr>
           </thead>
           <tbody>
             {rules.map((r) => (
               <tr key={r.key} className="border-t border-line align-top">
-                <td className="py-3 pl-4 pr-3 font-semibold whitespace-nowrap">{r.activity}</td>
+                <td className="py-3 ps-4 pe-3 font-semibold whitespace-nowrap">{r.activity}</td>
                 <td className="px-3 py-3 text-text-2">
                   {r.earnedBy}
                   {/* The surprising half of a rule belongs beside it, not in
@@ -126,10 +128,10 @@ function HowPointsWork({ rules = [], notes = [] }) {
                     <Text as="p" className="mt-1 text-[11px] text-text-3">{r.note}</Text>
                   )}
                 </td>
-                <td className="py-3 pl-3 pr-4 text-right whitespace-nowrap">
+                <td className="py-3 ps-3 pe-4 text-end whitespace-nowrap">
                   {r.points === null ? (
                     <Text as="span" className="text-[11px] font-medium text-text-2">
-                      {r.pointsLabel || "varies"}
+                      {r.pointsLabel || t("varies")}
                     </Text>
                   ) : (
                     <Text as="span" className="text-sm font-bold text-accent-blue">+{r.points}</Text>
@@ -139,7 +141,7 @@ function HowPointsWork({ rules = [], notes = [] }) {
             ))}
             {rules.length === 0 && (
               <tr><td colSpan={3} className="py-8 text-center text-xs text-text-3">
-                Point rules are unavailable right now.
+                {t("unavailable")}
               </td></tr>
             )}
           </tbody>
@@ -163,6 +165,8 @@ function HowPointsWork({ rules = [], notes = [] }) {
 /* The Kudos leaderboard — most kudos received, separate from the points race.
    Filtered by department to match the Rankings tab. */
 function KudosBoard({ deptFilter = "All Departments" }) {
+  const t = useTranslations("progress.leaderboard.kudos");
+  const tc = useTranslations("progress.common");
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   useEffect(() => {
@@ -178,9 +182,9 @@ function KudosBoard({ deptFilter = "All Departments" }) {
     return (
       <Card className="p-10 text-center">
         <Sparkles className="mx-auto h-8 w-8 text-ink/30" />
-        <Text as="p" className="mt-3 font-semibold text-ink">No kudos yet</Text>
+        <Text as="p" className="mt-3 font-semibold text-ink">{t("emptyTitle")}</Text>
         <Text as="p" className="mt-1 text-sm text-ink/60">
-          Recognise a colleague in the community and it will show here.
+          {t("emptyBody")}
         </Text>
       </Card>
     );
@@ -188,8 +192,8 @@ function KudosBoard({ deptFilter = "All Departments" }) {
   return (
     <Card className="p-0 overflow-hidden">
       <Box className="border-b border-line px-5 py-3">
-        <Text as="p" className="text-sm font-bold text-ink">Most kudos received</Text>
-        <Text as="p" className="text-xs text-text-2">Recognition from colleagues — separate from points.</Text>
+        <Text as="p" className="text-sm font-bold text-ink">{t("title")}</Text>
+        <Text as="p" className="text-xs text-text-2">{t("sub")}</Text>
       </Box>
       <Box>
         {entries.map((e) => (
@@ -205,7 +209,7 @@ function KudosBoard({ deptFilter = "All Departments" }) {
             <Box className="min-w-0 flex-1">
               <Box className="flex items-center gap-1.5">
                 <Text as="p" className={cn("text-sm font-semibold", e.isYou && "text-navy")}>{e.name}</Text>
-                {e.isYou && <Badge className="text-[9px] px-1.5 py-0 bg-navy text-white border-0">You</Badge>}
+                {e.isYou && <Badge className="text-[9px] px-1.5 py-0 bg-navy text-white border-0">{tc("you")}</Badge>}
               </Box>
               {e.department && <Text as="p" className="text-xs text-text-3">{e.department}</Text>}
             </Box>
@@ -220,9 +224,9 @@ function KudosBoard({ deptFilter = "All Departments" }) {
 }
 
 const LB_TABS = [
-  { key: "rankings", label: "Rankings", icon: Trophy },
-  { key: "points", label: "How Points Work", icon: Star },
-  { key: "kudos", label: "Kudos", icon: Sparkles },
+  { key: "rankings", icon: Trophy },
+  { key: "points", icon: Star },
+  { key: "kudos", icon: Sparkles },
 ];
 
 /*
@@ -233,6 +237,7 @@ const LB_TABS = [
  * is shown as a number only, never as names.
  */
 function PrivacyStrip({ privacy }) {
+  const t = useTranslations("progress.leaderboard.privacy");
   if (!privacy) return null;
   const { you, hiddenCount } = privacy;
   if (you?.hidden) {
@@ -241,13 +246,10 @@ function PrivacyStrip({ privacy }) {
         <EyeOff className="mt-0.5 h-4 w-4 shrink-0 text-accent-blue" />
         <Box>
           <Text as="p" className="text-sm font-semibold text-ink">
-            You are hidden from the leaderboard
+            {t("hiddenTitle")}
           </Text>
           <Text as="p" className="mt-0.5 text-[13px] text-text-2">
-            Colleagues cannot see you here, and you are not ranked. You still earn
-            points and badges: {you.allTimePoints} points so far, {you.monthPoints} this
-            month. To appear again, turn on &quot;Show me on leaderboards&quot; in My
-            Profile (your account menu).
+            {t("hiddenBody", { all: you.allTimePoints, month: you.monthPoints })}
           </Text>
         </Box>
       </Card>
@@ -257,9 +259,7 @@ function PrivacyStrip({ privacy }) {
     return (
       <Text as="p" className="flex items-center gap-1.5 text-xs text-text-3">
         <EyeOff className="h-3.5 w-3.5" />
-        {hiddenCount === 1
-          ? "1 colleague has chosen not to appear on the leaderboard."
-          : `${hiddenCount} colleagues have chosen not to appear on the leaderboard.`}
+        {t("hiddenCount", { count: hiddenCount })}
       </Text>
     );
   }
@@ -267,6 +267,8 @@ function PrivacyStrip({ privacy }) {
 }
 
 export function LeaderboardContent() {
+  const t = useTranslations("progress.leaderboard");
+  const tc = useTranslations("progress.common");
   const { user } = useAuth();
   const [data, setData]   = useState(null);
   const [error, setError] = useState(null);
@@ -322,17 +324,16 @@ export function LeaderboardContent() {
   if (disabled) return (
     <Card className="p-10 text-center">
       <Trophy className="mx-auto h-8 w-8 text-ink/30" />
-      <Text as="p" className="mt-3 font-semibold text-ink">The leaderboard is turned off</Text>
+      <Text as="p" className="mt-3 font-semibold text-ink">{t("disabledTitle")}</Text>
       <Text as="p" className="mt-1 text-sm text-ink/60">
-        Your organization has chosen not to show a leaderboard. You still earn
-        points and badges, which you can see in My Achievements.
+        {t("disabledBody")}
       </Text>
     </Card>
   );
   if (error) return (
     <Card className="p-8 text-center">
       <Text as="p" className="text-error text-sm">{error}</Text>
-      <Button size="sm" variant="outline" className="mt-3" onClick={() => window.location.reload()}>Retry</Button>
+      <Button size="sm" variant="outline" className="mt-3" onClick={() => window.location.reload()}>{tc("retry")}</Button>
     </Card>
   );
   if (!data) return <LBSkeleton />;
@@ -347,7 +348,7 @@ export function LeaderboardContent() {
              so it governs the podium, the table AND the Kudos board together. ── */}
       <Box className="flex flex-wrap items-center justify-between gap-2 border-b border-line">
         <Box className="flex">
-        {LB_TABS.map(({ key, label, icon: Icon }) => (
+        {LB_TABS.map(({ key, icon: Icon }) => (
           <Button
             key={key}
             variant="ghost" size="sm"
@@ -359,7 +360,7 @@ export function LeaderboardContent() {
                 : "border-transparent text-text-2 hover:bg-surface-2",
             )}
           >
-            <Icon className="h-3.5 w-3.5" />{label}
+            <Icon className="h-3.5 w-3.5" />{t(`tabs.${key}`)}
           </Button>
         ))}
         </Box>
@@ -367,11 +368,11 @@ export function LeaderboardContent() {
           <select
             value={deptFilter}
             onChange={(e) => setDeptFilter(e.target.value)}
-            aria-label="Filter by department"
+            aria-label={t("filterDept")}
             className="mb-1 rounded-lg border bg-white px-3 py-1.5 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-navy"
           >
             {departments.map((d) => (
-              <option key={d} value={d}>{d}</option>
+              <option key={d} value={d}>{d === "All Departments" ? tc("allDepartments") : d}</option>
             ))}
           </select>
         )}
@@ -392,9 +393,9 @@ export function LeaderboardContent() {
       <Box className="rounded-xl bg-navy px-6 py-5 flex items-center gap-4">
         <Trophy className="h-10 w-10 text-paper shrink-0" />
         <Box>
-          <Text as="h1" className="text-xl font-extrabold text-white">Leaderboard &amp; Recognition</Text>
+          <Text as="h1" className="text-xl font-extrabold text-white">{t("hero.title")}</Text>
           <Text as="p" className="text-sm text-white/80 mt-0.5">
-            Points come from finishing lessons, passing assessments and completing learning paths. Recognition is worked out automatically.
+            {t("hero.body")}
           </Text>
         </Box>
       </Box>
@@ -402,35 +403,35 @@ export function LeaderboardContent() {
       {/* ── This Month's Recognition ── */}
       <Box>
         <Text as="p" className="text-[10px] font-bold tracking-[0.18em] uppercase text-muted-foreground mb-3">
-          This Month&apos;s Recognition
+          {t("recognition.title")}
         </Text>
         <Box className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {(["learnerOfMonth", "quickLearner", "assessmentTopper"]).map((key) => {
             const rec = recognition[key];
             const cfg = RECOGNITION_CFG[key];
             return (
-              <Card key={key} className={cn("gap-0 p-4 border-l-4", cfg.border)}>
+              <Card key={key} className={cn("gap-0 p-4 border-s-4", cfg.border)}>
                 <Box className="flex items-center gap-1.5 mb-2">
                   <Text as="span" className="text-sm">{cfg.icon}</Text>
                   <Text as="p" className={cn("text-[10px] font-bold tracking-widest uppercase", cfg.tag)}>
-                    {cfg.label}
+                    {t(`recognition.${key}`)}
                   </Text>
                 </Box>
                 {rec ? (
                   <>
                     <Box className="flex items-center gap-1.5">
                       <Text as="h3" className="text-base font-extrabold">{rec.name}</Text>
-                      {rec.isYou && <Badge className="text-[9px] px-1.5 py-0 bg-navy text-white border-0 shrink-0">You</Badge>}
+                      {rec.isYou && <Badge className="text-[9px] px-1.5 py-0 bg-navy text-white border-0 shrink-0">{tc("you")}</Badge>}
                     </Box>
                     <Text as="p" className="text-xs text-muted-foreground mt-0.5">
-                      {key === "learnerOfMonth"   && `${rec.points} points · ${rec.badges} badge${rec.badges !== 1 ? "s" : ""}`}
-                      {key === "quickLearner"     && `${rec.coursesThisMonth} course${rec.coursesThisMonth !== 1 ? "s" : ""} completed`}
-                      {key === "assessmentTopper" && `${rec.attemptsPerPass} attempt${rec.attemptsPerPass !== 1 ? "s" : ""} per pass · ${rec.passed} passed`}
-                      {key === "assessmentTopper" && `Avg score ${rec.avgScore}%`}
+                      {key === "learnerOfMonth"   && t("recognition.pointsBadges", { points: rec.points, badges: rec.badges })}
+                      {key === "quickLearner"     && t("recognition.coursesCompleted", { count: rec.coursesThisMonth })}
+                      {key === "assessmentTopper" && t("recognition.attempts", { attempts: rec.attemptsPerPass, passed: rec.passed })}
+                      {key === "assessmentTopper" && t("recognition.avgScore", { score: rec.avgScore })}
                     </Text>
                   </>
                 ) : (
-                  <Text as="p" className="text-xs text-muted-foreground">No data yet</Text>
+                  <Text as="p" className="text-xs text-muted-foreground">{t("recognition.noData")}</Text>
                 )}
               </Card>
             );
@@ -447,21 +448,21 @@ export function LeaderboardContent() {
               {/* avatar + medal */}
               <Box className="relative">
                 <PersonAvatar avatarUrl={p.avatarUrl} initials={p.initials} color={p.color} name={p.name} size="lg" />
-                <Box className="absolute -top-2 -right-2">
+                <Box className="absolute -top-2 -end-2">
                   <PodiumMedal pos={p.podiumPos} />
                 </Box>
               </Box>
               <Box className="text-center">
                 <Box className="flex items-center justify-center gap-1">
                   <Text as="p" className="text-sm font-bold leading-tight">{p.name}</Text>
-                  {p.isYou && <Badge className="text-[9px] px-1 py-0 bg-navy text-white border-0">You</Badge>}
+                  {p.isYou && <Badge className="text-[9px] px-1 py-0 bg-navy text-white border-0">{tc("you")}</Badge>}
                 </Box>
                 <Text as="p" className="text-xs text-muted-foreground">{p.dept}</Text>
               </Box>
               {/* points box */}
               <Box className={cn("w-full rounded-xl border-2 flex flex-col items-center py-4 px-3", cfg.border, cfg.bg, cfg.height)}>
                 <Text as="h2" className={cn("text-2xl font-extrabold leading-none", cfg.pointsColor)}>{p.allTimePoints}</Text>
-                <Text as="p" className="text-[10px] font-bold tracking-widest uppercase text-muted-foreground mt-1">Points</Text>
+                <Text as="p" className="text-[10px] font-bold tracking-widest uppercase text-muted-foreground mt-1">{t("points")}</Text>
                 <Text as="p" className="text-sm mt-2">{p.badges > 0 ? `${p.badges} 🏅` : "0 🏅"}</Text>
               </Box>
             </Box>
@@ -473,8 +474,8 @@ export function LeaderboardContent() {
       <Card className="p-5">
         <Box className="flex items-center justify-between flex-wrap gap-3 mb-4">
           <Box>
-            <Text as="h3" className="text-base font-semibold">Full Rankings</Text>
-            <Text as="p" className="text-xs text-muted-foreground">{period === "alltime" ? "All-time points" : "This month's points"}</Text>
+            <Text as="h3" className="text-base font-semibold">{t("full.title")}</Text>
+            <Text as="p" className="text-xs text-muted-foreground">{period === "alltime" ? t("full.allTimeSub") : t("full.monthSub")}</Text>
           </Box>
           <Box className="flex items-center gap-2 flex-wrap">
             {/* Period toggle */}
@@ -484,14 +485,14 @@ export function LeaderboardContent() {
                 onClick={() => setPeriod("alltime")}
                 className={cn("px-4 py-1.5 font-semibold transition-colors", period === "alltime" ? "bg-navy text-white" : "bg-white text-muted-foreground hover:bg-muted")}
               >
-                All-time
+                {t("full.allTime")}
               </button>
               <button
                 type="button"
                 onClick={() => setPeriod("month")}
                 className={cn("px-4 py-1.5 font-semibold transition-colors", period === "month" ? "bg-navy text-white" : "bg-white text-muted-foreground hover:bg-muted")}
               >
-                This Month
+                {t("full.month")}
               </button>
             </Box>
           </Box>
@@ -501,12 +502,12 @@ export function LeaderboardContent() {
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b">
-                <th className="text-left text-[11px] font-semibold text-muted-foreground py-2 pl-5 pr-3 w-16">RANK</th>
-                <th className="text-left text-[11px] font-semibold text-muted-foreground py-2 px-3">LEARNER</th>
-                <th className="text-left text-[11px] font-semibold text-muted-foreground py-2 px-3">DEPARTMENT</th>
-                <th className="text-left text-[11px] font-semibold text-muted-foreground py-2 px-3">BADGES</th>
-                <th className="text-left text-[11px] font-semibold text-muted-foreground py-2 px-3">COMPLETION</th>
-                <th className="text-left text-[11px] font-semibold text-muted-foreground py-2 pl-3 pr-5">POINTS</th>
+                <th className="text-start text-[11px] font-semibold text-muted-foreground py-2 ps-5 pe-3 w-16">{t("full.rank")}</th>
+                <th className="text-start text-[11px] font-semibold text-muted-foreground py-2 px-3">{t("full.learner")}</th>
+                <th className="text-start text-[11px] font-semibold text-muted-foreground py-2 px-3">{t("full.department")}</th>
+                <th className="text-start text-[11px] font-semibold text-muted-foreground py-2 px-3">{t("full.badges")}</th>
+                <th className="text-start text-[11px] font-semibold text-muted-foreground py-2 px-3">{t("full.completion")}</th>
+                <th className="text-start text-[11px] font-semibold text-muted-foreground py-2 ps-3 pe-5">{t("full.pointsCol")}</th>
               </tr>
             </thead>
             <tbody>
@@ -518,7 +519,7 @@ export function LeaderboardContent() {
                     l.isYou ? "bg-paper-cream" : "hover:bg-muted/20"
                   )}
                 >
-                  <td className="py-3 pl-5 pr-3">
+                  <td className="py-3 ps-5 pe-3">
                     <MedalBadge rank={l.displayRank} />
                   </td>
                   <td className="py-3 px-3">
@@ -527,7 +528,7 @@ export function LeaderboardContent() {
                       <Box className="flex items-center gap-1.5 flex-wrap">
                         <Text as="p" className={cn("text-sm font-semibold", l.isYou && "text-navy")}>{l.name}</Text>
                         {l.isYou && (
-                          <Badge className="text-[9px] px-1.5 py-0 bg-navy text-white border-0 shrink-0">You</Badge>
+                          <Badge className="text-[9px] px-1.5 py-0 bg-navy text-white border-0 shrink-0">{tc("you")}</Badge>
                         )}
                       </Box>
                     </Box>
@@ -537,7 +538,7 @@ export function LeaderboardContent() {
                     {l.badges > 0 ? `${l.badges} 🏅` : <Text as="span" className="text-muted-foreground/40">—</Text>}
                   </td>
                   <td className="py-3 px-3 text-sm font-medium">{l.completionPct ?? 0}%</td>
-                  <td className="py-3 pl-3 pr-5">
+                  <td className="py-3 ps-3 pe-5">
                     <Text as="p" className={cn("text-sm font-bold", l.isYou ? "text-navy" : "text-navy")}>
                       {period === "alltime" ? l.allTimePoints : l.monthPoints}
                     </Text>
@@ -546,7 +547,7 @@ export function LeaderboardContent() {
               ))}
               {filteredRankings.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="py-8 text-center text-sm text-muted-foreground">No learners found.</td>
+                  <td colSpan={6} className="py-8 text-center text-sm text-muted-foreground">{t("full.none")}</td>
                 </tr>
               )}
             </tbody>

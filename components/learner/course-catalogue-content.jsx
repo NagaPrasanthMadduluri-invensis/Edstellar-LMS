@@ -20,10 +20,12 @@ import {
 
 import { cn } from "@/lib/utils";
 import { ApiError } from "@/lib/api-client";
-import { categoryColor, categoryTint } from "@/lib/course-taxonomy";
+import { categoryColor, categoryKey, categoryTint } from "@/lib/course-taxonomy";
+import { useLocale, useTranslations } from "next-intl";
 import { sessionTypeLabel } from "@/lib/session-types";
+import { useSessionFormat } from "@/lib/use-session-format";
 import {
-  formatDayDate, formatTimeRange, isBookable, isMyBatch, scheduleOf, seatsText, sittingsOf,
+  isBookable, isMyBatch, scheduleOf, sittingsOf,
 } from "@/lib/sittings";
 import {
   enrolInCourse,
@@ -37,6 +39,7 @@ import Text from "@/components/ui/text";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Select,
   SelectContent,
@@ -46,7 +49,7 @@ import {
 } from "@/components/ui/select";
 import { CourseArt } from "@/components/shared/course-art";
 import { KpiStatCard } from "@/components/shared/kpi-stat-card";
-import { DateChangeChip, SessionDateList, sessionDatesText } from "@/components/shared/session-dates";
+import { DateChangeChip, SessionDateList, useSessionDatesText } from "@/components/shared/session-dates";
 
 /**
  * The Course Catalogue — what this learner may add to their own learning,
@@ -70,25 +73,45 @@ import { DateChangeChip, SessionDateList, sessionDatesText } from "@/components/
  * backend, and a control that does nothing is the screen that lies (§10.3.1.2).
  */
 
-/** Learning-type filter options (sessions carry Webinar as a delivery mode). */
-const LEARN_TYPES = [
-  { key: "all", label: "All learning types" },
-  { key: "course", label: "Courses" },
-  { key: "session", label: "Live sessions" },
-  { key: "webinar", label: "Webinars" },
-];
+/**
+ * The catalogue is two tabs (owner's call, 2026-12-01): COURSES (every open
+ * self-enrol course, e-learning included, own and Platform) and LIVE SESSIONS
+ * (every open self-enrol session). Each tab has its own filter: a course by
+ * category, a session by delivery format. Search is shared. `?tab=sessions`
+ * opens the second tab directly (the Home quick action "My sessions" does not
+ * use it; a booking link may).
+ */
+const SESSION_FORMATS = ["all", "ILT", "Virtual", "Webinar"];
 
 /** Delivery mode → the stripe and pill colour (§10.1 / §10.3.1.17). */
 const SESSION_TONE = {
-  ILT: { bar: "bg-accent-blue", text: "text-accent-blue", icon: MapPin, word: "In person" },
-  Virtual: { bar: "bg-navy", text: "text-navy", icon: Video, word: "Virtual" },
-  Webinar: { bar: "bg-success", text: "text-success", icon: Video, word: "Webinar" },
+  ILT: { bar: "bg-accent-blue", text: "text-accent-blue", icon: MapPin, wordKey: "ILT" },
+  Virtual: { bar: "bg-navy", text: "text-navy", icon: Video, wordKey: "Virtual" },
+  Webinar: { bar: "bg-success", text: "text-success", icon: Video, wordKey: "Webinar" },
 };
 
+/** A category's display name; the stored value is unchanged. */
+function useCategoryName() {
+  const t = useTranslations("courses");
+  return (cat) => {
+    const k = categoryKey(cat);
+    return k ? t(`categories.${k}`) : cat;
+  };
+}
+
 export function CourseCatalogueContent() {
+  const t = useTranslations("courses.catalogue");
+  const categoryName = useCategoryName();
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
-  const [learnType, setLearnType] = useState("all");
+  const [tab, setTab] = useState("courses");
+  // `?tab=sessions` deep-links the second tab; read after mount so the page
+  // shell stays static (no Suspense boundary for useSearchParams).
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("tab") === "sessions") setTab("sessions");
+  }, []);
+  const [format, setFormat] = useState("all");
+  const tTypes = useTranslations("sessions.types");
   const [category, setCategory] = useState("all");
   const [query, setQuery] = useState("");
   const [busyId, setBusyId] = useState(null);
@@ -99,7 +122,7 @@ export function CourseCatalogueContent() {
       setData(await fetchCatalogue());
       setError(null);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not load the catalogue");
+      setError(err instanceof ApiError ? err.message : t("errors.loadFailed"));
       setData({ courses: [], sessions: [] });
     }
   }, []);
@@ -116,7 +139,7 @@ export function CourseCatalogueContent() {
       setNote(said(res));
       await load();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "That did not work");
+      setError(err instanceof ApiError ? err.message : t("errors.failed"));
     } finally {
       setBusyId(null);
     }
@@ -134,26 +157,19 @@ export function CourseCatalogueContent() {
     const q = query.trim().toLowerCase();
     const match = (...fields) =>
       !q || fields.filter(Boolean).join(" ").toLowerCase().includes(q);
-    const showCourses = learnType === "all" || learnType === "course";
-    const showSessions = learnType === "all" || learnType === "session" || learnType === "webinar";
     return {
-      shownCourses: !showCourses
-        ? []
-        : courses.filter(
-            (c) =>
-              (category === "all" || c.category === category) &&
-              match(c.name, c.category, c.tags, c.description),
-          ),
-      shownSessions: !showSessions
-        ? []
-        : sessions.filter((s) => {
-            const isWebinar = s.session_type === "Webinar";
-            if (learnType === "webinar" && !isWebinar) return false;
-            if (learnType === "session" && isWebinar) return false;
-            return match(s.title, s.trainer, s.venue_url, s.description);
-          }),
+      shownCourses: courses.filter(
+        (c) =>
+          (category === "all" || c.category === category) &&
+          match(c.name, c.category, c.tags, c.description),
+      ),
+      shownSessions: sessions.filter(
+        (s) =>
+          (format === "all" || (s.session_type || "ILT") === format) &&
+          match(s.title, s.trainer, s.venue_url, s.description),
+      ),
     };
-  }, [courses, sessions, learnType, category, query]);
+  }, [courses, sessions, format, category, query]);
 
   if (!data) {
     return (
@@ -177,8 +193,9 @@ export function CourseCatalogueContent() {
     courses.filter((c) => !c.is_enrolled).length +
     sessions.filter((s) => !s.is_enrolled && !s.is_waitlisted).length;
 
-  const filtered = shownCourses.length + shownSessions.length;
-  const noFilter = !query.trim() && learnType === "all" && category === "all";
+  // Recommended: courses the learner has not joined, on the Courses tab only
+  // and only while no filter narrows it (it would repeat the filtered grid).
+  const noFilter = tab === "courses" && !query.trim() && category === "all";
   const recommended = noFilter
     ? courses.filter((c) => !c.is_enrolled).slice(0, 6)
     : [];
@@ -198,101 +215,140 @@ export function CourseCatalogueContent() {
 
       {/* KPI row */}
       <Box className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <KpiStatCard icon={Layers} tone="accent" value={total} label="Open to join" sub={`${categories.length} categor${categories.length === 1 ? "y" : "ies"}`} />
-        <KpiStatCard icon={CheckCircle2} tone="success" value={joinedCourses + joinedSessions} label="Already joined" sub={total ? `${Math.round(((joinedCourses + joinedSessions) / total) * 100)}% of catalogue` : "—"} />
-        <KpiStatCard icon={PlusCircle} tone="warning" value={available} label="Available to join" sub="Ready to start" />
-        <KpiStatCard icon={CalendarDays} tone="rust" value={sessions.length} label="Live sessions" sub={sessions.length ? "Keep a date free" : "None scheduled"} />
+        <KpiStatCard icon={Layers} tone="accent" value={total} label={t("kpi.openToJoin")} sub={t("kpi.categories", { count: categories.length })} />
+        <KpiStatCard icon={CheckCircle2} tone="success" value={joinedCourses + joinedSessions} label={t("kpi.alreadyJoined")} sub={total ? t("kpi.pctOfCatalogue", { pct: Math.round(((joinedCourses + joinedSessions) / total) * 100) }) : "—"} />
+        <KpiStatCard icon={PlusCircle} tone="warning" value={available} label={t("kpi.availableToJoin")} sub={t("kpi.readyToStart")} />
+        <KpiStatCard icon={CalendarDays} tone="rust" value={sessions.length} label={t("kpi.liveSessions")} sub={sessions.length ? t("kpi.keepDateFree") : t("kpi.noneScheduled")} />
       </Box>
 
-      {/* Search + filters */}
-      <Box className="flex flex-wrap items-center gap-2">
-        <Box className="relative min-w-[200px] flex-1">
-          <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-text-3" />
-          <Input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search courses, tags…"
-            className="h-9 pl-8 text-[13px]"
-          />
-        </Box>
-        <Select value={learnType} onValueChange={setLearnType}>
-          <SelectTrigger className="h-9 w-[170px] text-[13px]">
-            <SelectValue>{LEARN_TYPES.find((t) => t.key === learnType)?.label}</SelectValue>
-          </SelectTrigger>
-          <SelectContent>
-            {LEARN_TYPES.map((t) => (
-              <SelectItem key={t.key} value={t.key}>{t.label}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Select value={category} onValueChange={setCategory}>
-          <SelectTrigger className="h-9 w-[160px] text-[13px]">
-            <SelectValue>{category === "all" ? "All categories" : category}</SelectValue>
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All categories</SelectItem>
-            {categories.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
-          </SelectContent>
-        </Select>
-      </Box>
+      <Tabs value={tab} onValueChange={setTab} className="gap-4">
+        <Box className="flex flex-wrap items-center gap-2">
+          <TabsList className="h-10 p-1">
+            <TabsTrigger value="courses" className="h-8 gap-2 px-3 text-[13px]">
+              <BookOpen className="size-4" />
+              {t("tabs.courses")}
+              <Text as="span" className="rounded-full bg-surface-3 px-1.5 font-mono text-[10.5px] font-bold text-text-2">{courses.length}</Text>
+            </TabsTrigger>
+            <TabsTrigger value="sessions" className="h-8 gap-2 px-3 text-[13px]">
+              <CalendarDays className="size-4" />
+              {t("tabs.sessions")}
+              <Text as="span" className="rounded-full bg-surface-3 px-1.5 font-mono text-[10.5px] font-bold text-text-2">{sessions.length}</Text>
+            </TabsTrigger>
+          </TabsList>
 
-      <SectionHeading>All learning</SectionHeading>
+          {/* Search is shared; the second filter belongs to the open tab. */}
+          <Box className="relative min-w-[200px] flex-1">
+            <Search className="pointer-events-none absolute start-2.5 top-1/2 size-4 -translate-y-1/2 text-text-3" />
+            <Input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={tab === "sessions" ? t("searchSessions") : t("searchPlaceholder")}
+              aria-label={tab === "sessions" ? t("searchSessions") : t("searchPlaceholder")}
+              className="h-9 ps-8 text-[13px]"
+            />
+          </Box>
+          {tab === "courses" ? (
+            <Select value={category} onValueChange={setCategory}>
+              <SelectTrigger className="h-9 w-[170px] text-[13px]">
+                <SelectValue>{category === "all" ? t("allCategories") : categoryName(category)}</SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">{t("allCategories")}</SelectItem>
+                {categories.map((c) => <SelectItem key={c} value={c}>{categoryName(c)}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          ) : (
+            <Select value={format} onValueChange={setFormat}>
+              <SelectTrigger className="h-9 w-[170px] text-[13px]">
+                <SelectValue>{format === "all" ? t("allFormats") : sessionTypeLabel(format, tTypes)}</SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                {SESSION_FORMATS.map((f) => (
+                  <SelectItem key={f} value={f}>{f === "all" ? t("allFormats") : sessionTypeLabel(f, tTypes)}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+        </Box>
 
-      {filtered === 0 ? (
-        <Box className="rounded-xl border border-dashed border-line-strong bg-surface px-4 py-12 text-center">
-          <Search className="mx-auto size-7 text-text-3" />
-          <Text as="p" className="mt-2 text-[13px] font-semibold text-ink">No learning matches your search</Text>
-          <Text as="p" className="mt-1 text-[12px] text-text-2">Try a different term or clear the filters.</Text>
-        </Box>
-      ) : (
-        <Box className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {shownCourses.map((c) => (
-            <CourseCard
-              key={`c${c.id}`}
-              course={c}
-              busy={busyId === `c${c.id}`}
-              onEnrol={() => act(`c${c.id}`, () => enrolInCourse(c.id), () => `"${c.name}" is in My Courses.`)}
-            />
-          ))}
-          {shownSessions.map((s) => (
-            <SessionCard
-              key={`s${s.id}`}
-              session={s}
-              busy={busyId === `s${s.id}`}
-              onEnrol={(batchIds = null) =>
-                act(`s${s.id}`, () => enrolInSession(s.id, batchIds), (r) =>
-                  r.state === "waitlisted"
-                    ? `You are number ${r.position} on the waitlist for "${s.title}". You will be enrolled if a place frees up.`
-                    : `Your place on "${s.title}" is booked, it is in My Sessions.`,
-                )
-              }
-              onLeave={() =>
-                act(`s${s.id}`, () => leaveSession(s.id), (r) =>
-                  r.was === "waitlisted"
-                    ? `You have left the waitlist for "${s.title}".`
-                    : `You have given up your place on "${s.title}".`,
-                )
-              }
-            />
-          ))}
-        </Box>
-      )}
+        <TabsContent value="courses" className="space-y-3">
+          {shownCourses.length === 0 ? (
+            <NoMatch empty={courses.length === 0} kind="courses" />
+          ) : (
+            <Box className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {shownCourses.map((c) => (
+                <CourseCard
+                  key={`c${c.id}`}
+                  course={c}
+                  busy={busyId === `c${c.id}`}
+                  onEnrol={() => act(`c${c.id}`, () => enrolInCourse(c.id), () => t("notes.courseAdded", { name: c.name }))}
+                />
+              ))}
+            </Box>
+          )}
+        </TabsContent>
+
+        <TabsContent value="sessions" className="space-y-3">
+          {shownSessions.length === 0 ? (
+            <NoMatch empty={sessions.length === 0} kind="sessions" />
+          ) : (
+            <Box className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {shownSessions.map((s) => (
+                <SessionCard
+                  key={`s${s.id}`}
+                  session={s}
+                  busy={busyId === `s${s.id}`}
+                  onEnrol={(batchIds = null) =>
+                    act(`s${s.id}`, () => enrolInSession(s.id, batchIds), (r) =>
+                      r.state === "waitlisted"
+                        ? t("notes.waitlisted", { position: r.position, title: s.title })
+                        : t("notes.booked", { title: s.title }),
+                    )
+                  }
+                  onLeave={() =>
+                    act(`s${s.id}`, () => leaveSession(s.id), (r) =>
+                      r.was === "waitlisted"
+                        ? t("notes.leftWaitlist", { title: s.title })
+                        : t("notes.gaveUp", { title: s.title }),
+                    )
+                  }
+                />
+              ))}
+            </Box>
+          )}
+        </TabsContent>
+      </Tabs>
 
       {recommended.length > 0 && (
         <Box className="space-y-3 pt-2">
-          <SectionHeading accent>Recommended for you</SectionHeading>
+          <SectionHeading accent>{t("recommended")}</SectionHeading>
           <Box className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {recommended.map((c) => (
               <CourseCard
                 key={`r${c.id}`}
                 course={c}
                 busy={busyId === `c${c.id}`}
-                onEnrol={() => act(`c${c.id}`, () => enrolInCourse(c.id), () => `"${c.name}" is in My Courses.`)}
+                onEnrol={() => act(`c${c.id}`, () => enrolInCourse(c.id), () => t("notes.courseAdded", { name: c.name }))}
               />
             ))}
           </Box>
         </Box>
       )}
+    </Box>
+  );
+}
+
+/** An empty tab: nothing open of this kind, or nothing matching the filters. */
+function NoMatch({ empty, kind }) {
+  const t = useTranslations("courses.catalogue");
+  const Icon = kind === "sessions" ? CalendarDays : empty ? BookOpen : Search;
+  return (
+    <Box className="rounded-xl border border-dashed border-line-strong bg-surface px-4 py-12 text-center">
+      <Icon className="mx-auto size-7 text-text-3" />
+      <Text as="p" className="mt-2 text-[13px] font-semibold text-ink">
+        {empty ? t(`tabs.${kind}Empty`) : t("noMatch")}
+      </Text>
+      {!empty && <Text as="p" className="mt-1 text-[12px] text-text-2">{t("noMatchHint")}</Text>}
     </Box>
   );
 }
@@ -307,16 +363,16 @@ function SectionHeading({ children, accent }) {
 }
 
 function EmptyCatalogue() {
+  const t = useTranslations("courses.catalogue");
   return (
     <Box className="rounded-xl border border-dashed border-line-strong bg-surface px-4 py-12 text-center">
       <BookOpen className="mx-auto size-8 text-text-3" />
-      <Text as="p" className="mt-2 text-[13px] font-semibold text-ink">Nothing is open to join yet</Text>
+      <Text as="p" className="mt-2 text-[13px] font-semibold text-ink">{t("empty.title")}</Text>
       <Text as="p" className="mx-auto mt-1 max-w-md text-[12px] text-text-2">
-        The catalogue lists courses and sessions your organization has opened to everyone. Anything assigned to you
-        directly is already waiting in{" "}
-        <Link href="/my-courses" className="text-accent-blue hover:underline">My Courses</Link>{" "}
-        and{" "}
-        <Link href="/my-sessions" className="text-accent-blue hover:underline">My Sessions</Link>.
+        {t.rich("empty.body", {
+          courses: (chunks) => <Link href="/my-courses" className="text-accent-blue hover:underline">{chunks}</Link>,
+          sessions: (chunks) => <Link href="/my-sessions" className="text-accent-blue hover:underline">{chunks}</Link>,
+        })}
       </Text>
     </Box>
   );
@@ -325,19 +381,22 @@ function EmptyCatalogue() {
 /* ───────────────────────────── Course card ─────────────────────────────── */
 
 function CourseCard({ course, busy, onEnrol }) {
+  const t = useTranslations("courses.catalogue");
+  const tc = useTranslations("courses");
+  const categoryName = useCategoryName();
   const colour = categoryColor(course.category);
   return (
     <Box className="flex flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-[var(--shadow)] transition-transform hover:-translate-y-0.5">
       <Box className="relative h-32 w-full overflow-hidden">
         <CourseArt thumbnailUrl={course.thumbnail_url} contentType="MIXED" alt="" className="h-full w-full" />
-        <Box className="h-[3px] w-full absolute top-0 left-0 z-10" style={{ backgroundColor: colour }} />
-        <Box className="absolute left-2 top-2.5 z-10 flex items-center gap-1 rounded-md bg-white/85 px-1.5 py-0.5 backdrop-blur-sm">
+        <Box className="h-[3px] w-full absolute top-0 start-0 z-10" style={{ backgroundColor: colour }} />
+        <Box className="absolute start-2 top-2.5 z-10 flex items-center gap-1 rounded-md bg-white/85 px-1.5 py-0.5 backdrop-blur-sm">
           <BookOpen className="size-3 text-accent-blue" />
-          <Text as="span" className="font-mono text-[9.5px] font-bold uppercase tracking-wide text-navy">Course</Text>
+          <Text as="span" className="font-mono text-[9.5px] font-bold uppercase tracking-wide text-navy">{t("course.label")}</Text>
         </Box>
         {course.is_mandatory && (
-          <Box className="absolute right-2 top-2.5 z-10 rounded-md bg-danger/90 px-1.5 py-0.5">
-            <Text as="span" className="text-[9.5px] font-bold text-white">Mandatory</Text>
+          <Box className="absolute end-2 top-2.5 z-10 rounded-md bg-danger/90 px-1.5 py-0.5">
+            <Text as="span" className="text-[9.5px] font-bold text-white">{t("course.mandatory")}</Text>
           </Box>
         )}
       </Box>
@@ -345,7 +404,7 @@ function CourseCard({ course, busy, onEnrol }) {
       <Box className="flex flex-1 flex-col p-3.5">
         {course.category && (
           <Text as="p" className="font-mono text-[10px] font-semibold uppercase tracking-wide" style={{ color: colour }}>
-            {course.category}
+            {categoryName(course.category)}
           </Text>
         )}
         <Text as="h3" className="mt-1 line-clamp-2 text-[13.5px] font-bold text-ink">{course.name}</Text>
@@ -356,15 +415,15 @@ function CourseCard({ course, busy, onEnrol }) {
         <Box className="mt-auto flex items-center gap-3 border-t border-line pt-2.5 text-[11px] text-text-2">
           <Text as="span" className="flex items-center gap-1">
             <BookOpen className="size-3.5 text-text-3" />
-            {course.lessons_count} lesson{course.lessons_count === 1 ? "" : "s"}
+            {t("course.lessons", { count: course.lessons_count })}
           </Text>
           {course.duration_minutes > 0 && (
             <Text as="span" className="flex items-center gap-1">
               <Clock className="size-3.5 text-text-3" />
-              {formatMinutes(course.duration_minutes)}
+              {formatMinutes(course.duration_minutes, tc)}
             </Text>
           )}
-          <Text as="span" className="ml-auto flex items-center gap-1 text-text-3">
+          <Text as="span" className="ms-auto flex items-center gap-1 text-text-3">
             <Users className="size-3.5" />
             {course.enrolled_count}
           </Text>
@@ -375,15 +434,15 @@ function CourseCard({ course, busy, onEnrol }) {
         {course.is_enrolled ? (
           <Link href={`/my-courses/${course.public_id ?? course.id}`} className="block">
             <Button variant="outline" size="sm" className="w-full cursor-pointer text-xs">
-              <CheckCircle2 className="mr-1.5 size-3.5 text-success" />
-              Already yours, open it
-              <ArrowRight className="ml-1.5 size-3.5" />
+              <CheckCircle2 className="me-1.5 size-3.5 text-success" />
+              {t("course.alreadyYours")}
+              <ArrowRight className="ms-1.5 size-3.5 rtl:-scale-x-100" />
             </Button>
           </Link>
         ) : (
           <Button size="sm" className="w-full cursor-pointer text-xs" disabled={busy} onClick={() => onEnrol()}>
-            <Plus className="mr-1.5 size-3.5" />
-            {busy ? "Adding…" : "Add to my learning"}
+            <Plus className="me-1.5 size-3.5" />
+            {busy ? t("course.adding") : t("course.add")}
           </Button>
         )}
       </Box>
@@ -394,6 +453,10 @@ function CourseCard({ course, busy, onEnrol }) {
 /* ───────────────────────────── Session card ────────────────────────────── */
 
 function SessionCard({ session, busy, onEnrol, onLeave }) {
+  const t = useTranslations("courses.catalogue");
+  const tTypes = useTranslations("sessions.types");
+  const sessionDatesText = useSessionDatesText();
+  const locale = useLocale();
   const tone = SESSION_TONE[session.session_type] ?? SESSION_TONE.ILT;
   const ToneIcon = tone.icon;
   const sittings = sittingsOf(session);
@@ -412,18 +475,18 @@ function SessionCard({ session, busy, onEnrol, onLeave }) {
     <Box className="flex flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-[var(--shadow)] transition-transform hover:-translate-y-0.5">
       <Box className="relative h-32 w-full overflow-hidden">
         <CourseArt thumbnailUrl={session.thumbnail_url} contentType="session" alt="" className="h-full w-full" />
-        <Box className={cn("absolute top-0 left-0 z-10 h-[3px] w-full", tone.bar)} />
-        <Box className="absolute left-2 top-2.5 z-10 flex items-center gap-1 rounded-md bg-white/85 px-1.5 py-0.5 backdrop-blur-sm">
+        <Box className={cn("absolute top-0 start-0 z-10 h-[3px] w-full", tone.bar)} />
+        <Box className="absolute start-2 top-2.5 z-10 flex items-center gap-1 rounded-md bg-white/85 px-1.5 py-0.5 backdrop-blur-sm">
           <ToneIcon className={cn("size-3", tone.text)} />
           <Text as="span" className="font-mono text-[9.5px] font-bold uppercase tracking-wide text-navy">
-            {sessionTypeLabel(session.session_type)}
+            {sessionTypeLabel(session.session_type, tTypes)}
           </Text>
         </Box>
       </Box>
 
       <Box className="flex flex-1 flex-col p-3.5">
         <Text as="p" className={cn("font-mono text-[10px] font-semibold uppercase tracking-wide", tone.text)}>
-          {tone.word}
+          {t(`mode.${tone.wordKey}`)}
         </Text>
         <Text as="h3" className="mt-1 line-clamp-2 text-[13.5px] font-bold text-ink">{session.title}</Text>
 
@@ -434,14 +497,14 @@ function SessionCard({ session, busy, onEnrol, onLeave }) {
                 <CalendarDays className="mt-0.5 size-3.5 shrink-0 text-text-3" />
                 <Text as="span">{sessionDatesText(session)}</Text>
               </Text>
-              {session.rescheduled && <SessionDateList session={session} compact className="pl-5" />}
+              {session.rescheduled && <SessionDateList session={session} compact className="ps-5" />}
             </Box>
           ) : (
             <Text as="p" className="flex items-center gap-1.5">
               <CalendarDays className="size-3.5 shrink-0 text-text-3" />
               {batched
-                ? `${openSittings.length} batch${openSittings.length === 1 ? "" : "es"} open`
-                : `${formatDate(session.date)} · ${session.start_time}–${session.end_time}`}
+                ? t("session.batchesOpen", { count: openSittings.length })
+                : `${formatDate(session.date, locale, t)} · ${session.start_time}–${session.end_time}`}
             </Text>
           )}
           <Text as="p" className="flex items-center gap-1.5">
@@ -466,14 +529,14 @@ function SessionCard({ session, busy, onEnrol, onLeave }) {
           <>
             <Link href="/my-sessions" className="block">
               <Button variant="outline" size="sm" className="w-full cursor-pointer text-xs">
-                <CheckCircle2 className="mr-1.5 size-3.5 text-success" />
-                Booked, see My Sessions
-                <ArrowRight className="ml-1.5 size-3.5" />
+                <CheckCircle2 className="me-1.5 size-3.5 text-success" />
+                {t("session.booked")}
+                <ArrowRight className="ms-1.5 size-3.5 rtl:-scale-x-100" />
               </Button>
             </Link>
             <button type="button" onClick={onLeave} disabled={busy}
               className="w-full cursor-pointer text-[11px] text-text-3 underline-offset-2 hover:text-danger hover:underline disabled:cursor-not-allowed">
-              {busy ? "Working…" : "Give up my place"}
+              {busy ? t("session.working") : t("session.giveUp")}
             </button>
           </>
         ) : session.is_waitlisted ? (
@@ -481,29 +544,29 @@ function SessionCard({ session, busy, onEnrol, onLeave }) {
             <Box className="flex items-center justify-center gap-1.5 rounded-md border border-warning/40 bg-warning/12 px-2 py-2">
               <Hourglass className="size-3.5 text-warning" />
               <Text as="span" className="text-[12px] font-semibold text-warning">
-                {session.waitlist_position ? `Number ${session.waitlist_position} on the waitlist` : "On the waitlist"}
+                {session.waitlist_position ? t("session.waitlistNumber", { position: session.waitlist_position }) : t("session.onWaitlist")}
               </Text>
             </Box>
             <button type="button" onClick={onLeave} disabled={busy}
               className="w-full cursor-pointer text-[11px] text-text-3 underline-offset-2 hover:text-danger hover:underline disabled:cursor-not-allowed">
-              {busy ? "Working…" : "Leave the waitlist"}
+              {busy ? t("session.working") : t("session.leaveWaitlist")}
             </button>
           </>
         ) : session.is_full ? (
           <>
             <Button size="sm" variant="outline" disabled={busy} onClick={() => onEnrol()}
               className="w-full cursor-pointer border-warning/50 text-xs text-warning hover:bg-warning hover:text-white">
-              <Hourglass className="mr-1.5 size-3.5" />
-              {busy ? "Joining…" : "Join the waitlist"}
+              <Hourglass className="me-1.5 size-3.5" />
+              {busy ? t("session.joining") : t("session.joinWaitlist")}
             </Button>
             <Text as="p" className="text-center text-[11px] text-text-3">
-              This session is full. You will be enrolled if a place frees up.
+              {t("session.fullNote")}
             </Text>
           </>
         ) : (
           <Button size="sm" className="w-full cursor-pointer text-xs" disabled={busy} onClick={() => onEnrol()}>
-            <CalendarDays className="mr-1.5 size-3.5" />
-            {busy ? "Booking…" : "Book my place"}
+            <CalendarDays className="me-1.5 size-3.5" />
+            {busy ? t("session.booking") : t("session.book")}
           </Button>
         )}
       </Box>
@@ -519,6 +582,8 @@ function SessionCard({ session, busy, onEnrol, onLeave }) {
  * disagree with what Book will do. Booking sends `batch_ids`, one per choice.
  */
 function BatchPicker({ session, sittings, busy, onEnrol, onLeave }) {
+  const t = useTranslations("courses.catalogue");
+  const fmt = useSessionFormat();
   const [picked, setPicked] = useState({});
   const waitBatch = session.waitlist_batch_id ?? null;
   const myIds = session.my_batch_ids?.length
@@ -539,7 +604,7 @@ function BatchPicker({ session, sittings, busy, onEnrol, onLeave }) {
   if (groups.length === 0 || groups.every((g) => g.open.length === 0 && !placed)) {
     return (
       <Text as="p" className="text-center text-[11px] text-text-3">
-        No batch is open for booking yet.
+        {t("batch.noneOpen")}
       </Text>
     );
   }
@@ -553,7 +618,7 @@ function BatchPicker({ session, sittings, busy, onEnrol, onLeave }) {
   return (
     <Box className="space-y-2">
       <Text as="p" className="font-mono text-[10px] font-semibold uppercase tracking-wide text-text-3">
-        {placed ? "Your batches" : choiceGroups.length ? "Choose a batch for each date" : "Your batches"}
+        {placed ? t("batch.yours") : choiceGroups.length ? t("batch.choose") : t("batch.yours")}
       </Text>
       {groups.map((g) => {
         const mine = g.batches.filter((x) => isMyBatch(session, x));
@@ -564,15 +629,15 @@ function BatchPicker({ session, sittings, busy, onEnrol, onLeave }) {
             key={g.key}
             data-testid={`batch-choice-${g.d.id ?? g.key}`}
             role={choosing ? "radiogroup" : undefined}
-            aria-label={`${formatDayDate(g.d.date)} batches`}
+            aria-label={t("batch.aria", { date: fmt.dayDate(g.d.date) })}
             className="space-y-1.5 rounded-lg border border-line bg-surface-2 p-2.5"
           >
             <Box className="flex flex-wrap items-center gap-2">
-              <Text as="span" className="text-[12.5px] font-bold text-ink">{formatDayDate(g.d.date)}</Text>
+              <Text as="span" className="text-[12.5px] font-bold text-ink">{fmt.dayDate(g.d.date)}</Text>
               <DateChangeChip change={g.d.change} />
             </Box>
             {shown.map((x) => {
-              const range = formatTimeRange(x.start_time, x.end_time);
+              const range = fmt.timeRange(x.start_time, x.end_time);
               const isMine = mine.includes(x);
               const waiting = waitBatch != null && x.batch_id === waitBatch;
               const on = picked[g.key] === x.batch_id;
@@ -582,18 +647,18 @@ function BatchPicker({ session, sittings, busy, onEnrol, onLeave }) {
                     <Text as="span" className="text-[12px] font-semibold text-ink">{x.name}</Text>
                     {isMine && (
                       <Text as="span" className="shrink-0 font-mono text-[9.5px] font-bold uppercase tracking-wide text-accent-blue">
-                        Your batch
+                        {t("batch.yourBatch")}
                       </Text>
                     )}
                     {waiting && !isMine && (
                       <Text as="span" className="shrink-0 font-mono text-[9.5px] font-bold uppercase tracking-wide text-warning">
-                        Waitlisted{session.waitlist_position ? ` (#${session.waitlist_position})` : ""}
+                        {session.waitlist_position ? t("batch.waitlistedPos", { position: session.waitlist_position }) : t("batch.waitlisted")}
                       </Text>
                     )}
                   </Box>
                   <Text as="span" className="block text-[11px] text-text-2">{range}</Text>
                   <Text as="span" className={cn("block text-[11px] font-semibold", x.is_full ? "text-warning" : "text-text-2")}>
-                    {seatsText(x)}
+                    {fmt.seats(x)}
                   </Text>
                 </>
               );
@@ -606,7 +671,7 @@ function BatchPicker({ session, sittings, busy, onEnrol, onLeave }) {
                   disabled={busy}
                   onClick={() => setPicked((p) => ({ ...p, [g.key]: x.batch_id }))}
                   className={cn(
-                    "block w-full cursor-pointer rounded-md border p-2 text-left transition-colors disabled:cursor-not-allowed",
+                    "block w-full cursor-pointer rounded-md border p-2 text-start transition-colors disabled:cursor-not-allowed",
                     on ? "border-accent-blue bg-accent-tint" : "border-line bg-surface hover:border-line-strong",
                   )}
                 >
@@ -622,7 +687,7 @@ function BatchPicker({ session, sittings, busy, onEnrol, onLeave }) {
               );
             })}
             {!placed && g.open.length === 1 && (
-              <Text as="p" className="text-[10.5px] text-text-3">Only one batch is open, so you are placed on it.</Text>
+              <Text as="p" className="text-[10.5px] text-text-3">{t("batch.onlyOne")}</Text>
             )}
           </Box>
         );
@@ -641,13 +706,13 @@ function BatchPicker({ session, sittings, busy, onEnrol, onLeave }) {
             )}
           >
             {willWaitlist
-              ? <Hourglass className="mr-1.5 size-3.5" />
-              : <CalendarDays className="mr-1.5 size-3.5" />}
-            {busy ? "Booking…" : willWaitlist ? "Join the waitlist" : "Book my place"}
+              ? <Hourglass className="me-1.5 size-3.5" />
+              : <CalendarDays className="me-1.5 size-3.5" />}
+            {busy ? t("session.booking") : willWaitlist ? t("session.joinWaitlist") : t("session.book")}
           </Button>
           {!ready && (
             <Text as="p" className="text-center text-[11px] text-text-3">
-              Choose a batch for every date to book.
+              {t("batch.chooseEvery")}
             </Text>
           )}
         </>
@@ -655,16 +720,16 @@ function BatchPicker({ session, sittings, busy, onEnrol, onLeave }) {
       {(session.is_enrolled || myIds.length > 0) && (
         <Link href="/my-sessions" className="block">
           <Button variant="outline" size="sm" className="w-full cursor-pointer text-xs">
-            <CheckCircle2 className="mr-1.5 size-3.5 text-success" />
-            Booked, see My Sessions
-            <ArrowRight className="ml-1.5 size-3.5" />
+            <CheckCircle2 className="me-1.5 size-3.5 text-success" />
+            {t("session.booked")}
+            <ArrowRight className="ms-1.5 size-3.5 rtl:-scale-x-100" />
           </Button>
         </Link>
       )}
       {placed && (
         <button type="button" onClick={onLeave} disabled={busy}
           className="w-full cursor-pointer text-[11px] text-text-3 underline-offset-2 hover:text-danger hover:underline disabled:cursor-not-allowed">
-          {busy ? "Working…" : session.is_enrolled || myIds.length > 0 ? "Give up my place" : "Leave the waitlist"}
+          {busy ? t("session.working") : session.is_enrolled || myIds.length > 0 ? t("session.giveUp") : t("session.leaveWaitlist")}
         </button>
       )}
     </Box>
@@ -672,17 +737,18 @@ function BatchPicker({ session, sittings, busy, onEnrol, onLeave }) {
 }
 
 function SeatMeter({ session }) {
+  const t = useTranslations("courses.catalogue");
   const taken = session.roster_count;
   const cap = session.capacity;
   const pct = cap > 0 ? Math.min(100, Math.round((taken / cap) * 100)) : 0;
   return (
     <Box>
       <Box className="flex items-center justify-between text-[11px]">
-        <Text as="span" className="text-text-2">{taken} / {cap} booked</Text>
+        <Text as="span" className="text-text-2">{t("seats.booked", { taken, cap })}</Text>
         <Text as="span" className={cn("font-semibold", session.is_full ? "text-warning" : "text-text-2")}>
           {session.is_full
-            ? session.waitlist_count > 0 ? `Full · ${session.waitlist_count} waiting` : "Full"
-            : `${session.seats_left} left`}
+            ? session.waitlist_count > 0 ? t("seats.fullWaiting", { count: session.waitlist_count }) : t("seats.full")
+            : t("seats.left", { count: session.seats_left })}
         </Text>
       </Box>
       <Box className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-surface-3">
@@ -692,16 +758,16 @@ function SeatMeter({ session }) {
   );
 }
 
-function formatMinutes(total) {
+function formatMinutes(total, tc) {
   const h = Math.floor(total / 60);
   const m = total % 60;
-  if (h === 0) return `${m}m`;
-  return m === 0 ? `${h}h` : `${h}h ${m}m`;
+  if (h === 0) return tc("duration.m", { m });
+  return m === 0 ? tc("duration.h", { h }) : tc("duration.hm", { h, m });
 }
 
-function formatDate(value) {
-  if (!value) return "Date to be confirmed";
+function formatDate(value, locale, t) {
+  if (!value) return t("session.dateTbc");
   const [y, m, d] = String(value).slice(0, 10).split("-").map(Number);
   if (!y || !m || !d) return String(value);
-  return new Date(y, m - 1, d).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+  return new Date(y, m - 1, d).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" });
 }

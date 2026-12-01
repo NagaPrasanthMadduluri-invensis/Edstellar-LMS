@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 
 /**
@@ -18,9 +19,10 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 export const ANONYMOUS_AVATAR = "/avatar-anonymous.jpg";
 
 export function UserAvatar({ src, name, size = "default", className }) {
+  const t = useTranslations("account.avatar");
   return (
     <Avatar size={size} className={className}>
-      <AvatarImage src={src || ANONYMOUS_AVATAR} alt={name || "Profile picture"} />
+      <AvatarImage src={src || ANONYMOUS_AVATAR} alt={name || t("profilePicture")} />
       {/* Covers a broken upload: the primitive shows this when the image errors. */}
       <AvatarFallback className="bg-surface-2 p-0">
         <img

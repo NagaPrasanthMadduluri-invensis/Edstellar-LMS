@@ -32,7 +32,7 @@ test('My Assessments shows a Live assessment Locked, then Start once the course 
   await expect(page.getByRole('heading', { name: /My\s*assessments/ })).toBeVisible();
   const card = page.locator('[data-slot="card"]').filter({ hasText: title });
   await expect(card).toContainText(course.name);
-  await expect(card).toContainText('1 questions');
+  await expect(card).toContainText('1 question');
   await expect(card.getByRole('button', { name: 'Locked' })).toBeDisabled();
 
   // SETUP (not the subject): the learner finishes the lessons.
@@ -61,6 +61,14 @@ test('a learner with nothing assigned sees the empty SCORM page, and the course 
   await page.context().close();
 });
 
+/** Press "Add to calendar" and return the saved .ics text (folded lines joined). */
+async function saveCalendar(page, scope) {
+  const [download] = await Promise.all([page.waitForEvent('download'), scope.getByTestId('add-to-calendar').first().click()]);
+  expect(download.suggestedFilename()).toMatch(/\.ics$/);
+  const fs = await import('node:fs/promises');
+  return (await fs.readFile(await download.path(), 'utf8')).replace(/\r\n /g, '');
+}
+
 test('a rostered session appears on the learner and trainer training calendars', async ({ browser }) => {
   const A = fx().A;
   const learner = await newLearner('A', 'Cal');
@@ -83,10 +91,24 @@ test('a rostered session appears on the learner and trainer training calendars',
   await expect(dlg.getByText(title)).toBeVisible();
   await expect(dlg.getByText(`Trainer: ${A.trainer.firstName} Tester`)).toBeVisible();
   await expect(dlg.getByText('Room 7')).toBeVisible();
+  // "Add to calendar" saves the session as an .ics event, 09:00 to 10:00 IST in UTC.
+  const ics = await saveCalendar(page, dlg);
+  const day = localToday().replace(/-/g, '');
+  expect(ics).toContain('BEGIN:VEVENT');
+  expect(ics).toContain(`SUMMARY:${title}`);
+  expect(ics).toContain('LOCATION:Room 7');
+  expect(ics).toMatch(new RegExp(`DTSTART:\\d{8}T033000Z`));
+  expect(ics).toContain('DTEND:');
+  expect(ics.match(/BEGIN:VEVENT/g)).toHaveLength(1);
+  expect(ics).toContain(day.slice(0, 4));
   await page.keyboard.press('Escape');
   await expect(dlg).toBeHidden();
   await page.getByRole('button', { name: 'List', exact: true }).click();
   await expect(page.getByRole('heading', { name: title })).toBeVisible();
+  // The same button is on the session's card in My Sessions.
+  await page.goto('/my-sessions');
+  const card = page.locator('[data-slot="card"]').filter({ hasText: title });
+  expect(await saveCalendar(page, card)).toContain(`SUMMARY:${title}`);
   await page.context().close();
 
   // ── Trainer (the fixture trainer is only read, never changed) ──
@@ -99,5 +121,7 @@ test('a rostered session appears on the learner and trainer training calendars',
   await tdlg.getByRole('link', { name: /Open session/ }).click();
   await expect(trainer).toHaveURL(new RegExp(`/trainer/sessions/${row.public_id}$`));
   await expect(trainer.getByText(learner.name).first()).toBeVisible();
+  // A trainer can add the session they deliver to their calendar too.
+  expect(await saveCalendar(trainer, trainer.locator('main'))).toContain(`SUMMARY:${title}`);
   await trainer.context().close();
 });

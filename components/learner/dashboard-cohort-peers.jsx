@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { Card } from "@/components/ui/card";
 import Text from "@/components/ui/text";
 import Box from "@/components/ui/box";
@@ -32,6 +33,7 @@ const MEDAL = {
 };
 
 function PodiumPerson({ person }) {
+  const t = useTranslations("dashboard.cohort");
   const m = MEDAL[person.rank] ?? MEDAL[3];
   const winner = person.rank === 1;
   const first = person.name.split(" ")[0];
@@ -63,7 +65,7 @@ function PodiumPerson({ person }) {
           winner ? "text-sm" : "text-xs",
         )}
       >
-        {person.is_you ? `You · ${first}` : person.name}
+        {person.is_you ? t("you", { name: first }) : person.name}
       </Text>
       <Text as="p" className={cn("font-mono font-bold tabular-nums", m.text, winner ? "text-lg" : "text-sm")}>
         {person.points}
@@ -73,6 +75,8 @@ function PodiumPerson({ person }) {
 }
 
 export function DashboardCohortPeers({ cohort, peers = [] }) {
+  const t = useTranslations("dashboard.cohort");
+  const tu = useTranslations("dashboard.units");
   const podium = cohort?.podium ?? [];
   const me = cohort?.me ?? null;
 
@@ -92,7 +96,7 @@ export function DashboardCohortPeers({ cohort, peers = [] }) {
       {hasPeers && (
         <Card className="gap-0 p-5">
           <Text as="h3" className="mb-4 font-mono text-[12px] font-bold uppercase tracking-[0.14em] text-ink/70">
-            Learning with you
+            {t("learningWithYou")}
           </Text>
           <Box className="flex flex-wrap gap-x-5 gap-y-4">
             {peers.map((p) => (
@@ -104,7 +108,7 @@ export function DashboardCohortPeers({ cohort, peers = [] }) {
                   href={`/messages?with=${p.id}`}
                   className="mt-0.5 rounded-full border border-accent-blue/40 px-2.5 py-0.5 text-[11px] font-semibold text-accent-blue transition-colors hover:bg-accent-tint"
                 >
-                  Say hi
+                  {t("sayHi")}
                 </Link>
               </Box>
             ))}
@@ -117,10 +121,10 @@ export function DashboardCohortPeers({ cohort, peers = [] }) {
         <Card className="gap-0 p-5">
           <Box className="mb-4 flex items-center justify-between gap-2">
             <Text as="h3" className="font-mono text-[12px] font-bold uppercase tracking-[0.14em] text-ink/70">
-              Cohort leaderboard
+              {t("title")}
             </Text>
             <Link href="/leaderboard" className="shrink-0 text-[11.5px] font-bold text-accent-blue hover:underline">
-              View all →
+              {tu("viewAllArrow")}
             </Link>
           </Box>
 
@@ -132,12 +136,12 @@ export function DashboardCohortPeers({ cohort, peers = [] }) {
           {me && !me.in_top3 && (
             <Box className="mt-5 flex items-center justify-between gap-3 border-t border-line pt-3">
               <Text as="span" className="text-xs font-semibold text-ink">
-                You · {me.name.split(" ")[0]}
+                {t("you", { name: me.name.split(" ")[0] })}
               </Text>
               <Box className="flex items-center gap-3">
                 {/* No public rank once they opt out of leaderboards (0064). */}
                 <Text as="span" className="font-mono text-[11px] uppercase tracking-[0.1em] text-text-3">
-                  {me.hidden || me.rank == null ? "Hidden from leaderboard" : `Rank #${me.rank}`}
+                  {me.hidden || me.rank == null ? t("hiddenFromBoard") : t("rank", { rank: me.rank })}
                 </Text>
                 <Text as="span" className="font-mono text-sm font-bold tabular-nums text-ink">{me.points}</Text>
               </Box>

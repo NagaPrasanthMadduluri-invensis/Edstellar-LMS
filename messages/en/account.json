@@ -1,0 +1,355 @@
+{
+  "account": {
+    "profile": {
+      "title": "My profile",
+      "accountDetails": "Account details",
+      "emailField": "Email",
+      "department": "Department",
+      "jobRole": "Job role",
+      "level": "Level",
+      "location": "Location",
+      "phone": "Phone",
+      "joined": "Joined",
+      "lastActivity": "Last activity",
+      "setByAdmin": "Set by your admin",
+      "noActivityYet": "No lessons or attempts yet",
+      "employeeId": "Employee ID",
+      "editProfile": "Edit profile",
+      "changePassword": "Change password",
+      "kudos": {
+        "title": "Kudos received",
+        "empty": "No kudos yet. Recognition from your colleagues will appear here."
+      },
+      "leaderboard": {
+        "title": "Leaderboard",
+        "show": "Show me on leaderboards",
+        "help": "When this is off, colleagues do not see you on the leaderboard, the Home podium or the kudos board, and you are not ranked. You still earn points and badges, and your admin can still see your progress.",
+        "failed": "That did not save. Please try again."
+      },
+      "email": {
+        "title": "Email",
+        "intro": "These control announcements only. Something assigned directly to you, and anything about your account or password, is always sent.",
+        "allOff": "Turn off all email",
+        "allOffHelp": "You will still see everything in the notification bell. Password resets are the one thing still sent, because there is no other way back into a locked account.",
+        "groups": {
+          "learning": {
+            "label": "Learning",
+            "hint": "Courses opening for self-enrolment"
+          },
+          "sessions": {
+            "label": "Sessions",
+            "hint": "Live sessions opening for booking"
+          },
+          "recognition": {
+            "label": "Recognition",
+            "hint": "Badges and leaderboard movement"
+          },
+          "people": {
+            "label": "People",
+            "hint": "Team and account changes"
+          },
+          "commercial": {
+            "label": "Account",
+            "hint": "Requests and billing"
+          }
+        }
+      },
+      "form": {
+        "badImageType": "Use a JPG, PNG, WebP or GIF image.",
+        "imageTooBig": "Image must be 2 MB or smaller.",
+        "uploading": "Uploading…",
+        "changePhoto": "Change photo",
+        "uploadPhoto": "Upload photo",
+        "remove": "Remove",
+        "photoHelp": "Optional. JPG, PNG, WebP or GIF, up to 2 MB.",
+        "firstName": "First name",
+        "lastName": "Last name",
+        "jobRole": "Job role",
+        "jobRolePlaceholder": "e.g. Head of L&D",
+        "phone": "Phone",
+        "level": "Level",
+        "location": "Location",
+        "notSet": "Not set",
+        "lockedNote": "Your email, department and role are set by your organization's admin. Department in particular decides who can see your progress, so it is not yours to change.",
+        "cancel": "Cancel",
+        "saving": "Saving…",
+        "save": "Save changes"
+      }
+    },
+    "avatar": {
+      "profilePicture": "Profile picture"
+    },
+    "twoFactor": {
+      "title": "Two-step sign-in",
+      "setupProgress": "Setup progress",
+      "steps": {
+        "choose": "Choose a method",
+        "confirm": "Confirm the code",
+        "save": "Save recovery codes"
+      },
+      "method": {
+        "totp": "Authenticator app",
+        "email": "Email code"
+      },
+      "methodDetail": {
+        "totp": "Use Google Authenticator, Microsoft Authenticator, 1Password or similar. Works without email.",
+        "email": "We email you a 6-digit code each time you sign in."
+      },
+      "recommended": "Recommended",
+      "setUp": "Set up",
+      "chooseHow": "Choose how to receive your code",
+      "loadFailed": "Could not load two-step sign-in. Refresh the page to try again.",
+      "newCodeSent": "A new code is on its way.",
+      "emailedCodeTo": "We emailed a code to {address}.",
+      "unavailable": "Two-step sign-in is not available on this server.",
+      "saveCodesTitle": "Save these recovery codes now.",
+      "saveCodesHelp": "They are shown only once. Each works once if you lose access to your authenticator app or email.",
+      "copy": "Copy",
+      "download": "Download",
+      "savedThem": "I have saved them",
+      "emailSetupHelp": "We emailed a 6-digit code to {address}. Enter it below. It expires in 10 minutes.",
+      "sendAgain": "Send again",
+      "scanHelp": "Scan this QR code with an authenticator app, then enter the 6-digit code it shows.",
+      "qrAlt": "Authenticator QR code",
+      "manualKey": "Or enter this key manually",
+      "sixDigitCode": "6-digit code",
+      "cancel": "Cancel",
+      "confirming": "Confirming…",
+      "switch": "Switch",
+      "enable": "Enable",
+      "disableHelpEmail": "Enter a code we email you (or a recovery code) to turn two-step sign-in off.",
+      "disableHelpApp": "Enter a code from your authenticator app (or a recovery code) to turn two-step sign-in off.",
+      "emailMeCode": "Email me a code",
+      "code": "Code",
+      "disabling": "Disabling…",
+      "turnOff": "Turn off",
+      "on": "On · {method}",
+      "requiredAdmin": "Required for admin accounts",
+      "switchTo": {
+        "totp": "Switch to authenticator app",
+        "email": "Switch to email code"
+      },
+      "introRequired": "Required for admin accounts. Choose how you want to receive your sign-in code.",
+      "introOptional": "Optional: add a second step to your sign-in. Choose how you want to receive the code."
+    },
+    "changePassword": {
+      "hidePassword": "Hide password",
+      "showPassword": "Show password",
+      "genericError": "Something went wrong. Please try again.",
+      "changedTitle": "Password Changed",
+      "changedBody": "Your password has been updated successfully. Use your new password the next time you log in.",
+      "changeAgain": "Change Again",
+      "current": "Current Password",
+      "currentPlaceholder": "Enter your current password",
+      "new": "New Password",
+      "newPlaceholder": "Create a strong new password",
+      "strength": {
+        "weak": "Weak",
+        "fair": "Fair",
+        "good": "Good",
+        "strong": "Strong"
+      },
+      "requirementsMet": "{score}/{total} requirements met",
+      "rules": {
+        "minLength": "At least 8 characters",
+        "uppercase": "At least one uppercase letter",
+        "number": "At least one number",
+        "special": "At least one special character"
+      },
+      "confirm": "Confirm New Password",
+      "confirmPlaceholder": "Re-enter your new password",
+      "match": "Passwords match",
+      "noMatch": "Passwords do not match",
+      "updating": "Updating…",
+      "update": "Update Password",
+      "page": {
+        "eyebrow": "Account",
+        "title": "Change",
+        "emphasis": "password",
+        "summary": "Choose something long and unique to you."
+      }
+    },
+    "privacyPage": {
+      "title": "Privacy Policy",
+      "versionLine": "Version {version} · Effective {version}",
+      "backToSignIn": "Back to sign in",
+      "goToMyData": "Go to My Data"
+    },
+    "notFound": {
+      "title": "Page Not Found",
+      "body": "The page you are looking for does not exist.",
+      "back": "Back to Dashboard"
+    },
+    "menu": {
+      "account": "Account",
+      "myAccount": "My Account",
+      "myProfile": "My profile",
+      "organizationSettings": "Organization settings",
+      "changePassword": "Change password",
+      "theme": "Theme",
+      "logout": "Logout"
+    },
+    "themeToggle": {
+      "colourful": "Colourful theme",
+      "onTitle": "Theme on: tap for plain",
+      "offTitle": "Theme off: tap for colour",
+      "label": "Theme"
+    },
+    "theme": {
+      "label": "Theme",
+      "swatchLabel": "{name} theme",
+      "by": "by Edstellar",
+      "groups": {
+        "Colours": "Colours",
+        "Scenes": "Scenes"
+      },
+      "names": {
+        "violet": "Violet",
+        "indigo": "Indigo",
+        "blue": "Blue",
+        "green": "Green",
+        "yellow": "Amber",
+        "orange": "Orange",
+        "red": "Red",
+        "aurora": "Aurora",
+        "sunrise": "Sunrise",
+        "ocean": "Ocean",
+        "meadow": "Meadow"
+      }
+    },
+    "supportBanner": {
+      "prefix": "Support session: you are signed in to",
+      "warning": "Anything you change here is their live data, and their activity log records that {name} opened this session.",
+      "leaving": "Leaving…",
+      "exit": "Exit to platform"
+    },
+    "bell": {
+      "title": "Notifications",
+      "labelUnread": "Notifications, {count} unread",
+      "unread": "{count} unread",
+      "total": "{count} total",
+      "emptyTitle": "Nothing yet",
+      "emptyBody": "Course assignments, results and replies from Edstellar land here.",
+      "justNow": "just now",
+      "minutesAgo": "{count}m ago",
+      "hoursAgo": "{count}h ago",
+      "daysAgo": "{count}d ago"
+    },
+    "myData": {
+      "page": {
+        "eyebrow": "Privacy",
+        "title": "My data &",
+        "emphasis": "privacy",
+        "summary": "See what we hold about you, download a copy, see your consent history, and ask for a correction, deletion or consent withdrawal. You have these rights under data protection law."
+      },
+      "requests": {
+        "title": "Your requests",
+        "help": "Corrections, deletions and consent withdrawals are reviewed by an administrator. They are not applied instantly.",
+        "new": "New request",
+        "emptyTitle": "No requests yet",
+        "emptyBody": "If something we hold about you is wrong, or you want it removed, file a request and an administrator will review it."
+      },
+      "export": {
+        "title": "Download your data",
+        "help": "Get a copy of everything we hold about you as a JSON file.",
+        "policy": "See our <link>Privacy Policy</link> for how we handle your data.",
+        "preparing": "Preparing…",
+        "download": "Download my data"
+      },
+      "record": {
+        "title": "Your privacy record",
+        "acknowledged": "You acknowledged privacy notice {version} on {date}.",
+        "notAcknowledged": "You have not acknowledged a privacy notice yet.",
+        "newer": "A newer notice ({version}) will be shown at your next sign-in.",
+        "choices": "Change your leaderboard and email choices at any time in My Profile.",
+        "upToDate": "Up to date",
+        "pending": "New notice pending",
+        "history": "Consent history"
+      },
+      "consentEvents": {
+        "acknowledged": "Acknowledged the privacy notice",
+        "choice_changed": "Changed a privacy choice",
+        "withdrawal_requested": "Asked to withdraw consent",
+        "withdrawal_resolved": "Withdrawal request actioned",
+        "withdrawal_rejected": "Withdrawal request declined"
+      },
+      "consentSources": {
+        "notice_screen": "Privacy notice screen",
+        "profile": "My Profile",
+        "email_preferences": "Email preferences",
+        "unsubscribe_link": "Unsubscribe link in an email",
+        "my_data": "My Data",
+        "admin_data_requests": "Your administrator",
+        "backfill": "Recorded before the consent log existed"
+      },
+      "describe": {
+        "version": "version {version}",
+        "onLeaderboards": "on leaderboards",
+        "hiddenFromLeaderboards": "hidden from leaderboards",
+        "shownOnLeaderboards": "shown on leaderboards",
+        "recognitionOn": "recognition emails on",
+        "recognitionOff": "recognition emails off",
+        "allOff": "all optional emails off",
+        "offFor": "emails off for: {groups}",
+        "allOn": "all emails on"
+      },
+      "holding": {
+        "title": "What we hold",
+        "help": "The number of records linked to your account, by kind."
+      },
+      "counts": {
+        "course_assignments": "Course assignments",
+        "lesson_completions": "Lesson completions",
+        "video_progress": "Video progress records",
+        "assessment_attempts": "Assessment attempts",
+        "scorm_assignments": "SCORM assignments",
+        "scorm_attempts": "SCORM attempts",
+        "certificates": "Certificates",
+        "journey_enrollments": "Learning path enrolments",
+        "badges": "Badges",
+        "external_certifications": "External certifications",
+        "session_roster": "Session bookings",
+        "session_attendance": "Session attendance records",
+        "session_feedback": "Session feedback",
+        "course_feedback": "Course feedback",
+        "community_posts": "Community posts",
+        "community_replies": "Community replies",
+        "direct_messages": "Direct messages",
+        "notifications": "Notifications",
+        "emails": "Emails sent to you",
+        "consent_events": "Consent history entries"
+      },
+      "types": {
+        "correction": "Correction",
+        "deletion": "Deletion",
+        "withdrawal": "Consent withdrawal"
+      },
+      "statuses": {
+        "open": "Open",
+        "in_progress": "In progress",
+        "resolved": "Resolved",
+        "rejected": "Rejected"
+      },
+      "request": {
+        "titled": "{type} request",
+        "adminNote": "Administrator note",
+        "filed": "Filed {date}",
+        "handled": "Handled {date}"
+      },
+      "dialog": {
+        "title": "New data request",
+        "intro": "An administrator will review your request. Nothing is changed or deleted until they have done so.",
+        "type": "Request type",
+        "chooseType": "Choose a type",
+        "withdrawalNote": "Two parts of your data work differently. Your optional choices, appearing on leaderboards and recognition emails, you can switch off yourself straight away in My Profile, with no request needed. Your training records are kept by your organization to run workplace training, so withdrawing from that part is reviewed by your administrator and may mean your account is closed. This request and its outcome are recorded in your consent history.",
+        "details": "Details",
+        "placeholderDeletion": "What would you like deleted, and why? (optional)",
+        "placeholderWithdrawal": "What would you like to stop, and why? (optional)",
+        "placeholderCorrection": "What is wrong, and what should it say? (optional)",
+        "cancel": "Cancel",
+        "sending": "Sending…",
+        "submit": "Submit request"
+      }
+    }
+  }
+}

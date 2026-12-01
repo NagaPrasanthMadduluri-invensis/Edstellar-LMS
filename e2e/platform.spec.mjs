@@ -81,7 +81,7 @@ test('a support session lands in the tenant admin dashboard under the red banner
   const [before] = await db("SELECT COUNT(*)::int AS n FROM activity_log WHERE organization_id = $1 AND type = 'support_session_started'", [f.A.id]);
   await openTenant(sa, 'Org A E2E', f.A.admin.email);
   await expect(sa).toHaveURL(/\/admin\/dashboard$/);
-  const banner = sa.getByText(/Support session — you are signed in to/);
+  const banner = sa.getByText(/Support session: you are signed in to/);
   await expect(banner).toBeVisible();
   await expect(banner).toContainText('Org A E2E');
   const [after] = await db("SELECT COUNT(*)::int AS n FROM activity_log WHERE organization_id = $1 AND type = 'support_session_started'", [f.A.id]);
@@ -92,7 +92,7 @@ test('a support session lands in the tenant admin dashboard under the red banner
 
   await sa.getByRole('button', { name: 'Exit to platform' }).click();
   await expect(sa).toHaveURL(/\/platform\/tenants$/);
-  await expect(sa.getByText(/Support session — you are signed in to/)).toHaveCount(0);
+  await expect(sa.getByText(/Support session: you are signed in to/)).toHaveCount(0);
 });
 
 // CONTEXT/BACKEND_STRUCTURE §10.39: "A support session reports
@@ -110,7 +110,7 @@ test('a support session into a new tenant lands on the admin dashboard, not /con
   expect(res.status()).toBeLessThan(300);
   await openTenant(sa, name, adminEmail);
   await expect(sa).toHaveURL(/\/admin\/dashboard$/);
-  await expect(sa.getByText(/Support session — you are signed in to/)).toContainText(name);
+  await expect(sa.getByText(/Support session: you are signed in to/)).toContainText(name);
 });
 
 test('a seat request is approved for fewer seats and the admin sees the new limit', async ({ browser }) => {
@@ -129,7 +129,7 @@ test('a seat request is approved for fewer seats and the admin sees the new limi
   await req.getByPlaceholder(/Onboarding 12 people/).fill('Onboarding a new team.');
   await req.getByRole('button', { name: 'Send request' }).click();
   await expect(req).toBeHidden();
-  await expect(admin.getByText(`Awaiting Edstellar — asked for ${asked}`)).toBeVisible();
+  await expect(admin.getByText(`Awaiting Edstellar, asked for ${asked}`)).toBeVisible();
 
   // The platform grants fewer than asked.
   const sa = await as(browser, f.platform.admin);
@@ -146,7 +146,7 @@ test('a seat request is approved for fewer seats and the admin sees the new limi
   // Admin A sees the new limit and the answer.
   await admin.reload();
   await expect(admin.getByText(`of ${granted} seats used`, { exact: false })).toBeVisible();
-  await expect(admin.getByText(`Approved — ${granted} seats granted`)).toBeVisible();
+  await expect(admin.getByText(`Approved: ${granted} seats granted`)).toBeVisible();
 });
 
 test('a security incident is logged and its notice reaches admin A', async ({ browser }) => {

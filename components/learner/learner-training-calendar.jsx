@@ -1,7 +1,10 @@
 "use client";
 
+import { AddToCalendar } from "@/components/shared/add-to-calendar";
+
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -16,11 +19,12 @@ import {
 import Text from "@/components/ui/text";
 import Box from "@/components/ui/box";
 import { cn } from "@/lib/utils";
-import { SESSION_TYPE_LABEL } from "@/lib/session-types";
+import { sessionTypeLabel } from "@/lib/session-types";
+import { useSessionFormat } from "@/lib/use-session-format";
 import { SittingEntry } from "@/components/shared/sitting-entry";
 import { DateChangeChip, SessionDateList } from "@/components/shared/session-dates";
 import {
-  calendarEntries, formatDateRange, formatTimeRange, isMyBatch, pendingEntries, seatsText, sittingsOf,
+  calendarEntries, isMyBatch, pendingEntries, sittingsOf,
 } from "@/lib/sittings";
 import { useAuth } from "@/hooks/use-auth";
 import { apiClient } from "@/lib/api-client";
@@ -28,19 +32,19 @@ import { SessionFeedbackDialog } from "@/components/learner/session-feedback-dia
 import { fetchLearnerFeedbackSessions } from "@/services/api/feedback-api";
 
 const SESSION_TYPES = {
-  ILT:     { label: SESSION_TYPE_LABEL.ILT,     dot: "bg-navy", chip: "border-l-2 border-navy/20 bg-paper-cream text-navy" },
-  Virtual: { label: SESSION_TYPE_LABEL.Virtual, dot: "bg-navy", chip: "border-l-2 border-navy/20 bg-paper-cream text-navy" },
-  Webinar: { label: SESSION_TYPE_LABEL.Webinar, dot: "bg-navy", chip: "border-l-2 border-navy/20 bg-paper-cream text-navy" },
+  ILT:     { dot: "bg-navy", chip: "border-s-2 border-navy/20 bg-paper-cream text-navy" },
+  Virtual: { dot: "bg-navy", chip: "border-s-2 border-navy/20 bg-paper-cream text-navy" },
+  Webinar: { dot: "bg-navy", chip: "border-s-2 border-navy/20 bg-paper-cream text-navy" },
 };
 
 /* `in_progress` is derived from the scheduled start time by the API
    (display_status), so a session already under way stops reading "Upcoming"
    without anything having to run on a timer. */
 const STATUS_CFG = {
-  upcoming:    { label: "Upcoming",    cls: "bg-paper-warm text-ink/60 border-border"  },
-  in_progress: { label: "In progress", cls: "bg-paper-cream text-ink border-navy/25"   },
-  completed:   { label: "Completed",   cls: "bg-navy text-paper border-navy"           },
-  cancelled:   { label: "Cancelled",   cls: "bg-error/10 text-error border-error/30"   },
+  upcoming:    { cls: "bg-paper-warm text-ink/60 border-border"  },
+  in_progress: { cls: "bg-paper-cream text-ink border-navy/25"   },
+  completed:   { cls: "bg-navy text-paper border-navy"           },
+  cancelled:   { cls: "bg-error/10 text-error border-error/30"   },
 };
 
 /** The status to show. Falls back to the stored one if the API is older. */
@@ -49,23 +53,25 @@ function displayOf(session) {
 }
 
 const ATTENDANCE_CFG = {
-  present:  { label: "Present",  cls: "bg-navy text-paper border-navy" },
-  absent:   { label: "Absent",   cls: "bg-error/10 text-error border-error/30"         },
-  late:     { label: "Late",     cls: "bg-paper-cream text-ink border-navy/25"       },
-  partial:  { label: "Partial",  cls: "bg-paper-cream text-ink border-navy/25"   },
-  excused:  { label: "Excused",  cls: "bg-paper-warm text-ink/60 border-border"   },
+  present:  { cls: "bg-navy text-paper border-navy" },
+  absent:   { cls: "bg-error/10 text-error border-error/30"         },
+  late:     { cls: "bg-paper-cream text-ink border-navy/25"       },
+  partial:  { cls: "bg-paper-cream text-ink border-navy/25"   },
+  excused:  { cls: "bg-paper-warm text-ink/60 border-border"   },
 };
-
-const WEEKDAYS   = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-const MONTH_NAMES = [
-  "January","February","March","April","May","June",
-  "July","August","September","October","November","December",
-];
 
 function getDaysInMonth(year, month) { return new Date(year, month + 1, 0).getDate(); }
 function getFirstWeekday(year, month) { return new Date(year, month, 1).getDay(); }
 
 export function LearnerTrainingCalendar() {
+  const t = useTranslations("sessions.calendar");
+  const tDates = useTranslations("sessions.dates");
+  const tFmt = useTranslations("sessions.format");
+  const tStatus = useTranslations("sessions.status");
+  const tAtt = useTranslations("sessions.attendance");
+  const tTypes = useTranslations("sessions.types");
+  const { dateRange, timeRange, seats: seatsOf, monthLabel, weekdays } = useSessionFormat();
+  const statusLabel = (st) => tStatus(STATUS_CFG[st] ? (st === "in_progress" ? "inProgress" : st) : "upcoming");
   const { user } = useAuth();
   const today = new Date();
 
@@ -187,17 +193,18 @@ export function LearnerTrainingCalendar() {
       {/* ── Header ── */}
       <Box className="flex items-start justify-between gap-4 flex-wrap">
         <Box>
-          <Text as="h1" className="text-2xl font-bold">{MONTH_NAMES[month]} {year}</Text>
+          <Text as="h1" className="text-2xl font-bold">{monthLabel(year, month)}</Text>
           <Text as="p" className="text-sm text-muted-foreground mt-0.5">
             {sessions.length === 0
-              ? "You haven't been enrolled in any sessions yet."
+              ? t("noneEnrolled")
               : thisMonth.length === 0
-                ? `Nothing scheduled in ${MONTH_NAMES[month]}.`
+                ? t("nothingIn", { month: monthLabel(year, month, { withYear: false }) })
                 /* "0 upcoming" is said only when it is worth saying — on a
                    month that has already been and gone it is noise, not a
                    figure. */
-                : `${thisMonth.length} session${thisMonth.length !== 1 ? "s" : ""} in ${MONTH_NAMES[month]}`
-                  + (monthUpcoming.length ? ` · ${monthUpcoming.length} upcoming` : "")}
+                : monthUpcoming.length
+                  ? t("monthCountUpcoming", { count: thisMonth.length, month: monthLabel(year, month, { withYear: false }), upcoming: monthUpcoming.length })
+                  : t("monthCount", { count: thisMonth.length, month: monthLabel(year, month, { withYear: false }) })}
           </Text>
           {nearestMonth && (
             <Button
@@ -205,14 +212,14 @@ export function LearnerTrainingCalendar() {
               className="h-auto p-0 mt-1 text-xs text-accent-blue cursor-pointer"
               onClick={() => setViewDate(nearestMonth)}
             >
-              Jump to {MONTH_NAMES[nearestMonth.month]} {nearestMonth.year}
+              {t("jumpTo", { month: monthLabel(nearestMonth.year, nearestMonth.month) })}
             </Button>
           )}
           <Box className="flex items-center gap-4 mt-2">
             {Object.entries(SESSION_TYPES).map(([key, cfg]) => (
               <Box key={key} className="flex items-center gap-1.5">
                 <Box className={`w-3 h-3 rounded-sm ${cfg.dot}`} />
-                <Text as="span" className="text-xs font-medium text-muted-foreground">{cfg.label}</Text>
+                <Text as="span" className="text-xs font-medium text-muted-foreground">{tTypes(key)}</Text>
               </Box>
             ))}
           </Box>
@@ -226,14 +233,14 @@ export function LearnerTrainingCalendar() {
               className={cn("h-9 px-3 rounded-none text-xs", view === "calendar" ? "bg-muted font-semibold" : "")}
               onClick={() => setView("calendar")}
             >
-              Calendar
+              {t("calendar")}
             </Button>
             <Button
               variant="ghost" size="sm"
-              className={cn("h-9 px-3 rounded-none text-xs border-l", view === "list" ? "bg-muted font-semibold" : "")}
+              className={cn("h-9 px-3 rounded-none text-xs border-s", view === "list" ? "bg-muted font-semibold" : "")}
               onClick={() => setView("list")}
             >
-              List
+              {t("list")}
             </Button>
           </Box>
 
@@ -242,11 +249,11 @@ export function LearnerTrainingCalendar() {
               strand a learner on whatever month they switched view in. */}
           <Box className="flex items-center gap-2">
             <Button variant="outline" size="sm" className="h-9 px-3 gap-1" onClick={prevMonth}>
-              <ChevronLeft className="h-4 w-4" />Prev
+              <ChevronLeft className="h-4 w-4 rtl:-scale-x-100" />{t("prev")}
             </Button>
-            <Button variant="outline" size="sm" className="h-9 px-4" onClick={goToday}>Today</Button>
+            <Button variant="outline" size="sm" className="h-9 px-4" onClick={goToday}>{t("today")}</Button>
             <Button variant="outline" size="sm" className="h-9 px-3 gap-1" onClick={nextMonth}>
-              Next<ChevronRight className="h-4 w-4" />
+              {t("next")}<ChevronRight className="h-4 w-4 rtl:-scale-x-100" />
             </Button>
           </Box>
         </Box>
@@ -255,14 +262,14 @@ export function LearnerTrainingCalendar() {
       {sessions.length === 0 ? (
         <Card className="flex flex-col items-center justify-center py-20 gap-3">
           <CalendarDays className="h-10 w-10 text-muted-foreground/25" />
-          <Text as="p" className="text-sm text-muted-foreground">No sessions enrolled yet. Your admin will assign you to sessions.</Text>
+          <Text as="p" className="text-sm text-muted-foreground">{t("emptyState")}</Text>
         </Card>
       ) : view === "calendar" ? (
 
         /* ── Calendar grid ── */
         <Card className="overflow-x-auto">
           <Box className="grid min-w-[44rem] grid-cols-7 border-b bg-muted/30">
-            {WEEKDAYS.map((d) => (
+            {weekdays().map((d) => (
               <Box key={d} className="py-3 text-center">
                 <Text as="span" className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{d}</Text>
               </Box>
@@ -292,7 +299,7 @@ export function LearnerTrainingCalendar() {
                         )}
                       >
                         {day}
-                        {todayCell && <Text as="span" className="ml-1 text-xs text-navy font-semibold">· Today</Text>}
+                        {todayCell && <Text as="span" className="ms-1 text-xs text-navy font-semibold">{t("todayMark")}</Text>}
                       </Text>
                       <Box className="space-y-1">
                         {events.map((ev) => (
@@ -314,7 +321,7 @@ export function LearnerTrainingCalendar() {
         <Card className="flex flex-col items-center justify-center py-20 gap-3">
           <CalendarDays className="h-10 w-10 text-muted-foreground/25" />
           <Text as="p" className="text-sm text-muted-foreground">
-            Nothing scheduled in {MONTH_NAMES[month]} {year}.
+            {t("nothingIn", { month: monthLabel(year, month) })}
           </Text>
         </Card>
         ) : (
@@ -326,7 +333,7 @@ export function LearnerTrainingCalendar() {
             const typeCfg   = SESSION_TYPES[s.session_type] || SESSION_TYPES.ILT;
             const statusCfg = STATUS_CFG[displayOf(s)] || STATUS_CFG.upcoming;
             const attCfg    = s.attendance_status ? ATTENDANCE_CFG[s.attendance_status] : null;
-            const seats     = seatsText(sit);
+            const seats     = seatsOf(sit);
             return (
               <Card
                 key={e.key}
@@ -336,12 +343,12 @@ export function LearnerTrainingCalendar() {
                 <Box className="flex items-start justify-between gap-4 flex-wrap">
                   <Box className="flex-1 min-w-0 space-y-1.5">
                     <Box className="flex items-center gap-2 flex-wrap">
-                      <Badge className={`text-[11px] font-medium border-0 ${typeCfg.chip.replace("border-l-2 ", "")}`}>
-                        {typeCfg.label}
+                      <Badge className={`text-[11px] font-medium border-0 ${typeCfg.chip.replace("border-s-2 ", "")}`}>
+                        {sessionTypeLabel(s.session_type in SESSION_TYPES ? s.session_type : "ILT", tTypes)}
                       </Badge>
-                      <Badge className={`text-[11px] font-medium ${statusCfg.cls}`}>{statusCfg.label}</Badge>
-                      {attCfg && <Badge className={`text-[11px] font-medium ${attCfg.cls}`}>{attCfg.label}</Badge>}
-                      {mine && <Badge className="text-[11px] font-medium bg-accent-tint text-accent-blue border-accent-blue/40">Your batch</Badge>}
+                      <Badge className={`text-[11px] font-medium ${statusCfg.cls}`}>{statusLabel(displayOf(s))}</Badge>
+                      {attCfg && <Badge className={`text-[11px] font-medium ${attCfg.cls}`}>{tAtt(s.attendance_status)}</Badge>}
+                      {mine && <Badge className="text-[11px] font-medium bg-accent-tint text-accent-blue border-accent-blue/40">{t("yourBatch")}</Badge>}
                     </Box>
                     <Text as="h3" className="text-[15px] font-bold leading-snug">{s.title}</Text>
                     {sit.batch_id != null && (
@@ -350,10 +357,10 @@ export function LearnerTrainingCalendar() {
                     <Box className="flex items-center gap-4 flex-wrap text-xs text-muted-foreground">
                       <Box className="flex items-center gap-1">
                         <CalendarDays className="h-3.5 w-3.5" />
-                        {formatDateRange(e.date, e.date)}{e.dayCount > 1 ? ` · Day ${e.dayNo} of ${e.dayCount}` : ""}
+                        {dateRange(e.date, e.date)}{e.dayCount > 1 ? ` · ${t("dayOf", { no: e.dayNo, count: e.dayCount })}` : ""}
                         <DateChangeChip change={e.change} />
                       </Box>
-                      <Box className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{formatTimeRange(sit.start_time, sit.end_time)}</Box>
+                      <Box className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{timeRange(sit.start_time, sit.end_time)}</Box>
                       <Box className="flex items-center gap-1"><UserCircle className="h-3.5 w-3.5" />{sit.trainer_name || s.trainer}</Box>
                       {seats && <Box className="flex items-center gap-1"><Users className="h-3.5 w-3.5" />{seats}</Box>}
                     </Box>
@@ -380,8 +387,9 @@ export function LearnerTrainingCalendar() {
 
       {pending.length > 0 && (
         <Text as="p" className="text-xs text-warning">
-          Date to be set:{" "}
-          {pending.map((p) => (p.sitting.batch_id != null ? `${p.session.title} (${p.sitting.name})` : p.session.title)).join(", ")}
+          {t("dateToBeSetList", {
+            titles: pending.map((p) => (p.sitting.batch_id != null ? `${p.session.title} (${p.sitting.name})` : p.session.title)).join(", "),
+          })}
         </Text>
       )}
 
@@ -397,47 +405,47 @@ export function LearnerTrainingCalendar() {
           return (
             <DialogContent className="sm:max-w-sm">
               <DialogHeader>
-                <DialogTitle className="leading-snug pr-6">{sess.title}</DialogTitle>
+                <DialogTitle className="leading-snug pe-6">{sess.title}</DialogTitle>
               </DialogHeader>
               <Box className="space-y-3 pt-1">
                 <Box className="flex items-center gap-2 flex-wrap">
-                  <Badge className={`text-xs border-0 ${typeCfg.chip.replace("border-l-2 ", "")}`}>{typeCfg.label}</Badge>
-                  <Badge className={`text-xs ${statusCfg.cls}`}>{statusCfg.label}</Badge>
+                  <Badge className={`text-xs border-0 ${typeCfg.chip.replace("border-s-2 ", "")}`}>{sessionTypeLabel(sess.session_type in SESSION_TYPES ? sess.session_type : "ILT", tTypes)}</Badge>
+                  <Badge className={`text-xs ${statusCfg.cls}`}>{statusLabel(displayOf(sess))}</Badge>
                   {sitting.batch_id != null && (
                     <Badge className="text-xs bg-paper-warm text-ink border-border">{sitting.name}</Badge>
                   )}
-                  {mine && <Badge className="text-xs bg-accent-tint text-accent-blue border-accent-blue/40">Your batch</Badge>}
-                  {attCfg && <Badge className={`text-xs ${attCfg.cls}`}>Your attendance: {attCfg.label}</Badge>}
+                  {mine && <Badge className="text-xs bg-accent-tint text-accent-blue border-accent-blue/40">{t("yourBatch")}</Badge>}
+                  {attCfg && <Badge className={`text-xs ${attCfg.cls}`}>{t("yourAttendance", { status: tAtt(sess.attendance_status) })}</Badge>}
                 </Box>
 
                 {sittingsOf(sess).length > 1 && !mine && (
                   <Text as="p" className="text-xs text-muted-foreground">
                     {sess.my_batch_id != null || sess.my_batch_ids?.length
-                      ? "This is another batch of your session. It is shown so you can see its availability."
-                      : "Your batch for this session is still to be confirmed."}
+                      ? t("otherBatch")
+                      : t("batchPending")}
                   </Text>
                 )}
 
                 {sess.rescheduled && (
                   <Text as="p" className="text-xs font-semibold text-warning">
-                    The dates for this session have changed
+                    {tDates("changed")}
                   </Text>
                 )}
                 {(sess.schedule?.length ?? 0) > 1 || sess.rescheduled ? (
                   <Box className="space-y-1" data-testid="calendar-session-dates">
                     <Text as="p" className="font-mono text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
-                      Session dates
+                      {t("sessionDates")}
                     </Text>
                     <SessionDateList session={sess} />
                   </Box>
                 ) : null}
 
                 {[
-                  { icon: CalendarDays, label: (sess.schedule?.length ?? 0) > 1 ? formatDateRange(selected.date, selected.date) : formatDateRange(sitting.start_date, sitting.end_date) },
-                  { icon: Clock,        label: `${formatTimeRange(sitting.start_time, sitting.end_time)}${multiDay && !(sess.schedule?.length > 1) ? " each day" : ""}` },
-                  { icon: UserCircle,   label: `Trainer: ${sitting.trainer_name || sess.trainer}` },
-                  { icon: Users,        label: seatsText(sitting) ? `Seats: ${seatsText(sitting)}` : "" },
-                  { icon: Users,        label: sitting.registered != null ? `Capacity ${sitting.capacity} · ${sitting.registered} registered · ${sitting.available ?? 0} available · ${sitting.waitlist ?? 0} waiting` : "" },
+                  { icon: CalendarDays, label: (sess.schedule?.length ?? 0) > 1 ? dateRange(selected.date, selected.date) : dateRange(sitting.start_date, sitting.end_date) },
+                  { icon: Clock,        label: multiDay && !(sess.schedule?.length > 1) ? tFmt("eachDay", { time: timeRange(sitting.start_time, sitting.end_time) }) : timeRange(sitting.start_time, sitting.end_time) },
+                  { icon: UserCircle,   label: t("trainerLine", { name: sitting.trainer_name || sess.trainer }) },
+                  { icon: Users,        label: seatsOf(sitting) ? t("seatsLine", { seats: seatsOf(sitting) }) : "" },
+                  { icon: Users,        label: sitting.registered != null ? t("capacityLine", { capacity: sitting.capacity, registered: sitting.registered, available: sitting.available ?? 0, waiting: sitting.waitlist ?? 0 }) : "" },
                   { icon: sess.session_type === "Virtual" ? Video : MapPin, label: sess.venue_url },
                 ].filter((r) => r.label).map(({ icon: Icon, label }) => (
                   <Box key={label} className="flex items-start gap-2.5">
@@ -471,29 +479,27 @@ export function LearnerTrainingCalendar() {
                       {fb.submitted ? (
                         <Box className="space-y-1.5">
                           <Text as="p" className="text-xs text-muted-foreground">
-                            You rated this session. Your trainer sees the
-                            ratings, never your name.
+                            {t("ratedNote")}
                           </Text>
                           <Button
                             size="sm" variant="outline"
                             className="w-full cursor-pointer"
                             onClick={() => { setRating(fb); setSelected(null); }}
                           >
-                            Update your feedback
+                            {t("updateFeedback")}
                           </Button>
                         </Box>
                       ) : (
                         <Box className="space-y-1.5">
                           <Text as="p" className="text-xs text-muted-foreground">
-                            You attended this session. Your trainer will not
-                            see your name.
+                            {t("attendedNote")}
                           </Text>
                           <Button
                             size="sm"
                             className="w-full cursor-pointer bg-navy text-paper hover:bg-navy-soft"
                             onClick={() => { setRating(fb); setSelected(null); }}
                           >
-                            Give feedback
+                            {t("giveFeedback")}
                           </Button>
                         </Box>
                       )}
@@ -501,12 +507,16 @@ export function LearnerTrainingCalendar() {
                   );
                 })()}
 
+                {sess.status !== "completed" && sess.status !== "cancelled" && (
+                  <AddToCalendar session={sess} className="w-full" />
+                )}
+
                 {/* Being on the roster IS being assigned the training, so the
                     calendar entry leads to the same card My Courses shows. */}
                 {sess.training_course_id && (
                   <Link href={`/my-courses/${sess.training_course_id}`} className="block pt-1">
                     <Button size="sm" className="w-full bg-navy hover:bg-navy-soft text-paper">
-                      Open training
+                      {t("openTraining")}
                     </Button>
                   </Link>
                 )}

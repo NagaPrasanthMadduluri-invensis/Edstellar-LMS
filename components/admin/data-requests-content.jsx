@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { CheckCircle2, ClipboardCheck, Clock, Inbox, Loader2, XCircle } from "lucide-react";
 
 import Box from "@/components/ui/box";
@@ -29,12 +30,7 @@ import {
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
 import { DATA_REQUEST_DETAILS_MAX } from "@/lib/content-limits";
-import {
-  DATA_REQUEST_STATUSES,
-  statusLabel,
-  statusTone,
-  typeLabel,
-} from "@/lib/data-requests";
+import { DATA_REQUEST_STATUSES, statusTone } from "@/lib/data-requests";
 import {
   fetchDataRequests,
   respondToDataRequest,
@@ -43,6 +39,7 @@ import {
 const PAGE_SIZE = 50;
 
 export function DataRequestsContent() {
+  const t = useTranslations("adminEngage.dataRequests");
   const { can } = usePermissions();
   const canDecide = can("manage_users");
   const { user } = useAuth();
@@ -90,24 +87,24 @@ export function DataRequestsContent() {
   return (
     <Box className="space-y-5">
       <Box className="grid grid-cols-2 gap-3 md:grid-cols-5">
-        <KpiStatCard icon={Inbox} tone="warning" value={counts.open ?? 0} label="Open" />
-        <KpiStatCard icon={Loader2} tone="accent" value={counts.in_progress ?? 0} label="In progress" />
-        <KpiStatCard icon={CheckCircle2} tone="success" value={counts.resolved ?? 0} label="Resolved" />
-        <KpiStatCard icon={XCircle} tone="rust" value={counts.rejected ?? 0} label="Rejected" />
-        <KpiStatCard icon={ClipboardCheck} tone="accent" value={counts.total ?? 0} label="Total" />
+        <KpiStatCard icon={Inbox} tone="warning" value={counts.open ?? 0} label={t("kpi.open")} />
+        <KpiStatCard icon={Loader2} tone="accent" value={counts.in_progress ?? 0} label={t("kpi.inProgress")} />
+        <KpiStatCard icon={CheckCircle2} tone="success" value={counts.resolved ?? 0} label={t("kpi.resolved")} />
+        <KpiStatCard icon={XCircle} tone="rust" value={counts.rejected ?? 0} label={t("kpi.rejected")} />
+        <KpiStatCard icon={ClipboardCheck} tone="accent" value={counts.total ?? 0} label={t("kpi.total")} />
       </Box>
 
       <Box className="w-full sm:w-56">
         <Select value={status} onValueChange={setStatus}>
           <SelectTrigger className="h-9 text-sm">
-            <SelectValue placeholder="Any status">
-              {status === "all" ? "Any status" : statusLabel(status)}
+            <SelectValue placeholder={t("anyStatus")}>
+              {status === "all" ? t("anyStatus") : t(`status.${status}`)}
             </SelectValue>
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">Any status</SelectItem>
+            <SelectItem value="all">{t("anyStatus")}</SelectItem>
             {DATA_REQUEST_STATUSES.map((s) => (
-              <SelectItem key={s.key} value={s.key}>{s.label}</SelectItem>
+              <SelectItem key={s.key} value={s.key}>{t(`status.${s.key}`)}</SelectItem>
             ))}
           </SelectContent>
         </Select>
@@ -122,15 +119,15 @@ export function DataRequestsContent() {
       {requests.length === 0 ? (
         <Card className="p-10 text-center">
           <Inbox className="mx-auto mb-3 size-8 text-ink/30" />
-          <Text as="p" className="font-semibold text-ink">No data requests</Text>
+          <Text as="p" className="font-semibold text-ink">{t("noRequests")}</Text>
           <Text as="p" className="mx-auto mt-1 max-w-md text-sm text-ink/60">
-            Correction, deletion and consent-withdrawal requests from your people will appear here.
+            {t("noRequestsBody")}
           </Text>
         </Card>
       ) : (
         <Box className="space-y-3">
           {requests.map((r) => (
-            <RequestRow key={r.id} request={r} canDecide={canDecide} onRespond={() => setActive(r)} />
+            <RequestRow key={r.id} request={r} canDecide={canDecide} onRespond={() => setActive(r)} t={t} />
           ))}
         </Box>
       )}
@@ -149,7 +146,7 @@ export function DataRequestsContent() {
   );
 }
 
-function RequestRow({ request: r, canDecide, onRespond }) {
+function RequestRow({ request: r, canDecide, onRespond, t }) {
   return (
     <Card className="p-4">
       <Box className="flex flex-wrap items-start justify-between gap-3">
@@ -157,9 +154,9 @@ function RequestRow({ request: r, canDecide, onRespond }) {
           <Box className="flex flex-wrap items-center gap-2">
             <Text as="span" className="font-semibold text-ink">{r.subject_name}</Text>
             <Text as="span" className="text-sm text-ink/60">{r.subject_email}</Text>
-            <Text as="span" className="chip chip-idle">{typeLabel(r.type)}</Text>
+            <Text as="span" className="chip chip-idle">{t(`type.${r.type}`)}</Text>
             <Text as="span" className={cn("chip", statusTone(r.status))}>
-              {statusLabel(r.status)}
+              {t(`status.${r.status}`)}
             </Text>
           </Box>
           {r.details && (
@@ -175,17 +172,17 @@ function RequestRow({ request: r, canDecide, onRespond }) {
           <Box className="text-right">
             <Text as="p" className="inline-flex items-center gap-1 text-[11px] text-ink/40">
               <Clock className="size-3" />
-              Filed {r.created_at?.slice(0, 10)}
+              {t("filed", { date: r.created_at?.slice(0, 10) })}
             </Text>
             {r.handled_at && (
               <Text as="p" className="text-[11px] text-ink/40">
-                Handled {r.handled_at.slice(0, 10)}
+                {t("handled", { date: r.handled_at.slice(0, 10) })}
               </Text>
             )}
           </Box>
           {canDecide && (
             <Button variant="outline" size="sm" className="cursor-pointer" onClick={onRespond}>
-              Respond
+              {t("respond")}
             </Button>
           )}
         </Box>
@@ -195,6 +192,7 @@ function RequestRow({ request: r, canDecide, onRespond }) {
 }
 
 function RespondDialog({ request, onClose, onSaved }) {
+  const t = useTranslations("adminEngage.dataRequests");
   const [status, setStatus] = useState(request.status);
   const [note, setNote] = useState(request.admin_note ?? "");
   const [saving, setSaving] = useState(false);
@@ -221,7 +219,7 @@ function RespondDialog({ request, onClose, onSaved }) {
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>
-            {typeLabel(request.type)} request from {request.subject_name}
+            {t(`dialogTitle.${request.type}`, { name: request.subject_name })}
           </DialogTitle>
         </DialogHeader>
 
@@ -235,40 +233,33 @@ function RespondDialog({ request, onClose, onSaved }) {
           {request.type === "withdrawal" && (
             <Box className="border border-line bg-surface-2 px-3 py-2">
               <Text as="p" className="text-xs leading-relaxed text-text-2">
-                This person has asked to withdraw consent. Their optional
-                choices (leaderboard, recognition emails) they can switch off
-                themselves in My Profile. Their training records are kept for
-                workplace training, so decide with HR or your Data Protection
-                Officer whether to stop processing, which usually means
-                deactivating the account. Closing this request as Resolved or
-                Rejected is written to their consent history; say what was done
-                in the note.
+                {t("withdrawalNote")}
               </Text>
             </Box>
           )}
 
           <Box className="space-y-1.5">
-            <Label>Status</Label>
+            <Label>{t("status.label")}</Label>
             <Select value={status} onValueChange={setStatus}>
               <SelectTrigger className="h-9 text-sm">
-                <SelectValue placeholder="Status">{statusLabel(status)}</SelectValue>
+                <SelectValue placeholder={t("status.label")}>{t(`status.${status}`)}</SelectValue>
               </SelectTrigger>
               <SelectContent>
                 {DATA_REQUEST_STATUSES.map((s) => (
-                  <SelectItem key={s.key} value={s.key}>{s.label}</SelectItem>
+                  <SelectItem key={s.key} value={s.key}>{t(`status.${s.key}`)}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </Box>
 
           <Box className="space-y-1.5">
-            <Label>Note to the requester</Label>
+            <Label>{t("note")}</Label>
             <Textarea
               rows={3}
               value={note}
               maxLength={DATA_REQUEST_DETAILS_MAX}
               onChange={(e) => setNote(e.target.value)}
-              placeholder="What was done, or why it was declined (optional)."
+              placeholder={t("notePlaceholder")}
             />
             <Text as="p" className="text-right text-[11px] text-ink/40">
               {note.length}/{DATA_REQUEST_DETAILS_MAX}
@@ -283,13 +274,13 @@ function RespondDialog({ request, onClose, onSaved }) {
         </Box>
 
         <DialogFooter>
-          <Button variant="outline" onClick={onClose} disabled={saving}>Cancel</Button>
+          <Button variant="outline" onClick={onClose} disabled={saving}>{t("cancel")}</Button>
           <Button
             onClick={save}
             disabled={saving}
             className="cursor-pointer gap-1.5 rounded-none bg-navy text-accent-soft hover:bg-accent-blue hover:text-white"
           >
-            {saving ? "Saving…" : "Save response"}
+            {saving ? t("saving") : t("saveResponse")}
           </Button>
         </DialogFooter>
       </DialogContent>

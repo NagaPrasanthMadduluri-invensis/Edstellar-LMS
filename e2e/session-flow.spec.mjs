@@ -24,12 +24,12 @@ test('a self-enrol virtual session runs from booking to attendance, completion a
   await admin.getByRole('button', { name: 'New Session' }).first().click();
   const dlg = admin.getByRole('dialog');
   await expect(dlg.getByRole('heading', { name: 'Create New Session' })).toBeVisible();
-  await dlg.getByPlaceholder('e.g. Leadership Bootcamp — Batch 1').fill(title);
+  await dlg.getByPlaceholder('e.g. Leadership Bootcamp: Batch 1').fill(title);
   await dlg.getByRole('button', { name: 'Virtual' }).click();
   await choose(admin, dlg.getByRole('combobox').nth(2), `${A.trainer.firstName} Tester`);
   await dlg.locator('input[type="number"]').fill('5');
   await setSwitch(dlg.getByText('Open to self-enrolment').locator('xpath=../..').getByRole('switch'), true);
-  await dlg.getByPlaceholder('Room name / Address — or paste Zoom/Teams/Meet URL').fill('https://meet.example.test/workshop');
+  await dlg.getByPlaceholder('Room name / Address, or paste Zoom/Teams/Meet URL').fill('https://meet.example.test/workshop');
   await dlg.locator('#session-start-date').fill(tomorrow());
   await dlg.locator('input[type="time"]').nth(0).fill('10:00');
   await dlg.locator('input[type="time"]').nth(1).fill('11:30');
@@ -44,7 +44,9 @@ test('a self-enrol virtual session runs from booking to attendance, completion a
   // ── Learner: book it from the Course Catalogue ──
   const page = await pageAs(browser, learner);
   await page.goto('/catalogue');
-  await page.getByPlaceholder('Search courses, tags…').fill(title);
+  // Sessions live on the catalogue's second tab.
+  await page.getByRole('tab', { name: /Live sessions/ }).click();
+  await page.getByPlaceholder('Search sessions, trainers…').fill(title);
   await page.getByRole('button', { name: 'Book my place' }).click();
   await expect(page.getByText(`Your place on "${title}" is booked`)).toBeVisible();
   await expect(page.getByRole('button', { name: /Booked, see My Sessions/ })).toBeVisible();
@@ -94,6 +96,10 @@ test('a self-enrol virtual session runs from booking to attendance, completion a
 
   // ── Learner: told in the bell, and the certificate is in Certificates ──
   await expectInBell(page, `Session completed: ${title}`);
+  // Completing also asked them, once, to rate it (bell and email).
+  await expectInBell(page, `How was "${title}"?`);
+  const asked = await db("SELECT 1 FROM email_outbox WHERE user_id = $1 AND type = 'session_feedback_requested'", [learner.id]);
+  expect(asked).toHaveLength(1);
   await page.goto('/certifications');
   await expect(page.getByText(training.name).first()).toBeVisible();
 
@@ -127,4 +133,15 @@ test('a self-enrol virtual session runs from booking to attendance, completion a
   await expect(trainer.getByText(learner.firstName)).toHaveCount(0);
   await expect(trainer.getByText(learner.email)).toHaveCount(0);
   await trainer.context().close();
+
+  // ── Admin: Surveys & feedback lists the response, named ──
+  const ad = await pageAs(browser, A.admin);
+  await ad.goto('/admin/surveys');
+  await ad.getByRole('button', { name: 'Responses', exact: true }).click();
+  await ad.getByRole('tab', { name: 'Session feedback' }).click();
+  const list = ad.getByTestId('session-feedback-responses');
+  await expect(list).toContainText(comment);
+  await expect(list).toContainText(learner.name);
+  await expect(list).toContainText(title);
+  await ad.context().close();
 });

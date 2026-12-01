@@ -1,0 +1,357 @@
+{
+  "dashboard": {
+    "units": {
+      "hours": "{hours} h",
+      "days": "{days} j",
+      "minutes": "{minutes} min",
+      "hoursMinutes": "{hours} h {minutes} min",
+      "viewAllArrow": "Tout voir →"
+    },
+    "relative": {
+      "justNow": "à l'instant",
+      "minutesAgo": "il y a {count} min",
+      "hoursAgo": "il y a {count} h",
+      "daysAgo": "il y a {count} j"
+    },
+    "home": {
+      "greeting": {
+        "morning": "Bonjour, {name}.",
+        "afternoon": "Bon après-midi, {name}.",
+        "evening": "Bonsoir, {name}."
+      },
+      "defaultName": "Apprenant",
+      "welcomeBack": "Bon retour",
+      "retry": "Réessayer",
+      "resume": "Reprendre {name}",
+      "exploreCatalogue": "Parcourir le catalogue",
+      "subline": {
+        "inProgress": "Vous avez {count, plural, one {# cours} other {# cours}} en cours, reprenez là où vous vous étiez arrêté.",
+        "assigned": "Vous avez {count} cours assignés qui vous attendent. Commencez dès aujourd'hui.",
+        "default": "Bon retour, prêt à reprendre là où vous vous étiez arrêté ?"
+      },
+      "chip": {
+        "thisMonth": "ce mois-ci",
+        "inProgress": "en cours",
+        "assigned": "assignés"
+      },
+      "overdue": {
+        "title": "{count, plural, one {# élément en retard} other {# éléments en retard}}",
+        "more": "+{count} de plus",
+        "review": "Consulter →"
+      },
+      "badge": {
+        "earned": "Vous avez obtenu le badge {label} !",
+        "fallback": "Une nouvelle réussite, gardez le rythme.",
+        "view": "Voir les réussites"
+      },
+      "achievements": {
+        "title": "Réussites",
+        "points": "Points",
+        "rank": "Rang",
+        "hidden": "Masqué",
+        "boardOff": "Classement désactivé",
+        "badges": "Badges",
+        "thisMonth": "+{points} ce mois-ci"
+      },
+      "stats": {
+        "totalAssigned": "Total assigné",
+        "yetToStart": "{count} non commencés",
+        "allInProgress": "Tous en cours",
+        "inProgress": "En cours",
+        "activeCourses": "Cours actifs",
+        "completed": "Terminés",
+        "completion": "{pct} % terminé",
+        "hoursThisMonth": "Heures ce mois-ci",
+        "toGoal": "{hours} h pour l'objectif",
+        "goalReached": "Objectif atteint"
+      },
+      "continue": {
+        "title": "Continuer à apprendre",
+        "subtitle": "Reprenez là où vous vous étiez arrêté",
+        "empty": "Aucun cours en cours pour l'instant.",
+        "browse": "Parcourir les cours",
+        "start": "Commencer",
+        "continue": "Continuer",
+        "required": "Obligatoire",
+        "compliance": "Conformité"
+      },
+      "upcoming": {
+        "title": "À venir",
+        "subtitle": "Échéance proche",
+        "due": "Échéance le {date}",
+        "open": "Ouvrir",
+        "viewAll": "Tout voir"
+      },
+      "journey": {
+        "title": "Parcours d'apprentissage",
+        "viewFull": "Voir tout",
+        "subtitle": "Votre programme assigné",
+        "completeOf": "{completed} cours terminés sur {total}",
+        "empty": "Aucun cours assigné pour l'instant.",
+        "current": "En cours"
+      },
+      "hoursGoal": {
+        "title": "Objectif d'heures",
+        "details": "Détails",
+        "goal": "/ objectif de {goal} h"
+      },
+      "recent": {
+        "title": "Activité récente",
+        "empty": "Aucune activité pour l'instant. Commencez un cours !"
+      },
+      "current": {
+        "summary": "{inProgress} en cours · {toStart} à commencer · {completed} sur {total} terminés",
+        "lessons": "{done} leçons sur {total}"
+      }
+    },
+    "quickActions": {
+      "browse": "Parcourir le catalogue",
+      "sessions": "Mes sessions",
+      "messages": "Messages",
+      "feedback": "Donner votre avis",
+      "certificates": "Certificats",
+      "title": "Accès rapides"
+    },
+    "glance": {
+      "title": "En un coup d'œil",
+      "unread": "Messages non lus",
+      "unreadOpen": "Ouvrez votre boîte de réception",
+      "unreadNone": "Vous êtes à jour",
+      "certificates": "Certificats",
+      "latest": "Dernier : {name}",
+      "certificatesEmpty": "Terminez un cours pour en obtenir un",
+      "skills": "Compétences acquises",
+      "skillsEmpty": "Terminez un cours pour acquérir des compétences",
+      "streak": "Série d'apprentissage",
+      "streakOn": "Continuez ainsi",
+      "streakOff": "Étudiez aujourd'hui pour en commencer une",
+      "pointsMonth": "Points ce mois-ci",
+      "pointsSub": "Grâce à votre activité"
+    },
+    "community": {
+      "title": "Communauté d'apprentissage",
+      "question": "Question",
+      "achievement": "Réussite",
+      "discussion": "Discussion",
+      "post": "Publication",
+      "someone": "Quelqu'un",
+      "untitled": "Sans titre"
+    },
+    "pendingSurveys": {
+      "title": "Votre avis nous intéresse",
+      "count": "{count, plural, one {# cours} other {# cours}}",
+      "intro": "Vous avez terminé ces cours. Nous dire comment cela s'est passé prend une minute et reste entièrement facultatif, cela n'affecte ni votre progression ni vos certificats.",
+      "questions": "{count, plural, one {# question} other {# questions}}",
+      "give": "Donner votre avis",
+      "more": "et {count} de plus dans Mes cours"
+    },
+    "cohort": {
+      "learningWithYou": "Apprennent avec vous",
+      "sayHi": "Dire bonjour",
+      "title": "Classement du groupe",
+      "you": "Vous · {name}",
+      "hiddenFromBoard": "Masqué du classement",
+      "rank": "Rang n° {rank}"
+    },
+    "recommended": {
+      "title": "Cours recommandés",
+      "subtitle": "Ouverts à tous dans votre organisation : ajoutez-en un et il passe directement dans Mes cours.",
+      "explore": "Explorer d'autres cours",
+      "course": "Cours",
+      "lessons": "{count, plural, one {# leçon} other {# leçons}}",
+      "alreadyYours": "Déjà à vous",
+      "add": "Ajouter"
+    },
+    "upcomingSessions": {
+      "title": "Prochaines sessions",
+      "subtitle": "Formations en direct auxquelles vous êtes inscrit",
+      "empty": "Rien de prévu pour le moment.",
+      "browse": "Parcourir les sessions ouvertes",
+      "now": "En cours",
+      "dateTbc": "Date à confirmer",
+      "viewAll": "Tout voir"
+    },
+    "skills": {
+      "title": "Mes compétences",
+      "subtitle": "Acquises en terminant les cours qui les enseignent",
+      "count": "{count, plural, one {# compétence} other {# compétences}}",
+      "empty": "Aucune compétence pour l'instant. Terminez un cours et les compétences qu'il enseigne apparaîtront ici.",
+      "goToCourses": "Aller à Mes cours",
+      "general": "Général",
+      "from": "Issue de {course}",
+      "levelTitle": "Niveau {level}",
+      "level": {
+        "beginner": "Débutant",
+        "intermediate": "Intermédiaire",
+        "advanced": "Avancé"
+      }
+    },
+    "ai": {
+      "badge": "AI",
+      "regenerate": "Régénérer",
+      "reveal": {
+        "close": "Fermer",
+        "tryAgain": "Réessayer",
+        "analysisFailed": "Nous n'avons pas pu terminer l'analyse pour le moment. Veuillez réessayer dans un instant.",
+        "lastReportNote": "Votre dernier rapport est affiché, cliquez sur <b>Régénérer</b> pour obtenir le plus récent.",
+        "reportReady": "Votre rapport est prêt à être consulté.",
+        "lastReport": "Dernier rapport",
+        "defaultCta": "Générer",
+        "dialogLabel": "Conseils de l'IA"
+      },
+      "analyzing": {
+        "stageRead": "Lecture des données",
+        "stagePatterns": "Recherche de tendances",
+        "stageWrite": "Rédaction des analyses",
+        "caption": "Analyse de l'ensemble du tableau pour vous donner quelque chose d'utile"
+      },
+      "stages": {
+        "history": "Lecture de votre historique d'apprentissage",
+        "skills": "Cartographie de vos compétences et de votre progression",
+        "next": "Recherche de ce qui compte le plus ensuite",
+        "guidance": "Rédaction de vos conseils personnalisés"
+      },
+      "coach": {
+        "title": "Votre coach d'apprentissage",
+        "subtitle": "Quoi faire ensuite, choisi par l'AI à partir de vos cours, évaluations et compétences",
+        "description": "Des conseils personnels tirés de votre propre progression : les quelques actions qui vous feront avancer le plus vite, choisies rien que pour vous.",
+        "ctaGenerate": "Guider mon apprentissage",
+        "ctaView": "Voir mes conseils",
+        "skillProfile": "Votre profil de compétences · d'après vos cours terminés",
+        "noSuggestions": "Aucune suggestion n'est revenue cette fois. Essayez de régénérer dans un instant.",
+        "focus": "Sur quoi vous concentrer",
+        "recommended": "Recommandé pour vous",
+        "browse": "Parcourir le catalogue →",
+        "failedGenerate": "Impossible de générer des suggestions pour le moment. Veuillez réessayer dans un instant.",
+        "tooMany": "Vous avez actualisé plusieurs fois récemment. Réessayez un peu plus tard.",
+        "failedShort": "Impossible de générer pour le moment. Veuillez réessayer.",
+        "failedRefresh": "Impossible d'actualiser pour le moment. Veuillez réessayer.",
+        "launcherName": "Votre coach",
+        "launcherHint": "Demandez quoi apprendre ensuite",
+        "launcherReady": "Vos conseils sont prêts",
+        "launcherOpen": "Ouvrir votre coach d'apprentissage",
+        "launcherReopen": "Ouvrir les derniers conseils de votre coach d'apprentissage"
+      },
+      "lens": {
+        "failedGenerate": "Impossible de générer pour le moment. Veuillez réessayer dans un instant.",
+        "tooMany": "Vous avez généré des analyses plusieurs fois récemment. Réessayez un peu plus tard.",
+        "failedShort": "Impossible de générer pour le moment. Veuillez réessayer.",
+        "show": "Afficher",
+        "fit": {
+          "high": "Très adapté",
+          "medium": "Bon choix",
+          "low": "À considérer"
+        },
+        "roleFit": {
+          "role": "Pour votre poste",
+          "related": "Poste proche",
+          "general": "Pour tous"
+        },
+        "courses": {
+          "title": "Les meilleurs cours pour vous",
+          "subtitle": "Classés par l'AI selon votre poste, votre niveau et vos lacunes en compétences",
+          "matched": "Adapté à votre poste :",
+          "emptyRole": "Rien de nouveau dans le catalogue ne correspond à votre poste pour le moment. Essayez de régénérer ou parcourez le catalogue.",
+          "empty": "Aucune recommandation de cours n'est revenue. Essayez de régénérer.",
+          "browse": "Parcourir le catalogue complet",
+          "panelTitle": "Cours choisis pour vous",
+          "panelDescription": "Notre AI compare tout le catalogue à votre poste, votre niveau et vos objectifs, et met en avant les cours qui vous feront aller le plus loin.",
+          "panelCta": "Trouver mes meilleurs cours"
+        },
+        "plan": {
+          "title": "Vos lacunes en compétences et votre plan",
+          "subtitle": "L'AI analyse vos compétences et trace un chemin pour combler les lacunes",
+          "strengths": "Vos points forts",
+          "gaps": "Lacunes à combler",
+          "plan": "Votre plan",
+          "panelTitle": "Votre plan de compétences personnel",
+          "panelDescription": "Transformez vos points forts et vos lacunes en un parcours clair, étape par étape, vers la maîtrise, associé à de vrais cours.",
+          "panelCta": "Créer mon plan"
+        }
+      }
+    },
+    "charts": {
+      "heroTitle": "Votre apprentissage en graphiques",
+      "heroBody": "Vos chiffres réels, issus directement de vos cours, évaluations, compétences, badges et certificats. Le coach AI ci-dessus lit ces mêmes chiffres pour rédiger vos conseils.",
+      "kpi": {
+        "completed": "Terminés",
+        "ofAssigned": "sur {count} assignés",
+        "inProgress": "En cours",
+        "skillsGained": "Compétences acquises",
+        "badges": "Badges",
+        "ofTotal": "sur {count}",
+        "certificates": "Certificats",
+        "points": "Points",
+        "notRanked": "Non classé"
+      },
+      "skillProficiency": {
+        "title": "Maîtrise des compétences",
+        "description": "Votre niveau moyen de compétence dans chaque domaine, calculé d'après les cours que vous avez terminés.",
+        "emptySome": "{count, plural, one {Vos compétences couvrent # domaine pour l'instant ; la carte s'affiche dès que vous en atteignez trois. Elles sont listées dans Mes compétences ci-dessous.} other {Vos compétences couvrent # domaines pour l'instant ; la carte s'affiche dès que vous en atteignez trois. Elles sont listées dans Mes compétences ci-dessous.}}",
+        "emptyNone": "Terminez quelques cours associés à des compétences pour cartographier ici votre profil.",
+        "tooltip": "Maîtrise"
+      },
+      "courseStatus": {
+        "title": "Statut des cours",
+        "description": "Répartition de vos cours assignés entre terminés, en cours, non commencés et échoués.",
+        "empty": "Aucun cours assigné pour l'instant.",
+        "completed": "Terminés",
+        "inProgress": "En cours",
+        "notStarted": "Non commencés",
+        "failed": "Échoués"
+      },
+      "competency": {
+        "title": "Niveaux de compétence",
+        "description": "Combien de vos compétences se situent à chaque niveau de maîtrise.",
+        "empty": "Aucune compétence enregistrée pour l'instant."
+      },
+      "domains": {
+        "title": "Compétences par domaine",
+        "description": "Combien de compétences distinctes vous avez acquises dans chaque domaine.",
+        "empty": "Aucune compétence enregistrée pour l'instant.",
+        "tooltip": "Compétences"
+      },
+      "category": {
+        "title": "Progression par catégorie",
+        "description": "Vos cours de chaque catégorie, empilés par terminés, en cours et non commencés.",
+        "empty": "Aucun cours assigné pour l'instant.",
+        "completed": "Terminés",
+        "inProgress": "En cours",
+        "notStarted": "Non commencés"
+      },
+      "badgesCard": {
+        "title": "Badges obtenus",
+        "description": "Votre avancement dans la collection de badges et les derniers que vous avez obtenus.",
+        "empty": "Aucun badge disponible pour l'instant.",
+        "earned": "Obtenus",
+        "none": "Aucun obtenu pour l'instant, continuez."
+      },
+      "completion": {
+        "title": "Achèvement et points",
+        "description": "Votre taux global d'achèvement des cours, avec les points gagnés et votre rang au classement.",
+        "complete": "Terminé",
+        "pointsEarned": "Points gagnés",
+        "thisMonth": "Ce mois-ci"
+      }
+    },
+    "engagement": {
+      "weekly": "Hebdomadaire",
+      "monthly": "Mensuel",
+      "quarterly": "Trimestriel",
+      "yearly": "Annuel",
+      "title": "Heures d'engagement et heures d'apprentissage",
+      "description": "Les heures d'engagement correspondent au temps actif total sur la plateforme. Les heures d'apprentissage sont la part de ce temps qui a fait progresser les cours.",
+      "empty": "Aucune activité enregistrée pour cette période.",
+      "engagementHours": "Heures d'engagement",
+      "learningHours": "Heures d'apprentissage",
+      "efficiencyLearner": "<b>{pct} %</b> de votre temps d'engagement a été consacré à l'apprentissage.",
+      "efficiencyAdmin": "<b>{pct} %</b> du temps d'engagement de votre organisation a été consacré à l'apprentissage."
+    },
+    "aiPage": {
+      "eyebrow": "AI",
+      "title": "Votre apprentissage,",
+      "emphasis": "guidé par l'AI",
+      "summary": "Votre AI personnelle est prête quand vous l'êtes. Chaque option lit votre propre parcours d'apprentissage et le transforme en prochaines étapes claires et assurées, choisissez-en une pour commencer."
+    }
+  }
+}

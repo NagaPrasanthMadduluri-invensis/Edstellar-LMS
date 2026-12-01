@@ -2,6 +2,7 @@
 
 import { apiClient } from "@/lib/api-client";
 import { useEffect, useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -17,17 +18,18 @@ import Box from "@/components/ui/box";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
 import {
-  BRAND, HAIRLINE, LEARNING_TYPES, LEARNING_TYPE_ORDER, goalTone,
+  BRAND, GOAL_TONES, HAIRLINE, LEARNING_TYPES, LEARNING_TYPE_ORDER, goalTone,
 } from "@/lib/brand";
+
+/** A goal band arrives from the API as English text; show it in the viewer's language. */
+export function goalBandLabel(tc, label) {
+  const tone = GOAL_TONES[label];
+  return tone ? tc(`goalBand.${tone.key}`) : label;
+}
 
 /* One control, four granularities — the same set My Progress offers, so a
    learner moving between the two pages keeps the same vocabulary. */
-const GRANULARITIES = [
-  { key: "weekly",    label: "Weekly",    one: "week",    per: "this week" },
-  { key: "monthly",   label: "Monthly",   one: "month",   per: "this month" },
-  { key: "quarterly", label: "Quarterly", one: "quarter", per: "this quarter" },
-  { key: "yearly",    label: "Yearly",    one: "year",    per: "this year" },
-];
+const GRANULARITIES = ["weekly", "monthly", "quarterly", "yearly"];
 
 const AXIS = { fontSize: 10, fill: BRAND.text3 };
 
@@ -83,7 +85,7 @@ function CardHead({ title, sub, right }) {
 function Th({ children, className }) {
   return (
     <th className={cn(
-      "whitespace-nowrap px-3 py-2 text-left text-[10px] font-semibold uppercase tracking-wider text-text-3",
+      "whitespace-nowrap px-3 py-2 text-start text-[10px] font-semibold uppercase tracking-wider text-text-3",
       className,
     )}>{children}</th>
   );
@@ -92,9 +94,10 @@ function Th({ children, className }) {
 function Dash() { return <Text as="span" className="text-text-3">—</Text>; }
 
 function BandChip({ label }) {
+  const tc = useTranslations("progress.common");
   return (
     <Text as="span" className={cn("px-2 py-0.5 text-[11px] font-medium whitespace-nowrap", goalTone(label).chip)}>
-      {label}
+      {goalBandLabel(tc, label)}
     </Text>
   );
 }
@@ -112,6 +115,7 @@ function StatTile({ icon: Icon, iconTone, value, valueTone, label, sub }) {
 }
 
 function ChartTooltip({ active, payload, label }) {
+  const tc = useTranslations("progress.common");
   if (!active || !payload?.length) return null;
   return (
     <Box className="border border-line bg-surface px-3 py-2">
@@ -120,7 +124,7 @@ function ChartTooltip({ active, payload, label }) {
         <Box key={p.dataKey} className="flex items-center gap-2">
           <Box className="h-2 w-2" style={{ background: p.color || p.fill }} />
           <Text as="span" className="text-[11px] text-text-2">{p.name}</Text>
-          <Text as="span" className="ml-auto text-[11px] font-semibold tabular-nums">{p.value}h</Text>
+          <Text as="span" className="ms-auto text-[11px] font-semibold tabular-nums">{tc("hours", { n: p.value })}</Text>
         </Box>
       ))}
     </Box>
@@ -128,12 +132,11 @@ function ChartTooltip({ active, payload, label }) {
 }
 
 function ChartNote({ rows }) {
+  const t = useTranslations("progress.learningHours");
   return (
     <Box className="flex h-[220px] items-center justify-center px-6">
       <Text as="p" className="text-center text-xs text-text-3">
-        {rows === 0
-          ? "No learning hours recorded yet."
-          : `Only ${rows} period${rows === 1 ? "" : "s"} of activity at this granularity — too few to draw a trend. Try a finer one.`}
+        {rows === 0 ? t("noneRecorded") : t("tooFew", { rows })}
       </Text>
     </Box>
   );
@@ -142,6 +145,9 @@ function ChartNote({ rows }) {
 /* ────────────────────────────────────────────────────────────────────── */
 
 export function LearningHoursContent() {
+  const t = useTranslations("progress.learningHours");
+  const tc = useTranslations("progress.common");
+  const hrs = (n) => tc("hours", { n });
   const { user } = useAuth();
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
@@ -153,13 +159,12 @@ export function LearningHoursContent() {
   }, [user]);
 
   const rows = useMemo(() => data?.hoursByPeriod?.[grain] ?? [], [data, grain]);
-  const meta = GRANULARITIES.find((g) => g.key === grain);
 
   if (error) return (
     <Card className="p-8 text-center">
       <Text as="p" className="text-sm text-danger">{error}</Text>
       <Button size="sm" variant="outline" className="mt-3 cursor-pointer" onClick={() => window.location.reload()}>
-        Retry
+        {tc("retry")}
       </Button>
     </Card>
   );
@@ -187,20 +192,25 @@ export function LearningHoursContent() {
         <Box className="flex items-center gap-2">
           <Clock className="h-3.5 w-3.5 text-accent-blue" />
           <Text as="p" className="text-xs text-text-2">
-            Everything below is shown{" "}
-            <Text as="span" className="font-semibold text-ink">{meta.label.toLowerCase()}</Text>
-            {" — the goal scales with the period."}
+            {t.rich("shownAs", {
+              grain: t(`shownGrain.${grain}`),
+              b: (chunks) => <Text as="span" className="font-semibold text-ink">{chunks}</Text>,
+            })}
           </Text>
         </Box>
-        <SegmentedControl value={grain} onChange={setGrain} options={GRANULARITIES} />
+        <SegmentedControl
+          value={grain}
+          onChange={setGrain}
+          options={GRANULARITIES.map((k) => ({ key: k, label: t(`granularity.${k}`) }))}
+        />
       </Box>
 
       {rows.length === 0 ? (
         <Card className="p-12 text-center">
           <Clock className="mx-auto mb-3 h-8 w-8 text-line-strong" />
-          <Text as="p" className="text-sm font-semibold">No learning hours yet</Text>
+          <Text as="p" className="text-sm font-semibold">{t("noHoursTitle")}</Text>
           <Text as="p" className="mt-1 text-xs text-text-2">
-            Hours are credited as you finish lessons, and for a live session once your trainer marks you present.
+            {t("noHoursBody")}
           </Text>
         </Card>
       ) : (
@@ -209,36 +219,34 @@ export function LearningHoursContent() {
           <Box className="grid grid-cols-2 gap-px border border-line bg-line lg:grid-cols-4">
             <StatTile
               icon={Clock} iconTone="text-accent-blue"
-              value={`${latest.total}h`} valueTone={tone.fg}
-              label={latest.is_current ? `This ${meta.one} so far` : `Latest ${meta.one} · ${latest.label}`}
-              sub={`Goal ${latest.goal}h`}
+              value={hrs(latest.total)} valueTone={tone.fg}
+              label={latest.is_current ? t("thisSoFar", { grain }) : t("latest", { grain, label: latest.label })}
+              sub={t("goalN", { goal: latest.goal })}
             />
             <StatTile
               icon={DeltaIcon} iconTone={deltaTone}
-              value={previous ? `${previous.total}h` : "—"}
-              label={`Previous ${meta.one}`}
+              value={previous ? hrs(previous.total) : "—"}
+              label={t("previous", { grain })}
               sub={previous
-                ? delta > 0 ? `${delta}h more now` : delta < 0 ? `${Math.abs(delta)}h less now` : "No change"
-                : "Nothing before this"}
+                ? delta > 0 ? t("moreNow", { delta }) : delta < 0 ? t("lessNow", { delta: Math.abs(delta) }) : t("noChange")
+                : t("nothingBefore")}
             />
             <StatTile
               icon={Target} iconTone={tone.fg}
               value={`${latest.goalPct}%`} valueTone={tone.fg}
-              label="Of the goal"
-              sub={latest.remaining > 0 ? `${latest.remaining}h to go` : "Goal reached"}
+              label={t("ofTheGoal")}
+              sub={latest.remaining > 0 ? t("toGo", { n: latest.remaining }) : t("goalReached")}
             />
             <StatTile
               icon={Trophy} iconTone="text-rust"
-              value={`${s.allTime}h`} label="All time" sub="Every period" />
+              value={hrs(s.allTime)} label={t("allTime")} sub={t("everyPeriod")} />
           </Box>
 
           {/* ── The meter ─────────────────────────────────────────────── */}
           <Card className="gap-0 overflow-hidden p-0">
             <CardHead
-              title={`Goal for ${latest.is_current ? meta.per : latest.label}`}
-              sub={latest.is_current
-                ? `Measured against the part of the ${meta.one} that has happened so far`
-                : `The whole ${meta.one}`}
+              title={latest.is_current ? t("goalForCurrent", { grain }) : t("goalForPeriod", { label: latest.label })}
+              sub={latest.is_current ? t("measuredPartial", { grain }) : t("wholePeriod", { grain })}
               right={<BandChip label={latest.statusLabel} />}
             />
             <Box className="space-y-3 px-4 py-4">
@@ -247,11 +255,11 @@ export function LearningHoursContent() {
                   <Box className={cn("h-full", tone.bg)} style={{ width: `${latest.goalPct}%` }} />
                 </Box>
                 <Box className="mt-1 flex items-center justify-between">
-                  <Text as="span" className="text-[10px] text-text-3">0h</Text>
+                  <Text as="span" className="text-[10px] text-text-3">{hrs(0)}</Text>
                   <Text as="span" className={cn("text-[11px] font-semibold", tone.fg)}>
-                    {latest.total}h of {latest.goal}h · {latest.goalPct}%
+                    {t("ofGoalLine", { total: latest.total, goal: latest.goal, pct: latest.goalPct })}
                   </Text>
-                  <Text as="span" className="text-[10px] text-text-3">{latest.goal}h</Text>
+                  <Text as="span" className="text-[10px] text-text-3">{hrs(latest.goal)}</Text>
                 </Box>
               </Box>
 
@@ -259,13 +267,15 @@ export function LearningHoursContent() {
                 <Lightbulb className="mt-px h-3.5 w-3.5 shrink-0 text-accent-blue" />
                 <Text as="p" className="text-[11px] text-text-2">
                   {latest.remaining > 0 ? (
-                    <>
-                      <Text as="span" className="font-semibold text-ink">{latest.remaining}h more</Text>
-                      {` to reach the ${meta.one}'s ${latest.goal}h goal`}
-                      {latest.is_current ? " at this point in it." : "."}
-                    </>
+                    t.rich("remainingLine", {
+                      remaining: latest.remaining,
+                      goal: latest.goal,
+                      grain,
+                      current: latest.is_current ? "yes" : "no",
+                      b: (chunks) => <Text as="span" className="font-semibold text-ink">{chunks}</Text>,
+                    })
                   ) : (
-                    <>Goal met for this {meta.one}. Everything from here is ahead of it.</>
+                    t("goalMet", { grain })
                   )}
                 </Text>
               </Box>
@@ -275,49 +285,49 @@ export function LearningHoursContent() {
           {/* ── Every period, in full ─────────────────────────────────── */}
           <Card className="gap-0 overflow-hidden p-0">
             <CardHead
-              title={`Every ${meta.one}`}
-              sub="Hours by kind of learning, against the goal for each one"
+              title={t("everyTitle", { grain })}
+              sub={t("everySub")}
             />
             <Box className="overflow-x-auto">
               <table className="w-full text-xs">
                 <thead className="bg-surface-2">
                   <tr>
-                    <Th className="pl-4">{meta.one}</Th>
-                    {LEARNING_TYPE_ORDER.map((k) => <Th key={k}>{LEARNING_TYPES[k].label}</Th>)}
-                    <Th>Total</Th>
-                    <Th>Goal</Th>
-                    <Th className="w-32">Vs goal</Th>
-                    <Th className="pr-4">Standing</Th>
+                    <Th className="ps-4">{t("unit", { grain })}</Th>
+                    {LEARNING_TYPE_ORDER.map((k) => <Th key={k}>{tc(`learningTypes.${k}`)}</Th>)}
+                    <Th>{t("total")}</Th>
+                    <Th>{t("goal")}</Th>
+                    <Th className="w-32">{t("vsGoal")}</Th>
+                    <Th className="pe-4">{t("standing")}</Th>
                   </tr>
                 </thead>
                 <tbody>
                   {[...rows].reverse().map((r) => {
-                    const t = goalTone(r.statusLabel);
+                    const tone = goalTone(r.statusLabel);
                     return (
                       <tr key={r.period} className="border-t border-line">
-                        <td className="whitespace-nowrap py-2.5 pl-4 pr-3 font-semibold">
+                        <td className="whitespace-nowrap py-2.5 ps-4 pe-3 font-semibold">
                           {r.label}
-                          {r.is_current && <Text as="span" className="ml-1 font-normal text-text-3">(so far)</Text>}
+                          {r.is_current && <Text as="span" className="ms-1 font-normal text-text-3">{t("soFar")}</Text>}
                         </td>
                         {LEARNING_TYPE_ORDER.map((k) => (
                           <td key={k} className="px-3 py-2.5 font-medium tabular-nums"
                               style={{ color: LEARNING_TYPES[k].flat }}>
-                            {r[k] > 0 ? `${r[k]}h` : <Dash />}
+                            {r[k] > 0 ? hrs(r[k]) : <Dash />}
                           </td>
                         ))}
-                        <td className="px-3 py-2.5 font-bold tabular-nums">{r.total}h</td>
-                        <td className="px-3 py-2.5 tabular-nums text-text-2">{r.goal}h</td>
+                        <td className="px-3 py-2.5 font-bold tabular-nums">{hrs(r.total)}</td>
+                        <td className="px-3 py-2.5 tabular-nums text-text-2">{hrs(r.goal)}</td>
                         <td className="w-32 px-3 py-2.5">
                           <Box className="flex items-center gap-2">
                             <Box className="h-1.5 flex-1 overflow-hidden bg-surface-3">
-                              <Box className={cn("h-full", t.bg)} style={{ width: `${r.goalPct}%` }} />
+                              <Box className={cn("h-full", tone.bg)} style={{ width: `${r.goalPct}%` }} />
                             </Box>
-                            <Text as="span" className={cn("w-9 shrink-0 text-right text-[11px] font-bold tabular-nums", t.fg)}>
+                            <Text as="span" className={cn("w-9 shrink-0 text-end text-[11px] font-bold tabular-nums", tone.fg)}>
                               {r.goalPct}%
                             </Text>
                           </Box>
                         </td>
-                        <td className="py-2.5 pl-3 pr-4"><BandChip label={r.statusLabel} /></td>
+                        <td className="py-2.5 ps-3 pe-4"><BandChip label={r.statusLabel} /></td>
                       </tr>
                     );
                   })}
@@ -329,24 +339,24 @@ export function LearningHoursContent() {
           {/* ── Two charts ────────────────────────────────────────────── */}
           <Box className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <Card className="gap-0 overflow-hidden p-0">
-              <CardHead title="Hours over time" sub={`Your total per ${meta.one}, against the goal line`} />
+              <CardHead title={t("hoursOverTime")} sub={t("totalPerUnit", { grain })} />
               <Box className="px-2 pb-2 pt-4">
                 {rows.length < 3 ? <ChartNote rows={rows.length} /> : (
                   <ResponsiveContainer width="100%" height={220}>
                     <AreaChart data={rows} margin={{ top: 4, right: 12, left: -18, bottom: 0 }}>
                       <CartesianGrid stroke={HAIRLINE} vertical={false} />
                       <XAxis dataKey="label" tick={AXIS} axisLine={{ stroke: HAIRLINE }} tickLine={false} />
-                      <YAxis tick={AXIS} axisLine={false} tickLine={false} unit="h" width={44} />
+                      <YAxis tick={AXIS} axisLine={false} tickLine={false} unit={tc("hoursUnit")} width={44} />
                       <Tooltip content={<ChartTooltip />} />
                       {/* The goal, drawn where it belongs — on the chart the
                           learner is reading, not only in a tile above it. */}
                       <ReferenceLine
                         y={Math.round(10 * (rows[rows.length - 1]?.goal ?? 0)) / 10}
                         stroke={BRAND.warning} strokeDasharray="4 3"
-                        label={{ value: "goal", position: "right", fontSize: 9, fill: BRAND.warning }}
+                        label={{ value: t("chartGoal"), position: "right", fontSize: 9, fill: BRAND.warning }}
                       />
                       <Area
-                        type="monotone" dataKey="total" name="Hours"
+                        type="monotone" dataKey="total" name={t("seriesHours")}
                         stroke={BRAND.accent} fill={BRAND.accent} fillOpacity={0.12} strokeWidth={2}
                         dot={{ r: 2.5, fill: BRAND.accent, strokeWidth: 0 }}
                       />
@@ -357,16 +367,16 @@ export function LearningHoursContent() {
             </Card>
 
             <Card className="gap-0 overflow-hidden p-0">
-              <CardHead title="Where the hours came from" sub="The same hours, split by kind of learning" />
+              <CardHead title={t("whereFrom")} sub={t("whereFromSub")} />
               <Box className="px-2 pb-2 pt-4">
                 <ResponsiveContainer width="100%" height={220}>
                   <BarChart data={rows} margin={{ top: 4, right: 12, left: -18, bottom: 0 }}>
                     <CartesianGrid stroke={HAIRLINE} vertical={false} />
                     <XAxis dataKey="label" tick={AXIS} axisLine={{ stroke: HAIRLINE }} tickLine={false} />
-                    <YAxis tick={AXIS} axisLine={false} tickLine={false} unit="h" width={44} />
+                    <YAxis tick={AXIS} axisLine={false} tickLine={false} unit={tc("hoursUnit")} width={44} />
                     <Tooltip content={<ChartTooltip />} cursor={{ fill: "rgba(0,0,0,0.03)" }} />
                     {LEARNING_TYPE_ORDER.map((k) => (
-                      <Bar key={k} dataKey={k} name={LEARNING_TYPES[k].label}
+                      <Bar key={k} dataKey={k} name={tc(`learningTypes.${k}`)}
                            stackId="hours" fill={LEARNING_TYPES[k].chart} />
                     ))}
                   </BarChart>
@@ -375,7 +385,7 @@ export function LearningHoursContent() {
                   {LEARNING_TYPE_ORDER.map((k) => (
                     <Box key={k} className="flex items-center gap-1.5">
                       <Box className="h-2.5 w-2.5" style={{ background: LEARNING_TYPES[k].chart }} />
-                      <Text as="span" className="text-[10px] text-text-2">{LEARNING_TYPES[k].label}</Text>
+                      <Text as="span" className="text-[10px] text-text-2">{tc(`learningTypes.${k}`)}</Text>
                     </Box>
                   ))}
                 </Box>
@@ -388,17 +398,17 @@ export function LearningHoursContent() {
       {/* ── Department, this month ────────────────────────────────────── */}
       <Card className="gap-0 overflow-hidden p-0">
         <CardHead
-          title={`Your department — ${s.dept}`}
+          title={t("dept.title", { dept: s.dept })}
           /* Deliberately NOT period-aware, and it says so. The comparison is
              against colleagues whose figures the API only computes for the
              current month; bucketing it the four ways would mean four
              org-wide passes to answer a question nobody asked of a quarter.
              Labelling it beats silently showing monthly numbers under a
              "Yearly" toggle. */
-          sub="This month only — the rest of this page follows the control above"
+          sub={t("dept.sub")}
           right={
             <Text as="span" className="whitespace-nowrap text-[11px] text-text-3">
-              #{s.deptRank} of {s.deptTotal}
+              {t("dept.rank", { rank: s.deptRank, total: s.deptTotal })}
             </Text>
           }
         />
@@ -406,37 +416,37 @@ export function LearningHoursContent() {
           <table className="w-full text-xs">
             <thead className="bg-surface-2">
               <tr>
-                <Th className="pl-4">Learner</Th><Th>This month</Th><Th>Last month</Th>
-                <Th>All time</Th><Th className="w-28">Vs goal</Th><Th className="pr-4">Standing</Th>
+                <Th className="ps-4">{t("dept.learner")}</Th><Th>{t("dept.thisMonth")}</Th><Th>{t("dept.lastMonth")}</Th>
+                <Th>{t("allTime")}</Th><Th className="w-28">{t("vsGoal")}</Th><Th className="pe-4">{t("standing")}</Th>
               </tr>
             </thead>
             <tbody>
               {data.deptPeers.length === 0 ? (
                 <tr><td colSpan={6} className="py-8 text-center">
-                  <Text as="p" className="text-xs text-text-3">Nobody else in your department yet.</Text>
+                  <Text as="p" className="text-xs text-text-3">{t("dept.nobody")}</Text>
                 </td></tr>
               ) : data.deptPeers.map((p) => {
-                const t = goalTone(p.status);
+                const tone = goalTone(p.status);
                 return (
                   <tr key={p.id} className={cn("border-t border-line", p.isYou && "bg-accent-tint")}>
-                    <td className="py-2.5 pl-4 pr-3 font-medium">
+                    <td className="py-2.5 ps-4 pe-3 font-medium">
                       {p.name}
-                      {p.isYou && <Text as="span" className="ml-1.5 text-[10px] font-semibold text-accent-blue">you</Text>}
+                      {p.isYou && <Text as="span" className="ms-1.5 text-[10px] font-semibold text-accent-blue">{t("dept.you")}</Text>}
                     </td>
-                    <td className="px-3 py-2.5 font-semibold tabular-nums">{p.thisMonth}h</td>
-                    <td className="px-3 py-2.5 tabular-nums text-text-2">{p.lastMonth}h</td>
-                    <td className="px-3 py-2.5 tabular-nums text-text-2">{p.allTime}h</td>
+                    <td className="px-3 py-2.5 font-semibold tabular-nums">{hrs(p.thisMonth)}</td>
+                    <td className="px-3 py-2.5 tabular-nums text-text-2">{hrs(p.lastMonth)}</td>
+                    <td className="px-3 py-2.5 tabular-nums text-text-2">{hrs(p.allTime)}</td>
                     <td className="w-28 px-3 py-2.5">
                       <Box className="flex items-center gap-2">
                         <Box className="h-1.5 flex-1 overflow-hidden bg-surface-3">
-                          <Box className={cn("h-full", t.bg)} style={{ width: `${p.goalPct}%` }} />
+                          <Box className={cn("h-full", tone.bg)} style={{ width: `${p.goalPct}%` }} />
                         </Box>
-                        <Text as="span" className={cn("w-8 shrink-0 text-right text-[11px] font-bold tabular-nums", t.fg)}>
+                        <Text as="span" className={cn("w-8 shrink-0 text-end text-[11px] font-bold tabular-nums", tone.fg)}>
                           {p.goalPct}%
                         </Text>
                       </Box>
                     </td>
-                    <td className="py-2.5 pl-3 pr-4"><BandChip label={p.status} /></td>
+                    <td className="py-2.5 ps-3 pe-4"><BandChip label={p.status} /></td>
                   </tr>
                 );
               })}
@@ -448,19 +458,19 @@ export function LearningHoursContent() {
       {/* ── Organisation, this month ─────────────────────────────────── */}
       <Card className="gap-0 overflow-hidden p-0">
         <CardHead
-          title="Across the organisation"
-          sub="This month only · average hours per person in each department"
+          title={t("org.title")}
+          sub={t("org.sub")}
           right={<Users className="h-3.5 w-3.5 text-text-3" />}
         />
         <Box className="grid grid-cols-2 gap-px bg-line lg:grid-cols-4">
           {data.orgOverview.map((d) => (
             <Box key={d.dept} className={cn("bg-surface px-4 py-3", d.isYourDept && "bg-accent-tint")}>
               <Text as="p" className="truncate text-[11px] font-semibold">{d.dept}</Text>
-              <Text as="p" className="mt-1 text-base font-bold leading-none">{d.avgHours}h</Text>
+              <Text as="p" className="mt-1 text-base font-bold leading-none">{hrs(d.avgHours)}</Text>
               <Text as="p" className="mt-1 text-[10px] text-text-3">
-                avg · {d.onTrack > 0
-                  ? <Text as="span" className="text-success">{d.onTrack} of {d.total} at goal</Text>
-                  : <Text as="span" className="text-text-3">none at goal yet</Text>}
+                {t("org.avgPrefix")}{d.onTrack > 0
+                  ? <Text as="span" className="text-success">{t("org.atGoal", { onTrack: d.onTrack, total: d.total })}</Text>
+                  : <Text as="span" className="text-text-3">{t("org.noneAtGoal")}</Text>}
               </Text>
             </Box>
           ))}

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { CheckCircle2, GraduationCap } from "lucide-react";
 
 import { Card } from "@/components/ui/card";
@@ -12,9 +13,9 @@ import { fetchMyCompetencies } from "@/services/api/learner/learner-api";
 import { cn } from "@/lib/utils";
 
 const LEVEL = {
-  beginner: { label: "Beginner", cls: "bg-surface-3 text-text-2", dots: 1 },
-  intermediate: { label: "Intermediate", cls: "bg-accent-tint text-accent-blue", dots: 2 },
-  advanced: { label: "Advanced", cls: "bg-success/10 text-success", dots: 3 },
+  beginner: { cls: "bg-surface-3 text-text-2", dots: 1 },
+  intermediate: { cls: "bg-accent-tint text-accent-blue", dots: 2 },
+  advanced: { cls: "bg-success/10 text-success", dots: 3 },
 };
 
 /**
@@ -24,6 +25,7 @@ const LEVEL = {
  * this card. `compact` is the short version for pages where it is secondary.
  */
 export function MySkillsCard({ compact = false, className }) {
+  const t = useTranslations("dashboard.skills");
   const [rows, setRows] = useState(null);
   const [failed, setFailed] = useState(false);
 
@@ -37,7 +39,7 @@ export function MySkillsCard({ compact = false, className }) {
 
   const groups = new Map();
   for (const r of rows ?? []) {
-    const key = r.domain || "General";
+    const key = r.domain || t("general");
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(r);
   }
@@ -46,14 +48,14 @@ export function MySkillsCard({ compact = false, className }) {
     <Card className={cn("gap-0 overflow-hidden p-0", className)}>
       <Box className="flex items-start justify-between gap-4 border-b border-line px-4 py-3">
         <Box className="min-w-0">
-          <Text as="h3" className="text-sm font-semibold leading-tight">My skills</Text>
+          <Text as="h3" className="text-sm font-semibold leading-tight">{t("title")}</Text>
           <Text as="p" className="mt-0.5 text-[11px] text-text-3">
-            Earned by completing courses that teach them
+            {t("subtitle")}
           </Text>
         </Box>
         {rows && rows.length > 0 && (
           <Text as="span" className="whitespace-nowrap rounded-full bg-success/10 px-2 py-0.5 text-[11px] font-bold text-success">
-            {rows.length} skill{rows.length === 1 ? "" : "s"}
+            {t("count", { count: rows.length })}
           </Text>
         )}
       </Box>
@@ -67,8 +69,8 @@ export function MySkillsCard({ compact = false, className }) {
           <Box className="flex items-start gap-3 py-2">
             <GraduationCap className="mt-0.5 h-5 w-5 shrink-0 text-text-3" />
             <Text as="p" className="text-[13px] text-text-2">
-              No skills yet. Finish a course and the skills it teaches appear here.{" "}
-              <Link href="/my-courses" className="font-semibold text-accent-blue hover:underline">Go to My Courses</Link>
+              {t("empty")}{" "}
+              <Link href="/my-courses" className="font-semibold text-accent-blue hover:underline">{t("goToCourses")}</Link>
             </Text>
           </Box>
         ) : (
@@ -78,7 +80,8 @@ export function MySkillsCard({ compact = false, className }) {
                 <Text as="p" className="mb-2 font-mono text-[10px] font-bold uppercase tracking-wide text-text-3">{domain}</Text>
                 <Box className={cn("grid gap-2", compact ? "grid-cols-1" : "sm:grid-cols-2")}>
                   {list.map((r) => {
-                    const lvl = LEVEL[r.level] ?? LEVEL.intermediate;
+                    const levelKey = LEVEL[r.level] ? r.level : "intermediate";
+                    const lvl = { ...LEVEL[levelKey], label: t(`level.${levelKey}`) };
                     return (
                       <Box key={r.skill_id} className="flex items-center justify-between gap-2 rounded-lg border border-line bg-surface-2 px-3 py-2">
                         <Box className="min-w-0">
@@ -87,18 +90,18 @@ export function MySkillsCard({ compact = false, className }) {
                             {r.skill}
                           </Text>
                           {!compact && r.source_course && (
-                            <Text as="p" className="truncate text-[11px] text-text-3">From {r.source_course}</Text>
+                            <Text as="p" className="truncate text-[11px] text-text-3">{t("from", { course: r.source_course })}</Text>
                           )}
                         </Box>
                         <Text
                           as="span"
-                          title={`${lvl.label} level`}
+                          title={t("levelTitle", { level: lvl.label })}
                           className={cn("inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold", lvl.cls)}
                         >
                           {[1, 2, 3].map((n) => (
                             <Box key={n} as="span" className={cn("h-1.5 w-1.5 rounded-full", n <= lvl.dots ? "bg-current" : "bg-current opacity-25")} />
                           ))}
-                          <Text as="span" className="ml-0.5 text-[length:inherit] text-inherit">{lvl.label}</Text>
+                          <Text as="span" className="ms-0.5 text-[length:inherit] text-inherit">{lvl.label}</Text>
                         </Text>
                       </Box>
                     );

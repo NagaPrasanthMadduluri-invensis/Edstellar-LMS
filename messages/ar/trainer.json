@@ -1,0 +1,112 @@
+{
+  "trainer": {
+    "pages": {
+      "sessions": {
+        "eyebrow": "المدرب",
+        "title": "جلساتي",
+        "emphasis": "التدريبية",
+        "summary": "الجلسات التي تتولى تقديمها. افتح جلسة لترى من يحضر وسجّل الحضور."
+      },
+      "calendar": {
+        "eyebrow": "المدرب",
+        "title": "تقويم",
+        "emphasis": "التدريب",
+        "summary": "كل جلسة مسندة إليك، حسب الشهر. انقر على جلسة لترى القاعة وقائمة المشاركين وما تبقى عليك فيها."
+      },
+      "feedback": {
+        "eyebrow": "المدرب",
+        "title": "ملاحظات",
+        "emphasis": "الجلسات",
+        "summary": "ما قاله المتعلمون عن الجلسات التي أنهيتها. التقييمات والتعليقات مجهولة المصدر."
+      },
+      "changePassword": {
+        "eyebrow": "المدرب",
+        "title": "تغيير",
+        "emphasis": "كلمة المرور",
+        "summary": "حدّث كلمة المرور التي تستخدمها لتسجيل الدخول."
+      }
+    },
+    "sessions": {
+      "emptyBody": "لم تُسند إليك أي جلسة بعد. يعيّنك المسؤول مدربًا عند جدولة جلسة.",
+      "statSessions": "الجلسات",
+      "statSessionsSub": "مسندة إليك",
+      "statUpcoming": "القادمة",
+      "statUpcomingSub": "لم تبدأ بعد",
+      "statNeedAttendance": "تحتاج إلى تسجيل الحضور",
+      "statNeedAttendanceSub": "لم يُسجَّل بعد",
+      "statParticipants": "المشاركون",
+      "statParticipantsSub": "في جميع الجلسات",
+      "attendanceNotMarkedBadge": "لم يُسجَّل الحضور",
+      "rescheduled": "أُعيدت جدولتها",
+      "registered": "المسجَّلون <b>{value}</b>",
+      "attendanceMarkedFor": "سُجّل الحضور لـ {marked} من {total}",
+      "attendanceNotMarkedYet": "لم يُسجَّل الحضور بعد",
+      "openSession": "فتح الجلسة"
+    },
+    "detail": {
+      "back": "جلساتي",
+      "backError": "العودة إلى جلساتي",
+      "datesMoved": "تغيّر موعد واحد أو أكثر من مواعيد هذه الجلسة. راجع المواعيد أعلاه.",
+      "registered": "المسجَّلون <b>{value}</b>",
+      "attendanceMarkedFor": "سُجّل الحضور لـ {marked} من {total}",
+      "attendanceMarkedForOn": "سُجّل الحضور لـ {marked} من {total} بتاريخ {date}",
+      "participants": "المشاركون",
+      "helpMulti": "يحضر كل متعلم جميع المواعيد. سجّل كل موعد على حدة، ويُحتسب الوضع العام منها. حاضر ومتأخر وجزئي تُحتسب للمتعلم التدريب.",
+      "helpSingle": "سجّل من حضر. حاضر ومتأخر وجزئي تُحتسب للمتعلم التدريب.",
+      "saved": "تم الحفظ",
+      "saving": "جارٍ الحفظ…",
+      "save": "حفظ الحضور",
+      "dateGroup": "تاريخ الحضور",
+      "overall": "الوضع العام: {status}",
+      "notMarked": "غير مسجَّل",
+      "emptyRoster": "لا أحد في هذه القائمة بعد. يضيف المسؤول المشاركين، وتسجّل أنت حضورهم متى أصبحوا فيها."
+    },
+    "calendar": {
+      "nothingScheduled": "لا شيء مجدول",
+      "emptyBody": "لم تُسند إليك أي جلسة بعد. يختارك المسؤول مدربًا عند جدولة جلسة، وتظهر هنا فور ذلك.",
+      "nothingThisMonth": "لا شيء هذا الشهر",
+      "sittingDays": "{count, plural, zero {لا أيام انعقاد} one {يوم انعقاد واحد} two {يوما انعقاد} few {# أيام انعقاد} many {# يوم انعقاد} other {# يوم انعقاد}} هذا الشهر",
+      "assignedToYou": "{count} مسندة إليك",
+      "upcomingCount": "{count} قادمة",
+      "previousMonth": "الشهر السابق",
+      "nextMonth": "الشهر التالي",
+      "today": "اليوم",
+      "todayMark": "· اليوم",
+      "undated": "الموعد قيد التحديد لـ {count, plural, zero {لا انعقادات} one {انعقاد واحد} two {انعقادين} few {# انعقادات} many {# انعقادًا} other {# انعقاد}}: {titles}. لا يمكن عرض الانعقادات المعلّقة في الشبكة، وهي مدرجة ضمن جلساتي.",
+      "dayNumber": "(اليوم {no} من {count})",
+      "noVenue": "لا يوجد مكان مسجَّل",
+      "registeredFallback": "{registered} من {capacity} مسجَّلون",
+      "capacityLine": "السعة {capacity} · {registered} مسجَّلون · {available} متاحة · {waiting} في الانتظار",
+      "allDates": "جميع مواعيد هذه الجلسة",
+      "multiBatch": "تُعقد هذه الجلسة في عدة دفعات يومية، ويحضر كل متعلم جميع المواعيد.",
+      "attendanceWarning": "لم يُسجَّل الحضور. وإلى أن يُسجَّل، لم يُحتسب التدريب لأي شخص في هذه القائمة.",
+      "openSession": "فتح الجلسة"
+    },
+    "feedback": {
+      "outOf": "{value} من {max}",
+      "noCompletedTitle": "لا توجد جلسات مكتملة بعد",
+      "noCompletedBody": "تُفتح الملاحظات بمجرد أن تحدد جلسة على أنها مكتملة. ثم يُدعى كل من سجّلته حاضرًا أو متأخرًا أو جزئيًا إلى تقييمها.",
+      "owner": {
+        "trainer": "الإجراء بيدك",
+        "admin": "المحتوى يحدده المسؤول لديك",
+        "shared": "مشترك مع المسؤول لديك"
+      },
+      "responses": "الردود",
+      "ofAttended": "من {count} حضروا",
+      "acrossSessions": "في {with} من {completed, plural, zero {لا جلسات} one {جلسة واحدة} two {جلستين} few {# جلسات} many {# جلسة} other {# جلسة}}",
+      "anonymous": "<b>الردود مجهولة المصدر.</b> ترى ما قيل، ولا ترى من قاله أبدًا، وهذا ما يجعل النقد جديرًا بالقراءة. لا يستطيع تقييم الجلسة إلا المتعلمون الذين سجّلتهم حاضرين أو متأخرين أو جزئيين، ويُحجب المتوسط إلى أن يصل عدد ردود الجلسة إلى {min, plural, zero {لا ردود} one {رد واحد} two {ردين} few {# ردود} many {# ردًا} other {# رد}}.",
+      "bySession": "حسب الجلسة",
+      "completedCount": "{count} مكتملة",
+      "respondedOf": "أجاب {responses} من {eligible}",
+      "noResponsesYet": "لا ردود بعد",
+      "tooFew": "{count, plural, zero {لا ردود} one {رد واحد} two {ردان} few {# ردود} many {# ردًا} other {# رد}}، وهو عدد قليل لحساب المتوسط",
+      "whatPeopleSaid": "ما قاله الناس",
+      "totalResponses": "{count, plural, zero {لا ردود} one {رد واحد} two {ردان} few {# ردود} many {# ردًا} other {# رد}}",
+      "allSessions": "كل الجلسات",
+      "nothingYet": "لا شيء بعد",
+      "nobodyRatedAll": "لم يقيّم أحد جلساتك المكتملة بعد.",
+      "nobodyRatedOne": "لم يقيّم أحد هذه الجلسة بعد.",
+      "showing": "عرض {shown} من {total}. صفِّ حسب الجلسة لتضييق القائمة."
+    }
+  }
+}

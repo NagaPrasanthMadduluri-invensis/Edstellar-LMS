@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import Text from "@/components/ui/text";
@@ -25,13 +26,14 @@ const DEPT_PALETTE = [
 ];
 
 const LEGEND_ITEMS = [
-  { label: "Completed",   color: BRAND.navy },
-  { label: "In Progress", color: BRAND.accent },
-  { label: "Not Started", color: BRAND.text3 },
-  { label: "Failed",      color: BRAND.danger },
+  { key: "completed",  color: BRAND.navy },
+  { key: "inProgress", color: BRAND.accent },
+  { key: "notStarted", color: BRAND.text3 },
+  { key: "failed",     color: BRAND.danger },
 ];
 
 export function AdminDepartmentsContent() {
+  const t = useTranslations("adminPeople.departments");
   const { user } = useAuth();
   const { can } = usePermissions();
   const canView = can("view_reports");
@@ -48,7 +50,7 @@ export function AdminDepartmentsContent() {
   if (user && !canView) return (
     <Card className="p-16 text-center">
       <Text as="p" className="text-sm text-muted-foreground">
-        Department reports are not part of your access.
+        {t("noAccess")}
       </Text>
     </Card>
   );
@@ -69,7 +71,7 @@ export function AdminDepartmentsContent() {
     <Card className="p-16 text-center">
       <Building2 className="h-12 w-12 mx-auto text-muted-foreground/30 mb-4" />
       <Text as="p" className="text-sm text-muted-foreground">
-        No departments yet. Users will appear here once they register with a department.
+        {t("empty")}
       </Text>
     </Card>
   );
@@ -80,14 +82,14 @@ export function AdminDepartmentsContent() {
         const { border, pct: pctColor, bar: barColor } = DEPT_PALETTE[idx % DEPT_PALETTE.length];
 
         const stats = [
-          { label: "Completed",   val: dept.completed,   color: "text-navy", bg: "bg-paper-cream dark:bg-navy" },
-          { label: "In Progress", val: dept.in_progress, color: "text-navy",    bg: "bg-paper-cream dark:bg-navy"       },
-          { label: "Not Started", val: dept.not_started, color: "text-ink/60",    bg: "bg-paper-cream dark:bg-navy"      },
-          { label: "Failed",      val: dept.failed,      color: "text-error",     bg: "bg-error/10 dark:bg-navy"         },
+          { key: "completed",  val: dept.completed,   color: "text-navy", bg: "bg-paper-cream dark:bg-navy" },
+          { key: "inProgress", val: dept.in_progress, color: "text-navy",    bg: "bg-paper-cream dark:bg-navy"       },
+          { key: "notStarted", val: dept.not_started, color: "text-ink/60",    bg: "bg-paper-cream dark:bg-navy"      },
+          { key: "failed",     val: dept.failed,      color: "text-error",     bg: "bg-error/10 dark:bg-navy"         },
         ];
 
         return (
-          <Card key={dept.dept} className={`border-l-4 ${border} overflow-hidden`}>
+          <Card key={dept.dept} className={`border-s-4 ${border} overflow-hidden`}>
             <CardContent className="p-0">
 
               {/* ── Top row: name + percentage (gray header) ── */}
@@ -96,8 +98,8 @@ export function AdminDepartmentsContent() {
                   <Box className="min-w-0 flex-1 basis-[8rem]">
                     <Text as="h3" className="text-base font-bold leading-tight">{dept.dept}</Text>
                     <Text as="p" className="text-xs text-muted-foreground mt-0.5">
-                      {dept.total} employee{dept.total !== 1 ? "s" : ""}
-                      {dept.avg_score != null && ` • Avg Score: ${dept.avg_score}%`}
+                      {t("employees", { count: dept.total })}
+                      {dept.avg_score != null && ` • ${t("avgScore", { score: dept.avg_score })}`}
                     </Text>
                   </Box>
                   <Text as="p" className={`text-3xl font-extrabold leading-none shrink-0 ${pctColor}`}>
@@ -112,7 +114,7 @@ export function AdminDepartmentsContent() {
                 {/* ── Completion bar ── */}
                 <Box>
                   <Box className="flex items-center justify-between mb-1.5">
-                    <Text as="span" className="text-xs font-medium">Completion</Text>
+                    <Text as="span" className="text-xs font-medium">{t("completion")}</Text>
                     <Text as="span" className="text-xs text-muted-foreground">
                       {dept.completed}/{dept.total}
                     </Text>
@@ -131,9 +133,9 @@ export function AdminDepartmentsContent() {
                   {/* Stats — light bg tiles */}
                   <Box className="grid grid-cols-2 gap-2 flex-1">
                     {stats.map((s) => (
-                      <Box key={s.label} className={`rounded-lg px-3 py-2 ${s.bg}`}>
+                      <Box key={s.key} className={`rounded-lg px-3 py-2 ${s.bg}`}>
                         <Text as="p" className={`text-xl font-bold leading-none ${s.color}`}>{s.val}</Text>
-                        <Text as="p" className="text-xs text-muted-foreground mt-0.5">{s.label}</Text>
+                        <Text as="p" className="text-xs text-muted-foreground mt-0.5">{t(s.key)}</Text>
                       </Box>
                     ))}
                   </Box>
@@ -141,12 +143,12 @@ export function AdminDepartmentsContent() {
                   {/* Legend */}
                   <Box className="flex flex-col gap-2 shrink-0">
                     {LEGEND_ITEMS.map((item) => (
-                      <Box key={item.label} className="flex items-center gap-2">
+                      <Box key={item.key} className="flex items-center gap-2">
                         <Box
                           className="w-5 h-2.5 rounded-sm shrink-0"
                           style={{ backgroundColor: item.color }}
                         />
-                        <Text as="span" className="text-xs text-muted-foreground">{item.label}</Text>
+                        <Text as="span" className="text-xs text-muted-foreground">{t(item.key)}</Text>
                       </Box>
                     ))}
                   </Box>

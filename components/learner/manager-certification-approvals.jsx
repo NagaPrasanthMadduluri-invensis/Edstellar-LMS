@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { CertificationApprovals } from "@/components/shared/certification-approvals";
 import {
   decideAsManager,
@@ -15,13 +16,14 @@ import {
  * it reads as the decision rather than the first of two.
  */
 export function ManagerCertificationApprovals() {
+  const t = useTranslations("sessions.managerApprovals");
   return (
     <CertificationApprovals
-      title="External certifications to confirm"
-      blurb="Your reports have asked for training they did elsewhere to be counted. Confirm they completed it; your L&D team gives the final approval."
-      emptyText="Nothing waiting on you."
-      approveLabel="Confirm"
-      approveConsequence="This passes it to your L&D team for final approval. Nothing is added to their record yet."
+      title={t("title")}
+      blurb={t("blurb")}
+      emptyText={t("emptyText")}
+      approveLabel={t("approveLabel")}
+      approveConsequence={t("approveConsequence")}
       fetchQueue={fetchManagerCertificationQueue}
       decide={decideAsManager}
     />

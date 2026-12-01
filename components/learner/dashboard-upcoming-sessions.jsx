@@ -2,10 +2,10 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import { CalendarDays, ChevronRight, MapPin, Video } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { Card } from "@/components/ui/card";
 import Box from "@/components/ui/box";
 import Text from "@/components/ui/text";
 import { apiClient } from "@/lib/api-client";
@@ -25,6 +25,8 @@ import { apiClient } from "@/lib/api-client";
  * the time.
  */
 export function DashboardUpcomingSessions({ limit = 3 }) {
+  const t = useTranslations("dashboard.upcomingSessions");
+  const locale = useLocale();
   const [sessions, setSessions] = useState(null);
 
   useEffect(() => {
@@ -44,91 +46,77 @@ export function DashboardUpcomingSessions({ limit = 3 }) {
     .slice(0, limit);
 
   return (
-    <Card className="gap-0 p-5">
-      <Box className="flex items-center justify-between mb-1">
-        <Text as="h3" className="text-base font-semibold">Upcoming Sessions</Text>
-        <Link
-          href="/my-sessions"
-          className="text-xs text-navy hover:underline font-medium flex items-center gap-0.5"
-        >
-          View all <ChevronRight className="h-3.5 w-3.5" />
+    // A right-column block on Home: the same frosted panel, quiet mono heading
+    // and compact rows as "Due soon" beside it (2026-12-01 layout).
+    <Box as="section" aria-labelledby="home-sessions" className="glass rounded-2xl p-4">
+      <Box className="mb-3 flex items-center justify-between gap-2">
+        <Text as="h2" id="home-sessions" className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-text-3">
+          {t("title")}
+        </Text>
+        <Link href="/my-sessions" className="flex shrink-0 items-center gap-0.5 text-[11px] font-bold text-accent-blue hover:underline">
+          {t("viewAll")} <ChevronRight className="h-3 w-3 rtl:-scale-x-100" />
         </Link>
       </Box>
-      <Text as="p" className="text-xs text-muted-foreground mb-4">
-        Live training you are booked on
-      </Text>
 
       {sessions === null ? (
         <Box className="space-y-2">
           {[0, 1].map((i) => (
-            <Box key={i} className="h-14 bg-paper-warm animate-pulse rounded-lg" />
+            <Box key={i} className="h-11 animate-pulse rounded-lg bg-white/50" />
           ))}
         </Box>
       ) : upcoming.length === 0 ? (
-        <Box className="py-6 text-center">
-          <CalendarDays className="h-8 w-8 mx-auto text-muted-foreground/30 mb-2" />
-          <Text as="p" className="text-sm text-muted-foreground">
-            Nothing scheduled right now.
-          </Text>
-          {/* Where a learner can DO something about it, rather than a dead
-              empty state — the catalogue is the only place they can book
-              themselves onto one. */}
-          <Link href="/catalogue" className="text-xs text-navy hover:underline font-medium">
-            Browse open sessions
-          </Link>
+        <Box className="flex items-center gap-3 rounded-lg px-1.5 py-1">
+          <Box className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/80">
+            <CalendarDays className="h-4 w-4 text-text-3" />
+          </Box>
+          <Box className="min-w-0">
+            <Text as="p" className="text-[12.5px] text-text-2">{t("empty")}</Text>
+            {/* Where a learner can DO something about it: the catalogue is the
+                only place they can book themselves onto one. */}
+            <Link href="/catalogue" className="text-[11.5px] font-bold text-accent-blue hover:underline">
+              {t("browse")}
+            </Link>
+          </Box>
         </Box>
       ) : (
-        <Box className="space-y-2">
+        <Box as="ul" className="space-y-1">
           {upcoming.map((s) => {
             const virtual = s.session_type === "Virtual";
             const Icon = virtual ? Video : MapPin;
             return (
-              <Link key={s.id} href="/my-sessions" className="block">
-                <Box className="flex items-start gap-3 rounded-lg border border-border bg-paper-warm px-3 py-2.5 transition-colors hover:border-navy/25">
-                  <Box className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white">
-                    <Icon className="h-4 w-4 text-navy/70" />
+              <Box as="li" key={s.id}>
+                <Link href="/my-sessions" className="flex items-center gap-3 rounded-lg px-1.5 py-1.5 transition-colors hover:bg-white/50">
+                  <Box className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/80">
+                    <Icon className="h-4 w-4 text-accent-blue" />
                   </Box>
                   <Box className="min-w-0 flex-1">
-                    <Text as="p" className="truncate text-sm font-medium leading-snug">
-                      {s.title}
+                    <Text as="p" className="truncate text-[12.5px] font-medium text-ink">{s.title}</Text>
+                    <Text as="p" className="truncate text-[10.5px] text-text-3">
+                      {formatDate(s.date, locale, t("dateTbc"))} · {s.start_time}–{s.end_time}
                     </Text>
-                    <Text as="p" className="mt-0.5 text-xs text-muted-foreground">
-                      {formatDate(s.date)} · {s.start_time}–{s.end_time}
-                    </Text>
-                    {s.venue_url && (
-                      <Text as="p" className="mt-0.5 truncate text-[11px] text-muted-foreground">
-                        {s.venue_url}
-                      </Text>
-                    )}
                   </Box>
                   {s.display_status === "in_progress" && (
-                    <Text
-                      as="span"
-                      className={cn(
-                        "shrink-0 px-1.5 py-0.5 text-[10px] font-bold",
-                        "bg-accent-blue/12 text-accent-blue",
-                      )}
-                    >
-                      Now
+                    <Text as="span" className={cn("shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-bold", "bg-accent-blue/12 text-accent-blue")}>
+                      {t("now")}
                     </Text>
                   )}
-                </Box>
-              </Link>
+                </Link>
+              </Box>
             );
           })}
         </Box>
       )}
-    </Card>
+    </Box>
   );
 }
 
 /** `sessions.date` is a plain `YYYY-MM-DD`, so it is built from its own parts
  *  rather than handed to `new Date()` (§10.3.1.15). */
-function formatDate(value) {
-  if (!value) return "Date to be confirmed";
+function formatDate(value, locale, tbc) {
+  if (!value) return tbc;
   const [y, m, d] = String(value).slice(0, 10).split("-").map(Number);
   if (!y || !m || !d) return String(value);
-  return new Date(y, m - 1, d).toLocaleDateString(undefined, {
+  return new Date(y, m - 1, d).toLocaleDateString(locale, {
     day: "numeric", month: "short", year: "numeric",
   });
 }

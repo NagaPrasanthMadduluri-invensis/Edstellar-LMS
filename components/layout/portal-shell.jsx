@@ -41,7 +41,9 @@ export function PortalShell({ user, sidebar, children }) {
                 every page without each one remembering to say so. Renders
                 nothing in an ordinary session. */}
             <SupportSessionBanner session={user?.impersonation} />
-            <TopNav />
+            {/* The language menu is left out where the product is English by
+                rule: the platform console and a support session. */}
+            <TopNav showLanguage={!user?.isPlatformAdmin && !user?.impersonation} />
             <Box
               as="main"
               className="min-w-0 flex-1 overflow-auto p-4 sm:p-5 lg:p-6"

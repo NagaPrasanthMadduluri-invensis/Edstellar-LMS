@@ -1,7 +1,10 @@
 "use client";
 
+import { AddToCalendar } from "@/components/shared/add-to-calendar";
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import {
   CalendarCheck, CalendarDays, CheckCircle2, Clock, Layers, MapPin,
   MessageSquare, TrendingUp, UserCircle, Video,
@@ -17,11 +20,10 @@ import { SessionFeedbackDialog } from "@/components/learner/session-feedback-dia
 import { fetchLearnerFeedbackSessions } from "@/services/api/feedback-api";
 import { apiClient } from "@/lib/api-client";
 import { useAuth } from "@/hooks/use-auth";
-import { SESSION_TYPE_LABEL } from "@/lib/session-types";
+import { sessionTypeLabel } from "@/lib/session-types";
+import { useSessionFormat } from "@/lib/use-session-format";
 import { cn } from "@/lib/utils";
-import {
-  formatDateRange, formatDayDate, formatTimeRange, isMyBatch, scheduleOf, sittingsOf,
-} from "@/lib/sittings";
+import { isMyBatch, scheduleOf, sittingsOf } from "@/lib/sittings";
 import { SessionDateList } from "@/components/shared/session-dates";
 
 /**
@@ -54,24 +56,12 @@ import { SessionDateList } from "@/components/shared/session-dates";
 /** Past cards say how you attended; the three that credit the training read
  *  as attended, matching §10.7 rather than inventing a second rule. */
 const ATTENDANCE = {
-  present: { label: "Present", chip: "chip chip-complete", credited: true },
-  late: { label: "Late", chip: "chip chip-warning", credited: true },
-  partial: { label: "Partial", chip: "chip chip-warning", credited: true },
-  absent: { label: "Absent", chip: "chip chip-error", credited: false },
-  excused: { label: "Excused", chip: "chip chip-idle", credited: false },
+  present: { chip: "chip chip-complete", credited: true },
+  late: { chip: "chip chip-warning", credited: true },
+  partial: { chip: "chip chip-warning", credited: true },
+  absent: { chip: "chip chip-error", credited: false },
+  excused: { chip: "chip chip-idle", credited: false },
 };
-
-/** Duration from start/end, as the reference shows beside the time. */
-function duration(start, end) {
-  if (!start || !end) return "";
-  const [sh, sm] = String(start).split(":").map(Number);
-  const [eh, em] = String(end).split(":").map(Number);
-  let mins = eh * 60 + em - (sh * 60 + sm);
-  if (mins < 0) mins += 24 * 60;
-  const h = Math.floor(mins / 60);
-  const m = mins % 60;
-  return `${h ? `${h}h` : ""}${m ? `${h ? " " : ""}${m}m` : ""}` || "";
-}
 
 function statusOf(s) {
   return s?.display_status || s?.status || "upcoming";
@@ -90,6 +80,13 @@ function Tile({ icon: Icon, value, label, tone = "tile-accent" }) {
 }
 
 function SessionCard({ session: s, mode, eligible, onGiveFeedback }) {
+  const t = useTranslations("sessions.mySessions");
+  const tStatus = useTranslations("sessions.status");
+  const tAtt = useTranslations("sessions.attendance");
+  const tFmt = useTranslations("sessions.format");
+  const tDates = useTranslations("sessions.dates");
+  const tTypes = useTranslations("sessions.types");
+  const { dateRange, dayDate, timeRange, duration } = useSessionFormat();
   const att = ATTENDANCE[s.attendance_status] ?? null;
   const isVirtual = s.session_type !== "ILT";
   const isLink = typeof s.venue_url === "string" && s.venue_url.startsWith("http");
@@ -125,23 +122,23 @@ function SessionCard({ session: s, mode, eligible, onGiveFeedback }) {
         <Text
           as="span"
           className={cn(
-            "absolute right-2 top-2 px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-white",
+            "absolute end-2 top-2 px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-white",
             mode === "past" ? "bg-success" : "bg-accent-blue",
           )}
         >
-          {mode === "past" ? "Completed" : "Scheduled"}
+          {mode === "past" ? tStatus("completed") : tStatus("scheduled")}
         </Text>
       </Box>
 
       <Box className="flex flex-1 flex-col p-3.5">
         <Box className="mb-2 flex flex-wrap items-center gap-1.5">
           <Text as="span" className="border border-line bg-surface-2 px-1.5 py-0.5 text-[10px] font-semibold text-text-2">
-            {SESSION_TYPE_LABEL[s.session_type] ?? s.session_type}
+            {sessionTypeLabel(s.session_type, tTypes)}
           </Text>
           {/* Only once a trainer has marked it. An unmarked past session says
               nothing rather than implying absence. */}
           {mode === "past" && att && (
-            <Text as="span" className={cn(att.chip, "text-[10px]")}>{att.label}</Text>
+            <Text as="span" className={cn(att.chip, "text-[10px]")}>{tAtt(s.attendance_status)}</Text>
           )}
         </Box>
 
@@ -156,7 +153,7 @@ function SessionCard({ session: s, mode, eligible, onGiveFeedback }) {
               {s.rescheduled && (
                 <Box className="rounded-md border border-warning/40 bg-warning/12 px-2 py-1.5">
                   <Text as="p" className="text-[11.5px] font-semibold text-warning">
-                    The dates for this session have changed
+                    {tDates("changed")}
                   </Text>
                 </Box>
               )}
@@ -164,41 +161,41 @@ function SessionCard({ session: s, mode, eligible, onGiveFeedback }) {
               {batched && (
                 <Box className="space-y-0.5 border-t border-line pt-1.5">
                   <Text as="p" className="font-mono text-[10px] font-semibold uppercase tracking-wide text-text-3">
-                    Your batch on each date
+                    {t("yourBatchOnEachDate")}
                   </Text>
                   {myByDate.map(({ d, sitting }) => (
                     <Text as="p" key={d.id ?? d.date} className="text-[11.5px] text-text-2">
-                      {formatDayDate(d.date)}
+                      {dayDate(d.date)}
                       {" · "}
                       {sitting
-                        ? `${sitting.name}${sitting.start_time ? `, ${formatTimeRange(sitting.start_time, sitting.end_time)}` : ""}`
-                        : "Batch to be confirmed"}
+                        ? `${sitting.name}${sitting.start_time ? `, ${timeRange(sitting.start_time, sitting.end_time)}` : ""}`
+                        : t("batchToBeConfirmed")}
                     </Text>
                   ))}
                 </Box>
               )}
               {!batched && mine?.start_time && (
-                <Row icon={Clock} text={`${formatTimeRange(mine.start_time, mine.end_time)} each day`} />
+                <Row icon={Clock} text={tFmt("eachDay", { time: timeRange(mine.start_time, mine.end_time) })} />
               )}
             </Box>
           ) : (
             <>
               {batched && mine && <Row icon={Layers} text={mine.name} />}
               {batched && !mine ? (
-                <Row icon={CalendarDays} text="Batch to be confirmed" />
+                <Row icon={CalendarDays} text={t("batchToBeConfirmed")} />
               ) : (
                 <Row
                   icon={CalendarDays}
-                  text={`${formatDateRange(mine?.start_date, mine?.end_date)}${mine?.start_time ? ` · ${formatTimeRange(mine.start_time, mine.end_time)}${multiDay ? " each day" : ""}` : ""}${dur && !multiDay ? ` · ${dur}` : ""}`}
+                  text={`${dateRange(mine?.start_date, mine?.end_date)}${mine?.start_time ? ` · ${multiDay ? tFmt("eachDay", { time: timeRange(mine.start_time, mine.end_time) }) : timeRange(mine.start_time, mine.end_time)}` : ""}${dur && !multiDay ? ` · ${dur}` : ""}`}
                 />
               )}
             </>
           )}
           <Row
             icon={isVirtual ? Video : MapPin}
-            text={s.venue_url || "Venue to be confirmed"}
+            text={s.venue_url || t("venueToBeConfirmed")}
             href={isVirtual && isLink ? s.venue_url : null}
-            linkLabel="Join virtual room →"
+            linkLabel={t("joinRoom")}
           />
         </Box>
 
@@ -212,15 +209,15 @@ function SessionCard({ session: s, mode, eligible, onGiveFeedback }) {
                 className="w-full cursor-pointer gap-1.5 text-[12px] font-semibold"
               >
                 <MessageSquare className="size-3.5" />
-                Give feedback
+                {t("giveFeedback")}
               </Button>
             ) : (
               <Text as="p" className="text-center text-[11px] text-text-3">
                 {eligible?.submitted
-                  ? "Feedback submitted"
+                  ? t("feedbackSubmitted")
                   : att && !att.credited
-                    ? "Feedback is open to those who attended"
-                    : "Attendance not marked yet"}
+                    ? t("feedbackAttendedOnly")
+                    : t("attendanceNotMarked")}
               </Text>
             )
           ) : isVirtual && isLink ? (
@@ -230,12 +227,17 @@ function SessionCard({ session: s, mode, eligible, onGiveFeedback }) {
               rel="noopener noreferrer"
               className="block w-full cursor-pointer bg-navy py-1.5 text-center text-[12.5px] font-bold text-white transition-colors hover:bg-navy-soft"
             >
-              Join →
+              {t("join")}
             </a>
           ) : (
             <Text as="p" className="text-center text-[11px] text-text-3">
-              In-person session
+              {t("inPerson")}
             </Text>
+          )}
+          {mode !== "past" && (
+            <Box className="mt-2">
+              <AddToCalendar session={s} className="w-full text-[12px] font-semibold" />
+            </Box>
           )}
         </Box>
       </Box>
@@ -264,6 +266,8 @@ function Row({ icon: Icon, text, href, linkLabel }) {
 }
 
 export function MySessionsContent() {
+  const t = useTranslations("sessions.mySessions");
+  const tStatus = useTranslations("sessions.status");
   const { user } = useAuth();
   const [sessions, setSessions] = useState(null);
   const [feedback, setFeedback] = useState({});
@@ -336,11 +340,10 @@ export function MySessionsContent() {
       <Card className="flex flex-col items-center justify-center gap-2 border-dashed border-line-strong py-16 text-center">
         <CalendarCheck className="size-8 text-text-3" />
         <Text as="p" className="text-[13px] font-semibold text-ink">
-          No sessions registered
+          {t("emptyTitle")}
         </Text>
         <Text as="p" className="max-w-md text-[11.5px] text-text-2">
-          Your admin books you onto live and in-person sessions. They appear
-          here and on your training calendar as soon as they do.
+          {t("emptyBody")}
         </Text>
       </Card>
     );
@@ -349,28 +352,29 @@ export function MySessionsContent() {
   return (
     <Box className="space-y-5">
       <Box className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Tile icon={CalendarCheck} value={counts.total} label="Total sessions" />
-        <Tile icon={Clock} value={counts.upcoming} label="Upcoming" tone="tile-warning" />
-        <Tile icon={CheckCircle2} value={counts.attended} label="Attended" tone="tile-success" />
-        <Tile icon={TrendingUp} value={counts.rate} label="Attendance rate" tone="tile-success" />
+        <Tile icon={CalendarCheck} value={counts.total} label={t("totalSessions")} />
+        <Tile icon={Clock} value={counts.upcoming} label={tStatus("upcoming")} tone="tile-warning" />
+        <Tile icon={CheckCircle2} value={counts.attended} label={t("attended")} tone="tile-success" />
+        <Tile icon={TrendingUp} value={counts.rate} label={t("attendanceRate")} tone="tile-success" />
       </Box>
 
       <Box className="flex items-start gap-2 border border-line bg-surface-2 px-3 py-2.5">
         <Clock className="mt-0.5 size-3.5 shrink-0 text-text-3" />
         <Text as="p" className="text-[11.5px] leading-snug text-text-2">
-          Sessions you attend count toward your{" "}
-          <Link href="/learning-hours" className="font-semibold text-accent-blue underline-offset-2 hover:underline">
-            learning hours
-          </Link>{" "}
-          and leaderboard points, exactly as courses do. Only your trainer can
-          mark you present.
+          {t.rich("hoursNote", {
+            link: (chunks) => (
+              <Link href="/learning-hours" className="font-semibold text-accent-blue underline-offset-2 hover:underline">
+                {chunks}
+              </Link>
+            ),
+          })}
         </Text>
       </Box>
 
       {upcoming.length > 0 && (
         <Box className="space-y-3">
           <Text as="h2" className="font-mono text-[11px] uppercase tracking-wider text-text-3">
-            Upcoming sessions
+            {t("upcomingHeading")}
           </Text>
           <Box className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-3">
             {upcoming.map((s) => (
@@ -383,7 +387,7 @@ export function MySessionsContent() {
       {past.length > 0 && (
         <Box className="space-y-3">
           <Text as="h2" className="font-mono text-[11px] uppercase tracking-wider text-text-3">
-            Past sessions
+            {t("pastHeading")}
           </Text>
           <Box className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-3">
             {past.map((s) => (

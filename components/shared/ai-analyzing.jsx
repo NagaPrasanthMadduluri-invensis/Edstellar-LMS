@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Brain } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import Box from "@/components/ui/box";
 import Text from "@/components/ui/text";
@@ -14,9 +15,9 @@ import Text from "@/components/ui/text";
  * All motion is neutralised under prefers-reduced-motion, where it reads as a
  * static "Analyzing…" card.
  */
-const DEFAULT_STAGES = ["Reading the data", "Finding patterns", "Writing insights"];
-
-export function AiAnalyzing({ stages = DEFAULT_STAGES }) {
+export function AiAnalyzing({ stages: stagesProp }) {
+  const t = useTranslations("dashboard.ai.analyzing");
+  const stages = stagesProp ?? [t("stageRead"), t("stagePatterns"), t("stageWrite")];
   const [i, setI] = useState(0);
 
   useEffect(() => {
@@ -66,7 +67,7 @@ export function AiAnalyzing({ stages = DEFAULT_STAGES }) {
         {stages[i]}…
       </Text>
       <Text as="p" className="mt-1 text-[11px] text-text-3">
-        Reading the whole picture to give you something useful
+        {t("caption")}
       </Text>
 
       {/* A sweeping progress line */}

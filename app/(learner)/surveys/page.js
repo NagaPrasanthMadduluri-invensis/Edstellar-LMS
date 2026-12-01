@@ -1,15 +1,17 @@
+import { getTranslations } from "next-intl/server";
 import Box from "@/components/ui/box";
 import { PageHeader } from "@/components/shared/page-header";
 import { SurveysContent } from "@/components/learner/surveys-content";
 
-export default function SurveysPage() {
+export default async function SurveysPage() {
+  const t = await getTranslations("sessions.pages.surveys");
   return (
     <Box className="space-y-6">
       <PageHeader
-        eyebrow="My learning"
-        title="Surveys &"
-        emphasis="feedback"
-        summary="Everything you have been asked to rate — and everything you already have. None of it affects your progress, hours or certificates."
+        eyebrow={t("eyebrow")}
+        title={t("title")}
+        emphasis={t("emphasis")}
+        summary={t("summary")}
       />
       <SurveysContent />
     </Box>

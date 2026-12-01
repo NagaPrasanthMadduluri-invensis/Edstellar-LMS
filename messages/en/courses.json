@@ -1,0 +1,410 @@
+{
+  "courses": {
+    "categories": {
+      "softSkills": "Soft Skills",
+      "technical": "Technical",
+      "leadership": "Leadership",
+      "compliance": "Compliance",
+      "finance": "Finance",
+      "operations": "Operations",
+      "hr": "HR",
+      "general": "General"
+    },
+    "levels": {
+      "beginner": "Beginner",
+      "intermediate": "Intermediate",
+      "advanced": "Advanced"
+    },
+    "duration": {
+      "hm": "{h}h {m}m",
+      "h": "{h}h",
+      "m": "{m}m",
+      "min": "{n} min"
+    },
+    "card": {
+      "type": {
+        "video": "Video",
+        "elearning": "E-learning",
+        "session": "Session",
+        "quiz": "Quiz",
+        "document": "Document",
+        "course": "Course"
+      }
+    },
+    "myCourses": {
+      "header": {
+        "eyebrow": "My learning",
+        "title": "My",
+        "emphasis": "courses",
+        "summary": "Everything assigned to you, and how far you have come."
+      },
+      "status": {
+        "notStarted": "Not started",
+        "inProgress": "In progress",
+        "completed": "Completed"
+      },
+      "modulesStatus": "{count, plural, one {# module} other {# modules}} · {status}",
+      "pointsEarned": "{points} pts earned",
+      "pointsToEarn": "{points} pts to earn",
+      "flag": {
+        "compliance": "Compliance",
+        "required": "Required"
+      },
+      "tabs": {
+        "all": "All",
+        "assigned": "Assigned",
+        "inProgress": "In Progress",
+        "completed": "Completed",
+        "failed": "Failed"
+      },
+      "retry": "Retry",
+      "overview": {
+        "heading": "Your Learning Overview",
+        "totalAssigned": "Total Assigned",
+        "yetToStart": "{count} yet to start",
+        "inProgress": "In Progress",
+        "currentlyActive": "Currently active",
+        "completed": "Completed",
+        "completionRate": "{pct}% completion rate",
+        "avgScore": "Avg Score",
+        "acrossAssessments": "Across assessments",
+        "failed": "Failed",
+        "needRetake": "Need retake",
+        "nextDeadline": "Next Deadline",
+        "noDeadlines": "No upcoming deadlines"
+      },
+      "searchPlaceholder": "Search courses by name or category…",
+      "clearSearch": "Clear search",
+      "statusLabel": "Status",
+      "showing": "Showing <b>{shown}</b> of <b>{total}</b> courses",
+      "clearFilters": "Clear filters",
+      "clearFiltersCount": "Clear filters ({count})",
+      "emptyTitle": "No courses match your search.",
+      "emptyHint": "Try adjusting your filters or search term."
+    },
+    "courseDetail": {
+      "eyebrow": "My learning · Course",
+      "back": {
+        "toCourse": "Back to course",
+        "toMyCourses": "Back to My Courses"
+      },
+      "hero": {
+        "compliance": "Compliance",
+        "required": "Required",
+        "modules": "{count, plural, one {<b>{count}</b> module} other {<b>{count}</b> modules}}",
+        "lessons": "{count, plural, one {<b>{count}</b> lesson} other {<b>{count}</b> lessons}}",
+        "assessments": "{count, plural, one {<b>{count}</b> assessment} other {<b>{count}</b> assessments}}",
+        "total": "<b>{duration}</b> total",
+        "completed": "Completed",
+        "inProgress": "In progress",
+        "notStarted": "Not started"
+      },
+      "skills": {
+        "gained": "Skills you gained",
+        "willGain": "Skills you’ll gain",
+        "earned": "Earned",
+        "earnedAt": "Earned ({level})",
+        "toEarn": "Complete the course to earn it at {level} level"
+      },
+      "topics": "Topics",
+      "content": {
+        "heading": "Course content",
+        "module": "Module {n}",
+        "lessonsCompleted": "{done} of {total} {total, plural, one {lesson completed} other {lessons completed}}",
+        "done": "Done"
+      },
+      "lessonType": {
+        "video": "Video",
+        "scorm": "SCORM",
+        "session": "Live session",
+        "document": "Document",
+        "quiz": "Quiz"
+      },
+      "lesson": {
+        "completed": "Completed"
+      },
+      "assessments": {
+        "heading": "Assessments",
+        "unlockHint": "Complete all lessons to unlock",
+        "lockedTitle": "Assessments Locked",
+        "lockedBody": "Complete all {total} lessons before taking the assessment. Currently at {done}/{total}.",
+        "passInfo": "Pass: {pass}% · {count, plural, one {# question} other {# questions}}",
+        "best": "Best: {score}%",
+        "attempts": "{count, plural, one {# attempt} other {# attempts}}",
+        "retake": "Retake",
+        "start": "Start",
+        "locked": "Locked"
+      },
+      "about": "About this course",
+      "instructor": "Instructor",
+      "reviews": {
+        "heading": "Learner reviews",
+        "count": "{count, plural, one {# review} other {# reviews}}"
+      },
+      "side": {
+        "progress": "Your progress",
+        "review": "Review course",
+        "continue": "Continue learning",
+        "start": "Start course",
+        "completedMsg": "You have completed this course",
+        "selfPaced": "Self-paced · learn anytime",
+        "contentDuration": "{duration} of content",
+        "modulesLessons": "{modules, plural, one {# module} other {# modules}} · {lessons, plural, one {# lesson} other {# lessons}}",
+        "graded": "Graded assessment",
+        "certificate": "Certificate on completion",
+        "access": "Access on web & mobile"
+      },
+      "recommended": {
+        "heading": "Recommended courses",
+        "course": "Course",
+        "liveVirtual": "Live · Virtual",
+        "liveInPerson": "Live · In person",
+        "browse": "Browse the catalogue →"
+      }
+    },
+    "catalogue": {
+      "header": {
+        "eyebrow": "My Learning",
+        "title": "Course",
+        "emphasis": "catalogue",
+        "summary": "Courses and live sessions your organization has opened to everyone. Add one and it moves straight into My Courses or My Sessions, and its hours count like any other training."
+      },
+      "learnTypes": {
+        "all": "All learning types",
+        "course": "Courses",
+        "session": "Live sessions",
+        "webinar": "Webinars"
+      },
+      "mode": {
+        "ILT": "In person",
+        "Virtual": "Virtual",
+        "Webinar": "Webinar"
+      },
+      "errors": {
+        "loadFailed": "Could not load the catalogue",
+        "failed": "That did not work"
+      },
+      "notes": {
+        "courseAdded": "\"{name}\" is in My Courses.",
+        "waitlisted": "You are number {position} on the waitlist for \"{title}\". You will be enrolled if a place frees up.",
+        "booked": "Your place on \"{title}\" is booked, it is in My Sessions.",
+        "leftWaitlist": "You have left the waitlist for \"{title}\".",
+        "gaveUp": "You have given up your place on \"{title}\"."
+      },
+      "kpi": {
+        "openToJoin": "Open to join",
+        "categories": "{count, plural, one {# category} other {# categories}}",
+        "alreadyJoined": "Already joined",
+        "pctOfCatalogue": "{pct}% of catalogue",
+        "availableToJoin": "Available to join",
+        "readyToStart": "Ready to start",
+        "liveSessions": "Live sessions",
+        "keepDateFree": "Keep a date free",
+        "noneScheduled": "None scheduled"
+      },
+      "searchPlaceholder": "Search courses, tags…",
+      "allCategories": "All categories",
+      "allLearning": "All learning",
+      "noMatch": "No learning matches your search",
+      "noMatchHint": "Try a different term or clear the filters.",
+      "recommended": "Recommended for you",
+      "empty": {
+        "title": "Nothing is open to join yet",
+        "body": "The catalogue lists courses and sessions your organization has opened to everyone. Anything assigned to you directly is already waiting in <courses>My Courses</courses> and <sessions>My Sessions</sessions>."
+      },
+      "course": {
+        "label": "Course",
+        "mandatory": "Mandatory",
+        "lessons": "{count, plural, one {# lesson} other {# lessons}}",
+        "alreadyYours": "Already yours, open it",
+        "adding": "Enrolling…",
+        "add": "Enrol now"
+      },
+      "session": {
+        "batchesOpen": "{count, plural, one {# batch open} other {# batches open}}",
+        "booked": "Booked, see My Sessions",
+        "working": "Working…",
+        "giveUp": "Give up my place",
+        "waitlistNumber": "Number {position} on the waitlist",
+        "onWaitlist": "On the waitlist",
+        "leaveWaitlist": "Leave the waitlist",
+        "joining": "Joining…",
+        "joinWaitlist": "Join the waitlist",
+        "fullNote": "This session is full. You will be enrolled if a place frees up.",
+        "booking": "Booking…",
+        "book": "Book my place",
+        "dateTbc": "Date to be confirmed"
+      },
+      "batch": {
+        "noneOpen": "No batch is open for booking yet.",
+        "yours": "Your batches",
+        "choose": "Choose a batch for each date",
+        "aria": "{date} batches",
+        "yourBatch": "Your batch",
+        "waitlisted": "Waitlisted",
+        "waitlistedPos": "Waitlisted (#{position})",
+        "onlyOne": "Only one batch is open, so you are placed on it.",
+        "chooseEvery": "Choose a batch for every date to book."
+      },
+      "seats": {
+        "booked": "{taken} / {cap} booked",
+        "full": "Full",
+        "fullWaiting": "Full · {count} waiting",
+        "left": "{count} left"
+      },
+      "tabs": {
+        "courses": "Courses",
+        "sessions": "Live sessions",
+        "coursesEmpty": "No courses are open to join yet.",
+        "sessionsEmpty": "No live sessions are open to book right now."
+      },
+      "searchSessions": "Search sessions, trainers…",
+      "allFormats": "All formats"
+    },
+    "catalogMock": {
+      "header": {
+        "eyebrow": "My learning",
+        "title": "Course",
+        "emphasis": "catalog",
+        "summary": "Browse everything available, then request the courses you need."
+      },
+      "categories": {
+        "all": "All Categories",
+        "pm": "Project Management",
+        "it": "IT Service",
+        "agile": "Agile",
+        "quality": "Quality"
+      },
+      "tiers": {
+        "all": "All Tiers",
+        "gold": "Gold",
+        "silver": "Silver",
+        "bronze": "Bronze"
+      },
+      "sort": {
+        "placeholder": "Sort By",
+        "low": "Price: Low to High",
+        "high": "Price: High to Low",
+        "popular": "Popularity",
+        "rating": "Rating"
+      },
+      "search": "Search courses...",
+      "hours": "{n} hrs",
+      "modules": "{count, plural, one {# module} other {# modules}}",
+      "enrol": "Enroll Now"
+    },
+    "paths": {
+      "header": {
+        "eyebrow": "My learning",
+        "title": "My learning",
+        "emphasis": "paths",
+        "summary": "Courses your L&D team has put in a deliberate order, and where you are along each one."
+      },
+      "step": {
+        "completed": "Completed",
+        "failed": "Failed",
+        "inProgress": "In progress",
+        "notStarted": "Not started",
+        "locked": "Locked"
+      },
+      "type": {
+        "video": "Video",
+        "elearning": "eLearning",
+        "liveSession": "Live session",
+        "reading": "Reading",
+        "assessment": "Assessment",
+        "mixed": "Mixed content"
+      },
+      "art": {
+        "completed": "COMPLETED",
+        "percent": "{pct}% COMPLETE"
+      },
+      "pill": {
+        "courses": "{count, plural, one {# course} other {# courses}}",
+        "allRequired": "All required",
+        "badge": "Badge: {label}",
+        "optional": "Optional"
+      },
+      "meta": {
+        "total": "{duration} total",
+        "assigned": "Assigned {date}",
+        "due": "Due {date}",
+        "skillsEarned": "Skills earned",
+        "passed": "{score}% · Passed",
+        "notPassed": "{score}% · Not passed"
+      },
+      "nextUp": "Next up: <b>{step}</b>",
+      "viewFull": "View full path",
+      "lockedHint": "Finish the step before this one to unlock it.",
+      "action": {
+        "review": "Review",
+        "retake": "Retake",
+        "continue": "Continue",
+        "start": "Start"
+      },
+      "detail": {
+        "back": "Back to learning paths",
+        "finished": "You have finished every required step on this path.",
+        "reviewPath": "Review path",
+        "continueLearning": "Continue learning",
+        "startLearning": "Start learning",
+        "allDone": "Every step you can open is done. The rest unlock as earlier steps complete.",
+        "sequence": "Course sequence"
+      },
+      "empty": {
+        "title": "No learning paths yet",
+        "body": "A learning path is a set of courses your L&D team puts in a deliberate order. When one is assigned to you it appears here, and each step unlocks as you finish the one before it.",
+        "goToCourses": "Go to My Courses"
+      },
+      "assigned": "{count, plural, one {# path assigned} other {# paths assigned}}",
+      "stillInProgress": "{count} still in progress"
+    },
+    "feedback": {
+      "heading": "Your feedback",
+      "optional": "optional, it does not affect completion",
+      "thanks": "Thanks, you have given feedback",
+      "canChange": "You can change your answers any time.",
+      "intro": "{count, plural, one {# question} other {# questions}}. It takes a minute and it does not count towards finishing the course.",
+      "edit": "Edit answers",
+      "give": "Give feedback",
+      "dialogIntro": "Your answers go to your organization's admin. Nothing here affects your progress, your hours or your certificate.",
+      "saveFailed": "Could not save your feedback",
+      "replaces": "This replaces your earlier answer.",
+      "answerStarred": "Answer the {count, plural, one {# starred question} other {# starred questions}} to save.",
+      "changeLater": "You can change it later.",
+      "cancel": "Cancel",
+      "saving": "Saving…",
+      "send": "Send feedback",
+      "answerPrompt": "Answer: {prompt}",
+      "yes": "Yes",
+      "no": "No",
+      "placeholder": "In your own words…",
+      "outOfFive": "{n} out of 5",
+      "likert": {
+        "stronglyDisagree": "Strongly disagree",
+        "disagree": "Disagree",
+        "neutral": "Neutral",
+        "agree": "Agree",
+        "stronglyAgree": "Strongly agree"
+      }
+    },
+    "reward": {
+      "course": "Course {n}",
+      "early": "early +{n}",
+      "assessmentRange": "{count, plural, one {# assessment} other {# assessments}} {min}–{max}",
+      "assessmentsEarned": "assessments +{n}",
+      "pts": "{n} pts",
+      "earned": "Earned",
+      "earnedSub": "Added to your leaderboard total · {breakdown}",
+      "stillToEarn": "Still to earn",
+      "earnedSoFar": "{earned} of {total} earned so far",
+      "onCompletion": "On completion",
+      "upTo": "up to {max}",
+      "sessionCredit": "Credited when your trainer marks you present",
+      "completingEarns": "Completing this earns the <b>{title}</b> badge",
+      "moreCourses": "{count} more courses to the <b>{title}</b> badge",
+      "finishByStrip": "Finish by {by} for the {title} badge",
+      "finishByHero": "Finish by {by} to earn the <b>{title}</b> badge"
+    }
+  }
+}

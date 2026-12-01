@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import {
   AlertTriangle, Award, CheckCircle2, Clock, Download,
   TrendingUp, Users2,
@@ -13,6 +14,7 @@ import Text from "@/components/ui/text";
 import Box from "@/components/ui/box";
 import { downloadFile } from "@/lib/download";
 import { cn } from "@/lib/utils";
+import { useSessionFormat } from "@/lib/use-session-format";
 
 /**
  * Team Learning — the manager's extra module (`specs/rbac.md` decision 2).
@@ -33,26 +35,10 @@ import { cn } from "@/lib/utils";
  */
 
 const STATUS = {
-  completed:   { label: "completed",   chip: "chip chip-complete" },
-  in_progress: { label: "in progress", chip: "chip chip-progress" },
-  not_started: { label: "not started", chip: "chip chip-idle" },
+  completed:   { chip: "chip chip-complete" },
+  in_progress: { chip: "chip chip-progress" },
+  not_started: { chip: "chip chip-idle" },
 };
-
-/**
- * Postgres hands timestamps back as `2026-09-12 14:50:57.807+00`, and `+00`
- * is NOT a valid ISO offset — `new Date()` returns Invalid Date on it, which
- * rendered every Last active cell as an em dash while the API was sending a
- * real timestamp. Only the date is displayed, so take the date part and build
- * from the parts rather than trying to parse the whole string.
- */
-function formatDate(iso) {
-  if (!iso) return "—";
-  const [y, m, d] = String(iso).slice(0, 10).split("-").map(Number);
-  if (!y || !m || !d) return "—";
-  return new Date(y, m - 1, d).toLocaleDateString("en-IN", {
-    day: "numeric", month: "short", year: "numeric",
-  });
-}
 
 /** A figure with nothing behind it renders an em dash, never 0 (§10.3.1.8). */
 function orDash(value, suffix = "") {
@@ -72,6 +58,12 @@ function Tile({ icon: Icon, value, label, tone = "tile-accent" }) {
 }
 
 export function TeamLearningContent() {
+  const t = useTranslations("sessions.team");
+  const tFmt = useTranslations("sessions.format");
+  /* Postgres hands timestamps back as `2026-09-12 14:50:57.807+00`, which
+     `new Date()` cannot parse, so only the date part is read. */
+  const { shortDate } = useSessionFormat();
+  const formatDate = (iso) => shortDate(iso) || "—";
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   const [nudging, setNudging] = useState(null);
@@ -145,7 +137,7 @@ export function TeamLearningContent() {
     return (
       <Card className="flex flex-col items-center justify-center gap-2 border-dashed border-line-strong py-16 text-center">
         <Users2 className="size-8 text-text-3" />
-        <Text as="p" className="text-[13px] font-semibold text-ink">No direct reports</Text>
+        <Text as="p" className="text-[13px] font-semibold text-ink">{t("noReports")}</Text>
         <Text as="p" className="max-w-md text-[11.5px] text-text-2">{summary.note}</Text>
       </Card>
     );
@@ -158,15 +150,19 @@ export function TeamLearningContent() {
         <Box className="flex flex-wrap items-start justify-between gap-3">
           <Box>
             <Text as="h2" className="text-[15px] font-bold text-ink">
-              Your team — {summary.size} direct report{summary.size === 1 ? "" : "s"}
+              {t("headerTitle", { count: summary.size })}
             </Text>
             <Text as="p" className="mt-1 text-[11.5px] text-text-2">
-              <Text as="span" className={cn("font-semibold", summary.completionPct > 0 ? "text-success" : "text-text-2")}>
-                {summary.completionPct}%
-              </Text>{" "}
-              completion rate · Avg score:{" "}
-              <Text as="span" className="font-semibold text-ink">{orDash(summary.avgScore, "%")}</Text>{" "}
-              · {summary.onTrackForHours}/{summary.size} on track for hours
+              {t.rich("completionLine", {
+                pct: summary.completionPct,
+                score: orDash(summary.avgScore, "%"),
+                onTrack: summary.onTrackForHours,
+                size: summary.size,
+                good: (chunks) => (
+                  <Text as="span" className={cn("font-semibold", summary.completionPct > 0 ? "text-success" : "text-text-2")}>{chunks}</Text>
+                ),
+                bold: (chunks) => <Text as="span" className="font-semibold text-ink">{chunks}</Text>,
+              })}
             </Text>
           </Box>
 
@@ -176,7 +172,7 @@ export function TeamLearningContent() {
             {summary.needsAttention > 0 && (
               <Text as="span" className="inline-flex items-center gap-1.5 border border-danger/30 bg-danger/10 px-2.5 py-1 text-[11.5px] font-semibold text-danger">
                 <AlertTriangle className="size-3.5" />
-                {summary.needsAttention} need{summary.needsAttention === 1 ? "s" : ""} attention
+                {t("needsAttention", { count: summary.needsAttention })}
               </Text>
             )}
             <button
@@ -186,7 +182,7 @@ export function TeamLearningContent() {
               className="inline-flex cursor-pointer items-center gap-1.5 border border-line bg-surface px-2.5 py-1 text-[11.5px] font-semibold text-text-2 transition-colors hover:bg-accent-blue hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
             >
               <Download className="size-3.5" />
-              {exporting ? "Preparing…" : "Export team report"}
+              {exporting ? t("preparing") : t("exportReport")}
             </button>
           </Box>
         </Box>
@@ -198,33 +194,33 @@ export function TeamLearningContent() {
 
       {/* ── Tiles, reduced from the rows below — never a second query ── */}
       <Box className="grid grid-cols-2 gap-3 lg:grid-cols-6">
-        <Tile icon={Users2}      value={summary.size}          label="Team size"     />
-        <Tile icon={CheckCircle2} value={summary.completed}     label="Completed"     tone="tile-success" />
-        <Tile icon={TrendingUp}  value={summary.inProgress}     label="In progress"   />
-        <Tile icon={Clock}       value={summary.notStarted}     label="Not started"   tone="tile-warning" />
-        <Tile icon={Award}       value={orDash(summary.avgScore, "%")} label="Avg score" tone="tile-success" />
-        <Tile icon={Clock}       value={`${summary.avgHoursPerMonth}h`} label="Avg hrs/month" tone="tile-rust" />
+        <Tile icon={Users2}      value={summary.size}          label={t("teamSize")} />
+        <Tile icon={CheckCircle2} value={summary.completed}     label={t("completed")} tone="tile-success" />
+        <Tile icon={TrendingUp}  value={summary.inProgress}     label={t("inProgress")} />
+        <Tile icon={Clock}       value={summary.notStarted}     label={t("notStarted")} tone="tile-warning" />
+        <Tile icon={Award}       value={orDash(summary.avgScore, "%")} label={t("avgScore")} tone="tile-success" />
+        <Tile icon={Clock}       value={tFmt("hoursShort", { hours: summary.avgHoursPerMonth })} label={t("avgHours")} tone="tile-rust" />
       </Box>
 
       <Box className="grid gap-3 lg:grid-cols-2">
         {/* ── Status distribution ── */}
         <Card className="gap-0 p-0">
           <Box className="flex items-center justify-between border-b border-line px-4 py-2.5">
-            <Text as="h3" className="text-[13px] font-bold text-ink">Team completion</Text>
-            <Text as="span" className="text-[11px] text-text-3">Status distribution</Text>
+            <Text as="h3" className="text-[13px] font-bold text-ink">{t("teamCompletion")}</Text>
+            <Text as="span" className="text-[11px] text-text-3">{t("statusDistribution")}</Text>
           </Box>
           <Box className="flex items-center gap-6 px-4 py-5">
             <Box className="shrink-0 text-center">
               <Text as="p" className={cn("text-[28px] font-bold leading-none", summary.completionPct > 0 ? "text-success" : "text-warning")}>
                 {summary.completionPct}%
               </Text>
-              <Text as="p" className="mt-1 text-[10.5px] text-text-3">done</Text>
+              <Text as="p" className="mt-1 text-[10.5px] text-text-3">{t("done")}</Text>
             </Box>
             <Box className="flex-1 space-y-1.5">
               {[
-                { label: "Completed",   n: summary.completed,  dot: "bg-success" },
-                { label: "In progress", n: summary.inProgress, dot: "bg-accent-blue" },
-                { label: "Not started", n: summary.notStarted, dot: "bg-text-3" },
+                { label: t("completed"),   n: summary.completed,  dot: "bg-success" },
+                { label: t("inProgress"), n: summary.inProgress, dot: "bg-accent-blue" },
+                { label: t("notStarted"), n: summary.notStarted, dot: "bg-text-3" },
               ].map((r) => (
                 <Box key={r.label} className="flex items-center gap-2">
                   <Box className={cn("size-2.5 shrink-0", r.dot)} />
@@ -239,9 +235,9 @@ export function TeamLearningContent() {
         {/* ── Action required ── */}
         <Card className="gap-0 p-0">
           <Box className="flex items-center justify-between border-b border-line px-4 py-2.5">
-            <Text as="h3" className="text-[13px] font-bold text-ink">Action required</Text>
+            <Text as="h3" className="text-[13px] font-bold text-ink">{t("actionRequired")}</Text>
             <Text as="span" className="text-[11px] text-text-3">
-              {actions.length} item{actions.length === 1 ? "" : "s"}
+              {t("items", { count: actions.length })}
             </Text>
           </Box>
           {actions.length === 0 ? (
@@ -250,7 +246,7 @@ export function TeamLearningContent() {
             <Box className="flex items-center gap-2 px-4 py-6">
               <CheckCircle2 className="size-4 shrink-0 text-success" />
               <Text as="p" className="text-[12px] text-ink">
-                Nothing needs attention — everyone is on track this month.
+                {t("nothingNeeds")}
               </Text>
             </Box>
           ) : (
@@ -265,10 +261,10 @@ export function TeamLearningContent() {
                     type="button"
                     onClick={() => nudge(a)}
                     disabled={nudging === a.userId || nudged[a.userId]}
-                    title={nudged[a.userId] ? "Already nudged" : `Send ${a.name.split(" ")[0]} a reminder`}
+                    title={nudged[a.userId] ? t("alreadyNudged") : t("sendReminder", { name: a.name.split(" ")[0] })}
                     className="shrink-0 cursor-pointer border border-line bg-surface px-2 py-1 text-[11px] font-semibold text-text-2 transition-colors hover:bg-accent-blue hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    {nudged[a.userId] ? "Nudged" : nudging === a.userId ? "…" : "Nudge"}
+                    {nudged[a.userId] ? t("nudged") : nudging === a.userId ? "…" : t("nudge")}
                   </button>
                 </Box>
               ))}
@@ -280,18 +276,18 @@ export function TeamLearningContent() {
       {/* ── Individual progress ── */}
       <Card className="gap-0 overflow-hidden p-0">
         <Box className="border-b border-line px-4 py-2.5">
-          <Text as="h3" className="text-[13px] font-bold text-ink">Individual progress</Text>
+          <Text as="h3" className="text-[13px] font-bold text-ink">{t("individualProgress")}</Text>
           <Text as="p" className="mt-0.5 text-[10.5px] text-text-3">
-            All courses assigned to each person
+            {t("allCourses")}
           </Text>
         </Box>
         <Box className="overflow-x-auto">
-          <table className="w-full min-w-[52rem] text-left">
+          <table className="w-full min-w-[52rem] text-start">
             <thead>
               <tr className="border-b border-line bg-surface-2">
-                {["Member", "Status", "Course progress", "Score", "Pass?", "Hours", "Last active"].map((h) => (
+                {["member", "status", "courseProgress", "score", "pass", "hours", "lastActive"].map((h) => (
                   <th key={h} className="px-3 py-2 font-mono text-[10px] uppercase tracking-wider text-text-3">
-                    {h}
+                    {t(`columns.${h}`)}
                   </th>
                 ))}
               </tr>
@@ -308,7 +304,7 @@ export function TeamLearningContent() {
                       </Text>
                     </td>
                     <td className="px-3 py-2.5">
-                      <Text as="span" className={cfg.chip}>{cfg.label}</Text>
+                      <Text as="span" className={cfg.chip}>{t(`status.${STATUS[m.status] ? m.status : "not_started"}`)}</Text>
                     </td>
                     <td className="px-3 py-2.5">
                       <Box className="flex items-center gap-2">
@@ -321,7 +317,7 @@ export function TeamLearningContent() {
                         <Text as="span" className="text-[11.5px] font-semibold text-ink">{m.progressPct}%</Text>
                       </Box>
                       <Text as="p" className="mt-0.5 text-[10px] text-text-3">
-                        {m.coursesCompleted} of {m.coursesAssigned} course{m.coursesAssigned === 1 ? "" : "s"}
+                        {t("coursesOf", { completed: m.coursesCompleted, assigned: m.coursesAssigned })}
                       </Text>
                     </td>
                     <td className="px-3 py-2.5">
@@ -332,7 +328,7 @@ export function TeamLearningContent() {
                         <Text as="span" className="text-[12px] text-text-3">—</Text>
                       ) : (
                         <Text as="span" className={m.passed ? "chip chip-complete" : "chip chip-idle"}>
-                          {m.passed ? "Pass" : "Not yet"}
+                          {m.passed ? t("pass") : t("notYet")}
                         </Text>
                       )}
                     </td>
@@ -345,9 +341,9 @@ export function TeamLearningContent() {
                           />
                         </Box>
                         <Text as="span" className={cn("text-[11.5px] font-semibold", m.onTrackForHours ? "text-success" : "text-danger")}>
-                          {m.hoursThisMonth}h
+                          {tFmt("hoursShort", { hours: m.hoursThisMonth })}
                         </Text>
-                        <Text as="span" className="text-[10px] text-text-3">/{summary.monthlyHoursGoal}h</Text>
+                        <Text as="span" className="text-[10px] text-text-3">/{tFmt("hoursShort", { hours: summary.monthlyHoursGoal })}</Text>
                       </Box>
                     </td>
                     <td className="px-3 py-2.5 whitespace-nowrap">
@@ -364,9 +360,9 @@ export function TeamLearningContent() {
       {/* ── Learning hours ── */}
       <Card className="gap-0 p-0">
         <Box className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2.5">
-          <Text as="h3" className="text-[13px] font-bold text-ink">Learning hours</Text>
+          <Text as="h3" className="text-[13px] font-bold text-ink">{t("learningHours")}</Text>
           <Text as="span" className="text-[11px] text-text-3">
-            Monthly goal {summary.monthlyHoursGoal}h — {summary.hoursThisMonth}h total this month
+            {t("monthlyGoal", { goal: summary.monthlyHoursGoal, total: summary.hoursThisMonth })}
           </Text>
         </Box>
         <Box className="space-y-2.5 px-4 py-4">
@@ -383,11 +379,11 @@ export function TeamLearningContent() {
                     style={{ width: `${pct}%` }}
                   />
                 </Box>
-                <Text as="span" className={cn("w-10 shrink-0 text-right text-[11px] font-semibold", m.onTrackForHours ? "text-success" : "text-danger")}>
+                <Text as="span" className={cn("w-10 shrink-0 text-end text-[11px] font-semibold", m.onTrackForHours ? "text-success" : "text-danger")}>
                   {pct}%
                 </Text>
-                <Text as="span" className="w-24 shrink-0 text-right text-[11px] text-text-3">
-                  {m.hoursThisMonth}h / {summary.monthlyHoursGoal}h
+                <Text as="span" className="w-24 shrink-0 text-end text-[11px] text-text-3">
+                  {t("hoursOfGoal", { hours: m.hoursThisMonth, goal: summary.monthlyHoursGoal })}
                 </Text>
               </Box>
             );

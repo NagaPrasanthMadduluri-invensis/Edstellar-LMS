@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { usePermissions } from "@/hooks/use-permissions";
 import { CertificationApprovals } from "@/components/shared/certification-approvals";
 import {
@@ -20,16 +21,17 @@ import {
  * somebody's record and moves their learning hours.
  */
 export function ExternalCertificationApprovals() {
+  const t = useTranslations("adminEngage.external");
   const { can } = usePermissions();
   // Both the queue read and the decision need manage_certificates.
   if (!can("manage_certificates")) return null;
   return (
     <CertificationApprovals
-      title="External certifications awaiting approval"
-      blurb="Training a learner completed elsewhere, already confirmed by their manager — or sent straight here because they have none."
-      emptyText="Nothing waiting for approval."
-      approveLabel="Approve"
-      approveConsequence="Approving adds this to their My Courses as completed externally and puts its hours into their learning total. It counts as a completed course in your reports."
+      title={t("title")}
+      blurb={t("blurb")}
+      emptyText={t("empty")}
+      approveLabel={t("approve")}
+      approveConsequence={t("consequence")}
       fetchQueue={() => fetchAdminCertificationQueue({ status: "pending_admin" })}
       decide={decideAsAdmin}
     />

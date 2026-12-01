@@ -1,0 +1,357 @@
+{
+  "dashboard": {
+    "units": {
+      "hours": "{hours} h",
+      "days": "{days} d",
+      "minutes": "{minutes} min",
+      "hoursMinutes": "{hours} h {minutes} min",
+      "viewAllArrow": "Ver todo →"
+    },
+    "relative": {
+      "justNow": "ahora mismo",
+      "minutesAgo": "hace {count} min",
+      "hoursAgo": "hace {count} h",
+      "daysAgo": "hace {count} d"
+    },
+    "home": {
+      "greeting": {
+        "morning": "Buenos días, {name}.",
+        "afternoon": "Buenas tardes, {name}.",
+        "evening": "Buenas noches, {name}."
+      },
+      "defaultName": "Participante",
+      "welcomeBack": "Te damos la bienvenida",
+      "retry": "Reintentar",
+      "resume": "Retomar {name}",
+      "exploreCatalogue": "Explorar el catálogo",
+      "subline": {
+        "inProgress": "Tienes {count, plural, one {# curso} other {# cursos}} en curso, retoma donde lo dejaste.",
+        "assigned": "Tienes {count} asignados esperándote. Empieza hoy.",
+        "default": "Te damos la bienvenida, ¿listo para retomar donde lo dejaste?"
+      },
+      "chip": {
+        "thisMonth": "este mes",
+        "inProgress": "en curso",
+        "assigned": "asignados"
+      },
+      "overdue": {
+        "title": "{count, plural, one {# elemento vencido} other {# elementos vencidos}}",
+        "more": "+{count} más",
+        "review": "Revisar →"
+      },
+      "badge": {
+        "earned": "¡Has conseguido la insignia {label}!",
+        "fallback": "Un nuevo logro, mantén el ritmo.",
+        "view": "Ver logros"
+      },
+      "achievements": {
+        "title": "Logros",
+        "points": "Puntos",
+        "rank": "Posición",
+        "hidden": "Oculto",
+        "boardOff": "Clasificación desactivada",
+        "badges": "Insignias",
+        "thisMonth": "+{points} este mes"
+      },
+      "stats": {
+        "totalAssigned": "Total asignados",
+        "yetToStart": "{count} sin empezar",
+        "allInProgress": "Todos en curso",
+        "inProgress": "En curso",
+        "activeCourses": "Cursos activos",
+        "completed": "Completados",
+        "completion": "{pct}% completado",
+        "hoursThisMonth": "Horas este mes",
+        "toGoal": "{hours} h para la meta",
+        "goalReached": "Objetivo alcanzado"
+      },
+      "continue": {
+        "title": "Continuar aprendiendo",
+        "subtitle": "Retoma donde lo dejaste",
+        "empty": "Aún no tienes ningún curso en curso.",
+        "browse": "Ver cursos",
+        "start": "Empezar",
+        "continue": "Continuar",
+        "required": "Obligatorio",
+        "compliance": "Cumplimiento"
+      },
+      "upcoming": {
+        "title": "Próximamente",
+        "subtitle": "Vencen pronto",
+        "due": "Vence el {date}",
+        "open": "Abrir",
+        "viewAll": "Ver todo"
+      },
+      "journey": {
+        "title": "Ruta de aprendizaje",
+        "viewFull": "Ver completa",
+        "subtitle": "Tu plan de formación asignado",
+        "completeOf": "{completed} de {total} cursos completados",
+        "empty": "Aún no tienes cursos asignados.",
+        "current": "Actual"
+      },
+      "hoursGoal": {
+        "title": "Objetivo de horas",
+        "details": "Detalles",
+        "goal": "/ objetivo de {goal} h"
+      },
+      "recent": {
+        "title": "Actividad reciente",
+        "empty": "Aún no hay actividad. ¡Empieza un curso!"
+      },
+      "current": {
+        "summary": "{inProgress} en curso · {toStart} por empezar · {completed} de {total} completados",
+        "lessons": "{done} de {total} lecciones"
+      }
+    },
+    "quickActions": {
+      "browse": "Explorar el catálogo",
+      "sessions": "Mis sesiones",
+      "messages": "Mensajes",
+      "feedback": "Dar opinión",
+      "certificates": "Certificados",
+      "title": "Accesos rápidos"
+    },
+    "glance": {
+      "title": "De un vistazo",
+      "unread": "Mensajes sin leer",
+      "unreadOpen": "Abre tu bandeja de entrada",
+      "unreadNone": "Estás al día",
+      "certificates": "Certificados",
+      "latest": "Último: {name}",
+      "certificatesEmpty": "Completa un curso para obtener uno",
+      "skills": "Habilidades adquiridas",
+      "skillsEmpty": "Completa un curso para adquirir habilidades",
+      "streak": "Racha de aprendizaje",
+      "streakOn": "Sigue así",
+      "streakOff": "Estudia hoy para empezar una",
+      "pointsMonth": "Puntos este mes",
+      "pointsSub": "Por tu actividad"
+    },
+    "community": {
+      "title": "Comunidad de aprendizaje",
+      "question": "Pregunta",
+      "achievement": "Logro",
+      "discussion": "Debate",
+      "post": "Publicación",
+      "someone": "Alguien",
+      "untitled": "Sin título"
+    },
+    "pendingSurveys": {
+      "title": "Tu opinión nos importa",
+      "count": "{count, plural, one {# curso} other {# cursos}}",
+      "intro": "Has terminado estos cursos. Contarnos cómo fueron lleva un minuto y es totalmente opcional, no afecta a tu progreso ni a tus certificados.",
+      "questions": "{count, plural, one {# pregunta} other {# preguntas}}",
+      "give": "Dar opinión",
+      "more": "y {count} más en Mis cursos"
+    },
+    "cohort": {
+      "learningWithYou": "Aprenden contigo",
+      "sayHi": "Saludar",
+      "title": "Clasificación del grupo",
+      "you": "Tú · {name}",
+      "hiddenFromBoard": "Oculto de la clasificación",
+      "rank": "Posición n.º {rank}"
+    },
+    "recommended": {
+      "title": "Cursos recomendados",
+      "subtitle": "Abiertos a todas las personas de tu organización: añade uno y pasa directamente a Mis cursos.",
+      "explore": "Explorar más cursos",
+      "course": "Curso",
+      "lessons": "{count, plural, one {# lección} other {# lecciones}}",
+      "alreadyYours": "Ya es tuyo",
+      "add": "Añadir"
+    },
+    "upcomingSessions": {
+      "title": "Próximas sesiones",
+      "subtitle": "Formación en vivo a la que estás inscrito",
+      "empty": "No hay nada programado por ahora.",
+      "browse": "Ver sesiones abiertas",
+      "now": "Ahora",
+      "dateTbc": "Fecha por confirmar",
+      "viewAll": "Ver todo"
+    },
+    "skills": {
+      "title": "Mis habilidades",
+      "subtitle": "Se obtienen al completar los cursos que las enseñan",
+      "count": "{count, plural, one {# habilidad} other {# habilidades}}",
+      "empty": "Aún no tienes habilidades. Completa un curso y las habilidades que enseña aparecerán aquí.",
+      "goToCourses": "Ir a Mis cursos",
+      "general": "General",
+      "from": "De {course}",
+      "levelTitle": "Nivel {level}",
+      "level": {
+        "beginner": "Principiante",
+        "intermediate": "Intermedio",
+        "advanced": "Avanzado"
+      }
+    },
+    "ai": {
+      "badge": "AI",
+      "regenerate": "Regenerar",
+      "reveal": {
+        "close": "Cerrar",
+        "tryAgain": "Intentar de nuevo",
+        "analysisFailed": "No hemos podido completar el análisis en este momento. Inténtalo de nuevo en unos instantes.",
+        "lastReportNote": "Se muestra tu último informe, haz clic en <b>Regenerar</b> para obtener el más reciente.",
+        "reportReady": "Tu informe está listo para verse.",
+        "lastReport": "Último informe",
+        "defaultCta": "Generar",
+        "dialogLabel": "Orientación de IA"
+      },
+      "analyzing": {
+        "stageRead": "Leyendo los datos",
+        "stagePatterns": "Buscando patrones",
+        "stageWrite": "Redactando conclusiones",
+        "caption": "Analizando el panorama completo para darte algo útil"
+      },
+      "stages": {
+        "history": "Leyendo tu historial de aprendizaje",
+        "skills": "Mapeando tus habilidades y tu progreso",
+        "next": "Buscando lo que más importa a continuación",
+        "guidance": "Redactando tu orientación personalizada"
+      },
+      "coach": {
+        "title": "Tu asistente de aprendizaje",
+        "subtitle": "Qué hacer a continuación, elegido por AI a partir de tus cursos, evaluaciones y habilidades",
+        "description": "Orientación personal basada en tu propio progreso: las pocas cosas que te harán avanzar más rápido, elegidas solo para ti.",
+        "ctaGenerate": "Guiar mi aprendizaje",
+        "ctaView": "Ver mi orientación",
+        "skillProfile": "Tu perfil de habilidades · a partir de tus cursos completados",
+        "noSuggestions": "Esta vez no ha llegado ninguna sugerencia. Prueba a regenerar en un momento.",
+        "focus": "En qué centrarte",
+        "recommended": "Recomendado para ti",
+        "browse": "Ver catálogo →",
+        "failedGenerate": "No se pudieron generar sugerencias en este momento. Inténtalo de nuevo en unos instantes.",
+        "tooMany": "Has actualizado varias veces hace poco. Inténtalo de nuevo un poco más tarde.",
+        "failedShort": "No se pudo generar en este momento. Inténtalo de nuevo.",
+        "failedRefresh": "No se pudo actualizar en este momento. Inténtalo de nuevo.",
+        "launcherName": "Tu coach",
+        "launcherHint": "Pregunta qué aprender ahora",
+        "launcherReady": "Tu orientación está lista",
+        "launcherOpen": "Abrir tu coach de aprendizaje",
+        "launcherReopen": "Abrir la última orientación de tu coach de aprendizaje"
+      },
+      "lens": {
+        "failedGenerate": "No se pudo generar en este momento. Inténtalo de nuevo en unos instantes.",
+        "tooMany": "Has generado informes varias veces hace poco. Inténtalo de nuevo un poco más tarde.",
+        "failedShort": "No se pudo generar en este momento. Inténtalo de nuevo.",
+        "show": "Mostrar",
+        "fit": {
+          "high": "Muy adecuado",
+          "medium": "Buena opción",
+          "low": "Merece un vistazo"
+        },
+        "roleFit": {
+          "role": "Para tu puesto",
+          "related": "Puesto relacionado",
+          "general": "Para todos"
+        },
+        "courses": {
+          "title": "Los mejores cursos para ti",
+          "subtitle": "Ordenados por AI según tu puesto, nivel y carencias de habilidades",
+          "matched": "Adaptado a tu puesto:",
+          "emptyRole": "Ahora mismo no hay nada nuevo en el catálogo que encaje con tu puesto. Prueba a regenerar o explora el catálogo.",
+          "empty": "No ha llegado ninguna recomendación de cursos. Prueba a regenerar.",
+          "browse": "Ver el catálogo completo",
+          "panelTitle": "Cursos elegidos para ti",
+          "panelDescription": "Nuestra AI compara todo el catálogo con tu puesto, nivel y objetivos, y destaca los cursos que más lejos te llevarán.",
+          "panelCta": "Encontrar mis mejores cursos"
+        },
+        "plan": {
+          "title": "Tus carencias de habilidades y tu plan",
+          "subtitle": "La AI analiza tus competencias y traza un camino para cubrir las carencias",
+          "strengths": "Tus puntos fuertes",
+          "gaps": "Carencias por cubrir",
+          "plan": "Tu plan",
+          "panelTitle": "Tu plan de habilidades personal",
+          "panelDescription": "Convierte tus puntos fuertes y tus carencias en un camino claro, paso a paso, hacia la maestría, basado en cursos reales.",
+          "panelCta": "Crear mi plan"
+        }
+      }
+    },
+    "charts": {
+      "heroTitle": "Tu aprendizaje, en gráficos",
+      "heroBody": "Tus cifras reales, tomadas directamente de tus cursos, evaluaciones, habilidades, insignias y certificados. El asistente de AI de arriba lee estos mismos números para redactar tu orientación.",
+      "kpi": {
+        "completed": "Completados",
+        "ofAssigned": "de {count} asignados",
+        "inProgress": "En curso",
+        "skillsGained": "Habilidades adquiridas",
+        "badges": "Insignias",
+        "ofTotal": "de {count}",
+        "certificates": "Certificados",
+        "points": "Puntos",
+        "notRanked": "Sin posición"
+      },
+      "skillProficiency": {
+        "title": "Dominio de habilidades",
+        "description": "Tu nivel medio de competencia en cada área de habilidades, calculado a partir de los cursos que has completado.",
+        "emptySome": "{count, plural, one {Tus habilidades cubren # área por ahora; el mapa se dibuja cuando llegues a tres. Las tienes listadas en Mis habilidades, más abajo.} other {Tus habilidades cubren # áreas por ahora; el mapa se dibuja cuando llegues a tres. Las tienes listadas en Mis habilidades, más abajo.}}",
+        "emptyNone": "Completa algunos cursos con habilidades asociadas para mapear aquí tu perfil de habilidades.",
+        "tooltip": "Dominio"
+      },
+      "courseStatus": {
+        "title": "Estado de los cursos",
+        "description": "Cómo se reparten tus cursos asignados entre completados, en curso, sin empezar y suspendidos.",
+        "empty": "Aún no tienes cursos asignados.",
+        "completed": "Completados",
+        "inProgress": "En curso",
+        "notStarted": "Sin empezar",
+        "failed": "No superados"
+      },
+      "competency": {
+        "title": "Niveles de competencia",
+        "description": "Cuántas de tus habilidades están en cada nivel de dominio.",
+        "empty": "Aún no hay competencias registradas."
+      },
+      "domains": {
+        "title": "Habilidades por área",
+        "description": "Cuántas habilidades distintas has adquirido en cada área.",
+        "empty": "Aún no hay habilidades registradas.",
+        "tooltip": "Habilidades"
+      },
+      "category": {
+        "title": "Progreso por categoría",
+        "description": "Tus cursos de cada categoría, apilados por completados, en curso y sin empezar.",
+        "empty": "Aún no tienes cursos asignados.",
+        "completed": "Completados",
+        "inProgress": "En curso",
+        "notStarted": "Sin empezar"
+      },
+      "badgesCard": {
+        "title": "Insignias conseguidas",
+        "description": "Cuánto llevas del conjunto de insignias y las últimas que has conseguido.",
+        "empty": "Aún no hay insignias disponibles.",
+        "earned": "Conseguidas",
+        "none": "Aún no has conseguido ninguna, sigue adelante."
+      },
+      "completion": {
+        "title": "Finalización y puntos",
+        "description": "Tu tasa global de finalización de cursos, con los puntos conseguidos y tu posición en la clasificación.",
+        "complete": "Completado",
+        "pointsEarned": "Puntos conseguidos",
+        "thisMonth": "Este mes"
+      }
+    },
+    "engagement": {
+      "weekly": "Semanal",
+      "monthly": "Mensual",
+      "quarterly": "Trimestral",
+      "yearly": "Anual",
+      "title": "Horas de interacción frente a horas de aprendizaje",
+      "description": "Las horas de interacción son el tiempo activo total en la plataforma. Las horas de aprendizaje son la parte de ese tiempo que generó progreso en los cursos.",
+      "empty": "Aún no hay actividad registrada en este periodo.",
+      "engagementHours": "Horas de interacción",
+      "learningHours": "Horas de aprendizaje",
+      "efficiencyLearner": "El <b>{pct}%</b> de tu tiempo de interacción se dedicó a aprender.",
+      "efficiencyAdmin": "El <b>{pct}%</b> del tiempo de interacción de tu organización se dedicó a aprender."
+    },
+    "aiPage": {
+      "eyebrow": "AI",
+      "title": "Tu aprendizaje,",
+      "emphasis": "guiado por AI",
+      "summary": "Tu AI personal está lista cuando tú lo estés. Cada opción lee tu propia trayectoria de aprendizaje y la convierte en próximos pasos claros y seguros, elige una para empezar."
+    }
+  }
+}

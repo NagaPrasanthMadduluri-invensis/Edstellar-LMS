@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useId, useState, useCallback } from "react";
+import { useTranslations } from "next-intl";
 import { Play, Pause, Volume2, VolumeX, Settings, Check } from "lucide-react";
 
 let _ytApiPromise = null;
@@ -52,6 +53,7 @@ function formatTime(sec) {
 const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2];
 
 export function YoutubePlayer({ videoId, onEnded, className = "" }) {
+  const t = useTranslations("lessons.youtube");
   const uid = useId();
   const playerId = `yt-${uid.replace(/:/g, "")}`;
   const playerRef = useRef(null);
@@ -228,7 +230,7 @@ export function YoutubePlayer({ videoId, onEnded, className = "" }) {
           <div className="relative h-1 group cursor-pointer">
             {/* max-watched track */}
             <div
-              className="absolute inset-y-0 left-0 rounded-full bg-white/25 pointer-events-none"
+              className="absolute inset-y-0 start-0 rounded-full bg-white/25 pointer-events-none"
               style={{ width: `${maxPct}%` }}
             />
             <input
@@ -238,6 +240,7 @@ export function YoutubePlayer({ videoId, onEnded, className = "" }) {
               step={0.1}
               value={currentTime}
               onChange={handleSeek}
+              aria-label={t("seek")}
               className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
             />
             {/* visible track */}
@@ -259,7 +262,9 @@ export function YoutubePlayer({ videoId, onEnded, className = "" }) {
 
             {/* Play / Pause */}
             <button
+              type="button"
               onClick={togglePlay}
+              aria-label={playing ? t("pause") : t("play")}
               className="text-white/90 hover:text-white transition-colors"
             >
               {playing
@@ -283,7 +288,9 @@ export function YoutubePlayer({ videoId, onEnded, className = "" }) {
               onMouseLeave={() => setShowVolume(false)}
             >
               <button
+                type="button"
                 onClick={toggleMute}
+                aria-label={muted || volume === 0 ? t("unmute") : t("mute")}
                 className="text-white/70 hover:text-white transition-colors"
               >
                 {muted || volume === 0
@@ -301,6 +308,7 @@ export function YoutubePlayer({ videoId, onEnded, className = "" }) {
                   max={100}
                   value={volPct}
                   onChange={handleVolume}
+                  aria-label={t("volume")}
                   className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
                 />
                 <div className="absolute inset-0 rounded-full overflow-hidden bg-white/20">
@@ -319,16 +327,18 @@ export function YoutubePlayer({ videoId, onEnded, className = "" }) {
             {/* Settings / Playback speed */}
             <div className="relative" ref={speedMenuRef}>
               <button
+                type="button"
                 onClick={() => setShowSpeed((v) => !v)}
+                aria-label={t("settings")}
                 className="text-white/70 hover:text-white transition-colors"
               >
                 <Settings className="h-4 w-4" />
               </button>
 
               {showSpeed && (
-                <div className="absolute bottom-7 right-0 z-20 bg-navy-soft border border-white/10 rounded-xl py-2 w-44 shadow-2xl">
+                <div className="absolute bottom-7 end-0 z-20 bg-navy-soft border border-white/10 rounded-xl py-2 w-44 shadow-2xl">
                   <p className="text-[10px] font-semibold uppercase tracking-widest text-white/30 px-3.5 pb-1.5">
-                    Playback Speed
+                    {t("playbackSpeed")}
                   </p>
                   {SPEEDS.map((s) => (
                     <button
@@ -336,7 +346,7 @@ export function YoutubePlayer({ videoId, onEnded, className = "" }) {
                       onClick={() => handleSpeed(s)}
                       className="flex items-center justify-between w-full px-3.5 py-1.5 text-xs text-white/80 hover:text-white hover:bg-white/8 transition-colors"
                     >
-                      <span>{s === 1 ? "Normal" : `${s}×`}</span>
+                      <span>{s === 1 ? t("normal") : `${s}×`}</span>
                       {speed === s && <Check className="h-3 w-3 text-white/60" />}
                     </button>
                   ))}

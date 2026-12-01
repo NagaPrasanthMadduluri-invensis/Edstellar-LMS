@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import {
   Area, AreaChart, Bar, BarChart, CartesianGrid, Legend, Line, LineChart,
   ResponsiveContainer, Tooltip, XAxis, YAxis,
@@ -24,12 +25,12 @@ const GRANULARITIES = [
   // straddles two months, so it cannot be folded from them like the rest
   // (BACKEND_STRUCTURE §10.12). Its labels lead with the day ("28 Sep") so
   // a week can never be misread as a month ("Sep 2026").
-  { key: "weekly", label: "Weekly" },
-  { key: "monthly", label: "Monthly" },
-  { key: "quarterly", label: "Quarterly" },
-  { key: "half-yearly", label: "Half-yearly" },
-  { key: "yearly", label: "Yearly" },
-  { key: "multi-year", label: "Multi-year" },
+  { key: "weekly" },
+  { key: "monthly" },
+  { key: "quarterly" },
+  { key: "half-yearly" },
+  { key: "yearly" },
+  { key: "multi-year" },
 ];
 
 /**
@@ -86,13 +87,12 @@ function Panel({ title, subtitle, children, action, className }) {
  * — which is more useful than a chart that looks broken.
  */
 function NotEnoughHistory({ periods }) {
+  const t = useTranslations("adminInsights.analytics");
   return (
     <Box className="flex items-start gap-2.5 border border-line glass px-4 py-3">
       <Info className="mt-0.5 size-4 shrink-0 text-accent-blue" />
       <Text as="p" className="text-[12px] leading-relaxed text-text-2">
-        Only {periods} period{periods === 1 ? "" : "s"} of history at this
-        granularity — not enough to read as a trend. The charts below still show
-        it, but switch to a finer granularity for a comparison you can act on.
+        {t("notEnough", { periods })}
       </Text>
     </Box>
   );
@@ -113,7 +113,11 @@ function AnalyticsSkeleton() {
 }
 
 export function AdminAnalyticsContent() {
+  const t = useTranslations("adminInsights.analytics");
+  const tc = useTranslations("adminInsights.common");
+  const modeName = (n) => (t.has(`mode.${n}`) ? t(`mode.${n}`) : n);
   const [granularity, setGranularity] = useState("monthly");
+  const granLabel = t(`gran.${granularity}`);
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -125,7 +129,7 @@ export function AdminAnalyticsContent() {
     setError(null);
     fetchAnalytics({ granularity })
       .then((d) => alive && setData(d))
-      .catch((e) => alive && setError(e.message || "Failed to load analytics"))
+      .catch((e) => alive && setError(e.message || t("loadError")))
       .finally(() => alive && setLoading(false));
     return () => { alive = false; };
   }, [granularity]);
@@ -145,7 +149,7 @@ export function AdminAnalyticsContent() {
         certificates: s.certificates[i] ?? 0,
       };
       for (const m of s.modes) row[m.name] = m.data[i] ?? 0;
-      for (const t of s.types) row[t.name] = t.data[i] ?? 0;
+      for (const ty of s.types) row[ty.name] = ty.data[i] ?? 0;
       return row;
     });
   }, [data]);
@@ -169,11 +173,10 @@ export function AdminAnalyticsContent() {
           the control the admin just clicked does not disappear under them. */}
       <Box className="flex flex-wrap items-center justify-between gap-3">
         <Text as="p" className="text-[12.5px] text-text-2">
-          Viewing{" "}
-          <Text as="span" className="font-bold text-ink">
-            {GRANULARITIES.find((g) => g.key === granularity)?.label}
-          </Text>{" "}
-          trends
+          {t.rich("viewing", {
+            label: granLabel,
+            b: (chunks) => <Text as="span" className="font-bold text-ink">{chunks}</Text>,
+          })}
         </Text>
         <Box className="flex flex-wrap border border-line">
           {GRANULARITIES.map((g) => (
@@ -188,7 +191,7 @@ export function AdminAnalyticsContent() {
                   : "bg-surface text-text-2 hover:bg-surface-2 hover:text-ink",
               )}
             >
-              {g.label}
+              {t(`gran.${g.key}`)}
             </button>
           ))}
         </Box>
@@ -208,37 +211,37 @@ export function AdminAnalyticsContent() {
 
           <InsightPanel
             insights={data.insights}
-            title={`Insights — ${GRANULARITIES.find((g) => g.key === granularity)?.label}`}
-            subtitle="Generated from the data below"
+            title={t("insightsTitle", { label: granLabel })}
+            subtitle={t("insightsSubtitle")}
           />
 
           <Panel
-            title="Engagement — hours spent on learning"
-            subtitle="Total time your people spend learning on the LMS"
+            title={t("engagement.title")}
+            subtitle={t("engagement.subtitle")}
           >
             <Box className="grid gap-2.5 p-4 sm:grid-cols-3">
               {/* Same rule as the dashboard's hours tiles: neutral above
                   zero because there is no target, red at zero because that
                   is unambiguous. */}
               <StatTile
-                label="Organisation — all time"
-                value={`${data.engagement.totalHours}h`}
+                label={t("engagement.orgAllTime")}
+                value={tc("hoursUnit", { n: data.engagement.totalHours })}
                 icon={Clock}
                 tone={metricTone(data.engagement.totalHours, { zeroIsBad: true })}
               />
               <StatTile
-                label="Avg per learner"
-                value={`${data.engagement.avgPerLearner}h`}
+                label={t("engagement.avgPerLearner")}
+                value={tc("hoursUnit", { n: data.engagement.avgPerLearner })}
                 icon={Users}
                 tone={metricTone(data.engagement.avgPerLearner, { zeroIsBad: true })}
               />
               <StatTile
-                label="Top department"
+                label={t("engagement.topDepartment")}
                 value={data.engagement.topDepartment?.name ?? "—"}
                 hint={
                   data.engagement.topDepartment
-                    ? `${data.engagement.topDepartment.hours}h`
-                    : "No hours recorded"
+                    ? tc("hoursUnit", { n: data.engagement.topDepartment.hours })
+                    : t("engagement.noHours")
                 }
                 icon={Layers}
               />
@@ -247,7 +250,7 @@ export function AdminAnalyticsContent() {
             <Box className="grid gap-4 border-t border-line p-4 lg:grid-cols-2">
               <Box>
                 <Text as="p" className="mb-2 font-mono text-[10px] uppercase tracking-[0.14em] text-text-3">
-                  Engagement over time (org hours)
+                  {t("engagement.overTime")}
                 </Text>
                 <Box className="h-[220px]">
                   <ResponsiveContainer width="100%" height="100%">
@@ -257,7 +260,7 @@ export function AdminAnalyticsContent() {
                       <YAxis tick={AXIS} tickLine={false} axisLine={false} />
                       <Tooltip contentStyle={TOOLTIP} />
                       <Area
-                        type="monotone" dataKey="hours" name="Hours"
+                        type="monotone" dataKey="hours" name={t("series.hours")}
                         stroke={BRAND.success} strokeWidth={2}
                         fill={WARM_FILL.green} dot={{ r: 3, fill: BRAND.success }}
                       />
@@ -268,16 +271,16 @@ export function AdminAnalyticsContent() {
 
               <Box>
                 <Text as="p" className="mb-2 font-mono text-[10px] uppercase tracking-[0.14em] text-text-3">
-                  Engagement by department (hours)
+                  {t("engagement.byDepartment")}
                 </Text>
                 <Box className="h-[220px]">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={data.departmentEngagement} margin={{ top: 4, right: 8, left: -20, bottom: 0 }}>
                       <CartesianGrid strokeDasharray="3 3" stroke={HAIRLINE} vertical={false} />
                       <XAxis dataKey="department" tick={AXIS} tickLine={false} axisLine={{ stroke: HAIRLINE }} />
-                      <YAxis tick={AXIS} tickLine={false} axisLine={false} unit="h" />
+                      <YAxis tick={AXIS} tickLine={false} axisLine={false} unit={tc("unitHours")} />
                       <Tooltip cursor={{ fill: BRAND.surface2 }} contentStyle={TOOLTIP} />
-                      <Bar dataKey="hours" name="Hours" fill={WARM_SERIES[0]} maxBarSize={44} />
+                      <Bar dataKey="hours" name={t("series.hours")} fill={WARM_SERIES[0]} maxBarSize={44} />
                     </BarChart>
                   </ResponsiveContainer>
                 </Box>
@@ -286,7 +289,7 @@ export function AdminAnalyticsContent() {
           </Panel>
 
           <Box className="grid gap-4 lg:grid-cols-2">
-            <Panel title="Learners over time" subtitle="Joined and active, per period">
+            <Panel title={t("learnersOverTime.title")} subtitle={t("learnersOverTime.subtitle")}>
               <Box className="h-[240px] p-4">
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={rows} margin={{ top: 4, right: 8, left: -22, bottom: 0 }}>
@@ -295,14 +298,14 @@ export function AdminAnalyticsContent() {
                     <YAxis tick={AXIS} tickLine={false} axisLine={false} allowDecimals={false} />
                     <Tooltip contentStyle={TOOLTIP} />
                     <Legend wrapperStyle={{ fontSize: 11 }} />
-                    <Line type="monotone" dataKey="active" name="Active" stroke={WARM_SERIES[0]} strokeWidth={2} dot={{ r: 3, fill: WARM_SERIES[0] }} />
-                    <Line type="monotone" dataKey="joined" name="New" stroke={WARM_SERIES[1]} strokeWidth={2} dot={{ r: 3, fill: WARM_SERIES[1] }} />
+                    <Line type="monotone" dataKey="active" name={t("series.active")} stroke={WARM_SERIES[0]} strokeWidth={2} dot={{ r: 3, fill: WARM_SERIES[0] }} />
+                    <Line type="monotone" dataKey="joined" name={t("series.new")} stroke={WARM_SERIES[1]} strokeWidth={2} dot={{ r: 3, fill: WARM_SERIES[1] }} />
                   </LineChart>
                 </ResponsiveContainer>
               </Box>
             </Panel>
 
-            <Panel title="Enrolments vs completions" subtitle="Assignments made against courses finished">
+            <Panel title={t("enrolVsComp.title")} subtitle={t("enrolVsComp.subtitle")}>
               <Box className="h-[240px] p-4">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={rows} margin={{ top: 4, right: 8, left: -22, bottom: 0 }}>
@@ -315,8 +318,8 @@ export function AdminAnalyticsContent() {
                         rather than two arbitrary slots: one of these two is
                         the outcome and the other is the input, and the pair
                         is read as a gap between them. */}
-                    <Bar dataKey="enrollments" name="Enrolments" fill={WARM_SERIES[2]} maxBarSize={22} />
-                    <Bar dataKey="completions" name="Completions" fill={BRAND.success} maxBarSize={22} />
+                    <Bar dataKey="enrollments" name={t("series.enrolments")} fill={WARM_SERIES[2]} maxBarSize={22} />
+                    <Bar dataKey="completions" name={t("series.completions")} fill={BRAND.success} maxBarSize={22} />
                   </BarChart>
                 </ResponsiveContainer>
               </Box>
@@ -324,30 +327,30 @@ export function AdminAnalyticsContent() {
           </Box>
 
           <Box className="grid gap-4 lg:grid-cols-2">
-            <Panel title="Learning hours" subtitle="Total org hours per period">
+            <Panel title={t("hours.title")} subtitle={t("hours.subtitle")}>
               <Box className="h-[240px] p-4">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={rows} margin={{ top: 4, right: 8, left: -20, bottom: 0 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke={HAIRLINE} vertical={false} />
                     <XAxis dataKey="period" tick={AXIS} tickLine={false} axisLine={{ stroke: HAIRLINE }} />
-                    <YAxis tick={AXIS} tickLine={false} axisLine={false} unit="h" />
+                    <YAxis tick={AXIS} tickLine={false} axisLine={false} unit={tc("unitHours")} />
                     <Tooltip cursor={{ fill: BRAND.surface2 }} contentStyle={TOOLTIP} />
-                    <Bar dataKey="hours" name="Hours" fill={WARM_SERIES[0]} maxBarSize={44} />
+                    <Bar dataKey="hours" name={t("series.hours")} fill={WARM_SERIES[0]} maxBarSize={44} />
                   </BarChart>
                 </ResponsiveContainer>
               </Box>
             </Panel>
 
             <Panel
-              title="Mode of learning"
-              subtitle={(data.series.modes ?? []).map((m) => m.name).join(" · ") || "No modes recorded"}
+              title={t("mode.title")}
+              subtitle={(data.series.modes ?? []).map((m) => modeName(m.name)).join(" · ") || t("mode.none")}
             >
               <Box className="h-[240px] p-4">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={rows} margin={{ top: 4, right: 8, left: -20, bottom: 0 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke={HAIRLINE} vertical={false} />
                     <XAxis dataKey="period" tick={AXIS} tickLine={false} axisLine={{ stroke: HAIRLINE }} />
-                    <YAxis tick={AXIS} tickLine={false} axisLine={false} unit="h" />
+                    <YAxis tick={AXIS} tickLine={false} axisLine={false} unit={tc("unitHours")} />
                     <Tooltip cursor={{ fill: BRAND.surface2 }} contentStyle={TOOLTIP} />
                     <Legend wrapperStyle={{ fontSize: 11 }} />
                     {/* Instructor-led modes first, so the stack reads dark at
@@ -360,7 +363,7 @@ export function AdminAnalyticsContent() {
                         <Bar
                           key={m.name}
                           dataKey={m.name}
-                          name={m.name}
+                          name={modeName(m.name)}
                           stackId="mode"
                           fill={MODE_COLOR[m.name] ?? warmSeriesColor(i)}
                           maxBarSize={44}
@@ -373,38 +376,38 @@ export function AdminAnalyticsContent() {
           </Box>
 
           <Panel
-            title="Type of learning"
-            subtitle="Self-paced against instructor-led, over time"
+            title={t("type.title")}
+            subtitle={t("type.subtitle")}
           >
             <Box className="h-[260px] p-4">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={rows} margin={{ top: 4, right: 8, left: -20, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke={HAIRLINE} vertical={false} />
                   <XAxis dataKey="period" tick={AXIS} tickLine={false} axisLine={{ stroke: HAIRLINE }} />
-                  <YAxis tick={AXIS} tickLine={false} axisLine={false} unit="h" />
+                  <YAxis tick={AXIS} tickLine={false} axisLine={false} unit={tc("unitHours")} />
                   <Tooltip cursor={{ fill: BRAND.surface2 }} contentStyle={TOOLTIP} />
                   <Legend wrapperStyle={{ fontSize: 11 }} />
                   {/* Navy is instructor-led, blue is self-paced — the same
                       rule MODE_COLOR follows in the chart above. */}
-                  <Bar dataKey="Instructor-led" stackId="type" fill={WARM_SERIES[0]} maxBarSize={56} />
-                  <Bar dataKey="Self-paced" stackId="type" fill={WARM_SERIES[1]} maxBarSize={56} />
+                  <Bar dataKey="Instructor-led" name={t("series.instructorLed")} stackId="type" fill={WARM_SERIES[0]} maxBarSize={56} />
+                  <Bar dataKey="Self-paced" name={t("series.selfPaced")} stackId="type" fill={WARM_SERIES[1]} maxBarSize={56} />
                 </BarChart>
               </ResponsiveContainer>
             </Box>
           </Panel>
 
           <Panel
-            title="Individual learner engagement"
-            subtitle="Hours spent on the LMS, per learner"
+            title={t("learners.title")}
+            subtitle={t("learners.subtitle")}
           >
             <Box className="border-b border-line p-3">
               <Box className="relative">
-                <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-text-3" />
+                <Search className="pointer-events-none absolute start-2.5 top-1/2 size-3.5 -translate-y-1/2 text-text-3" />
                 <Input
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
-                  placeholder="Search learner or department…"
-                  className="h-8 pl-8 text-[12.5px]"
+                  placeholder={t("learners.search")}
+                  className="h-8 ps-8 text-[12.5px]"
                 />
               </Box>
             </Box>
@@ -413,7 +416,7 @@ export function AdminAnalyticsContent() {
               <table className="w-full min-w-[720px] border-collapse">
                 <thead>
                   <tr>
-                    {["Learner", "Department", "Job level", "This month", "All time", "Engagement"].map((h, i) => (
+                    {["colLearner", "colDepartment", "colJobLevel", "colThisMonth", "colAllTime", "colEngagement"].map((h, i) => (
                       <th
                         key={h}
                         className={cn(
@@ -421,7 +424,7 @@ export function AdminAnalyticsContent() {
                           i >= 3 ? "text-right" : "text-left",
                         )}
                       >
-                        {h}
+                        {t(`learners.${h}`)}
                       </th>
                     ))}
                   </tr>
@@ -437,10 +440,10 @@ export function AdminAnalyticsContent() {
                         {l.job_level ?? "—"}
                       </td>
                       <td className="border-b border-line px-4 py-2.5 text-right text-[12.5px] text-text-2">
-                        {l.thisMonthHours}h
+                        {tc("hoursUnit", { n: l.thisMonthHours })}
                       </td>
                       <td className="border-b border-line px-4 py-2.5 text-right text-[12.5px] font-bold text-ink">
-                        {l.allTimeHours}h
+                        {tc("hoursUnit", { n: l.allTimeHours })}
                       </td>
                       <td className="border-b border-line px-4 py-2.5">
                         <Box className="ml-auto h-1.5 w-[140px] bg-surface-3">
@@ -458,7 +461,7 @@ export function AdminAnalyticsContent() {
                   {learners.length === 0 && (
                     <tr>
                       <td colSpan={6} className="px-4 py-10 text-center text-[12.5px] text-text-3">
-                        No learner matches “{query}”.
+                        {t("learners.noMatch", { query })}
                       </td>
                     </tr>
                   )}

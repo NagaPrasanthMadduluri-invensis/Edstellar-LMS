@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import {
   AlertTriangle, ChevronLeft, ChevronRight, Filter, Plus, RefreshCw,
   Search, ShieldAlert, Trash2, Pencil,
@@ -36,9 +37,9 @@ import { cn } from "@/lib/utils";
 
 /** Action → how it reads. A create and a delete are not the same news. */
 const ACTIONS = {
-  create: { label: "Created", icon: Plus,   tone: "text-success" },
-  update: { label: "Updated", icon: Pencil, tone: "text-accent-blue" },
-  delete: { label: "Deleted", icon: Trash2, tone: "text-error" },
+  create: { icon: Plus,   tone: "text-success" },
+  update: { icon: Pencil, tone: "text-accent-blue" },
+  delete: { icon: Trash2, tone: "text-error" },
 };
 
 /**
@@ -56,19 +57,19 @@ const ACTIONS = {
  * delete and needs no translation.
  */
 const PHRASES = [
-  [/\/auth\/login$/,               "Signed in"],
-  [/\/auth\/logout$/,              "Signed out"],
-  [/\/auth\/impersonate$/,         "Started a support session"],
-  [/\/auth\/exit-impersonation$/,  "Ended a support session"],
-  [/\/auth\/forgot-password$/,     "Asked for a password reset"],
-  [/\/auth\/reset-password$/,      "Reset a password"],
-  [/\/auth\/change-password$/,     "Changed a password"],
-  [/\/complete$/,                   "Completed"],
-  [/\/resend$/,                     "Resent"],
-  [/\/promote$/,                    "Promoted"],
-  [/\/nudge$/,                      "Nudged"],
-  [/\/enrol$/,                      "Enrolled in"],
-  [/\/bulk$/,                       "Bulk-changed"],
+  [/\/auth\/login$/,               "signedIn"],
+  [/\/auth\/logout$/,              "signedOut"],
+  [/\/auth\/impersonate$/,         "supportStarted"],
+  [/\/auth\/exit-impersonation$/,  "supportEnded"],
+  [/\/auth\/forgot-password$/,     "forgot"],
+  [/\/auth\/reset-password$/,      "reset"],
+  [/\/auth\/change-password$/,     "change"],
+  [/\/complete$/,                   "complete"],
+  [/\/resend$/,                     "resend"],
+  [/\/promote$/,                    "promote"],
+  [/\/nudge$/,                      "nudge"],
+  [/\/enrol$/,                      "enrol"],
+  [/\/bulk$/,                       "bulk"],
 ];
 
 function phraseFor(route) {
@@ -78,18 +79,18 @@ function phraseFor(route) {
 
 /** Portal → what to call the person. A Manager rides the learner portal. */
 const PORTALS = {
-  admin:   { label: "Admin",   tone: "bg-navy/10 text-navy border-navy/20" },
-  learner: { label: "Learner", tone: "bg-accent-blue/10 text-accent-blue border-accent-blue/20" },
-  trainer: { label: "Trainer", tone: "bg-warning/10 text-warning border-warning/25" },
+  admin:   { tone: "bg-navy/10 text-navy border-navy/20" },
+  learner: { tone: "bg-accent-blue/10 text-accent-blue border-accent-blue/20" },
+  trainer: { tone: "bg-warning/10 text-warning border-warning/25" },
 };
 
 const PAGE = 50;
 
-function timeOf(iso) {
+function timeOf(iso, locale) {
   if (!iso) return "—";
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "—";
-  return d.toLocaleString("en-GB", {
+  return d.toLocaleString(locale === "en" ? "en-GB" : locale, {
     day: "numeric", month: "short", year: "numeric",
     hour: "2-digit", minute: "2-digit",
   });
@@ -103,6 +104,10 @@ function prettyEntity(value) {
 }
 
 export function ActivityLog({ base, showOrganization = false }) {
+  const t = useTranslations("adminInsights.activity");
+  const locale = useLocale();
+  /** Entity names are path segments; known ones are translated, the rest prettified. */
+  const entityName = (value) => (value && t.has(`entity.${value}`) ? t(`entity.${value}`) : prettyEntity(value));
   const [data, setData]       = useState(null);
   const [options, setOptions] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -145,13 +150,13 @@ export function ActivityLog({ base, showOrganization = false }) {
   const rows = data?.entries ?? [];
 
   const tiles = useMemo(() => ([
-    { label: "Actions",  value: summary.total   ?? 0 },
-    { label: "Created",  value: summary.creates ?? 0 },
-    { label: "Updated",  value: summary.updates ?? 0 },
-    { label: "Deleted",  value: summary.deletes ?? 0 },
-    { label: "Refused",  value: summary.failures ?? 0, tone: (summary.failures ?? 0) > 0 ? "text-error" : undefined },
-    { label: "People",   value: summary.actors  ?? 0 },
-  ]), [summary]);
+    { label: t("tile.actions"), value: summary.total   ?? 0 },
+    { label: t("tile.created"), value: summary.creates ?? 0 },
+    { label: t("tile.updated"), value: summary.updates ?? 0 },
+    { label: t("tile.deleted"), value: summary.deletes ?? 0 },
+    { label: t("tile.refused"), value: summary.failures ?? 0, tone: (summary.failures ?? 0) > 0 ? "text-error" : undefined },
+    { label: t("tile.people"),  value: summary.actors  ?? 0 },
+  ]), [summary, t]);
 
   if (error) {
     return (
@@ -169,8 +174,8 @@ export function ActivityLog({ base, showOrganization = false }) {
         never describe a different set from the rows beneath it.
       */}
       <Box className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-        {tiles.map((t) => (
-          <Card key={t.label} className="p-4">
+        {tiles.map((tile) => (
+          <Card key={tile.label} className="p-4">
             {/*
               The skeleton is a SIBLING of the figure, never inside it.
               `Skeleton` renders a <div> and `Text as="p"` renders a <p>; a
@@ -183,12 +188,12 @@ export function ActivityLog({ base, showOrganization = false }) {
             {loading && !data ? (
               <Skeleton className="h-7 w-12" />
             ) : (
-              <Text as="p" className={cn("text-2xl font-bold", t.tone ?? "text-navy")}>
-                {t.value}
+              <Text as="p" className={cn("text-2xl font-bold", tile.tone ?? "text-navy")}>
+                {tile.value}
               </Text>
             )}
             <Text as="p" className="text-[11px] text-text-3 mt-0.5 uppercase tracking-wide">
-              {t.label}
+              {tile.label}
             </Text>
           </Card>
         ))}
@@ -198,34 +203,34 @@ export function ActivityLog({ base, showOrganization = false }) {
         <Box className="flex items-center gap-2">
           <Filter className="h-3.5 w-3.5 text-text-3" />
           <Text as="p" className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-text-3">
-            Narrow it down
+            {t("narrow")}
           </Text>
         </Box>
 
         <Box className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
           <Picker
-            value={filters.action} onChange={set("action")} placeholder="Any action"
-            options={[["create", "Created"], ["update", "Updated"], ["delete", "Deleted"]]}
+            value={filters.action} onChange={set("action")} placeholder={t("filter.anyAction")}
+            options={[["create", t("action.create")], ["update", t("action.update")], ["delete", t("action.delete")]]}
           />
           <Picker
-            value={filters.actor_portal} onChange={set("actor_portal")} placeholder="Anyone"
-            options={[["admin", "Admins"], ["learner", "Learners & managers"], ["trainer", "Trainers"]]}
+            value={filters.actor_portal} onChange={set("actor_portal")} placeholder={t("filter.anyone")}
+            options={[["admin", t("filter.admins")], ["learner", t("filter.learners")], ["trainer", t("filter.trainers")]]}
           />
           <Picker
-            value={filters.outcome} onChange={set("outcome")} placeholder="Any outcome"
-            options={[["success", "Succeeded"], ["failure", "Refused or failed"]]}
+            value={filters.outcome} onChange={set("outcome")} placeholder={t("filter.anyOutcome")}
+            options={[["success", t("filter.succeeded")], ["failure", t("filter.refused")]]}
           />
           <Picker
-            value={filters.entity} onChange={set("entity")} placeholder="Anything"
-            options={(options?.entities ?? []).map((e) => [e, prettyEntity(e)])}
+            value={filters.entity} onChange={set("entity")} placeholder={t("filter.anything")}
+            options={(options?.entities ?? []).map((e) => [e, entityName(e)])}
           />
           <Picker
-            value={filters.actor_user_id} onChange={set("actor_user_id")} placeholder="Any person"
+            value={filters.actor_user_id} onChange={set("actor_user_id")} placeholder={t("filter.anyPerson")}
             options={(options?.actors ?? []).map((a) => [String(a.id), `${a.name} (${a.actions})`])}
           />
           {showOrganization && (
             <Picker
-              value={filters.organization_id} onChange={set("organization_id")} placeholder="Every tenant"
+              value={filters.organization_id} onChange={set("organization_id")} placeholder={t("filter.everyTenant")}
               options={(options?.organizations ?? []).map((o) => [String(o.id), o.name])}
             />
           )}
@@ -234,11 +239,11 @@ export function ActivityLog({ base, showOrganization = false }) {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter") applySearch(); }}
-              placeholder="Name, path or thing…"
+              placeholder={t("search.placeholder")}
               className="h-9 text-sm"
             />
             <Button variant="outline" size="sm" className="h-9 gap-1.5 shrink-0" onClick={applySearch}>
-              <Search className="h-3.5 w-3.5" />Search
+              <Search className="h-3.5 w-3.5" />{t("search.button")}
             </Button>
           </Box>
         </Box>
@@ -247,10 +252,10 @@ export function ActivityLog({ base, showOrganization = false }) {
       <Card className="overflow-hidden">
         <Box className="px-4 py-2.5 border-b flex items-center justify-between gap-3">
           <Text as="p" className="text-xs font-semibold text-text-3 uppercase tracking-wide">
-            {loading && !data ? "Loading…" : `${data?.total ?? 0} action${data?.total === 1 ? "" : "s"}`}
+            {loading && !data ? t("loading") : t("total", { count: data?.total ?? 0 })}
           </Text>
           <Button variant="ghost" size="sm" className="h-7 gap-1.5 text-xs" onClick={load} disabled={loading}>
-            <RefreshCw className={cn("h-3.5 w-3.5", loading && "animate-spin")} />Refresh
+            <RefreshCw className={cn("h-3.5 w-3.5", loading && "animate-spin")} />{t("refresh")}
           </Button>
         </Box>
 
@@ -258,9 +263,9 @@ export function ActivityLog({ base, showOrganization = false }) {
           <table className="w-full text-xs">
             <thead className="bg-muted/30">
               <tr>
-                {["When", "Who", "Did what", "To", showOrganization && "Tenant", "Result"]
+                {["when", "who", "didWhat", "to", showOrganization && "tenant", "result"]
                   .filter(Boolean).map((h) => (
-                    <th key={h} className="px-4 py-2.5 text-left font-semibold text-text-3 whitespace-nowrap">{h}</th>
+                    <th key={h} className="px-4 py-2.5 text-start font-semibold text-text-3 whitespace-nowrap">{t(`col.${h}`)}</th>
                   ))}
               </tr>
             </thead>
@@ -272,16 +277,17 @@ export function ActivityLog({ base, showOrganization = false }) {
               {!loading && rows.length === 0 && (
                 <tr><td colSpan={6} className="px-4 py-12 text-center">
                   <Text as="p" className="text-sm text-text-3">
-                    Nothing matches those filters.
+                    {t("empty.title")}
                   </Text>
                   <Text as="p" className="text-xs text-text-3 mt-1">
-                    Every create, update and delete is recorded from the moment this shipped — there is no history from before it.
+                    {t("empty.note")}
                   </Text>
                 </td></tr>
               )}
 
               {rows.map((r) => {
-                const action = ACTIONS[r.action] ?? { label: r.action, icon: Pencil, tone: "text-text-3" };
+                const action = ACTIONS[r.action] ?? { icon: Pencil, tone: "text-text-3" };
+                const actionLabel = ACTIONS[r.action] ? t(`action.${r.action}`) : r.action;
                 const Icon = action.icon;
                 const portal = PORTALS[r.actor_portal];
                 const open = expanded === r.id;
@@ -292,13 +298,13 @@ export function ActivityLog({ base, showOrganization = false }) {
                       r.outcome === "failure" && "bg-error/[0.035]")}
                     onClick={() => setExpanded(open ? null : r.id)}
                   >
-                    <td className="px-4 py-2.5 whitespace-nowrap text-text-3">{timeOf(r.created_at)}</td>
+                    <td className="px-4 py-2.5 whitespace-nowrap text-text-3">{timeOf(r.created_at, locale)}</td>
                     <td className="px-4 py-2.5">
                       <Box className="flex items-center gap-1.5 flex-wrap">
                         <Text as="span" className="font-medium">{r.actor_name}</Text>
                         {portal && (
                           <Badge variant="outline" className={cn("text-[9.5px] px-1.5 py-0 h-4", portal.tone)}>
-                            {portal.label}
+                            {t(`portal.${r.actor_portal}`)}
                           </Badge>
                         )}
                       </Box>
@@ -311,7 +317,7 @@ export function ActivityLog({ base, showOrganization = false }) {
                         <Box className="flex items-center gap-1 mt-0.5">
                           <ShieldAlert className="h-3 w-3 text-warning shrink-0" />
                           <Text as="span" className="text-[10.5px] text-warning">
-                            Edstellar support ({r.impersonator_name})
+                            {t("support", { name: r.impersonator_name })}
                           </Text>
                         </Box>
                       )}
@@ -319,7 +325,7 @@ export function ActivityLog({ base, showOrganization = false }) {
                     <td className="px-4 py-2.5">
                       <Box className="flex items-center gap-1.5">
                         <Icon className={cn("h-3.5 w-3.5 shrink-0", action.tone)} />
-                        <Text as="span">{phraseFor(r.route) ?? action.label}</Text>
+                        <Text as="span">{phraseFor(r.route) ? t(`phrase.${phraseFor(r.route)}`) : actionLabel}</Text>
                       </Box>
                       {open && (
                         <Text as="p" className="mt-1 font-mono text-[10.5px] text-text-3 break-all">
@@ -328,7 +334,7 @@ export function ActivityLog({ base, showOrganization = false }) {
                       )}
                     </td>
                     <td className="px-4 py-2.5">
-                      <Text as="span">{prettyEntity(r.entity)}</Text>
+                      <Text as="span">{entityName(r.entity)}</Text>
                       {r.entity_id ? (
                         <Text as="span" className="text-text-3"> #{r.entity_id}</Text>
                       ) : null}
@@ -368,18 +374,18 @@ export function ActivityLog({ base, showOrganization = false }) {
         {(data?.total ?? 0) > PAGE && (
           <Box className="px-4 py-3 border-t flex items-center justify-between">
             <Text as="p" className="text-xs text-text-3">
-              {offset + 1}–{Math.min(offset + PAGE, data.total)} of {data.total}
+              {t("range", { from: offset + 1, to: Math.min(offset + PAGE, data.total), total: data.total })}
             </Text>
             <Box className="flex gap-2">
               <Button variant="outline" size="sm" className="h-7 gap-1 text-xs"
                       disabled={offset === 0 || loading}
                       onClick={() => setOffset(Math.max(offset - PAGE, 0))}>
-                <ChevronLeft className="h-3.5 w-3.5" />Previous
+                <ChevronLeft className="h-3.5 w-3.5 rtl:-scale-x-100" />{t("previous")}
               </Button>
               <Button variant="outline" size="sm" className="h-7 gap-1 text-xs"
                       disabled={!data?.has_more || loading}
                       onClick={() => setOffset(offset + PAGE)}>
-                Next<ChevronRight className="h-3.5 w-3.5" />
+                {t("next")}<ChevronRight className="h-3.5 w-3.5 rtl:-scale-x-100" />
               </Button>
             </Box>
           </Box>
@@ -393,10 +399,7 @@ export function ActivityLog({ base, showOrganization = false }) {
         happen" or might mean "not recorded".
       */}
       <Text as="p" className="text-[11px] text-text-3 leading-relaxed">
-        Every create, update and delete is recorded — including attempts that were refused.
-        Reads are not, and two high-volume telemetry writes (SCORM tracking and video progress)
-        are deliberately left out so they cannot bury everything else. Passwords and tokens are
-        never stored.
+        {t("footnote")}
       </Text>
     </Box>
   );

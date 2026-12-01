@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -23,12 +24,12 @@ const AVATAR_COLORS = [
 ];
 
 const BADGE_CFG = {
-  Gold:          { cls: "bg-paper-cream text-ink/70 border-border",    label: "🥇 Gold"          },
-  Silver:        { cls: "bg-paper-cream text-ink/70 border-border",       label: "🥈 Silver"        },
-  Bronze:        { cls: "bg-paper-cream text-ink/70 border-border", label: "🥉 Bronze"        },
-  "On Track":    { cls: "bg-navy text-paper border-navy",        label: "✓ On Track"       },
-  "Rising Star": { cls: "bg-paper-cream text-navy border-0",              label: "↑ Rising Star"    },
-  "Needs Push":  { cls: "bg-error/10 text-error border-0",                label: "! Needs Push"     },
+  Gold:          { cls: "bg-paper-cream text-ink/70 border-border",    prefix: "🥇" },
+  Silver:        { cls: "bg-paper-cream text-ink/70 border-border",       prefix: "🥈" },
+  Bronze:        { cls: "bg-paper-cream text-ink/70 border-border", prefix: "🥉" },
+  "On Track":    { cls: "bg-navy text-paper border-navy",        prefix: "✓" },
+  "Rising Star": { cls: "bg-paper-cream text-navy border-0",              prefix: "↑" },
+  "Needs Push":  { cls: "bg-error/10 text-error border-0",                prefix: "!" },
 };
 
 const PODIUM_CFG = {
@@ -61,17 +62,20 @@ function LoadingSkeleton() {
 }
 
 export function AdminLeaderboardContent() {
+  const t = useTranslations("adminInsights.leaderboard");
+  const tc = useTranslations("adminInsights.common");
   const { user } = useAuth();
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
+  // "All Departments" is the filter's internal sentinel; it is shown translated.
   const [filterDept, setFilterDept] = useState("All Departments");
 
   useEffect(() => {
     if (!user) return;
     apiClient("/api/admin/leaderboard")
       .then(setData)
-      .catch((e) => setError(e.message));
-  }, [user]);
+      .catch((e) => setError(e.message || t("loadError")));
+  }, [user, t]);
 
   if (error) return <Card className="p-8 text-center"><Text as="p" className="text-error text-sm">{error}</Text></Card>;
   if (!data) return <LoadingSkeleton />;
@@ -95,19 +99,19 @@ export function AdminLeaderboardContent() {
       <Box className="flex items-center gap-3 flex-wrap">
         <Select value={filterDept} onValueChange={setFilterDept}>
           <SelectTrigger className="h-10 w-[200px] bg-white text-sm">
-            <SelectValue />
+            <SelectValue>{filterDept === "All Departments" ? t("allDepartments") : filterDept}</SelectValue>
           </SelectTrigger>
           <SelectContent>
-            {depts.map((d) => <SelectItem key={d} value={d}>{d}</SelectItem>)}
+            {depts.map((d) => <SelectItem key={d} value={d}>{d === "All Departments" ? t("allDepartments") : d}</SelectItem>)}
           </SelectContent>
         </Select>
-        <Text as="p" className="text-sm text-muted-foreground">{filtered.length} learner{filtered.length !== 1 ? "s" : ""} ranked</Text>
+        <Text as="p" className="text-sm text-muted-foreground">{t("ranked", { count: filtered.length })}</Text>
         {/* Opted-out learners (0064) are not ranked here either. Their records
             are in every other admin view; this only says the board is not the
             full headcount. */}
         {data.hiddenCount > 0 && (
           <Text as="p" className="text-xs text-text-3">
-            · {data.hiddenCount} learner{data.hiddenCount !== 1 ? "s have" : " has"} chosen not to appear on leaderboards
+            · {t("hidden", { count: data.hiddenCount })}
           </Text>
         )}
       </Box>
@@ -115,10 +119,10 @@ export function AdminLeaderboardContent() {
       {/* Summary stat cards */}
       <Box className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          { icon: Users,     value: stats.totalLearners, label: "Total Learners",     sub: "Across all departments", iconBg: "bg-paper-cream",    iconColor: "text-navy",    circle: "bg-paper-cream"    },
-          { icon: Clock,     value: `${stats.avgHours}h`, label: "Avg Learning Hours", sub: "This month per learner", iconBg: "bg-paper-cream", iconColor: "text-navy", circle: "bg-paper-cream" },
-          { icon: TrendingUp,value: `${stats.avgCompletion}%`, label: "Avg Completion", sub: "Course completion rate", iconBg: "bg-paper-cream",  iconColor: "text-ink/70",  circle: "bg-paper-cream"  },
-          { icon: Award,     value: stats.topName?.split(" ")[0] || "—", label: "Top Performer", sub: stats.topDept || "", iconBg: "bg-paper-cream",   iconColor: "text-ink/70",   circle: "bg-paper-cream"   },
+          { icon: Users,     value: stats.totalLearners, label: t("stat.totalLearners"),     sub: t("stat.acrossDepartments"), iconBg: "bg-paper-cream",    iconColor: "text-navy",    circle: "bg-paper-cream"    },
+          { icon: Clock,     value: tc("hoursUnit", { n: stats.avgHours }), label: t("stat.avgHours"), sub: t("stat.perLearnerMonth"), iconBg: "bg-paper-cream", iconColor: "text-navy", circle: "bg-paper-cream" },
+          { icon: TrendingUp,value: `${stats.avgCompletion}%`, label: t("stat.avgCompletion"), sub: t("stat.completionRate"), iconBg: "bg-paper-cream",  iconColor: "text-ink/70",  circle: "bg-paper-cream"  },
+          { icon: Award,     value: stats.topName?.split(" ")[0] || "—", label: t("stat.topPerformer"), sub: stats.topDept || "", iconBg: "bg-paper-cream",   iconColor: "text-ink/70",   circle: "bg-paper-cream"   },
         ].map((s) => (
           <Card key={s.label} className="relative overflow-hidden p-4 sm:p-5">
             <Box className="relative z-10 flex items-start gap-3">
@@ -131,7 +135,7 @@ export function AdminLeaderboardContent() {
                 <Text as="p" className="text-xs text-muted-foreground/70 mt-0.5">{s.sub}</Text>
               </Box>
             </Box>
-            <Box className={`pointer-events-none absolute -right-5 -top-5 h-20 w-20 rounded-full opacity-60 sm:h-24 sm:w-24 ${s.circle}`} />
+            <Box className={`pointer-events-none absolute -end-5 -top-5 h-20 w-20 rounded-full opacity-60 sm:h-24 sm:w-24 ${s.circle}`} />
           </Card>
         ))}
       </Box>
@@ -142,26 +146,25 @@ export function AdminLeaderboardContent() {
           {
             key: "learnerOfMonth",
             icon: "🌟",
-            label: "Leader of the Month",
+            label: t("rec.leaderOfMonth"),
             rec: recognition.learnerOfMonth,
-            detail: (r) => `${r.points} points this month · ${r.badges} assessment${r.badges !== 1 ? "s" : ""} passed`,
+            detail: (r) => t("rec.leaderDetail", { points: r.points, assessments: r.badges }),
           },
           {
             key: "quickLearner",
             icon: "⚡",
-            label: "Quick Learner",
+            label: t("rec.quickLearner"),
             rec: recognition.quickLearner,
-            detail: (r) => `${r.coursesThisMonth} course${r.coursesThisMonth !== 1 ? "s" : ""} completed this month`,
+            detail: (r) => t("rec.quickDetail", { count: r.coursesThisMonth }),
           },
           {
             key: "assessmentTopper",
             icon: "🎯",
-            label: "Assessment Topper",
+            label: t("rec.assessmentTopper"),
             rec: recognition.assessmentTopper,
             // Efficiency, not raw score: fewest attempts per assessment passed.
             detail: (r) =>
-              `${r.attemptsPerPass} attempt${r.attemptsPerPass !== 1 ? "s" : ""} per pass · ` +
-              `${r.passed} passed in ${r.attempts} attempt${r.attempts !== 1 ? "s" : ""}`,
+              t("rec.topperDetail", { perPass: r.attemptsPerPass, passed: r.passed, attempts: r.attempts }),
           },
         ].map((card) => (
           <Card key={card.key} className="p-5">
@@ -183,7 +186,7 @@ export function AdminLeaderboardContent() {
                     </Text>
                   </>
                 ) : (
-                  <Text as="p" className="text-sm text-ink/45 mt-1">Not enough data yet</Text>
+                  <Text as="p" className="text-sm text-ink/45 mt-1">{t("rec.notEnough")}</Text>
                 )}
               </Box>
             </Box>
@@ -194,7 +197,7 @@ export function AdminLeaderboardContent() {
       {/* Podium */}
       {top3.length >= 3 && (
         <Card className="p-6">
-          <Text as="h2" className="text-sm font-bold uppercase tracking-widest text-muted-foreground mb-6">Top Performers</Text>
+          <Text as="h2" className="text-sm font-bold uppercase tracking-widest text-muted-foreground mb-6">{t("podium.title")}</Text>
           <Box className="flex items-end justify-center gap-6">
             {[top3[1], top3[0], top3[2]].map((l, displayIdx) => {
               const realIdx = displayIdx === 0 ? 1 : displayIdx === 1 ? 0 : 2;
@@ -213,7 +216,7 @@ export function AdminLeaderboardContent() {
                     <Text as="p" className="text-xs text-muted-foreground">{l.dept}</Text>
                     {l.job_role && <Text as="p" className="text-[10px] text-muted-foreground/70">{l.job_role}</Text>}
                     <Text as="p" className="text-lg font-extrabold text-navy mt-0.5">{l.score}</Text>
-                    <Text as="p" className="text-[10px] text-muted-foreground uppercase tracking-wide">Score</Text>
+                    <Text as="p" className="text-[10px] text-muted-foreground uppercase tracking-wide">{t("podium.score")}</Text>
                   </Box>
                   <Box className={cn("w-20 rounded-t-lg", m.podiumH, m.bg, "border border-border")} />
                 </Box>
@@ -226,13 +229,13 @@ export function AdminLeaderboardContent() {
       {/* Full Rankings Table */}
       <Card className="overflow-x-auto">
         <Box className="px-6 py-4 border-b">
-          <Text as="h3" className="text-base font-bold">Full Rankings</Text>
-          <Text as="p" className="text-xs text-muted-foreground">Top 3 by points earned; everyone below is ranked by course completion.</Text>
+          <Text as="h3" className="text-base font-bold">{t("table.title")}</Text>
+          <Text as="p" className="text-xs text-muted-foreground">{t("table.subtitle")}</Text>
         </Box>
 
         <Box className="grid min-w-[56rem] grid-cols-[48px_1fr_130px_110px_110px_160px_100px_110px] gap-0 px-5 py-2.5 border-b bg-muted/30">
-          {["RANK","LEARNER","DEPARTMENT","THIS MONTH","ALL TIME","COMPLETION","SCORE","BADGE"].map((h) => (
-            <Text key={h} as="span" className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{h}</Text>
+          {["rank","learner","department","thisMonth","allTime","completion","score","badge"].map((h) => (
+            <Text key={h} as="span" className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{t(`col.${h}`)}</Text>
           ))}
         </Box>
 
@@ -268,22 +271,22 @@ export function AdminLeaderboardContent() {
                 <Text as="p" className="text-sm text-muted-foreground">{l.dept}</Text>
                 {l.location && <Text as="p" className="text-[11px] text-muted-foreground/70">{l.location}</Text>}
               </Box>
-              <Text as="span" className="text-sm font-bold text-navy">{l.thisMonth}h</Text>
-              <Text as="span" className="text-sm font-medium">{l.allTime}h</Text>
-              <Box className="flex items-center gap-2 pr-3">
+              <Text as="span" className="text-sm font-bold text-navy">{tc("hoursUnit", { n: l.thisMonth })}</Text>
+              <Text as="span" className="text-sm font-medium">{tc("hoursUnit", { n: l.allTime })}</Text>
+              <Box className="flex items-center gap-2 pe-3">
                 <Box className="flex-1 h-2 bg-muted rounded-full overflow-hidden">
                   <Box className={`h-full rounded-full ${completionBar}`} style={{ width: `${l.completionPct}%` }} />
                 </Box>
-                <Text as="span" className="text-xs font-semibold w-9 text-right">{l.completionPct}%</Text>
+                <Text as="span" className="text-xs font-semibold w-9 text-end">{l.completionPct}%</Text>
               </Box>
               <Box className="flex items-center gap-2">
                 <Box className="flex-1 h-2 bg-muted rounded-full overflow-hidden">
                   <Box className="h-full rounded-full bg-navy" style={{ width: `${scoreWidth}%` }} />
                 </Box>
-                <Text as="span" className="text-xs font-bold w-8 text-right">{l.score}</Text>
+                <Text as="span" className="text-xs font-bold w-8 text-end">{l.score}</Text>
               </Box>
               <Badge className={cn("text-[10px] font-semibold border w-fit whitespace-nowrap", badgeCfg.cls)}>
-                {badgeCfg.label}
+                {badgeCfg.prefix} {t(`badge.${badge}`)}
               </Badge>
             </Box>
           );

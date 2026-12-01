@@ -1,5 +1,7 @@
 import { Suspense } from "react";
 
+import { getTranslations } from "next-intl/server";
+
 import Box from "@/components/ui/box";
 import { PageHeader } from "@/components/shared/page-header";
 import { CourseLibrary } from "@/components/admin/course-library";
@@ -8,14 +10,15 @@ import { CourseLibrary } from "@/components/admin/course-library";
  * Server Component — a static shell (TASTE §2.3). The library, its filters and
  * every card live in the client component, which fetches after mount.
  */
-export default function AdminCoursesPage() {
+export default async function AdminCoursesPage() {
+  const t = await getTranslations("adminCourses.pages.library");
   return (
     <Box className="space-y-6">
       <PageHeader
-        eyebrow="Admin · Course management"
-        title="Course"
-        emphasis="library"
-        summary="Build courses from modules and lessons, categorise them, then publish them to learners."
+        eyebrow={t("eyebrow")}
+        title={t("title")}
+        emphasis={t("emphasis")}
+        summary={t("summary")}
       />
       {/* The library reads `?edit=<id>` to reopen a course's editor after a
           navigation, and `useSearchParams` opts a client component out of

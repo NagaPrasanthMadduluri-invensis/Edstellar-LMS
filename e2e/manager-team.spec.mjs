@@ -19,7 +19,7 @@ test('manager sees only direct reports, nudges one, and exports', async ({ brows
   await expect(manager).toHaveURL(/\/team-learning$/);
 
   const n = reports.length;
-  await expect(manager.getByRole('heading', { name: `Your team — ${n} direct report${n === 1 ? '' : 's'}` })).toBeVisible();
+  await expect(manager.getByRole('heading', { name: `Your team: ${n} direct report${n === 1 ? '' : 's'}` })).toBeVisible();
   const table = manager.locator('table');
   for (const r of reports) await expect(table.getByText(r.name, { exact: true })).toBeVisible();
   // Nobody else in the org: not the trainer, not the admin, not the manager.

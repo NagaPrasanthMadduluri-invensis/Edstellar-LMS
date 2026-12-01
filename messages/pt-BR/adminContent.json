@@ -1,0 +1,344 @@
+{
+  "adminContent": {
+    "pages": {
+      "eyebrow": "Administração · Gestão de cursos",
+      "paths": {
+        "title": "Trilhas de",
+        "emphasis": "aprendizagem",
+        "summary": "Uma sequência ordenada de cursos existentes com um selo no final. Crie uma, ordene as etapas e depois atribua."
+      },
+      "scorm": {
+        "title": "Pacotes",
+        "emphasis": "SCORM",
+        "summary": "Envie conteúdo e-learning interativo e atribua aos colaboradores."
+      }
+    },
+    "assessments": {
+      "loading": "Carregando avaliações…",
+      "count": "{count, plural, one {# avaliação} other {# avaliações}}",
+      "add": "Adicionar avaliação",
+      "emptyTitle": "Ainda não há avaliações",
+      "emptyBody": "Vincule uma a uma aula, a um módulo ou ao curso como avaliação final. Não há um editor separado: as perguntas são escritas aqui.",
+      "hidden": "Oculta",
+      "questionsCount": "{count, plural, one {# pergunta} other {# perguntas}}",
+      "marksCount": "{count, plural, one {# ponto} other {# pontos}}",
+      "passAt": "nota mínima {score}%",
+      "attemptsCount": "{count, plural, one {# tentativa} other {# tentativas}}",
+      "learnerAttempts": "{count, plural, one {# tentativa de colaborador} other {# tentativas de colaboradores}}",
+      "edit": "Editar avaliação",
+      "delete": "Excluir avaliação",
+      "attemptsWarning": "{count, plural, one {# colaborador já fez esta avaliação. Alterar uma pergunta não recalcula as tentativas já realizadas.} other {# colaboradores já fizeram esta avaliação. Alterar uma pergunta não recalcula as tentativas já realizadas.}}",
+      "loadingDetail": "Carregando…",
+      "noQuestions": "Ainda não há perguntas.",
+      "addQuestion": "Adicionar pergunta",
+      "deleteBody": "<b>{title}</b>, suas {questions} serão excluídas permanentemente.",
+      "deleteBodyWithAttempts": "<b>{title}</b>, suas {questions} e {attempts} serão excluídas permanentemente.",
+      "cancel": "Cancelar",
+      "deleteAction": "Excluir",
+      "deleting": "Excluindo…",
+      "deleteQuestionTitle": "Excluir pergunta",
+      "deleteQuestionBody": "Esta pergunta e suas respostas serão removidas da avaliação.",
+      "questionShort": "P{n}",
+      "questionMeta": "{type} · {marks}",
+      "expectedAnswer": "Resposta esperada",
+      "editQuestion": "Editar pergunta",
+      "deleteQuestion": "Excluir pergunta",
+      "dialog": {
+        "editTitle": "Editar avaliação",
+        "addTitle": "Adicionar avaliação",
+        "title": "Título",
+        "titlePlaceholder": "ex.: Verificação de conhecimentos do módulo 1",
+        "whereItSits": "Onde fica",
+        "module": "Módulo",
+        "chooseModule": "Escolha um módulo",
+        "noModules": "Ainda não há módulos",
+        "lesson": "Aula",
+        "chooseLesson": "Escolha uma aula",
+        "noPlacedLessons": "Ainda não há aulas posicionadas",
+        "stagedNote": "Aulas em preparação não são listadas: nada as entrega, então uma avaliação vinculada a uma delas nunca poderia ser acessada.",
+        "passMark": "Nota mínima (%)",
+        "live": "Ativa",
+        "liveHint": "Disponibilize aos colaboradores.",
+        "startsHidden": "Ela começa oculta. Escreva as perguntas e depois ative-a pela caixa de edição.",
+        "cancel": "Cancelar",
+        "saving": "Salvando…",
+        "saveChanges": "Salvar alterações",
+        "errTitle": "O título da avaliação é obrigatório",
+        "errModule": "Escolha o módulo ao qual vincular.",
+        "errLesson": "Escolha a aula à qual vincular.",
+        "errPassMark": "A nota mínima deve estar entre 0 e 100."
+      },
+      "linkTypes": {
+        "course": {
+          "label": "Avaliação final",
+          "hint": "Fica no final de todo o curso."
+        },
+        "module": {
+          "label": "Módulo",
+          "hint": "Fica no final de um módulo."
+        },
+        "lesson": {
+          "label": "Aula",
+          "hint": "Fica junto de uma aula."
+        },
+        "none": {
+          "label": "Sem posição",
+          "hint": "Criada, mas ainda não entregue."
+        }
+      },
+      "questionTypes": {
+        "mcq": {
+          "label": "Múltipla escolha",
+          "hint": "Uma resposta correta entre várias opções."
+        },
+        "truefalse": {
+          "label": "Verdadeiro / Falso",
+          "hint": "Duas opções fixas. Marque qual é a correta."
+        },
+        "multiselect": {
+          "label": "Seleção múltipla",
+          "hint": "Várias opções, mais de uma correta. Todas devem ser escolhidas."
+        },
+        "fillblank": {
+          "label": "Preencher a lacuna",
+          "hint": "O colaborador digita a resposta. Comparada sem diferenciar maiúsculas de minúsculas."
+        },
+        "matching": {
+          "label": "Associação",
+          "hint": "Pares de itens que o colaborador liga entre si."
+        }
+      },
+      "qdialog": {
+        "editTitle": "Editar pergunta",
+        "addTitle": "Adicionar pergunta",
+        "type": "Tipo de pergunta",
+        "marks": "Pontos",
+        "question": "Pergunta",
+        "questionPlaceholder": "O que você quer perguntar?",
+        "options": "Opções",
+        "tickMany": "Marque todas as opções corretas",
+        "tickOne": "Marque a opção correta",
+        "correctAnswer": "Resposta correta",
+        "markCorrect": "Marcar como correta",
+        "optionPlaceholder": "Opção {n}",
+        "removeOption": "Remover opção",
+        "addOption": "Adicionar opção",
+        "pairs": "Pares",
+        "expectedAnswer": "Resposta esperada",
+        "pairsPlaceholder": "Escopo = O que está incluído\nCronograma = Quando acontece",
+        "answerPlaceholder": "A resposta, como o colaborador deve digitá-la",
+        "pairsHint": "Um par por linha, com esquerda e direita separadas por =",
+        "answerHint": "Comparada sem diferenciar maiúsculas de minúsculas, ignorando espaços ao redor.",
+        "cancel": "Cancelar",
+        "saving": "Salvando…",
+        "saveChanges": "Salvar alterações",
+        "errText": "O texto da pergunta é obrigatório",
+        "errTwoOptions": "Dê à pergunta pelo menos duas opções.",
+        "errMarkCorrect": "Marque qual opção é a correta.",
+        "errMultiTwo": "Uma pergunta de seleção múltipla precisa de pelo menos duas opções corretas. Use Múltipla escolha para uma só.",
+        "errOnlyOne": "Apenas uma opção pode ser correta neste tipo.",
+        "errPairs": "Digite os pares, um por linha, no formato `esquerda = direita`.",
+        "errAnswer": "Digite a resposta que o colaborador deve digitar."
+      }
+    },
+    "paths": {
+      "sorts": {
+        "newest": "Mais recentes primeiro",
+        "alpha": "A → Z",
+        "enrolled": "Mais inscritos",
+        "completion": "Maior conclusão"
+      },
+      "kpi": {
+        "total": "Total de trilhas",
+        "enrolled": "Total de inscritos",
+        "avgCompletion": "Conclusão média",
+        "avgScore": "Nota média",
+        "active": "Ativas",
+        "draft": "Rascunhos"
+      },
+      "searchPlaceholder": "Pesquisar título ou etiqueta da trilha…",
+      "allStatus": "Todos os status",
+      "active": "Ativa",
+      "draft": "Rascunho",
+      "activePaths": "Trilhas ativas",
+      "archived": "Arquivadas",
+      "archivedWithCount": "Arquivadas ({count})",
+      "createPath": "Criar trilha",
+      "partial": "{affected} de {requested} atualizadas: as demais não pertencem a esta organização ou já estavam arquivadas.",
+      "errTitle": "O título da trilha é obrigatório",
+      "errBadge": "O rótulo do selo é obrigatório: é o que o colaborador conquista.",
+      "bulk": {
+        "selected": "{count} selecionadas",
+        "activate": "Ativar",
+        "moveToDraft": "Mover para rascunho",
+        "archive": "Arquivar",
+        "restore": "Restaurar",
+        "delete": "Excluir",
+        "clear": "Limpar"
+      },
+      "selectAll": "Selecionar todas as trilhas",
+      "pathCount": "{count, plural, one {# trilha} other {# trilhas}}",
+      "pathCountArchived": "{count, plural, one {# trilha · arquivada} other {# trilhas · arquivadas}}",
+      "select": "Selecionar {title}",
+      "stats": {
+        "courses": "Cursos",
+        "enrolled": "Inscritos",
+        "complete": "Concluído"
+      },
+      "actions": {
+        "manageCourses": "Gerenciar cursos",
+        "edit": "Editar trilha",
+        "restore": "Restaurar trilha",
+        "archive": "Arquivar trilha",
+        "delete": "Excluir trilha"
+      },
+      "empty": {
+        "noArchived": "Nenhuma trilha arquivada",
+        "noMatch": "Nada corresponde a esses filtros",
+        "none": "Ainda não há trilhas de aprendizagem",
+        "archivedBody": "Trilhas arquivadas saem de circulação sem perder o progresso de ninguém.",
+        "noMatchBody": "Limpe a pesquisa ou amplie o filtro de status.",
+        "noneBody": "Uma trilha é uma sequência ordenada de cursos existentes com um selo no final. Crie uma e depois adicione seus cursos."
+      },
+      "confirm": {
+        "titleBulk": "Excluir {count} trilhas de aprendizagem",
+        "title": "Excluir trilha de aprendizagem",
+        "bodyBulk": "Estas trilhas e o lugar de cada colaborador nelas serão excluídos permanentemente.",
+        "body": "{count, plural, one {<b>{title}</b> será excluída permanentemente, junto com o lugar de # colaborador nela.} other {<b>{title}</b> será excluída permanentemente, junto com o lugar de # colaboradores nela.}}",
+        "tail": "Os cursos da trilha não são excluídos. Para tirar uma trilha de circulação sem perder o progresso de ninguém, arquive-a.",
+        "cancel": "Cancelar",
+        "delete": "Excluir",
+        "deleting": "Excluindo…"
+      },
+      "dialog": {
+        "editTitle": "Editar trilha de aprendizagem",
+        "createTitle": "Criar trilha de aprendizagem",
+        "title": "Título",
+        "titlePlaceholder": "ex.: Trilha do gestor iniciante",
+        "tag": "Etiqueta",
+        "tagPlaceholder": "ex.: Vendas · Trilha por função",
+        "tagHint": "Exibida no cartão e pesquisável. Texto livre.",
+        "pointsBonus": "Pontos extras",
+        "pointsHint": "Concedidos na conclusão, além dos pontos próprios dos cursos.",
+        "badgeLabel": "Rótulo do selo",
+        "badgePlaceholder": "ex.: Gestor de pessoas certificado",
+        "badgeHint": "O que o colaborador conquista. Exibido na página de conquistas dele.",
+        "activeLabel": "Ativa",
+        "activeHint": "Uma trilha em rascunho pode ser montada antes de atribuí-la a alguém.",
+        "createNote": "Os cursos são adicionados depois que a trilha existe: a API exige pelo menos dois antes de aceitar uma ordenação.",
+        "cancel": "Cancelar",
+        "saving": "Salvando…",
+        "saveChanges": "Salvar alterações",
+        "create": "Criar trilha"
+      },
+      "courses": {
+        "title": "Cursos em {title}",
+        "loading": "Carregando…",
+        "choose": "Escolha um curso para adicionar",
+        "noMore": "Não há mais cursos publicados",
+        "add": "Adicionar",
+        "empty": "Ainda não há cursos. Adicione pelo menos dois: a ordem é a trilha.",
+        "required": "Obrigatório",
+        "requiredAria": "{name} é obrigatório",
+        "moveUp": "Mover para cima",
+        "moveDown": "Mover para baixo",
+        "remove": "Remover",
+        "removeAria": "Remover {name}",
+        "hint": "Uma etapa obrigatória deve ser concluída antes que a próxima seja liberada. Uma etapa opcional é oferecida, mas nunca bloqueia a trilha.",
+        "errMinTwo": "Uma trilha precisa de pelo menos dois cursos: um único curso é apenas um curso.",
+        "cancel": "Cancelar",
+        "saving": "Salvando…",
+        "saveOrder": "Salvar ordem"
+      },
+      "roster": {
+        "title": "Colaboradores em {title}",
+        "loading": "Carregando…",
+        "empty": "Ninguém está nesta trilha ainda. Coloque pessoas nela em Atribuir aprendizagem.",
+        "completed": "Concluído",
+        "close": "Fechar"
+      }
+    },
+    "scorm": {
+      "status": {
+        "notStarted": "Não iniciado",
+        "inProgress": "Em andamento",
+        "completed": "Concluído",
+        "passed": "Aprovado",
+        "failed": "Reprovado",
+        "unknown": "Desconhecido"
+      },
+      "stats": {
+        "packages": "Pacotes",
+        "learnersAssigned": "Colaboradores atribuídos",
+        "completions": "Conclusões",
+        "activePackages": "Pacotes ativos"
+      },
+      "heading": "Pacotes SCORM",
+      "upload": "Enviar pacote SCORM",
+      "empty": {
+        "title": "Ainda não há pacotes SCORM",
+        "uploadHint": "Envie um pacote SCORM em .zip para começar.",
+        "viewerHint": "Os pacotes enviados pela sua equipe aparecerão aqui.",
+        "uploadFirst": "Envie seu primeiro pacote"
+      },
+      "inactive": "Inativo",
+      "entry": "Entrada: {entry}",
+      "learnersAssignedCount": "{count, plural, one {# colaborador atribuído} other {# colaboradores atribuídos}}",
+      "completedCount": "{count} concluídos",
+      "assign": "Atribuir",
+      "deletePackageAria": "Excluir pacote",
+      "uploadDialog": {
+        "title": "Enviar pacote SCORM",
+        "browse": "Clique para procurar ou arraste e solte",
+        "zipOnly": "Somente pacotes SCORM em .zip",
+        "sizeChange": "{size} MB · Clique para alterar",
+        "packageTitle": "Título do pacote",
+        "packageTitleHint": "(opcional, detectado do manifesto)",
+        "packageTitlePlaceholder": "Deixe em branco para usar o título do imsmanifest.xml",
+        "linkCourse": "Vincular a um curso",
+        "optional": "(opcional)",
+        "selectCourse": "Selecione um curso",
+        "none": "Nenhum",
+        "cancel": "Cancelar",
+        "extracting": "Extraindo…",
+        "uploading": "Enviando… {percent}%",
+        "uploadProcess": "Enviar e processar"
+      },
+      "assignDialog": {
+        "title": "Atribuir: {title}",
+        "currentlyAssigned": "Atribuídos atualmente ({count})",
+        "attempts": "{count, plural, one {# tentativa} other {# tentativas}}",
+        "unassignAria": "Remover atribuição",
+        "addLearners": "Adicionar colaboradores",
+        "allDepartments": "Todos os departamentos",
+        "searchLearners": "Pesquisar colaboradores…",
+        "noneLeft": "Todos os colaboradores já foram atribuídos ou não há resultados",
+        "close": "Fechar",
+        "assigning": "Atribuindo…",
+        "assignCount": "{count, plural, =0 {Atribuir colaboradores} one {Atribuir # colaborador} other {Atribuir # colaboradores}}"
+      },
+      "deleteDialog": {
+        "title": "Excluir o pacote SCORM?",
+        "body": "<b>{title}</b> será excluído permanentemente, junto com todos os arquivos, atribuições e dados de acompanhamento. Esta ação não pode ser desfeita.",
+        "cancel": "Cancelar",
+        "deleting": "Excluindo…",
+        "delete": "Excluir pacote"
+      }
+    },
+    "scormAttempts": {
+      "passed": "Aprovado",
+      "failed": "Reprovado",
+      "notGraded": "Sem nota",
+      "question": "Pergunta {n}",
+      "answered": "Respondeu:",
+      "correct": "Correta:",
+      "attemptN": "Tentativa {n}",
+      "correctCount": "{correct}/{total} corretas",
+      "title": "Tentativas: {name}",
+      "loadError": "Não foi possível carregar as tentativas.",
+      "none": "Nenhuma tentativa registrada ainda.",
+      "noneHint": "Uma tentativa é registrada quando o colaborador conclui o pacote.",
+      "noPerQuestion": "Este pacote não informa dados por pergunta, então só há pontuações."
+    }
+  }
+}

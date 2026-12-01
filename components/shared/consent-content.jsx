@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { PRODUCT_BY, PRODUCT_NAME } from "@/lib/brand";
 import { CURRENT_PRIVACY_VERSION, PRIVACY_POLICY_URL } from "@/lib/consent";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -31,6 +32,7 @@ import { fetchMyProfile, updateMyProfile } from "@/services/api/profile-api";
  * re-shows this screen to everyone.
  */
 export function ConsentContent() {
+  const t = useTranslations("auth.consent");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -63,7 +65,7 @@ export function ConsentContent() {
     };
   }, []);
 
-  const orgName = profile?.organization_name || "your organization";
+  const orgName = profile?.organization_name || t("yourOrganization");
   const isLearner = profile?.role === "learner";
   // With every email off, a recognition switch would be a control that does
   // nothing; the person changes the master switch in My Profile instead.
@@ -95,7 +97,7 @@ export function ConsentContent() {
       await recordConsent(choices);
       window.location.assign("/");
     } catch (err) {
-      setError(err.message || "Could not save. Please try again.");
+      setError(err.message || t("saveFailed"));
       setSaving(false);
     }
   };
@@ -113,66 +115,30 @@ export function ConsentContent() {
           </Text>
         </CardTitle>
         <Text as="p" className="text-sm text-muted-foreground">
-          Privacy notice and your choices
+          {t("subtitle")}
         </Text>
       </CardHeader>
       <CardContent className="space-y-4">
         <Box className="max-h-[46vh] space-y-3 overflow-y-auto border border-line bg-surface-2 px-4 py-3">
-          <Block title="Who is responsible">
-            {loading ? "Your organization" : capitalise(orgName)} provides
-            this learning platform to you and decides how your data is used. It
-            is the data controller. Edstellar runs {PRODUCT_NAME} for it as a
-            data processor and uses your data only on its instructions.
+          <Block title={t("responsible.title")}>
+            {t("responsible.body", {
+              org: loading ? capitalise(t("yourOrganization")) : capitalise(orgName),
+              product: PRODUCT_NAME,
+            })}
           </Block>
-          <Block title="What is held">
-            Your name, work email, department, job role, location and manager
-            as your organization records them; your course enrolments, lesson
-            and assessment progress, scores, learning hours, certificates,
-            badges and points; feedback, community posts and messages you
-            write; and sign-in, security and last-active records.
-          </Block>
-          <Block title="Why, and on what basis">
-            To deliver and track your workplace training, issue certificates,
-            report progress to your administrators and manager, and keep the
-            service secure. Your organization does this as part of running
-            workplace learning (employment purposes, legitimate use or
-            legitimate interests, depending on the law that applies), so it
-            does not depend on your consent. The optional choices below are
-            yours to make. Your data is not sold.
-          </Block>
-          <Block title="Who can see it">
-            Your administrators and, where recorded, your manager see your
-            learning record. Trainers see attendance for their sessions.
-            Colleagues see your first name and last initial on community posts
-            and reviews, and on the leaderboard unless you switch it off below.
-            Edstellar support may view your organization&apos;s data in a
-            time-limited, logged support session.
-          </Block>
-          <Block title="Where it is stored">
-            In India (Amazon Web Services, Mumbai). Cloudflare carries every
-            request and stores course media, and Google delivers the emails the
-            platform sends, so some data may be processed in other countries.
-          </Block>
-          <Block title="How long it is kept">
-            While your account is active. After it is deactivated your personal
-            details are anonymised after a set period (12 months by default),
-            and sent-email records are deleted after 90 days.
-          </Block>
-          <Block title="Your rights">
-            On the My Data page you can download your data, ask for a
-            correction or deletion, and ask to withdraw consent. You can change
-            the choices below at any time in My Profile. If you are not
-            satisfied with the answer, you can complain to your data protection
-            authority (for example the PDPC in Singapore or the Data Protection
-            Board of India).
-          </Block>
+          <Block title={t("held.title")}>{t("held.body")}</Block>
+          <Block title={t("why.title")}>{t("why.body")}</Block>
+          <Block title={t("who.title")}>{t("who.body")}</Block>
+          <Block title={t("where.title")}>{t("where.body")}</Block>
+          <Block title={t("howLong.title")}>{t("howLong.body")}</Block>
+          <Block title={t("rights.title")}>{t("rights.body")}</Block>
           <Text as="p" className="text-[13px] leading-relaxed text-text-2">
             <Link
               href={PRIVACY_POLICY_URL}
               target="_blank"
               className="font-medium text-accent-blue underline-offset-2 hover:underline"
             >
-              Read the full privacy policy
+              {t("readPolicy")}
             </Link>
           </Text>
         </Box>
@@ -180,22 +146,22 @@ export function ConsentContent() {
         {isLearner && (
           <Box className="space-y-2">
             <Text as="p" className="font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-text-3">
-              Your choices
+              {t("choices")}
             </Text>
             <Choice
               checked={leaderboardVisible}
               disabled={saving}
               onChange={setLeaderboardVisible}
-              title="Show me on leaderboards"
-              body="Colleagues see your name, points and ranking. When off, you still earn points and badges and your admin still sees your progress."
+              title={t("leaderboardTitle")}
+              body={t("leaderboardBody")}
             />
             {showEmailChoice && (
               <Choice
                 checked={recognitionEmails}
                 disabled={saving}
                 onChange={setRecognitionEmails}
-                title="Email me about recognition"
-                body="Badges earned, leaderboard rank and kudos from colleagues. Training and account emails are sent either way."
+                title={t("recognitionTitle")}
+                body={t("recognitionBody")}
               />
             )}
           </Box>
@@ -208,11 +174,10 @@ export function ConsentContent() {
           disabled={saving || loading}
           className="w-full bg-navy hover:bg-navy-soft text-paper"
         >
-          {saving ? "Saving..." : "I have read this notice, continue"}
+          {saving ? t("saving") : t("continue")}
         </Button>
         <Text as="p" className="text-center text-[11px] text-text-3">
-          Notice version {CURRENT_PRIVACY_VERSION}. Your acknowledgement and
-          choices are recorded with the date, and you can see them on My Data.
+          {t("versionNote", { version: CURRENT_PRIVACY_VERSION })}
         </Text>
       </CardContent>
     </Card>

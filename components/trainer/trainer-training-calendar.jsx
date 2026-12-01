@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import {
   CalendarDays, ChevronLeft, ChevronRight, ChevronRight as Arrow,
   Clock, MapPin, Users, Video,
@@ -16,9 +17,8 @@ import {
 } from "@/components/ui/dialog";
 import { SittingEntry } from "@/components/shared/sitting-entry";
 import { DateChangeChip, SessionDateList } from "@/components/shared/session-dates";
-import {
-  calendarEntries, formatDayDate, formatTimeRange, pendingEntries, seatsText, sittingsOf,
-} from "@/lib/sittings";
+import { calendarEntries, pendingEntries, sittingsOf } from "@/lib/sittings";
+import { useSessionFormat } from "@/lib/use-session-format";
 import { apiClient } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 
@@ -36,12 +36,6 @@ import { cn } from "@/lib/utils";
  * so there is no "all sessions" state for this component to get wrong.
  */
 
-const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-const MONTHS = [
-  "January", "February", "March", "April", "May", "June",
-  "July", "August", "September", "October", "November", "December",
-];
-
 /**
  * Status carries the fill weight, per §10.3 — the same four a session has
  * everywhere else. `in_progress` arrives derived from the API
@@ -49,10 +43,10 @@ const MONTHS = [
  * calendar would disagree with the session list beside it.
  */
 const STATUS = {
-  upcoming:    { label: "Upcoming",    dot: "bg-text-3",     chip: "chip chip-idle" },
-  in_progress: { label: "In progress", dot: "bg-accent-blue", chip: "chip chip-progress" },
-  completed:   { label: "Completed",   dot: "bg-success",     chip: "chip chip-complete" },
-  cancelled:   { label: "Cancelled",   dot: "bg-danger",      chip: "chip chip-error" },
+  upcoming:    { key: "upcoming",    dot: "bg-text-3",     chip: "chip chip-idle" },
+  in_progress: { key: "inProgress", dot: "bg-accent-blue", chip: "chip chip-progress" },
+  completed:   { key: "completed",   dot: "bg-success",     chip: "chip chip-complete" },
+  cancelled:   { key: "cancelled",   dot: "bg-danger",      chip: "chip chip-error" },
 };
 
 function statusOf(s) {
@@ -65,6 +59,14 @@ function mondayFirst(jsDay) {
 }
 
 export function TrainerTrainingCalendar() {
+  const t = useTranslations("trainer.calendar");
+  const tStatus = useTranslations("sessions.status");
+  const { dayDate, timeRange, seats, monthLabel, weekdays } = useSessionFormat();
+  /* The shared helper is Sunday-first; a working week here starts on Monday. */
+  const weekdayNames = (() => {
+    const w = weekdays();
+    return [...w.slice(1), w[0]];
+  })();
   const today = new Date();
   const [sessions, setSessions] = useState(null);
   const [error, setError] = useState(null);
@@ -133,12 +135,10 @@ export function TrainerTrainingCalendar() {
       <Card className="flex flex-col items-center justify-center gap-2 border-dashed border-line-strong py-16 text-center">
         <CalendarDays className="size-8 text-text-3" />
         <Text as="p" className="text-[13px] font-semibold text-ink">
-          Nothing scheduled
+          {t("nothingScheduled")}
         </Text>
         <Text as="p" className="max-w-sm text-[11.5px] text-text-2">
-          No sessions are assigned to you yet. An admin picks you as the
-          trainer when they schedule one, and it appears here the moment
-          they do.
+          {t("emptyBody")}
         </Text>
       </Card>
     );
@@ -155,39 +155,40 @@ export function TrainerTrainingCalendar() {
       <Box className="flex flex-wrap items-center justify-between gap-3">
         <Box>
           <Text as="h2" className="text-[17px] font-bold text-ink">
-            {MONTHS[month]} {year}
+            {monthLabel(year, month)}
           </Text>
           <Text as="p" className="mt-0.5 text-[11.5px] text-text-2">
-            {monthSessions.length === 0
-              ? "Nothing this month"
-              : `${monthSessions.length} sitting day${monthSessions.length === 1 ? "" : "s"} this month`}
-            {" · "}
-            {sessions.length} assigned to you
-            {upcoming > 0 ? ` · ${upcoming} upcoming` : ""}
+            {[
+              monthSessions.length === 0
+                ? t("nothingThisMonth")
+                : t("sittingDays", { count: monthSessions.length }),
+              t("assignedToYou", { count: sessions.length }),
+              ...(upcoming > 0 ? [t("upcomingCount", { count: upcoming })] : []),
+            ].join(" · ")}
           </Text>
         </Box>
 
         <Box className="flex items-center">
           <button
             type="button" onClick={() => step(-1)}
-            aria-label="Previous month" title="Previous month"
+            aria-label={t("previousMonth")} title={t("previousMonth")}
             className="flex size-8 cursor-pointer items-center justify-center border border-line bg-surface text-text-2 transition-colors hover:bg-accent-blue hover:text-white"
           >
-            <ChevronLeft className="size-4" />
+            <ChevronLeft className="size-4 rtl:-scale-x-100" />
           </button>
           <button
             type="button"
             onClick={() => setView({ year: today.getFullYear(), month: today.getMonth() })}
             className="h-8 cursor-pointer border-y border-line bg-surface px-3 text-[11.5px] font-semibold text-text-2 transition-colors hover:bg-accent-blue hover:text-white"
           >
-            Today
+            {t("today")}
           </button>
           <button
             type="button" onClick={() => step(1)}
-            aria-label="Next month" title="Next month"
+            aria-label={t("nextMonth")} title={t("nextMonth")}
             className="flex size-8 cursor-pointer items-center justify-center border border-line bg-surface text-text-2 transition-colors hover:bg-accent-blue hover:text-white"
           >
-            <ChevronRight className="size-4" />
+            <ChevronRight className="size-4 rtl:-scale-x-100" />
           </button>
         </Box>
       </Box>
@@ -195,7 +196,7 @@ export function TrainerTrainingCalendar() {
       {/* ── Grid ── */}
       <Card className="gap-0 overflow-x-auto p-0">
         <Box className="grid min-w-[46rem] grid-cols-7 border-b border-line bg-surface-2">
-          {WEEKDAYS.map((d) => (
+          {weekdayNames.map((d) => (
             <Text
               key={d} as="span"
               className="py-2 text-center font-mono text-[10px] uppercase tracking-wider text-text-3"
@@ -230,7 +231,7 @@ export function TrainerTrainingCalendar() {
                       )}
                     >
                       {day}
-                      {isToday(day) && " · Today"}
+                      {isToday(day) && ` ${t("todayMark")}`}
                     </Text>
                     <Box className="space-y-1">
                       {events.map((ev) => (
@@ -249,9 +250,10 @@ export function TrainerTrainingCalendar() {
           leaving it off is how a trainer misses work. Named, not hidden. */}
       {undated > 0 && (
         <Text as="p" className="text-[11px] text-warning">
-          Date to be set for {undated} sitting{undated === 1 ? "" : "s"}:{" "}
-          {pending.map((p) => (p.sitting.batch_id != null ? `${p.session.title} (${p.sitting.name})` : p.session.title)).join(", ")}.
-          {" "}Pending sittings cannot be shown on the grid and are listed under My Sessions.
+          {t("undated", {
+            count: undated,
+            titles: pending.map((p) => (p.sitting.batch_id != null ? `${p.session.title} (${p.sitting.name})` : p.session.title)).join(", "),
+          })}
         </Text>
       )}
 
@@ -260,7 +262,7 @@ export function TrainerTrainingCalendar() {
         {Object.entries(STATUS).map(([key, cfg]) => (
           <Box key={key} className="flex items-center gap-1.5">
             <Box className={cn("size-2", cfg.dot)} />
-            <Text as="span" className="text-[10.5px] text-text-2">{cfg.label}</Text>
+            <Text as="span" className="text-[10.5px] text-text-2">{tStatus(cfg.key)}</Text>
           </Box>
         ))}
       </Box>
@@ -270,7 +272,7 @@ export function TrainerTrainingCalendar() {
         <DialogContent className="max-w-md">
           {selected && (() => {
             const { session, sitting, date, change, dayNo, dayCount } = selected;
-            const range = formatTimeRange(sitting.start_time, sitting.end_time);
+            const range = timeRange(sitting.start_time, sitting.end_time);
             const multi = sittingsOf(session).length > 1;
             return (
               <>
@@ -281,7 +283,7 @@ export function TrainerTrainingCalendar() {
                 <Box className="space-y-3">
                   <Box className="flex flex-wrap items-center gap-1.5">
                     <Text as="span" className={cn("text-[11px]", (STATUS[statusOf(session)] || STATUS.upcoming).chip)}>
-                      {(STATUS[statusOf(session)] || STATUS.upcoming).label}
+                      {tStatus((STATUS[statusOf(session)] || STATUS.upcoming).key)}
                     </Text>
                     {sitting.batch_id != null && (
                       <Text as="span" className="border border-line bg-surface-2 px-1.5 py-0.5 text-[11px] font-semibold text-ink">
@@ -299,34 +301,39 @@ export function TrainerTrainingCalendar() {
                     <Box className="flex items-start gap-2">
                       <CalendarDays className="mt-0.5 size-3.5 shrink-0 text-text-3" />
                       <Text as="span" className="flex flex-wrap items-center gap-1.5 text-[12px] text-ink">
-                        {formatDayDate(date)}
-                        {dayCount > 1 ? ` (day ${dayNo} of ${dayCount})` : ""}
+                        {dayDate(date)}
+                        {dayCount > 1 ? ` ${t("dayNumber", { no: dayNo, count: dayCount })}` : ""}
                         <DateChangeChip change={change} />
                       </Text>
                     </Box>
                     {range && <Detail icon={Clock} label={`${range} IST`} />}
                     <Detail
                       icon={session.session_type === "Virtual" ? Video : MapPin}
-                      label={session.venue_url || "No venue recorded"}
+                      label={session.venue_url || t("noVenue")}
                     />
                     <Detail
                       icon={Users}
-                      label={seatsText(sitting) || `${session.roster_count ?? 0} of ${session.capacity} registered`}
+                      label={seats(sitting) || t("registeredFallback", { registered: session.roster_count ?? 0, capacity: session.capacity })}
                     />
                     <Detail
                       icon={Users}
-                      label={`Capacity ${sitting.capacity} · ${sitting.registered ?? session.roster_count ?? 0} registered · ${sitting.available ?? 0} available · ${sitting.waitlist ?? 0} waiting`}
+                      label={t("capacityLine", {
+                        capacity: sitting.capacity,
+                        registered: sitting.registered ?? session.roster_count ?? 0,
+                        available: sitting.available ?? 0,
+                        waiting: sitting.waitlist ?? 0,
+                      })}
                     />
                   </Box>
                   {dayCount > 1 && (
                     <Box className="space-y-1">
-                      <Text as="p" className="text-[11px] text-text-2">All dates of this session</Text>
+                      <Text as="p" className="text-[11px] text-text-2">{t("allDates")}</Text>
                       <SessionDateList session={session} compact />
                     </Box>
                   )}
                   {multi && (
                     <Text as="p" className="text-[11px] text-text-2">
-                      This session runs in several day batches; every learner attends every date.
+                      {t("multiBatch")}
                     </Text>
                   )}
 
@@ -335,8 +342,7 @@ export function TrainerTrainingCalendar() {
                     Number(session.roster_count) > 0 &&
                     Number(session.attendance_marked_count ?? 0) === 0 && (
                       <Text as="p" className="text-[11.5px] text-warning">
-                        Attendance is not marked. Until it is, nobody on this
-                        roster has been credited for the training.
+                        {t("attendanceWarning")}
                       </Text>
                     )}
 
@@ -344,7 +350,7 @@ export function TrainerTrainingCalendar() {
                     href={`/trainer/sessions/${session.public_id ?? session.id}`}
                     className="inline-flex cursor-pointer items-center gap-1 border border-line bg-surface px-2.5 py-1.5 text-[12px] font-semibold text-accent-blue transition-colors hover:bg-accent-blue hover:text-white"
                   >
-                    Open session <Arrow className="size-3.5" />
+                    {t("openSession")} <Arrow className="size-3.5 rtl:-scale-x-100" />
                   </Link>
                 </Box>
               </>

@@ -1,7 +1,9 @@
 "use client";
 
+import { useAppFormatter } from "@/lib/use-app-formatter";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import {
   Archive, ArchiveRestore, Ban, BookOpen, CheckCircle2, ClipboardList,
   Clock, Layers, Pencil, Plus, Search, TrendingUp, Trash2, Users, Percent,
@@ -37,7 +39,7 @@ import {
 } from "@/services/api/admin/admin-api";
 import {
   COMPLIANCE_CATEGORY, COURSE_CATEGORIES, RENEWAL_MONTHS,
-  categoryColor, categoryTint, isMandatory,
+  categoryColor, categoryKey, categoryTint, isMandatory,
 } from "@/lib/course-taxonomy";
 import { BRAND, progressFill } from "@/lib/brand";
 import { cn } from "@/lib/utils";
@@ -49,20 +51,29 @@ const EMPTY_FORM = {
   feedback_enabled: true, feedback_template_id: "", self_enrol: false,
 };
 
-function formatDuration(minutes) {
+function formatDuration(minutes, t) {
   if (!minutes) return null;
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;
-  if (h && m) return `${h}h ${m}m`;
-  if (h) return `${h}h`;
-  return `${m} min`;
+  if (h && m) return t("duration.hm", { h, m });
+  if (h) return t("duration.h", { h });
+  return t("duration.min", { m });
 }
 
-function formatDate(iso) {
+function formatDate(iso, format) {
   if (!iso) return "—";
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "—";
-  return d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+  return format.dateTime(d, { day: "numeric", month: "short", year: "numeric" });
+}
+
+/** The category as the reader's language says it; an unknown one is shown as sent. */
+function useCategoryLabel() {
+  const t = useTranslations("courses.categories");
+  return (category) => {
+    const key = categoryKey(category);
+    return key ? t(key) : category;
+  };
 }
 
 /** A square icon button in the card's action strip. */
@@ -118,6 +129,8 @@ function LibrarySkeleton() {
 }
 
 export function CourseLibrary() {
+  const t = useTranslations("adminLibrary");
+  const categoryLabel = useCategoryLabel();
   const { user } = useAuth();
   const { can } = usePermissions();
   const canManage = can("manage_courses");
@@ -272,7 +285,7 @@ export function CourseLibrary() {
   }
 
   async function handleSave() {
-    if (!form.name.trim()) { setFormError("Course name is required"); return; }
+    if (!form.name.trim()) { setFormError(t("library.form.nameRequired")); return; }
     setSaving(true); setFormError(null);
 
     // The image must exist before the course can reference it, so it is
@@ -330,33 +343,33 @@ export function CourseLibrary() {
     return (
       <Box className="border border-line bg-surface px-4 py-10 text-center">
         <Text as="p" className="text-sm text-danger">{error}</Text>
-        <Button size="sm" variant="outline" className="mt-3" onClick={load}>Retry</Button>
+        <Button size="sm" variant="outline" className="mt-3" onClick={load}>{t("common.retry")}</Button>
       </Box>
     );
   }
   if (!data) return <LibrarySkeleton />;
 
   const tiles = [
-    { label: showArchived ? "Archived courses" : "Total courses", value: stats.total, hint: `${stats.published} published · ${stats.draft} draft`, icon: Layers, tone: "tile-accent" },
-    { label: "Total enrolled", value: stats.enrolled, hint: "Across all courses", icon: Users, tone: "tile-accent" },
-    { label: "Avg completion", value: `${stats.avg_completion}%`, hint: "Of enrolled learners", icon: TrendingUp, tone: "tile-success" },
-    { label: "Avg score", value: `${stats.avg_score}%`, hint: "Where assessed", icon: Percent, tone: "tile-success" },
-    { label: "Mandatory", value: stats.mandatory, hint: "Incl. all compliance", icon: ClipboardList, tone: "tile-warning" },
-    { label: "Need attention", value: stats.needs_attention, hint: "No assessment, or under 40%", icon: AlertTriangle, tone: stats.needs_attention ? "tile-rust" : "tile-accent" },
+    { id: "total", label: showArchived ? t("library.tiles.archivedCourses") : t("library.tiles.totalCourses"), value: stats.total, hint: t("library.tiles.statusHint", { published: stats.published, draft: stats.draft }), icon: Layers, tone: "tile-accent" },
+    { id: "enrolled", label: t("library.tiles.totalEnrolled"), value: stats.enrolled, hint: t("library.tiles.acrossAll"), icon: Users, tone: "tile-accent" },
+    { id: "completion", label: t("library.tiles.avgCompletion"), value: `${stats.avg_completion}%`, hint: t("library.tiles.ofEnrolled"), icon: TrendingUp, tone: "tile-success" },
+    { id: "score", label: t("library.tiles.avgScore"), value: `${stats.avg_score}%`, hint: t("library.tiles.whereAssessed"), icon: Percent, tone: "tile-success" },
+    { id: "mandatory", label: t("library.tiles.mandatory"), value: stats.mandatory, hint: t("library.tiles.inclCompliance"), icon: ClipboardList, tone: "tile-warning" },
+    { id: "attention", label: t("library.tiles.needAttention"), value: stats.needs_attention, hint: t("library.tiles.needAttentionHint"), icon: AlertTriangle, tone: stats.needs_attention ? "tile-rust" : "tile-accent" },
   ];
 
   return (
     <Box className="space-y-4">
       {/* ── KPI tiles ── */}
       <Box className="grid grid-cols-2 gap-px border border-line bg-line sm:grid-cols-3 xl:grid-cols-6">
-        {tiles.map((t) => (
-          <Box key={t.label} className="bg-surface px-3.5 py-3">
-            <Box className={cn("mb-2 flex size-7 items-center justify-center", t.tone)}>
-              <t.icon className="size-[15px]" />
+        {tiles.map((tile) => (
+          <Box key={tile.id} className="bg-surface px-3.5 py-3">
+            <Box className={cn("mb-2 flex size-7 items-center justify-center", tile.tone)}>
+              <tile.icon className="size-[15px]" />
             </Box>
-            <Text as="p" className="text-xl font-bold leading-none text-ink">{t.value}</Text>
-            <Text as="p" className="mt-1 text-[10.5px] font-medium text-text-2">{t.label}</Text>
-            <Text as="p" className="mt-0.5 text-[10px] text-text-3">{t.hint}</Text>
+            <Text as="p" className="text-xl font-bold leading-none text-ink">{tile.value}</Text>
+            <Text as="p" className="mt-1 text-[10.5px] font-medium text-text-2">{tile.label}</Text>
+            <Text as="p" className="mt-0.5 text-[10px] text-text-3">{tile.hint}</Text>
           </Box>
         ))}
       </Box>
@@ -366,41 +379,41 @@ export function CourseLibrary() {
         <Box className="relative min-w-[220px] flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-text-3" />
           <Input
-            placeholder="Search title, category, tags…"
+            placeholder={t("library.search")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="h-9 bg-white pl-9 text-[13px]"
           />
         </Box>
         <Select value={filterCategory} onValueChange={setFilterCategory}>
-          <SelectTrigger className="h-9 w-[160px] text-[12.5px]"><SelectValue>{filterCategory === "all" ? "All categories" : filterCategory}</SelectValue></SelectTrigger>
+          <SelectTrigger className="h-9 w-[160px] text-[12.5px]"><SelectValue>{filterCategory === "all" ? t("library.allCategories") : categoryLabel(filterCategory)}</SelectValue></SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All categories</SelectItem>
-            {categories.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+            <SelectItem value="all">{t("library.allCategories")}</SelectItem>
+            {categories.map((c) => <SelectItem key={c} value={c}>{categoryLabel(c)}</SelectItem>)}
           </SelectContent>
         </Select>
         <Select value={filterStatus} onValueChange={setFilterStatus}>
           <SelectTrigger className="h-9 w-[130px] text-[12.5px]">
             <SelectValue>
-              {{ all: "All status", published: "Published", draft: "Draft" }[filterStatus]}
+              {{ all: t("library.allStatus"), published: t("library.published"), draft: t("library.draft") }[filterStatus]}
             </SelectValue>
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All status</SelectItem>
-            <SelectItem value="published">Published</SelectItem>
-            <SelectItem value="draft">Draft</SelectItem>
+            <SelectItem value="all">{t("library.allStatus")}</SelectItem>
+            <SelectItem value="published">{t("library.published")}</SelectItem>
+            <SelectItem value="draft">{t("library.draft")}</SelectItem>
           </SelectContent>
         </Select>
         <Select value={sortOrder} onValueChange={setSortOrder}>
           <SelectTrigger className="h-9 w-[150px] text-[12.5px]">
             <SelectValue>
-              {{ newest: "Newest first", alpha: "A → Z", enrolled: "Most enrolled" }[sortOrder]}
+              {{ newest: t("library.sortNewest"), alpha: t("library.sortAlpha"), enrolled: t("library.sortEnrolled") }[sortOrder]}
             </SelectValue>
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="newest">Newest first</SelectItem>
-            <SelectItem value="alpha">A → Z</SelectItem>
-            <SelectItem value="enrolled">Most enrolled</SelectItem>
+            <SelectItem value="newest">{t("library.sortNewest")}</SelectItem>
+            <SelectItem value="alpha">{t("library.sortAlpha")}</SelectItem>
+            <SelectItem value="enrolled">{t("library.sortEnrolled")}</SelectItem>
           </SelectContent>
         </Select>
 
@@ -413,19 +426,21 @@ export function CourseLibrary() {
         >
           <Archive className="size-3.5" />
           {showArchived
-            ? "← Active"
-            : `Archived${data.archived_count ? ` (${data.archived_count})` : ""}`}
+            ? t("library.backToActive")
+            : data.archived_count
+              ? t("library.archivedCount", { count: data.archived_count })
+              : t("library.archived")}
         </Button>
 
         {canManage && (
           <Button
             onClick={openCreate}
             disabled={showArchived}
-            title={showArchived ? "Switch to the active library to add a course" : undefined}
+            title={showArchived ? t("library.addDisabled") : undefined}
             className="h-9 gap-1.5 rounded-none bg-navy px-4 text-[12.5px] font-bold text-accent-soft hover:bg-accent-blue hover:text-white"
           >
             <Plus className="size-3.5" />
-            Add course
+            {t("library.addCourse")}
           </Button>
         )}
       </Box>
@@ -434,19 +449,19 @@ export function CourseLibrary() {
       {canManage && selected.size > 0 && (
         <Box className="flex flex-wrap items-center gap-2 bg-navy px-4 py-2.5">
           <Text as="span" className="text-[12.5px] font-semibold text-on-navy">
-            {selected.size} selected
+            {t("library.bulk.selected", { count: selected.size })}
           </Text>
           <Box className="flex-1" />
           {!showArchived ? (
             <>
-              <BulkButton onClick={() => runBulk("publish")} disabled={busy}>Publish</BulkButton>
-              <BulkButton onClick={() => runBulk("unpublish")} disabled={busy}>Unpublish</BulkButton>
-              <BulkButton onClick={() => runBulk("archive")} disabled={busy}>Archive</BulkButton>
+              <BulkButton onClick={() => runBulk("publish")} disabled={busy}>{t("library.bulk.publish")}</BulkButton>
+              <BulkButton onClick={() => runBulk("unpublish")} disabled={busy}>{t("library.bulk.unpublish")}</BulkButton>
+              <BulkButton onClick={() => runBulk("archive")} disabled={busy}>{t("library.bulk.archive")}</BulkButton>
             </>
           ) : (
-            <BulkButton onClick={() => runBulk("restore")} disabled={busy}>Restore</BulkButton>
+            <BulkButton onClick={() => runBulk("restore")} disabled={busy}>{t("library.bulk.restore")}</BulkButton>
           )}
-          <BulkButton onClick={() => setSelected(new Set())} disabled={busy} plain>Clear</BulkButton>
+          <BulkButton onClick={() => setSelected(new Set())} disabled={busy} plain>{t("library.bulk.clear")}</BulkButton>
         </Box>
       )}
 
@@ -460,12 +475,13 @@ export function CourseLibrary() {
               onChange={() => setSelected(allSelected ? new Set() : new Set(filtered.map((c) => c.id)))}
               className="size-3.5 accent-accent-blue"
             />
-            Select all
+            {t("library.selectAll")}
           </label>
         )}
         <Text as="span" className="text-[12px] text-text-3">
-          {filtered.length} of {courses.length} {showArchived ? "archived " : ""}
-          course{courses.length === 1 ? "" : "s"}
+          {showArchived
+            ? t("library.countArchived", { filtered: filtered.length, total: courses.length })
+            : t("library.count", { filtered: filtered.length, total: courses.length })}
         </Text>
       </Box>
 
@@ -474,12 +490,12 @@ export function CourseLibrary() {
         <Box className="border border-dashed border-line-strong bg-surface px-6 py-16 text-center">
           <BookOpen className="mx-auto mb-3 size-8 text-text-3" />
           <Text as="p" className="text-[13px] font-semibold text-ink">
-            No {showArchived ? "archived " : ""}courses match your filters
+            {showArchived ? t("library.empty.titleArchived") : t("library.empty.title")}
           </Text>
           <Text as="p" className="mt-1 text-[12px] text-text-2">
             {showArchived
-              ? "Courses you archive from the active library appear here."
-              : "Clear a filter, or add your first course."}
+              ? t("library.empty.hintArchived")
+              : t("library.empty.hint")}
           </Text>
         </Box>
       ) : (
@@ -529,21 +545,22 @@ export function CourseLibrary() {
       <AlertDialog open={!!confirmDelete} onOpenChange={(o) => { if (!o) setConfirmDelete(null); }}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete course</AlertDialogTitle>
+            <AlertDialogTitle>{t("library.confirm.title")}</AlertDialogTitle>
             <AlertDialogDescription>
-              This permanently deletes <strong>{confirmDelete?.name}</strong>, its
-              modules and lessons, and every learner&apos;s progress on it. This
-              cannot be undone — archive it instead if you only want it out of the way.
+              {t.rich("library.confirm.body", {
+                name: confirmDelete?.name ?? "",
+                b: (chunks) => <strong>{chunks}</strong>,
+              })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={busy}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={busy}>{t("common.cancel")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDelete}
               disabled={busy}
               className="bg-danger text-white hover:bg-danger/90"
             >
-              {busy ? "Deleting…" : "Delete course"}
+              {busy ? t("library.confirm.deleting") : t("library.confirm.action")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -574,10 +591,13 @@ function CourseCard({
   course, archived, selected, busy, priority = false, canManage = false,
   onToggleSelect, onOpen, onPreview, onEdit, onPublish, onArchive, onDelete, onOpenRoster,
 }) {
+  const t = useTranslations("adminLibrary");
+  const format = useAppFormatter();
+  const categoryLabel = useCategoryLabel();
   const colour = categoryColor(course.category);
   const mandatory = course.mandatory ?? isMandatory(course);
   const compliance = course.category === COMPLIANCE_CATEGORY;
-  const duration = formatDuration(course.total_duration_minutes);
+  const duration = formatDuration(course.total_duration_minutes, t);
   const enrolled = Number(course.enrollments_count ?? 0);
   const done = Number(course.completed_count ?? 0);
   const inProgress = Number(course.in_progress_count ?? 0);
@@ -589,7 +609,7 @@ function CourseCard({
   // so rather than offering something that will be rejected.
   const isSessionTraining = Boolean(course.session_id);
 
-  const statusLabel = archived ? "Archived" : course.is_active ? "Published" : "Draft";
+  const statusLabel = archived ? t("library.archived") : course.is_active ? t("library.published") : t("library.draft");
   const statusTint = archived ? "rgba(90,107,130,.12)" : course.is_active ? "rgba(26,94,58,.10)" : "rgba(138,98,0,.10)";
   const statusFg = archived ? "#5A6B82" : course.is_active ? BRAND.success : BRAND.warning;
 
@@ -619,7 +639,7 @@ function CourseCard({
               type="checkbox"
               checked={selected}
               onChange={onToggleSelect}
-              aria-label={`Select ${course.name}`}
+              aria-label={t("library.card.selectAria", { name: course.name })}
               className="size-3 accent-accent-blue"
             />
           </label>
@@ -630,7 +650,7 @@ function CourseCard({
             className="absolute right-2 top-2 px-2 py-[3px] text-[9px] font-extrabold uppercase tracking-wider text-white"
             style={{ background: BRAND.danger }}
           >
-            {compliance ? "Compliance" : "Mandatory"}
+            {compliance ? t("library.card.compliance") : t("library.card.mandatory")}
           </Text>
         )}
       </Box>
@@ -639,14 +659,14 @@ function CourseCard({
       <Box className="flex flex-1 flex-col px-3.5 py-2.5">
         <Box className="mb-2 flex flex-wrap items-center gap-1.5">
           {course.category && (
-            <Pill bg={categoryTint(course.category)} fg={colour}>{course.category}</Pill>
+            <Pill bg={categoryTint(course.category)} fg={colour}>{categoryLabel(course.category)}</Pill>
           )}
           <Pill bg="var(--spectra-surface-3)" fg="var(--spectra-text-2)">
-            Modules: {course.modules_count ?? 0}
+            {t("library.card.modules", { count: course.modules_count ?? 0 })}
           </Pill>
           <Pill bg={statusTint} fg={statusFg}>{statusLabel}</Pill>
           {isSessionTraining && (
-            <Pill bg="rgba(59,111,212,.10)" fg={BRAND.accent}>Session</Pill>
+            <Pill bg="rgba(59,111,212,.10)" fg={BRAND.accent}>{t("library.card.session")}</Pill>
           )}
         </Box>
 
@@ -661,7 +681,7 @@ function CourseCard({
 
         <Box className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-text-3">
           <Text as="span" className="inline-flex items-center gap-1">
-            <CalendarDays className="size-3" />{formatDate(course.created_at)}
+            <CalendarDays className="size-3" />{formatDate(course.created_at, format)}
           </Text>
           {duration && (
             <Text as="span" className="inline-flex items-center gap-1">
@@ -670,7 +690,7 @@ function CourseCard({
           )}
           {compliance && course.expiry_months && (
             <Text as="span" className="font-semibold text-danger">
-              Renews every {course.expiry_months} mo
+              {t("library.card.renews", { count: course.expiry_months })}
             </Text>
           )}
         </Box>
@@ -685,7 +705,7 @@ function CourseCard({
             type="button"
             onClick={(e) => { e.stopPropagation(); onOpenRoster?.(); }}
             disabled={enrolled === 0}
-            title={enrolled === 0 ? "Nobody is enrolled yet" : `View the ${enrolled} learners enrolled`}
+            title={enrolled === 0 ? t("library.card.nobodyEnrolled") : t("library.card.viewEnrolled", { count: enrolled })}
             className={cn(
               "group flex-1 rounded-none py-0.5 text-center transition-colors",
               enrolled === 0
@@ -703,14 +723,14 @@ function CourseCard({
               {enrolled}
             </Text>
             <Text as="span" className="mt-1 block font-mono text-[8.5px] font-semibold uppercase tracking-wider text-text-3">
-              Enrolled
+              {t("library.card.enrolled")}
             </Text>
           </button>
           {[
-            { value: `${course.completion_pct ?? 0}%`, label: "Complete" },
-            { value: `${course.avg_score ?? 0}%`, label: "Avg score" },
+            { id: "complete", value: `${course.completion_pct ?? 0}%`, label: t("library.card.complete") },
+            { id: "score", value: `${course.avg_score ?? 0}%`, label: t("library.card.avgScore") },
           ].map((s) => (
-            <Box key={s.label} className="flex-1 text-center">
+            <Box key={s.id} className="flex-1 text-center">
               <Text as="p" className="text-sm font-bold leading-none text-ink">{s.value}</Text>
               <Text as="p" className="mt-1 font-mono text-[8.5px] font-semibold uppercase tracking-wider text-text-3">
                 {s.label}
@@ -722,13 +742,13 @@ function CourseCard({
         {/* ── Breakdown. Every figure is counted, never estimated. ── */}
         <Box className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[8px] text-text-2">
           <Text as="span" className="inline-flex items-center gap-1.5">
-            <Box className="size-2 shrink-0" style={{ background: BRAND.success }} />{done} completed
+            <Box className="size-2 shrink-0" style={{ background: BRAND.success }} />{t("library.card.completed", { count: done })}
           </Text>
           <Text as="span" className="inline-flex items-center gap-1.5">
-            <Box className="size-2 shrink-0" style={{ background: BRAND.accent }} />{inProgress} in progress
+            <Box className="size-2 shrink-0" style={{ background: BRAND.accent }} />{t("library.card.inProgress", { count: inProgress })}
           </Text>
           <Text as="span" className="inline-flex items-center gap-1.5">
-            <Box className="size-2 shrink-0" style={{ background: BRAND.lineStrong }} />{notStarted} not started
+            <Box className="size-2 shrink-0" style={{ background: BRAND.lineStrong }} />{t("library.card.notStarted", { count: notStarted })}
           </Text>
         </Box>
         <Box className="mt-2 flex h-1.5 w-full overflow-hidden bg-surface-3">
@@ -742,39 +762,39 @@ function CourseCard({
       <Box className="flex border-t border-line">
         {archived ? (
           <>
-            <CardAction icon={Eye} label="Preview as learner" onClick={onPreview} disabled={busy} />
+            <CardAction icon={Eye} label={t("library.actions.preview")} onClick={onPreview} disabled={busy} />
             {canManage && (
               <>
-                <CardAction icon={ArchiveRestore} label="Restore to the library" onClick={onArchive} disabled={busy} tone="text-success hover:!bg-success hover:!text-white" />
-                <CardAction icon={Trash2} label="Delete permanently" onClick={onDelete} disabled={busy} danger />
+                <CardAction icon={ArchiveRestore} label={t("library.actions.restore")} onClick={onArchive} disabled={busy} tone="text-success hover:!bg-success hover:!text-white" />
+                <CardAction icon={Trash2} label={t("library.actions.deletePermanently")} onClick={onDelete} disabled={busy} danger />
               </>
             )}
           </>
         ) : (
           <>
-            <CardAction icon={Layers} label="Manage modules & lessons" onClick={onOpen} disabled={busy} />
-            <CardAction icon={Eye} label="Preview as learner" onClick={onPreview} disabled={busy} />
+            <CardAction icon={Layers} label={t("library.actions.manage")} onClick={onOpen} disabled={busy} />
+            <CardAction icon={Eye} label={t("library.actions.preview")} onClick={onPreview} disabled={busy} />
             {canManage && (
               <>
                 <CardAction
                   icon={Pencil}
-                  label={isSessionTraining ? "Edit this in Sessions — a session training is generated" : "Edit course details"}
+                  label={isSessionTraining ? t("library.actions.editSession") : t("library.actions.editDetails")}
                   onClick={onEdit}
                   disabled={busy || isSessionTraining}
                 />
                 <CardAction
                   icon={course.is_active ? Ban : CheckCircle2}
-                  label={isSessionTraining ? "A session training follows its session" : course.is_active ? "Unpublish" : "Publish"}
+                  label={isSessionTraining ? t("library.actions.sessionFollows") : course.is_active ? t("library.actions.unpublish") : t("library.actions.publish")}
                   onClick={onPublish}
                   disabled={busy || isSessionTraining}
                 />
                 <CardAction
                   icon={Archive}
-                  label={isSessionTraining ? "Delete the session to remove its training" : "Archive"}
+                  label={isSessionTraining ? t("library.actions.deleteSessionFirst") : t("library.actions.archive")}
                   onClick={onArchive}
                   disabled={busy || isSessionTraining}
                 />
-                <CardAction icon={Trash2} label="Delete" onClick={onDelete} disabled={busy} danger />
+                <CardAction icon={Trash2} label={t("library.actions.delete")} onClick={onDelete} disabled={busy} danger />
               </>
             )}
           </>
@@ -786,6 +806,11 @@ function CourseCard({
 
 /* ── Enrolled-learner roster ─────────────────────────────────────────────── */
 
+/** The learner assigned the course to themselves: they joined it from the Course Catalogue. */
+function isSelfEnrolled(r) {
+  return r.assigned_by != null && Number(r.assigned_by) === Number(r.user_id);
+}
+
 /**
  * Who is enrolled on one course, opened from the card's Enrolled count.
  *
@@ -795,6 +820,8 @@ function CourseCard({
  * eleven queries and a payload several times the size of the grid itself.
  */
 function RosterDialog({ course, onClose }) {
+  const t = useTranslations("adminLibrary");
+  const format = useAppFormatter();
   const [rows, setRows] = useState(null);
   const [error, setError] = useState(null);
 
@@ -805,18 +832,24 @@ function RosterDialog({ course, onClose }) {
     setError(null);
     fetchAssignments({ courseId: course.id })
       .then((d) => alive && setRows(d.assignments ?? []))
-      .catch((e) => alive && setError(e.message || "Could not load the roster"));
+      .catch((e) => alive && setError(e.message || t("library.roster.loadError")));
     return () => { alive = false; };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [course]);
 
   return (
     <Dialog open={!!course} onOpenChange={(open) => { if (!open) onClose(); }}>
       <DialogContent className="max-h-[85vh] overflow-hidden p-0 sm:max-w-2xl">
         <DialogHeader className="border-b border-line px-5 py-4">
-          <DialogTitle className="text-[15px]">Enrolled learners</DialogTitle>
+          <DialogTitle className="text-[15px]">{t("library.roster.title")}</DialogTitle>
           <Text as="p" className="mt-0.5 text-[12px] text-text-3">
             {course?.name}
-            {rows ? ` · ${rows.length} enrolled` : ""}
+            {rows ? ` · ${t("library.roster.count", { count: rows.length })}` : ""}
+            {/* A self-enrolment is an assignment the learner made themselves
+                (assigned_by = their own id, from the Course Catalogue). */}
+            {rows && rows.some(isSelfEnrolled)
+              ? ` · ${t("library.roster.selfCount", { count: rows.filter(isSelfEnrolled).length })}`
+              : ""}
           </Text>
         </DialogHeader>
 
@@ -833,14 +866,14 @@ function RosterDialog({ course, onClose }) {
             <Box className="px-5 py-12 text-center">
               <Users className="mx-auto mb-2 size-7 text-text-3" />
               <Text as="p" className="text-[12.5px] text-text-2">
-                Nobody is enrolled on this course yet.
+                {t("library.roster.empty")}
               </Text>
             </Box>
           ) : (
             <table className="w-full border-collapse">
               <thead className="sticky top-0">
                 <tr>
-                  {["Learner", "Progress", "Assigned"].map((h, i) => (
+                  {["learner", "progress", "assigned"].map((h, i) => (
                     <th
                       key={h}
                       className={cn(
@@ -848,7 +881,7 @@ function RosterDialog({ course, onClose }) {
                         i === 0 ? "text-left" : "text-right",
                       )}
                     >
-                      {h}
+                      {t(`library.roster.${h}`)}
                     </th>
                   ))}
                 </tr>
@@ -861,9 +894,20 @@ function RosterDialog({ course, onClose }) {
                   return (
                     <tr key={r.id ?? r.user_id} className="hover:bg-surface-2">
                       <td className="border-b border-line px-5 py-2.5">
-                        <Text as="p" className="text-[12.5px] font-semibold text-ink">
-                          {r.first_name} {r.last_name}
-                        </Text>
+                        <Box className="flex flex-wrap items-center gap-1.5">
+                          <Text as="p" className="text-[12.5px] font-semibold text-ink">
+                            {r.first_name} {r.last_name}
+                          </Text>
+                          {isSelfEnrolled(r) && (
+                            <Text
+                              as="span"
+                              title={t("library.roster.selfHint")}
+                              className="rounded-full bg-accent-tint px-1.5 py-0.5 text-[10px] font-bold text-accent-blue"
+                            >
+                              {t("library.roster.selfEnrolled")}
+                            </Text>
+                          )}
+                        </Box>
                         <Text as="p" className="text-[11px] text-text-3">{r.email}</Text>
                       </td>
                       <td className="border-b border-line px-5 py-2.5">
@@ -879,11 +923,11 @@ function RosterDialog({ course, onClose }) {
                           </Text>
                         </Box>
                         <Text as="p" className="mt-0.5 text-right text-[10.5px] text-text-3">
-                          {done} of {total} lessons
+                          {t("library.roster.lessonsOf", { done, total })}
                         </Text>
                       </td>
                       <td className="whitespace-nowrap border-b border-line px-5 py-2.5 text-right text-[12px] text-text-2">
-                        {formatDate(r.assigned_at)}
+                        {formatDate(r.assigned_at, format)}
                       </td>
                     </tr>
                   );
@@ -920,6 +964,8 @@ function CourseDialog({
   open, onOpenChange, editing, form, setForm,
   thumbnailFile, setThumbnailFile, saving, error, onSave,
 }) {
+  const t = useTranslations("adminLibrary");
+  const categoryLabel = useCategoryLabel();
   const compliance = form.category === COMPLIANCE_CATEGORY;
   const survey = useSurveyOptions(open);
 
@@ -927,16 +973,16 @@ function CourseDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{editing ? "Edit course" : "Add course"}</DialogTitle>
+          <DialogTitle>{editing ? t("library.form.edit") : t("library.form.add")}</DialogTitle>
         </DialogHeader>
 
         <Box className="space-y-4">
           <Box className="space-y-1.5">
-            <Label>Course name <Text as="span" className="text-danger">*</Text></Label>
+            <Label>{t("library.form.name")} <Text as="span" className="text-danger">*</Text></Label>
             <Input
               value={form.name}
               onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
-              placeholder="e.g. Data Analytics Fundamentals"
+              placeholder={t("library.form.namePlaceholder")}
             />
           </Box>
 
@@ -947,7 +993,7 @@ function CourseDialog({
 
           <Box className="grid gap-3 sm:grid-cols-2">
             <Box className="space-y-1.5">
-              <Label>Category</Label>
+              <Label>{t("library.form.category")}</Label>
               {/* `value` is always a defined string — "" for "not chosen".
                   Passing `undefined` first and a string later makes the Select
                   switch from uncontrolled to controlled, which React warns
@@ -963,26 +1009,28 @@ function CourseDialog({
                   expiry_months: v === COMPLIANCE_CATEGORY ? p.expiry_months : "",
                 }))}
               >
-                <SelectTrigger><SelectValue placeholder="Select category" /></SelectTrigger>
+                <SelectTrigger><SelectValue placeholder={t("library.form.selectCategory")}>
+                  {form.category ? categoryLabel(form.category) : undefined}
+                </SelectValue></SelectTrigger>
                 <SelectContent>
-                  {COURSE_CATEGORIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                  {COURSE_CATEGORIES.map((c) => <SelectItem key={c} value={c}>{categoryLabel(c)}</SelectItem>)}
                 </SelectContent>
               </Select>
             </Box>
 
             <Box className="space-y-1.5">
-              <Label>Renews every</Label>
+              <Label>{t("library.form.renews")}</Label>
               <Select
                 value={form.expiry_months}
                 onValueChange={(v) => setForm((p) => ({ ...p, expiry_months: v }))}
                 disabled={!compliance}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder={compliance ? "Does not expire" : "Compliance only"} />
+                  <SelectValue placeholder={compliance ? t("library.form.doesNotExpire") : t("library.form.complianceOnly")} />
                 </SelectTrigger>
                 <SelectContent>
                   {RENEWAL_MONTHS.map((m) => (
-                    <SelectItem key={m} value={String(m)}>{m} months</SelectItem>
+                    <SelectItem key={m} value={String(m)}>{t("library.form.months", { count: m })}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -990,15 +1038,14 @@ function CourseDialog({
           </Box>
 
           <Box className="space-y-1.5">
-            <Label>Tags</Label>
+            <Label>{t("library.form.tags")}</Label>
             <Input
               value={form.tags}
               onChange={(e) => setForm((p) => ({ ...p, tags: e.target.value }))}
-              placeholder="comma,separated,keywords"
+              placeholder={t("library.form.tagsPlaceholder")}
             />
             <Text as="p" className="text-[11px] text-text-3">
-              Labels for search, shown to learners as Topics. They are not skills:
-              the skills a learner gains are set on the course&apos;s Skills tab.
+              {t("library.form.tagsHelp")}
             </Text>
           </Box>
 
@@ -1012,11 +1059,11 @@ function CourseDialog({
 
           <Box className="flex items-center justify-between border border-line bg-surface-2 px-3 py-2.5">
             <Box>
-              <Text as="p" className="text-[13px] font-semibold text-ink">Mandatory</Text>
+              <Text as="p" className="text-[13px] font-semibold text-ink">{t("library.form.mandatory")}</Text>
               <Text as="p" className="text-[11px] text-text-3">
                 {compliance
-                  ? "Compliance courses are always mandatory."
-                  : "Every learner assigned this must complete it."}
+                  ? t("library.form.mandatoryCompliance")
+                  : t("library.form.mandatoryHint")}
               </Text>
             </Box>
             {/* Forced on and locked for compliance: the server derives it that
@@ -1039,11 +1086,10 @@ function CourseDialog({
             <Box className="flex items-center justify-between px-3 py-2.5">
               <Box>
                 <Text as="p" className="text-[13px] font-semibold text-ink">
-                  Open to self-enrolment
+                  {t("library.form.selfEnrol")}
                 </Text>
                 <Text as="p" className="text-[11px] text-text-3">
-                  Every learner sees it in their Course Catalogue and can add it
-                  themselves. You can still assign it as well.
+                  {t("library.form.selfEnrolHint")}
                 </Text>
               </Box>
               <Switch
@@ -1059,8 +1105,8 @@ function CourseDialog({
                     course again will not repeat it. */}
                 <Text as="p" className="text-[11px] text-text-2">
                   {form.is_active
-                    ? "Saving notifies every learner who does not already have this course. It is announced once, not on every edit."
-                    : "Draft courses are not in the catalogue. Learners are notified when you publish it."}
+                    ? t("library.form.selfNotifyPublished")
+                    : t("library.form.selfNotifyDraft")}
                 </Text>
               </Box>
             )}
@@ -1068,9 +1114,9 @@ function CourseDialog({
 
           <Box className="flex items-center justify-between border border-line bg-surface-2 px-3 py-2.5">
             <Box>
-              <Text as="p" className="text-[13px] font-semibold text-ink">Published</Text>
+              <Text as="p" className="text-[13px] font-semibold text-ink">{t("library.form.published")}</Text>
               <Text as="p" className="text-[11px] text-text-3">
-                Draft courses are hidden from learners.
+                {t("library.form.publishedHint")}
               </Text>
             </Box>
             <Switch
@@ -1087,13 +1133,13 @@ function CourseDialog({
         </Box>
 
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={saving}>Cancel</Button>
+          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={saving}>{t("common.cancel")}</Button>
           <Button
             onClick={onSave}
             disabled={saving}
             className="bg-navy text-accent-soft hover:bg-accent-blue hover:text-white"
           >
-            {saving ? "Saving…" : editing ? "Save changes" : "Create course"}
+            {saving ? t("library.form.saving") : editing ? t("library.form.saveChanges") : t("library.form.create")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -1131,19 +1177,21 @@ function useSurveyOptions(open) {
 }
 
 function FeedbackBlock({ form, setForm, survey, category }) {
+  const t = useTranslations("adminLibrary");
+  const categoryLabel = useCategoryLabel();
   const implied = category
     ? survey?.category_templates?.[category]
     : survey?.default_template;
   const templates = survey?.templates ?? [];
-  const chosen = templates.find((t) => String(t.id) === form.feedback_template_id);
+  const chosen = templates.find((tpl) => String(tpl.id) === form.feedback_template_id);
 
   return (
     <Box className="border border-line bg-surface-2">
       <Box className="flex items-center justify-between px-3 py-2.5">
         <Box>
-          <Text as="p" className="text-[13px] font-semibold text-ink">Ask for feedback</Text>
+          <Text as="p" className="text-[13px] font-semibold text-ink">{t("library.feedback.ask")}</Text>
           <Text as="p" className="text-[11px] text-text-3">
-            Optional for the learner, and never part of finishing the course.
+            {t("library.feedback.askHint")}
           </Text>
         </Box>
         <Switch
@@ -1154,7 +1202,7 @@ function FeedbackBlock({ form, setForm, survey, category }) {
 
       {form.feedback_enabled && (
         <Box className="space-y-1.5 border-t border-line px-3 py-2.5">
-          <Label className="text-[12px]">Form</Label>
+          <Label className="text-[12px]">{t("library.feedback.form")}</Label>
           <Select
             value={form.feedback_template_id || "auto"}
             onValueChange={(v) =>
@@ -1166,27 +1214,29 @@ function FeedbackBlock({ form, setForm, survey, category }) {
                   value here is an id. */}
               <SelectValue>
                 {form.feedback_template_id
-                  ? (chosen?.name ?? "Chosen form")
+                  ? (chosen?.name ?? t("library.feedback.chosen"))
                   : implied
-                    ? `Follow the category — ${implied.name}`
-                    : "Follow the category"}
+                    ? t("library.feedback.followNamed", { name: implied.name })
+                    : t("library.feedback.follow")}
               </SelectValue>
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="auto">
-                {implied ? `Follow the category — ${implied.name}` : "Follow the category"}
+                {implied ? t("library.feedback.followNamed", { name: implied.name }) : t("library.feedback.follow")}
               </SelectItem>
-              {templates.map((t) => (
-                <SelectItem key={t.id} value={String(t.id)}>{t.name}</SelectItem>
+              {templates.map((tpl) => (
+                <SelectItem key={tpl.id} value={String(tpl.id)}>{tpl.name}</SelectItem>
               ))}
             </SelectContent>
           </Select>
           <Text as="p" className="text-[11px] text-text-3">
             {form.feedback_template_id
-              ? "This course asks the form above, whatever its category says."
+              ? t("library.feedback.override")
               : category
-                ? `Courses in ${category} use ${implied ? `"${implied.name}"` : "the standard form"}. Edit its questions in Surveys & Feedback.`
-                : "A course with no category uses the standard form."}
+                ? implied
+                  ? t("library.feedback.hintNamed", { category: categoryLabel(category), name: implied.name })
+                  : t("library.feedback.hintStandard", { category: categoryLabel(category) })
+                : t("library.feedback.hintNone")}
           </Text>
         </Box>
       )}

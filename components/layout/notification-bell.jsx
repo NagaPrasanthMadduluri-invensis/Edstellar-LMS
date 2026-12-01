@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import {
   Award, Bell, BellRing, BookOpen, CalendarCheck, CalendarClock, CalendarPlus,
   CalendarX, CheckCircle2, Gift, MailWarning, Map as MapIcon, MessageSquare, ShieldAlert,
@@ -18,7 +19,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import {
   fetchNotifications, markAllNotificationsRead,
 } from "@/services/api/notifications-api";
-import { NOTIFICATION_GROUPS, relativeTime } from "@/lib/notifications";
+import { NOTIFICATION_GROUPS } from "@/lib/notifications";
 import { useAuth } from "@/hooks/use-auth";
 import { cn } from "@/lib/utils";
 
@@ -59,7 +60,25 @@ const POLL_MS = 60_000;
  * **It renders nothing until there is a session.** Mounted inside the shell,
  * it would otherwise fire an unauthenticated request on the login page.
  */
+/** "just now", "3h ago", "12 Jan" — a bell is scanned, not read. */
+function timeAgo(value, t, locale) {
+  if (!value) return "";
+  const then = new Date(value);
+  if (Number.isNaN(then.getTime())) return "";
+  const seconds = Math.floor((Date.now() - then.getTime()) / 1000);
+  if (seconds < 60) return t("justNow");
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return t("minutesAgo", { count: minutes });
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return t("hoursAgo", { count: hours });
+  const days = Math.floor(hours / 24);
+  if (days < 7) return t("daysAgo", { count: days });
+  return then.toLocaleDateString(locale === "en" ? "en-GB" : locale, { day: "numeric", month: "short" });
+}
+
 export function NotificationBell() {
+  const t = useTranslations("account.bell");
+  const locale = useLocale();
   const { user } = useAuth();
   const router = useRouter();
 
@@ -148,10 +167,10 @@ export function NotificationBell() {
             className="relative cursor-pointer text-foreground"
             aria-label={
               unread > 0
-                ? `Notifications, ${unread} unread`
-                : "Notifications"
+                ? t("labelUnread", { count: unread })
+                : t("title")
             }
-            title={unread > 0 ? `${unread} unread` : "Notifications"}
+            title={unread > 0 ? t("unread", { count: unread }) : t("title")}
           >
             <Bell className="h-5 w-5 text-current" />
             {/* Once seen, the badge is GONE — not a zero, not a grey dot.
@@ -159,7 +178,7 @@ export function NotificationBell() {
             {badge && unread > 0 && (
               <Text
                 as="span"
-                className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold leading-none text-destructive-foreground"
+                className="absolute -end-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold leading-none text-destructive-foreground"
               >
                 {badge}
               </Text>
@@ -171,11 +190,11 @@ export function NotificationBell() {
       <DropdownMenuContent align="end" className="w-[22rem] p-0">
         <Box className="flex items-center justify-between border-b border-line px-3 py-2">
           <Text as="p" className="text-[12.5px] font-bold text-ink">
-            Notifications
+            {t("title")}
           </Text>
           {rows.length > 0 && (
             <Text as="p" className="text-[11px] text-text-3">
-              {data.total} total
+              {t("total", { count: data.total })}
             </Text>
           )}
         </Box>
@@ -192,10 +211,10 @@ export function NotificationBell() {
           <Box className="px-3 py-8 text-center">
             <Bell className="mx-auto mb-2 size-6 text-text-3" />
             <Text as="p" className="text-[12.5px] font-semibold text-ink">
-              Nothing yet
+              {t("emptyTitle")}
             </Text>
             <Text as="p" className="mt-0.5 text-[11.5px] text-text-3">
-              Course assignments, results and replies from Edstellar land here.
+              {t("emptyBody")}
             </Text>
           </Box>
         ) : (
@@ -209,7 +228,7 @@ export function NotificationBell() {
                   type="button"
                   onClick={() => go(n)}
                   className={cn(
-                    "flex w-full cursor-pointer items-start gap-2.5 border-b border-line px-3 py-2.5 text-left transition-colors last:border-b-0 hover:bg-surface-2",
+                    "flex w-full cursor-pointer items-start gap-2.5 border-b border-line px-3 py-2.5 text-start transition-colors last:border-b-0 hover:bg-surface-2",
                     // Unread keeps a tint until the NEXT open, so the panel
                     // still shows which ones were new when it was opened.
                     !n.is_read && "bg-accent-tint",
@@ -226,7 +245,7 @@ export function NotificationBell() {
                       </Text>
                     )}
                     <Text as="p" className="mt-1 text-[10.5px] text-text-3">
-                      {relativeTime(n.created_at)}
+                      {timeAgo(n.created_at, t, locale)}
                       {n.actor_name ? ` · ${n.actor_name}` : ""}
                     </Text>
                   </Box>

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { useTheme } from "next-themes";
+import { useTranslations } from "next-intl";
 
 import { PRODUCT_NAME, THEMES } from "@/lib/brand";
 import { cn } from "@/lib/utils";
@@ -27,6 +28,7 @@ import Text from "@/components/ui/text";
  */
 export function SidebarBrand() {
   const { theme, setTheme } = useTheme();
+  const tt = useTranslations("account.theme");
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
@@ -54,7 +56,7 @@ export function SidebarBrand() {
             {PRODUCT_NAME}
           </Text>
           <Text as="span" className="truncate text-[10px] font-medium text-sidebar-foreground/60">
-            by Edstellar
+            {tt("by")}
           </Text>
         </Box>
       </Box>
@@ -64,7 +66,7 @@ export function SidebarBrand() {
           are small, but hovering expands the rail and makes them easy to hit. */}
       <Box
         role="group"
-        aria-label="Theme"
+        aria-label={tt("label")}
         className="flex h-2.5 w-full items-stretch gap-px"
       >
         {colours.map((t, i) => {
@@ -73,14 +75,14 @@ export function SidebarBrand() {
             <button
               key={t.key}
               type="button"
-              title={`${t.label} theme`}
-              aria-label={`${t.label} theme`}
+              title={tt("swatchLabel", { name: tt(`names.${t.key}`) })}
+              aria-label={tt("swatchLabel", { name: tt(`names.${t.key}`) })}
               aria-pressed={active}
               onClick={() => setTheme(t.key)}
               className={cn(
                 "h-full flex-1 cursor-pointer transition-transform hover:scale-y-125 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                i === 0 && "rounded-l-full",
-                i === colours.length - 1 && "rounded-r-full",
+                i === 0 && "rounded-s-full",
+                i === colours.length - 1 && "rounded-e-full",
                 active && "z-10 rounded-[3px] outline outline-2 outline-white",
               )}
               style={{ background: t.swatch }}

@@ -1,5 +1,6 @@
 "use client";
 
+import { useAppFormatter } from "@/lib/use-app-formatter";
 import { apiClient } from "@/lib/api-client";
 import { useEffect, useState, useMemo } from "react";
 import Link from "next/link";
@@ -24,114 +25,11 @@ import { CourseCard as SpotlightCourseCard } from "@/components/shared/course-ca
 import { CourseRewardStrip } from "@/components/learner/course-reward";
 import { BRAND } from "@/lib/brand";
 import { categoryColor, categoryTint } from "@/lib/course-taxonomy";
-
-/* ── Light thumbnail palettes (hash-based) ── */
-/* Thumbnail surfaces. The brand allows variety only across the paper family
-   and navy, so the name hash picks a surface rather than inventing a hue. */
-/**
- * The same chip the admin Course Library uses, so a course reads the same
- * way on both sides of the product. Colours arrive as values rather than
- * Tailwind classes because the seven category hues are DATA (§10.3.1.3) and
- * Tailwind cannot see a class name built by concatenation.
- */
-function Pill({ children, bg, fg }) {
-  return (
-    <Text
-      as="span"
-      className="shrink-0 whitespace-nowrap px-2 py-0.5 text-[10px] font-bold"
-      style={{ background: bg, color: fg }}
-    >
-      {children}
-    </Text>
-  );
-}
-
-/* ── Status config ──
-   `pillBg` / `pillFg` are the chip on the card's meta row, and they follow
-   §10.3's status vocabulary rather than the navy fills the progress bar uses:
-   grey for not started, accent for in progress, green for complete, danger
-   for failed. The bar is about how far along the work is; the chip is about
-   which of five states it is in, and those are different questions. */
-const STATUS_CFG = {
-  assigned: {
-    label: "Not Started",
-    badgeCls: "bg-paper-warm text-ink/60 border-border border",
-    pillBg: "rgba(136,136,136,.12)",
-    pillFg: "var(--spectra-text-3)",
-    barCls: "bg-paper-cream",
-    pctCls: "text-ink/60",
-    btnCls: "bg-navy hover:bg-navy-soft text-paper",
-    btnLabel: "Start Learning",
-  },
-  "in-progress": {
-    label: "In Progress",
-    badgeCls: "bg-paper-cream text-ink border-navy/25 border",
-    pillBg: "rgba(59,111,212,.12)",
-    pillFg: BRAND.accent,
-    barCls: "bg-navy-soft",
-    pctCls: "text-navy",
-    btnCls: "bg-navy hover:bg-navy-soft text-paper",
-    btnLabel: "Continue",
-  },
-  completed: {
-    label: "Completed",
-    badgeCls: "bg-navy text-paper border-navy border",
-    pillBg: "rgba(26,94,58,.12)",
-    pillFg: BRAND.success,
-    barCls: "bg-navy",
-    pctCls: "text-navy",
-    btnCls: "bg-navy hover:bg-navy-soft text-paper",
-    btnLabel: "Review Course",
-  },
-  failed: {
-    label: "Failed",
-    badgeCls: "bg-error/10 text-error border-error/30 border",
-    pillBg: "rgba(201,64,64,.12)",
-    pillFg: BRAND.danger,
-    barCls: "bg-error",
-    pctCls: "text-error",
-    btnCls: "bg-error hover:bg-error text-white",
-    btnLabel: "Retake",
-  },
-};
-
-/* ── Live session status ──
-   A session training's card cannot say "Not Started": there is nothing for the
-   learner to start. What matters is where the sitting is in time, which is what
-   these three read as. Completion still comes from the trainer. */
-const SESSION_STATUS_CFG = {
-  upcoming: {
-    label: "Upcoming",
-    badgeCls: "bg-paper-warm text-ink/60 border-border border",
-    btnLabel: "View session",
-  },
-  in_progress: {
-    label: "In progress",
-    badgeCls: "bg-paper-cream text-ink border-navy/25 border",
-    btnLabel: "View session",
-  },
-  completed: {
-    label: "Completed",
-    badgeCls: "bg-navy text-paper border-navy border",
-    btnLabel: "Review session",
-  },
-};
-
-function formatTimeRange(start, end) {
-  const one = (t) => {
-    if (!t) return "";
-    const [h, m] = t.split(":").map(Number);
-    if (Number.isNaN(h)) return "";
-    return `${h % 12 || 12}:${String(m || 0).padStart(2, "0")} ${h >= 12 ? "PM" : "AM"}`;
-  };
-  const from = one(start);
-  const to = one(end);
-  if (!from) return "";
-  return to ? `${from} – ${to}` : from;
-}
+import { useTranslations } from "next-intl";
 
 /* ── Course card (grid, vertical) ── */
 function CourseCard({ c }) {
+  const t = useTranslations("courses.myCourses");
   const isComplete = c.status === "completed";
   const reward = c.reward;
   // Overall points — gained if finished, otherwise what is on the table. No
@@ -139,24 +37,24 @@ function CourseCard({ c }) {
   const points =
     reward && reward.totalPoints > 0
       ? isComplete
-        ? `${reward.earnedPoints} pts earned`
-        : `${reward.totalPoints} pts to earn`
+        ? t("pointsEarned", { points: reward.earnedPoints })
+        : t("pointsToEarn", { points: reward.totalPoints })
       : null;
   const flag = c.isMandatory
     ? c.category === "Compliance"
-      ? "Compliance"
-      : "Required"
+      ? t("flag.compliance")
+      : t("flag.required")
     : null;
 
   // Above the title: modules count + status. The category/mandatory marker is
   // NOT repeated here — it already shows as the top-right flag.
   const modules = c.modulesCount ?? 0;
   const statusLabel = isComplete
-    ? "Completed"
+    ? t("status.completed")
     : c.status === "assigned"
-      ? "Not started"
-      : "In progress";
-  const eyebrow = `${modules} module${modules === 1 ? "" : "s"} · ${statusLabel}`;
+      ? t("status.notStarted")
+      : t("status.inProgress");
+  const eyebrow = t("modulesStatus", { count: modules, status: statusLabel });
 
   return (
     <SpotlightCourseCard
@@ -216,15 +114,17 @@ function Skeleton_() {
 
 /* ── Status filter options ── */
 const STATUS_TABS = [
-  { key: "all",         label: "All"         },
-  { key: "assigned",    label: "Assigned"    },
-  { key: "in-progress", label: "In Progress" },
-  { key: "completed",   label: "Completed"   },
-  { key: "failed",      label: "Failed"      },
+  { key: "all",         labelKey: "all"        },
+  { key: "assigned",    labelKey: "assigned"   },
+  { key: "in-progress", labelKey: "inProgress" },
+  { key: "completed",   labelKey: "completed"  },
+  { key: "failed",      labelKey: "failed"     },
 ];
 
 /* ── Main component ── */
 export function MyCoursesContent() {
+  const format = useAppFormatter();
+  const t = useTranslations("courses.myCourses");
   const { user } = useAuth();
   const [data, setData]           = useState(null);
   const [error, setError]         = useState(null);
@@ -251,7 +151,7 @@ export function MyCoursesContent() {
   if (error) return (
     <Card className="p-8 text-center">
       <Text as="p" className="text-error text-sm">{error}</Text>
-      <Button size="sm" variant="outline" className="mt-3" onClick={() => window.location.reload()}>Retry</Button>
+      <Button size="sm" variant="outline" className="mt-3" onClick={() => window.location.reload()}>{t("retry")}</Button>
     </Card>
   );
   if (!data) return <Skeleton_ />;
@@ -274,12 +174,12 @@ export function MyCoursesContent() {
     // both resolve through --spectra-accent -> --theme-accent, so they re-colour with
     // the chosen VIBGYOR theme). "Failed" keeps its danger hue — status hues are never
     // themed (design-palette.md §10).
-    { icon: Layers,        iconBg: "bg-accent-tint",  iconColor: "text-accent-blue",  circleBg: "bg-accent-tint",  value: ov.totalAssigned, label: "Total Assigned",  sub: `${ov.assigned} yet to start`              },
-    { icon: TrendingUp,    iconBg: "bg-accent-tint",   iconColor: "text-accent-blue",   circleBg: "bg-accent-tint",   value: ov.inProgress,    label: "In Progress",     sub: "Currently active"                          },
-    { icon: CheckCircle2,  iconBg: "bg-accent-tint", iconColor: "text-accent-blue", circleBg: "bg-accent-tint", value: ov.completed,     label: "Completed",       sub: `${ov.totalAssigned > 0 ? Math.round(ov.completed / ov.totalAssigned * 100) : 0}% completion rate` },
-    { icon: Award,         iconBg: "bg-accent-tint",  iconColor: "text-accent-blue",  circleBg: "bg-accent-tint",  value: ov.avgScore !== null ? `${ov.avgScore}%` : "—", label: "Avg Score", sub: "Across assessments" },
-    { icon: AlertTriangle, iconBg: "bg-error/10",     iconColor: "text-error",     circleBg: "bg-error/10",     value: ov.failed,        label: "Failed",          sub: "Need retake"                               },
-    { icon: Calendar,      iconBg: "bg-accent-tint",    iconColor: "text-accent-blue",    circleBg: "bg-accent-tint",    value: ov.nextDeadline?.short || "—", label: "Next Deadline", sub: ov.nextDeadline ? ov.nextDeadline.courseName : "No upcoming deadlines" },
+    { icon: Layers,        iconBg: "bg-accent-tint",  iconColor: "text-accent-blue",  circleBg: "bg-accent-tint",  value: ov.totalAssigned, label: t("overview.totalAssigned"),  sub: t("overview.yetToStart", { count: ov.assigned })              },
+    { icon: TrendingUp,    iconBg: "bg-accent-tint",   iconColor: "text-accent-blue",   circleBg: "bg-accent-tint",   value: ov.inProgress,    label: t("overview.inProgress"),     sub: t("overview.currentlyActive")                          },
+    { icon: CheckCircle2,  iconBg: "bg-accent-tint", iconColor: "text-accent-blue", circleBg: "bg-accent-tint", value: ov.completed,     label: t("overview.completed"),       sub: t("overview.completionRate", { pct: ov.totalAssigned > 0 ? Math.round(ov.completed / ov.totalAssigned * 100) : 0 }) },
+    { icon: Award,         iconBg: "bg-accent-tint",  iconColor: "text-accent-blue",  circleBg: "bg-accent-tint",  value: ov.avgScore !== null ? `${ov.avgScore}%` : "—", label: t("overview.avgScore"), sub: t("overview.acrossAssessments") },
+    { icon: AlertTriangle, iconBg: "bg-error/10",     iconColor: "text-error",     circleBg: "bg-error/10",     value: ov.failed,        label: t("overview.failed"),          sub: t("overview.needRetake")                               },
+    { icon: Calendar,      iconBg: "bg-accent-tint",    iconColor: "text-accent-blue",    circleBg: "bg-accent-tint",    value: ov.nextDeadline ? (ov.nextDeadline.date ? format.dateTime(new Date(ov.nextDeadline.date), { day: "numeric", month: "short" }) : ov.nextDeadline.short) : "—", label: t("overview.nextDeadline"), sub: ov.nextDeadline ? ov.nextDeadline.courseName : t("overview.noDeadlines") },
   ];
 
   return (
@@ -289,7 +189,7 @@ export function MyCoursesContent() {
           {/* ── Overview ── */}
           <Box>
             <Text as="p" className="text-[10px] font-bold tracking-[0.18em] uppercase text-muted-foreground mb-3">
-              Your Learning Overview
+              {t("overview.heading")}
             </Text>
             <Box className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
               {overviewCards.map((c) => (
@@ -300,7 +200,7 @@ export function MyCoursesContent() {
                   <Text as="h2" className="text-3xl font-extrabold leading-none tracking-tight">{c.value}</Text>
                   <Text as="p" className="text-xs text-muted-foreground mt-0.5">{c.label}</Text>
                   <Text as="p" className="text-[10px] text-muted-foreground/70 mt-0.5 leading-tight line-clamp-1">{c.sub}</Text>
-                  <Box className={cn("absolute -right-4 -top-4 w-16 h-16 rounded-full opacity-30", c.circleBg)} />
+                  <Box className={cn("absolute -end-4 -top-4 w-16 h-16 rounded-full opacity-30", c.circleBg)} />
                 </Card>
               ))}
             </Box>
@@ -310,19 +210,20 @@ export function MyCoursesContent() {
           <Box className="space-y-3 p-4 bg-paper-warm rounded-2xl border border-border">
             {/* Search bar */}
             <Box className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+              <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
               <Input
                 type="text"
-                placeholder="Search courses by name or category…"
+                placeholder={t("searchPlaceholder")}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="pl-9 pr-9 h-11 bg-white border-border rounded-xl text-sm placeholder:text-muted-foreground focus-visible:ring-navy"
+                className="ps-9 pe-9 h-11 bg-white border-border rounded-xl text-sm placeholder:text-muted-foreground focus-visible:ring-navy"
               />
               {search && (
                 <button
                   type="button"
                   onClick={() => setSearch("")}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  aria-label={t("clearSearch")}
+                  className="absolute end-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -333,27 +234,27 @@ export function MyCoursesContent() {
             <Box className="flex items-center gap-3 flex-wrap">
               {/* Status filters */}
               <Box className="flex items-center gap-1.5 flex-wrap flex-1">
-                <Text as="span" className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wide mr-1 shrink-0">
-                  Status
+                <Text as="span" className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wide me-1 shrink-0">
+                  {t("statusLabel")}
                 </Text>
-                {STATUS_TABS.filter((t) => t.key === "all" || counts[t.key] > 0).map((t) => (
+                {STATUS_TABS.filter((tab) => tab.key === "all" || counts[tab.key] > 0).map((tab) => (
                   <button
-                    key={t.key}
+                    key={tab.key}
                     type="button"
-                    onClick={() => setStatus(t.key)}
+                    onClick={() => setStatus(tab.key)}
                     className={cn(
                       "px-3 py-1.5 rounded-full text-xs font-semibold transition-colors border",
-                      statusFilter === t.key
+                      statusFilter === tab.key
                         ? "bg-navy text-white border-navy/20 shadow-sm"
                         : "bg-white border-border text-ink/70 hover:border-navy/20 hover:text-navy"
                     )}
                   >
-                    {t.label}
-                    {t.key !== "all" && counts[t.key] !== undefined && (
-                      <Text as="span" className={cn("ml-1.5 font-bold tabular-nums",
-                        statusFilter === t.key ? "opacity-80" : "text-muted-foreground"
+                    {t(`tabs.${tab.labelKey}`)}
+                    {tab.key !== "all" && counts[tab.key] !== undefined && (
+                      <Text as="span" className={cn("ms-1.5 font-bold tabular-nums",
+                        statusFilter === tab.key ? "opacity-80" : "text-muted-foreground"
                       )}>
-                        {counts[t.key]}
+                        {counts[tab.key]}
                       </Text>
                     )}
                   </button>
@@ -365,8 +266,11 @@ export function MyCoursesContent() {
             {/* Result count + clear */}
             <Box className="flex items-center justify-between">
               <Text as="p" className="text-xs text-muted-foreground">
-                Showing <Text as="span" className="font-semibold text-foreground">{filtered.length}</Text> of{" "}
-                <Text as="span" className="font-semibold text-foreground">{courses.length}</Text> courses
+                {t.rich("showing", {
+                  shown: filtered.length,
+                  total: courses.length,
+                  b: (chunks) => <Text as="span" className="font-semibold text-foreground">{chunks}</Text>,
+                })}
               </Text>
               {activeFilterCount > 0 && (
                 <button
@@ -375,7 +279,7 @@ export function MyCoursesContent() {
                   className="flex items-center gap-1 text-xs text-navy hover:text-navy font-semibold"
                 >
                   <X className="h-3 w-3" />
-                  Clear filters{activeFilterCount > 1 ? ` (${activeFilterCount})` : ""}
+                  {activeFilterCount > 1 ? t("clearFiltersCount", { count: activeFilterCount }) : t("clearFilters")}
                 </button>
               )}
             </Box>
@@ -385,8 +289,8 @@ export function MyCoursesContent() {
           {filtered.length === 0 ? (
             <Card className="p-10 text-center border-dashed">
               <BookOpen className="h-8 w-8 mx-auto text-muted-foreground/30 mb-2" />
-              <Text as="p" className="text-sm font-medium text-muted-foreground">No courses match your search.</Text>
-              <Text as="p" className="text-xs text-muted-foreground/70 mt-1">Try adjusting your filters or search term.</Text>
+              <Text as="p" className="text-sm font-medium text-muted-foreground">{t("emptyTitle")}</Text>
+              <Text as="p" className="text-xs text-muted-foreground/70 mt-1">{t("emptyHint")}</Text>
             </Card>
           ) : (
             <Box className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-8">

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Sparkles, AlertCircle, X, History } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import Box from "@/components/ui/box";
 import Text from "@/components/ui/text";
@@ -23,12 +24,29 @@ import { AiAnalyzing } from "./ai-analyzing";
  *   generate    — async () => result (throws on failure); the first reveal
  *   regenerate  — async () => result; the in-panel "regenerate" (defaults to generate)
  *   children    — (result, { regenerate }) => node, rendered in the overlay when done
+ *   renderTrigger — optional ({ open, ready }) => node. Replaces the idle and
+ *                 "last report" cards with the caller's own control (the Home
+ *                 page's floating coach button). `ready` is true once a report
+ *                 has been generated, so `open` reopens it rather than calling
+ *                 the model again.
  */
 const MIN_MS = 2600;
 const delay = (ms) => new Promise((r) => setTimeout(r, ms));
 
-/** A fullscreen, frosted overlay. The result is shown here, never inline. */
+/** A fullscreen, frosted overlay. The result is shown here, never inline.
+ *  Every AI popup (learner coach, lenses, admin briefing) opens in this one
+ *  panel; it is max-w-6xl (1152px, owner's call 2026-12-01, was 4xl) and
+ *  still the full width less a gutter on a phone. */
 function Overlay({ children, onClose, center = false }) {
+  const t = useTranslations("dashboard.ai.reveal");
+  const panelRef = useRef(null);
+  // A dialog: focus moves in when it opens and goes back to whatever opened it
+  // (the coach button) when it closes, so a keyboard user is never stranded.
+  useEffect(() => {
+    const opener = document.activeElement;
+    panelRef.current?.focus({ preventScroll: true });
+    return () => { if (opener && typeof opener.focus === "function" && document.contains(opener)) opener.focus({ preventScroll: true }); };
+  }, []);
   useEffect(() => {
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -48,15 +66,20 @@ function Overlay({ children, onClose, center = false }) {
       onClick={onClose}
     >
       <Box
-        className="ai-rise-in relative w-full max-w-4xl"
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={t("dialogLabel")}
+        tabIndex={-1}
+        className="ai-rise-in relative w-full max-w-6xl outline-none"
         onClick={(e) => e.stopPropagation()}
       >
         {onClose && (
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
-            className="absolute -top-2 right-0 z-10 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-white/90 text-text-2 shadow transition hover:bg-white hover:text-ink sm:-right-2"
+            aria-label={t("close")}
+            className="absolute -top-2 end-0 z-10 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-white/90 text-text-2 shadow transition hover:bg-white hover:text-ink sm:-end-2"
           >
             <X className="h-4 w-4" />
           </button>
@@ -70,17 +93,24 @@ function Overlay({ children, onClose, center = false }) {
 export function AiReveal({
   title,
   description,
-  cta = "Generate",
+  cta,
   icon: Icon = Sparkles,
   stages,
   generate,
   regenerate,
   children,
+  renderTrigger,
 }) {
+  const t = useTranslations("dashboard.ai.reveal");
+  const tAi = useTranslations("dashboard.ai");
+  const ctaLabel = cta ?? t("defaultCta");
   const [phase, setPhase] = useState("idle"); // idle | analyzing | done | error | collapsed
   const [result, setResult] = useState(null);
   const [errorMsg, setErrorMsg] = useState(null);
   const [reopened, setReopened] = useState(false);
+  // True once a report has been closed, so a caller's trigger (the floating
+  // coach) takes focus back: the button that opened it unmounted meanwhile.
+  const [refocus, setRefocus] = useState(false);
   const runningRef = useRef(false);
 
   async function invoke(fn) {
@@ -94,10 +124,7 @@ export function AiReveal({
       setResult(res);
       setPhase("done");
     } catch (e) {
-      setErrorMsg(
-        e?.message ||
-          "We could not complete the analysis just now. Please try again in a moment.",
-      );
+      setErrorMsg(e?.message || t("analysisFailed"));
       setPhase("error");
     } finally {
       runningRef.current = false;
@@ -108,7 +135,7 @@ export function AiReveal({
   // Closing a report we have already generated collapses to a compact "Last
   // report" button rather than the full CTA — the person has seen it once, so
   // the big invitation is no longer the right thing to show.
-  const close = () => setPhase(result != null ? "collapsed" : "idle");
+  const close = () => { setRefocus(true); setPhase(result != null ? "collapsed" : "idle"); };
   const reopen = () => { setReopened(true); setPhase("done"); };
 
   if (phase === "analyzing") {
@@ -131,7 +158,7 @@ export function AiReveal({
             className="ai-trigger mt-4 inline-flex cursor-pointer items-center gap-2 rounded-full bg-navy px-4 py-2 text-sm font-semibold text-white transition hover:brightness-110"
           >
             <Sparkles className="h-4 w-4" />
-            Try again
+            {t("tryAgain")}
           </button>
         </Box>
       </Overlay>
@@ -143,14 +170,21 @@ export function AiReveal({
       <Overlay onClose={close}>
         {reopened && (
           <Box className="mx-auto mb-2 flex w-fit items-center gap-1.5 rounded-full bg-white/85 px-3 py-1.5 text-center text-[11px] text-text-2 shadow-sm backdrop-blur">
-            Showing your last report — click{" "}
-            <Box as="span" className="font-semibold text-ink">Regenerate</Box>{" "}
-            for your latest.
+            {t.rich("lastReportNote", {
+              b: (chunks) => <Box as="span" className="font-semibold text-ink">{chunks}</Box>,
+            })}
           </Box>
         )}
         {children(result, { regenerate: doRegenerate })}
       </Overlay>
     );
+  }
+
+  // A caller-supplied trigger (the floating coach) stands in for both cards.
+  if (renderTrigger) {
+    return phase === "collapsed"
+      ? renderTrigger({ open: reopen, ready: true, refocus })
+      : renderTrigger({ open: () => invoke(generate), ready: false, refocus });
   }
 
   // collapsed — generated once, then closed: a compact "Last report" button
@@ -163,7 +197,7 @@ export function AiReveal({
           </Box>
           <Box className="min-w-0">
             <Text as="h3" className="text-[14px] font-semibold text-ink">{title}</Text>
-            <Text as="p" className="text-[11px] text-text-3">Your report is ready to view.</Text>
+            <Text as="p" className="text-[11px] text-text-3">{t("reportReady")}</Text>
           </Box>
         </Box>
         <button
@@ -172,7 +206,7 @@ export function AiReveal({
           className="ai-trigger inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-navy px-4 py-2.5 text-sm font-semibold text-white transition hover:brightness-110"
         >
           <History className="h-4 w-4" />
-          Last report
+          {t("lastReport")}
         </button>
       </Box>
     );
@@ -187,7 +221,7 @@ export function AiReveal({
       <Box className="flex items-center gap-2">
         <Text as="h3" className="text-[15px] font-semibold text-ink">{title}</Text>
         <Text as="span" className="ai-soft rounded-full px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.12em] text-white">
-          AI
+          {tAi("badge")}
         </Text>
       </Box>
       {description && (
@@ -196,11 +230,11 @@ export function AiReveal({
       <button
         type="button"
         onClick={() => invoke(generate)}
-        aria-label={cta}
+        aria-label={ctaLabel}
         className="ai-trigger mt-4 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-navy px-4 py-2.5 text-sm font-semibold text-white transition hover:brightness-110"
       >
         <Sparkles className="h-4 w-4" />
-        {cta}
+        {ctaLabel}
       </button>
     </Box>
   );

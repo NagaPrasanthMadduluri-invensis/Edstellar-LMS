@@ -14,6 +14,7 @@ import {
 import { Building2, KeyRound, LogOut, User } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import Text from "@/components/ui/text";
 import Box from "@/components/ui/box";
@@ -21,6 +22,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { NotificationBell } from "@/components/layout/notification-bell";
 import { ThemeSwitcher } from "@/components/layout/theme-switcher";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { LanguageMenu } from "@/components/layout/language-menu";
 import { MyProfileDialog } from "@/components/shared/my-profile-dialog";
 // In `shared/`, not `admin/`: this shell is rendered by all four portals, and
 // TASTE §1.2 forbids portal-specific imports reaching across. Only a tenant
@@ -36,27 +38,30 @@ import { OrganizationSettingsDialog } from "@/components/shared/organization-set
  *
  * Left: the live date (and, below lg, the sidebar trigger — the only way to
  * reach the off-canvas nav on a phone). Right: the THEME on/off toggle, the
- * bell, and the account menu (which still carries the fuller colour + scene
+ * language menu ("EN ▾", 2026-12-01; it left My profile), the bell, and the
+ * account menu (which still carries the fuller colour + scene
  * picker; the sidebar strip is the quick hue switch).
  */
-export function TopNav() {
+export function TopNav({ showLanguage = true }) {
   const { user, logout } = useAuth();
   const [profileOpen, setProfileOpen] = useState(false);
   const [orgOpen, setOrgOpen] = useState(false);
   const [today, setToday] = useState("");
+  const t = useTranslations("account.menu");
+  const locale = useLocale();
 
   // Computed after mount: the server and the browser can sit in different time
   // zones, and a date rendered on both would mismatch on hydration.
   useEffect(() => {
     setToday(
-      new Date().toLocaleDateString("en-GB", {
+      new Date().toLocaleDateString(locale === "en" ? "en-GB" : locale, {
         weekday: "long",
         day: "numeric",
         month: "long",
         year: "numeric",
       }),
     );
-  }, []);
+  }, [locale]);
 
   /**
    * Organization settings is a TENANT admin's screen. A platform admin has the
@@ -97,6 +102,7 @@ export function TopNav() {
 
       <Box className="flex shrink-0 items-center gap-1 sm:gap-3">
         <ThemeToggle />
+        {showLanguage && <LanguageMenu />}
         <NotificationBell />
 
         <DropdownMenu>
@@ -104,8 +110,8 @@ export function TopNav() {
             render={
               <Button
                 variant="ghost"
-                aria-label={user?.name || "Account"}
-                title={user?.name || "Account"}
+                aria-label={user?.name || t("account")}
+                title={user?.name || t("account")}
                 className="flex items-center rounded-full bg-background p-1 transition-colors hover:bg-muted"
               >
                 <UserAvatar src={user?.avatar} name={user?.name} className="h-8 w-8" />
@@ -114,23 +120,23 @@ export function TopNav() {
           />
           <DropdownMenuContent align="end" className="w-48">
             <DropdownMenuGroup>
-              <DropdownMenuLabel>My Account</DropdownMenuLabel>
+              <DropdownMenuLabel>{t("myAccount")}</DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => setProfileOpen(true)}>
-                <User className="mr-2 h-4 w-4" />
-                My profile
+                <User className="me-2 h-4 w-4" />
+                {t("myProfile")}
               </DropdownMenuItem>
               {showOrgSettings && (
                 <DropdownMenuItem onClick={() => setOrgOpen(true)}>
-                  <Building2 className="mr-2 h-4 w-4" />
-                  Organization settings
+                  <Building2 className="me-2 h-4 w-4" />
+                  {t("organizationSettings")}
                 </DropdownMenuItem>
               )}
               <DropdownMenuItem
                 render={
                   <Link href={changePassword}>
-                    <KeyRound className="mr-2 h-4 w-4" />
-                    Change password
+                    <KeyRound className="me-2 h-4 w-4" />
+                    {t("changePassword")}
                   </Link>
                 }
               />
@@ -141,14 +147,14 @@ export function TopNav() {
                 The sidebar strip is the quick colour switch beside it. */}
             <Box className="px-2 py-1.5">
               <Text as="p" className="mb-1.5 text-[11px] font-medium text-muted-foreground">
-                Theme
+                {t("theme")}
               </Text>
               <ThemeSwitcher />
             </Box>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={logout}>
-              <LogOut className="mr-2 h-4 w-4" />
-              Logout
+              <LogOut className="me-2 h-4 w-4" />
+              {t("logout")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import {
   Sparkles, RefreshCw, Trophy, Play, ClipboardCheck,
   MessageSquare, BookOpen, ArrowRight, Lightbulb,
@@ -15,9 +16,9 @@ import Box from "@/components/ui/box";
 import Text from "@/components/ui/text";
 import { AiReveal } from "@/components/shared/ai-reveal";
 import { AiSections, RichText } from "@/components/shared/ai-sections";
+import { CoachLauncher } from "@/components/learner/dashboard-coach-launcher";
 import { ApiError } from "@/lib/api-client";
 import { BRAND } from "@/lib/brand";
-import { LEARNER_STAGES } from "@/lib/ai-visuals";
 import {
   fetchLearnerInsights,
   refreshLearnerInsights,
@@ -40,25 +41,26 @@ const ACTION_ICON = {
   other: ArrowRight,
 };
 
-function relativeTime(iso) {
+function relativeTime(iso, t) {
   if (!iso) return "";
   const then = new Date(iso).getTime();
   if (Number.isNaN(then)) return "";
   const mins = Math.round((Date.now() - then) / 60000);
-  if (mins < 1) return "just now";
-  if (mins < 60) return `${mins}m ago`;
+  if (mins < 1) return t("justNow");
+  if (mins < 60) return t("minutesAgo", { count: mins });
   const hrs = Math.round(mins / 60);
-  if (hrs < 24) return `${hrs}h ago`;
+  if (hrs < 24) return t("hoursAgo", { count: hrs });
   const days = Math.round(hrs / 24);
-  return `${days}d ago`;
+  return t("daysAgo", { count: days });
 }
 
 /** A spider/radar of competency proficiency per skill domain, from REAL data. */
 function SkillRadar({ data }) {
+  const t = useTranslations("dashboard.ai.coach");
   return (
     <Box className="mb-4 rounded-lg ai-soft-tint p-3">
       <Text as="p" className="mb-1 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-text-3">
-        Your skill profile · from your completed courses
+        {t("skillProfile")}
       </Text>
       <Box className="h-56 w-full">
         <ResponsiveContainer width="100%" height="100%">
@@ -81,6 +83,9 @@ function SkillRadar({ data }) {
 
 /** The revealed coach panel — what the AI is showing is labelled up top. */
 function CoachView({ data, onRegenerate }) {
+  const t = useTranslations("dashboard.ai.coach");
+  const tAi = useTranslations("dashboard.ai");
+  const tr = useTranslations("dashboard.relative");
   const payload = data.insight?.payload ?? null;
   const skillRadar = data.charts?.skillRadar ?? [];
   const generatedAt = data.insight?.generatedAt;
@@ -94,14 +99,14 @@ function CoachView({ data, onRegenerate }) {
           </Box>
           <Box>
             <Box className="flex items-center gap-2">
-              <Text as="h3" className="text-base font-semibold text-ink">Your learning coach</Text>
+              <Text as="h3" className="text-base font-semibold text-ink">{t("title")}</Text>
               <Text as="span" className="ai-soft rounded-full px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.12em] text-white">
-                AI
+                {tAi("badge")}
               </Text>
             </Box>
             <Text as="p" className="text-xs text-muted-foreground">
-              What to do next, chosen by AI from your courses, assessments and skills
-              {generatedAt ? ` · ${relativeTime(generatedAt)}` : ""}
+              {t("subtitle")}
+              {generatedAt ? ` · ${relativeTime(generatedAt, tr)}` : ""}
             </Text>
           </Box>
         </Box>
@@ -111,7 +116,7 @@ function CoachView({ data, onRegenerate }) {
           className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-line px-2.5 py-1.5 text-xs font-medium text-text-2 transition hover:bg-surface-2"
         >
           <RefreshCw className="h-3.5 w-3.5" />
-          Regenerate
+          {tAi("regenerate")}
         </button>
       </Box>
 
@@ -120,7 +125,7 @@ function CoachView({ data, onRegenerate }) {
 
         {!payload ? (
           <Text as="p" className="py-2 text-sm text-text-2">
-            No suggestions came back this time. Try regenerating in a moment.
+            {t("noSuggestions")}
           </Text>
         ) : (
           <Box className="space-y-4">
@@ -133,7 +138,7 @@ function CoachView({ data, onRegenerate }) {
             {Array.isArray(payload.priorities) && payload.priorities.length > 0 && (
               <Box className="space-y-2">
                 <Text as="p" className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-text-3">
-                  What to focus on
+                  {t("focus")}
                 </Text>
                 {payload.priorities.slice(0, 5).map((p, i) => {
                   const Icon = ACTION_ICON[p.action] ?? ACTION_ICON.other;
@@ -168,10 +173,10 @@ function CoachView({ data, onRegenerate }) {
               <Box className="space-y-2">
                 <Box className="flex items-center justify-between gap-2">
                   <Text as="p" className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-text-3">
-                    Recommended for you
+                    {t("recommended")}
                   </Text>
                   <Link href="/catalogue" className="shrink-0 text-[11px] font-bold text-accent-blue hover:underline">
-                    Browse catalogue →
+                    {t("browse")}
                   </Link>
                 </Box>
                 {payload.recommendedCourses.slice(0, 4).map((c, i) => (
@@ -199,7 +204,13 @@ function CoachView({ data, onRegenerate }) {
   );
 }
 
-export function DashboardAiInsights() {
+/**
+ * `variant="floating"` (Home) shows the coach as a floating "Your coach"
+ * button instead of a card in the page; the AI Insights page keeps the card.
+ */
+export function DashboardAiInsights({ variant = "panel" }) {
+  const t = useTranslations("dashboard.ai.coach");
+  const ts = useTranslations("dashboard.ai.stages");
   const [meta, setMeta] = useState(null); // { enabled, insight, charts }
 
   useEffect(() => {
@@ -221,7 +232,7 @@ export function DashboardAiInsights() {
   const runRefresh = async () => {
     const d = await refreshLearnerInsights();
     if (d?.error === "generation_failed") {
-      throw new Error("Could not generate suggestions just now. Please try again in a moment.");
+      throw new Error(t("failedGenerate"));
     }
     return { insight: d.insight, charts: d.charts };
   };
@@ -233,8 +244,8 @@ export function DashboardAiInsights() {
     } catch (e) {
       throw new Error(
         e instanceof ApiError && e.status === 429
-          ? "You have refreshed a few times recently. Try again a little later."
-          : e?.message || "Could not generate just now. Please try again.",
+          ? t("tooMany")
+          : e?.message || t("failedShort"),
       );
     }
   };
@@ -245,21 +256,22 @@ export function DashboardAiInsights() {
     } catch (e) {
       throw new Error(
         e instanceof ApiError && e.status === 429
-          ? "You have refreshed a few times recently. Try again a little later."
-          : e?.message || "Could not refresh just now. Please try again.",
+          ? t("tooMany")
+          : e?.message || t("failedRefresh"),
       );
     }
   };
 
   return (
     <AiReveal
-      title="Your learning coach"
-      description="Personal guidance drawn from your own progress — the few things that will move you forward fastest, chosen just for you."
-      cta={cached ? "View my guidance" : "Guide my learning"}
+      title={t("title")}
+      description={t("description")}
+      cta={cached ? t("ctaView") : t("ctaGenerate")}
       icon={Sparkles}
-      stages={LEARNER_STAGES}
+      stages={[ts("history"), ts("skills"), ts("next"), ts("guidance")]}
       generate={generate}
       regenerate={regenerate}
+      renderTrigger={variant === "floating" ? (p) => <CoachLauncher {...p} /> : undefined}
     >
       {(data, { regenerate: onRegenerate }) => (
         <CoachView data={data} onRegenerate={onRegenerate} />

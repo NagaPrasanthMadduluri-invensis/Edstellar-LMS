@@ -15,6 +15,7 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { UserAvatar } from "@/components/shared/user-avatar";
 import { TwoFactorSection } from "@/components/shared/two-factor-section";
+import { useTranslations, useLocale } from "next-intl";
 import { useAuth } from "@/hooks/use-auth";
 import {
   Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle,
@@ -76,6 +77,7 @@ export function MyProfileDialog({ open, onOpenChange }) {
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState(null);
   const { refreshUser } = useAuth();
+  const t = useTranslations("account.profile");
 
   useEffect(() => {
     if (!open) return;
@@ -95,7 +97,7 @@ export function MyProfileDialog({ open, onOpenChange }) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="p-0 sm:max-w-xl">
         <DialogHeader className="px-5 pt-5">
-          <DialogTitle>My profile</DialogTitle>
+          <DialogTitle>{t("title")}</DialogTitle>
         </DialogHeader>
 
         {error && (
@@ -139,6 +141,8 @@ export function MyProfileDialog({ open, onOpenChange }) {
 /* ── Read ────────────────────────────────────────────────────────────────── */
 
 function ProfileView({ profile: p, onEdit, onClose }) {
+  const t = useTranslations("account.profile");
+  const locale = useLocale();
   return (
     <>
       {/* The navy header from the reference. `accent-soft` for the role chip,
@@ -166,30 +170,30 @@ function ProfileView({ profile: p, onEdit, onClose }) {
 
       <Box className="px-5 py-4">
         <Text as="p" className="mb-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-text-3">
-          Account details
+          {t("accountDetails")}
         </Text>
 
         <Box className="grid gap-px border border-line bg-line sm:grid-cols-2">
-          <Fact icon={Mail} label="Email" value={p.email} note="Set by your admin" />
-          <Fact icon={Users} label="Department" value={p.department} note="Set by your admin" />
-          <Fact icon={Briefcase} label="Job role" value={p.job_role} />
-          <Fact icon={Briefcase} label="Level" value={p.job_level} />
-          <Fact icon={MapPin} label="Location" value={p.location} />
-          <Fact icon={Phone} label="Phone" value={p.phone} />
-          <Fact icon={CalendarDays} label="Joined" value={formatMonth(p.joined_at)} />
+          <Fact icon={Mail} label={t("emailField")} value={p.email} note={t("setByAdmin")} ltr />
+          <Fact icon={Users} label={t("department")} value={p.department} note={t("setByAdmin")} />
+          <Fact icon={Briefcase} label={t("jobRole")} value={p.job_role} />
+          <Fact icon={Briefcase} label={t("level")} value={p.job_level} />
+          <Fact icon={MapPin} label={t("location")} value={p.location} />
+          <Fact icon={Phone} label={t("phone")} value={p.phone} ltr />
+          <Fact icon={CalendarDays} label={t("joined")} value={formatMonth(p.joined_at, locale)} />
           <Fact
             icon={Clock}
-            label="Last activity"
-            value={formatDate(p.last_active)}
+            label={t("lastActivity")}
+            value={formatDate(p.last_active, locale)}
             /* Not the join date dressed up as activity — this column used to
                print `created_at` on the users table and was always wrong. */
-            note={p.last_active ? null : "No lessons or attempts yet"}
+            note={p.last_active ? null : t("noActivityYet")}
           />
         </Box>
 
         {p.employee_id && (
           <Text as="p" className="mt-2 text-[11px] text-text-3">
-            Employee ID <Text as="span" className="font-mono text-ink">{p.employee_id}</Text>
+            {t("employeeId")} <Text as="span" className="font-mono text-ink">{p.employee_id}</Text>
           </Text>
         )}
       </Box>
@@ -197,6 +201,8 @@ function ProfileView({ profile: p, onEdit, onClose }) {
       {p.role === "learner" && <KudosPanel />}
 
       {p.role === "learner" && <LeaderboardVisibility initialHidden={!!p.leaderboard_hidden} />}
+
+      {/* Language moved to the top bar ("EN ▾", components/layout/language-menu.jsx). */}
 
       <EmailPreferences />
 
@@ -213,14 +219,14 @@ function ProfileView({ profile: p, onEdit, onClose }) {
           onClick={onEdit}
           className="cursor-pointer gap-1.5 rounded-none bg-navy text-accent-soft hover:bg-accent-blue hover:text-white"
         >
-          <Pencil className="size-3.5" />Edit profile
+          <Pencil className="size-3.5" />{t("editProfile")}
         </Button>
         <Link
           href={changePasswordHref(p)}
           onClick={onClose}
           className="inline-flex cursor-pointer items-center gap-1.5 border border-line bg-surface px-3 py-2 text-[12.5px] font-semibold text-text-2 transition-colors hover:bg-surface-2"
         >
-          <KeyRound className="size-3.5" />Change password
+          <KeyRound className="size-3.5" />{t("changePassword")}
         </Link>
       </DialogFooter>
     </>
@@ -235,6 +241,8 @@ function ProfileView({ profile: p, onEdit, onClose }) {
  * nothing, like EmailPreferences and TwoFactorSection.
  */
 function KudosPanel() {
+  const t = useTranslations("account.profile.kudos");
+  const locale = useLocale();
   const [data, setData] = useState(null);
   const [failed, setFailed] = useState(false);
 
@@ -260,7 +268,7 @@ function KudosPanel() {
     <Box className="border-t border-line px-5 py-4">
       <Box className="mb-2.5 flex items-center justify-between">
         <Text as="p" className="font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-text-3">
-          Kudos received
+          {t("title")}
         </Text>
         <Text as="span" className="inline-flex items-center gap-1 text-[13px] font-bold text-success">
           <Sparkles className="size-3.5" />{data.received}
@@ -269,7 +277,7 @@ function KudosPanel() {
 
       {data.received === 0 ? (
         <Text as="p" className="text-[11.5px] leading-relaxed text-text-3">
-          No kudos yet. Recognition from your colleagues will appear here.
+          {t("empty")}
         </Text>
       ) : (
         <Box className="grid gap-px border border-line bg-line">
@@ -283,7 +291,7 @@ function KudosPanel() {
                     <Text as="span" className="text-text-2"> — {k.message}</Text>
                   ) : null}
                 </Text>
-                <Text as="p" className="mt-0.5 text-[10px] text-text-3">{formatDate(k.createdAt)}</Text>
+                <Text as="p" className="mt-0.5 text-[10px] text-text-3">{formatDate(k.createdAt, locale)}</Text>
               </Box>
             </Box>
           ))}
@@ -319,13 +327,7 @@ function KudosPanel() {
  * because a learner who switches everything off and then cannot recover
  * their account has been failed by this screen.
  */
-const EMAIL_GROUPS = [
-  { key: "learning", label: "Learning", hint: "Courses opening for self-enrolment" },
-  { key: "sessions", label: "Sessions", hint: "Live sessions opening for booking" },
-  { key: "recognition", label: "Recognition", hint: "Badges and leaderboard movement" },
-  { key: "people", label: "People", hint: "Team and account changes" },
-  { key: "commercial", label: "Account", hint: "Requests and billing" },
-];
+const EMAIL_GROUPS = ["learning", "sessions", "recognition", "people", "commercial"];
 
 /* ── Leaderboard visibility ──────────────────────────────────────────────── */
 
@@ -336,6 +338,7 @@ const EMAIL_GROUPS = [
  * "stop counting me" unless the panel says points and badges carry on.
  */
 function LeaderboardVisibility({ initialHidden }) {
+  const t = useTranslations("account.profile.leaderboard");
   const [hidden, setHidden] = useState(initialHidden);
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -358,7 +361,7 @@ function LeaderboardVisibility({ initialHidden }) {
   return (
     <Box className="border-t border-line px-5 py-4">
       <Text as="p" className="mb-1 font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-text-3">
-        Leaderboard
+        {t("title")}
       </Text>
       <label className="flex cursor-pointer items-start gap-2.5 border border-line bg-surface-2 px-3 py-2.5">
         <input
@@ -370,18 +373,16 @@ function LeaderboardVisibility({ initialHidden }) {
         />
         <Box className="min-w-0">
           <Text as="span" className="text-[12.5px] font-semibold text-ink">
-            Show me on leaderboards
+            {t("show")}
           </Text>
           <Text as="p" className="text-[11px] leading-relaxed text-text-3">
-            When this is off, colleagues do not see you on the leaderboard, the
-            Home podium or the kudos board, and you are not ranked. You still
-            earn points and badges, and your admin can still see your progress.
+            {t("help")}
           </Text>
         </Box>
       </label>
       {failed && (
         <Text as="p" className="mt-1.5 text-[11px] text-error">
-          That did not save. Please try again.
+          {t("failed")}
         </Text>
       )}
     </Box>
@@ -389,6 +390,7 @@ function LeaderboardVisibility({ initialHidden }) {
 }
 
 function EmailPreferences() {
+  const t = useTranslations("account.profile.email");
   const [prefs, setPrefs] = useState(null);
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -447,11 +449,10 @@ function EmailPreferences() {
   return (
     <Box className="border-t border-line px-5 py-4">
       <Text as="p" className="mb-1 font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-text-3">
-        Email
+        {t("title")}
       </Text>
       <Text as="p" className="mb-3 text-[11.5px] leading-relaxed text-text-3">
-        These control announcements only. Something assigned directly to you,
-        and anything about your account or password, is always sent.
+        {t("intro")}
       </Text>
 
       <label className="flex cursor-pointer items-start gap-2.5 border border-line bg-surface-2 px-3 py-2.5">
@@ -464,12 +465,10 @@ function EmailPreferences() {
         />
         <Box className="min-w-0">
           <Text as="span" className="text-[12.5px] font-semibold text-ink">
-            Turn off all email
+            {t("allOff")}
           </Text>
           <Text as="p" className="text-[11px] leading-relaxed text-text-3">
-            You will still see everything in the notification bell. Password
-            resets are the one thing still sent, because there is no other way
-            back into a locked account.
+            {t("allOffHelp")}
           </Text>
         </Box>
       </label>
@@ -478,22 +477,22 @@ function EmailPreferences() {
         <Box className="mt-2 grid gap-px border border-line bg-line sm:grid-cols-2">
           {EMAIL_GROUPS.map((g) => (
             <label
-              key={g.key}
+              key={g}
               className="flex cursor-pointer items-start gap-2.5 bg-surface px-3 py-2.5"
             >
               <input
                 type="checkbox"
                 className="mt-0.5 size-3.5 cursor-pointer accent-[#3B6FD4]"
-                checked={!prefs.groups_off.includes(g.key)}
+                checked={!prefs.groups_off.includes(g)}
                 disabled={saving}
-                onChange={() => toggleGroup(g.key)}
+                onChange={() => toggleGroup(g)}
               />
               <Box className="min-w-0">
                 <Text as="span" className="text-[12.5px] font-medium text-ink">
-                  {g.label}
+                  {t(`groups.${g}.label`)}
                 </Text>
                 <Text as="p" className="text-[11px] leading-relaxed text-text-3">
-                  {g.hint}
+                  {t(`groups.${g}.hint`)}
                 </Text>
               </Box>
             </label>
@@ -514,7 +513,7 @@ function EmailPreferences() {
  * server has no MFA key, so the control is replaced by a note instead of a
  * button that would fail.
  */
-function Fact({ icon: Icon, label, value, note }) {
+function Fact({ icon: Icon, label, value, note, ltr }) {
   return (
     <Box className="bg-surface px-3.5 py-2.5">
       <Box className="flex items-center gap-1.5">
@@ -527,6 +526,7 @@ function Fact({ icon: Icon, label, value, note }) {
         as="p"
         className={cn(
           "mt-1 break-words text-[13px]",
+          ltr && "text-start [unicode-bidi:plaintext]",
           value ? "font-semibold text-ink" : "text-text-3",
         )}
       >
@@ -542,6 +542,7 @@ function Fact({ icon: Icon, label, value, note }) {
 /* ── Edit ────────────────────────────────────────────────────────────────── */
 
 function ProfileForm({ profile: p, onCancel, onSaved }) {
+  const t = useTranslations("account.profile.form");
   /*
    * Fetched here rather than passed down from the dialog, because the read
    * view does not need it — the options only matter once somebody is editing,
@@ -603,11 +604,11 @@ function ProfileForm({ profile: p, onCancel, onSaved }) {
     if (!file) return;
     setError(null);
     if (!["image/jpeg", "image/png", "image/webp", "image/gif"].includes(file.type)) {
-      setError("Use a JPG, PNG, WebP or GIF image.");
+      setError(t("badImageType"));
       return;
     }
     if (file.size > 2 * 1024 * 1024) {
-      setError("Image must be 2 MB or smaller.");
+      setError(t("imageTooBig"));
       return;
     }
     setUploading(true);
@@ -705,7 +706,7 @@ function ProfileForm({ profile: p, onCancel, onSaved }) {
                 ) : (
                   <Upload className="size-3.5" />
                 )}
-                {uploading ? "Uploading…" : form.avatar_url ? "Change photo" : "Upload photo"}
+                {uploading ? t("uploading") : form.avatar_url ? t("changePhoto") : t("uploadPhoto")}
               </Button>
               {form.avatar_url && !uploading && (
                 <Button
@@ -714,40 +715,40 @@ function ProfileForm({ profile: p, onCancel, onSaved }) {
                   onClick={removePhoto}
                   className="gap-1.5 text-text-2 hover:text-danger"
                 >
-                  <Trash2 className="size-3.5" />Remove
+                  <Trash2 className="size-3.5" />{t("remove")}
                 </Button>
               )}
             </Box>
             <Text as="p" className="text-[11px] text-text-3">
-              Optional. JPG, PNG, WebP or GIF, up to 2 MB.
+              {t("photoHelp")}
             </Text>
           </Box>
         </Box>
 
         <Box className="grid gap-3 sm:grid-cols-2">
           <Box className="space-y-1.5">
-            <Label>First name</Label>
+            <Label>{t("firstName")}</Label>
             <Input value={form.first_name} onChange={(e) => set("first_name", e.target.value)} />
           </Box>
           <Box className="space-y-1.5">
-            <Label>Last name</Label>
+            <Label>{t("lastName")}</Label>
             <Input value={form.last_name} onChange={(e) => set("last_name", e.target.value)} />
           </Box>
         </Box>
 
         <Box className="grid gap-3 sm:grid-cols-2">
           <Box className="space-y-1.5">
-            <Label>Job role</Label>
+            <Label>{t("jobRole")}</Label>
             <Input
               value={form.job_role}
               onChange={(e) => set("job_role", e.target.value)}
-              placeholder="e.g. Head of L&D"
+              placeholder={t("jobRolePlaceholder")}
             />
             {/* Free text on purpose, unlike the two below — it is a job title,
                 not a reporting axis (§10.3.1.1). */}
           </Box>
           <Box className="space-y-1.5">
-            <Label>Phone</Label>
+            <Label>{t("phone")}</Label>
             <Input
               value={form.phone}
               onChange={(e) => set("phone", e.target.value)}
@@ -758,10 +759,10 @@ function ProfileForm({ profile: p, onCancel, onSaved }) {
 
         <Box className="grid gap-3 sm:grid-cols-2">
           <Box className="space-y-1.5">
-            <Label>Level</Label>
+            <Label>{t("level")}</Label>
             <Select value={form.job_level} onValueChange={(v) => set("job_level", v)}>
               <SelectTrigger>
-                <SelectValue>{form.job_level || "Not set"}</SelectValue>
+                <SelectValue>{form.job_level || t("notSet")}</SelectValue>
               </SelectTrigger>
               <SelectContent>
                 {jobLevelOptions.map((l) => <SelectItem key={l} value={l}>{l}</SelectItem>)}
@@ -769,10 +770,10 @@ function ProfileForm({ profile: p, onCancel, onSaved }) {
             </Select>
           </Box>
           <Box className="space-y-1.5">
-            <Label>Location</Label>
+            <Label>{t("location")}</Label>
             <Select value={form.location} onValueChange={(v) => set("location", v)}>
               <SelectTrigger>
-                <SelectValue>{form.location || "Not set"}</SelectValue>
+                <SelectValue>{form.location || t("notSet")}</SelectValue>
               </SelectTrigger>
               <SelectContent>
                 {locationOptions.map((l) => <SelectItem key={l} value={l}>{l}</SelectItem>)}
@@ -785,9 +786,7 @@ function ProfileForm({ profile: p, onCancel, onSaved }) {
             where they live rather than conclude the form is broken. */}
         <Box className="border border-line bg-surface-2 px-3 py-2">
           <Text as="p" className="text-[11.5px] leading-relaxed text-text-2">
-            Your email, department and role are set by your organization&apos;s
-            admin. Department in particular decides who can see your progress,
-            so it is not yours to change.
+            {t("lockedNote")}
           </Text>
         </Box>
 
@@ -799,13 +798,13 @@ function ProfileForm({ profile: p, onCancel, onSaved }) {
       </Box>
 
       <DialogFooter className="mx-0 mb-0 border-t border-line px-5 py-3">
-        <Button variant="outline" onClick={cancel} disabled={saving}>Cancel</Button>
+        <Button variant="outline" onClick={cancel} disabled={saving}>{t("cancel")}</Button>
         <Button
           onClick={save}
           disabled={saving || uploading || !ready}
           className="cursor-pointer rounded-none bg-navy text-accent-soft hover:bg-accent-blue hover:text-white"
         >
-          {saving ? "Saving…" : "Save changes"}
+          {saving ? t("saving") : t("save")}
         </Button>
       </DialogFooter>
     </>
@@ -814,18 +813,22 @@ function ProfileForm({ profile: p, onCancel, onSaved }) {
 
 /* ── Dates ───────────────────────────────────────────────────────────────── */
 
-function formatMonth(value) {
-  if (!value) return null;
-  const d = new Date(value);
-  return Number.isNaN(d.getTime())
-    ? null
-    : d.toLocaleDateString("en-IN", { month: "short", year: "numeric" });
+function dateLocale(locale) {
+  return locale === "en" ? "en-IN" : locale;
 }
 
-function formatDate(value) {
+function formatMonth(value, locale) {
   if (!value) return null;
   const d = new Date(value);
   return Number.isNaN(d.getTime())
     ? null
-    : d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+    : d.toLocaleDateString(dateLocale(locale), { month: "short", year: "numeric" });
+}
+
+function formatDate(value, locale) {
+  if (!value) return null;
+  const d = new Date(value);
+  return Number.isNaN(d.getTime())
+    ? null
+    : d.toLocaleDateString(dateLocale(locale), { day: "numeric", month: "short", year: "numeric" });
 }

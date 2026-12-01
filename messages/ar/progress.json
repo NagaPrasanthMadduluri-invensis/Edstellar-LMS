@@ -1,0 +1,533 @@
+{
+  "progress": {
+    "common": {
+      "retry": "إعادة المحاولة",
+      "hours": "{n} س",
+      "hoursUnit": "س",
+      "you": "أنت",
+      "allDepartments": "جميع الأقسام",
+      "goalBand": {
+        "reached": "تم بلوغ الهدف!",
+        "close": "اقتربت من الهدف",
+        "ontrack": "على المسار الصحيح",
+        "behind": "متأخر"
+      },
+      "learningTypes": {
+        "course": "الدورات",
+        "path": "مسارات التعلم",
+        "session": "الجلسات"
+      }
+    },
+    "myProgress": {
+      "eyebrow": "تقدّمي",
+      "title": "سجل",
+      "emphasis": "التعلم مدى الحياة",
+      "summary": "الدورات المكتملة والدرجات والوقت المستغرق في كل دورة.",
+      "status": {
+        "notStarted": "لم يبدأ",
+        "inProgress": "قيد التقدم",
+        "completed": "مكتمل",
+        "failed": "لم يُجتز",
+        "cancelled": "ملغى",
+        "upcoming": "قادم"
+      },
+      "tabs": {
+        "courses": "الدورات",
+        "paths": "مسارات التعلم",
+        "sessions": "الجلسات"
+      },
+      "kpi": {
+        "assigned": "الدورات المسندة",
+        "direct": "{count} مباشرة",
+        "completed": "المكتملة",
+        "pctOfAssigned": "{pct}% من المسندة",
+        "completionRate": "معدل الإكمال",
+        "ofAssigned": "من المسندة",
+        "avgScore": "متوسط الدرجات",
+        "best": "الأفضل {score}%",
+        "noScores": "لا توجد درجات بعد",
+        "certificates": "الشهادات",
+        "earned": "المكتسبة",
+        "allTimeHours": "إجمالي الساعات",
+        "acrossEvery": "عبر جميع الدورات"
+      },
+      "deadlines": {
+        "title": "المواعيد النهائية والمعرّضة للخطر",
+        "sub": "التعلّم المسند الذي يستحق قريباً أو تأخر موعده",
+        "counts": "{overdue} متأخرة · {dueSoon} تستحق قريباً",
+        "onTrack": "على المسار الصحيح",
+        "caughtUp": "لا شيء متأخر أو مستحق خلال أسبوعين. أنت على اطلاع كامل.",
+        "statusProgress": "{status} · أُنجز {progress}%",
+        "daysOverdue": "متأخر {days} يوماً",
+        "dueToday": "يستحق اليوم",
+        "dueIn": "يستحق خلال {days} يوماً",
+        "resume": "استئناف"
+      },
+      "skills": {
+        "title": "مهارات مسارات التعلم",
+        "sub": "ما تبنيه مسارات التعلم لديك",
+        "none": "لا توجد مسارات كفاءات مسندة بعد. ينشئها المسؤول من الدورات الحالية.",
+        "gained": "المهارات التي اكتسبتها",
+        "earned": "✓ مكتسبة",
+        "inProgress": "◐ قيد التقدم",
+        "notStarted": "○ لم تبدأ"
+      },
+      "hours": {
+        "title": "ساعات التعلم",
+        "sub": "هذا الشهر مقابل هدفك",
+        "pctOfGoal": "{pct}% من هدف {goal} س",
+        "thisMonth": "هذا الشهر",
+        "vsLast": "{n} س مقارنة بالسابق",
+        "lastMonth": "الشهر الماضي",
+        "monthlyGoal": "الهدف الشهري",
+        "remaining": "المتبقي",
+        "avgWeek": "المتوسط / أسبوع",
+        "allTime": "الإجمالي",
+        "need": "تحتاج إلى <b>{n} س إضافية</b> للوصول إلى هدفك البالغ {goal} س هذا الشهر.",
+        "met": "لقد بلغت هدف هذا الشهر البالغ {goal} س. وكل ما يأتي بعد ذلك يتجاوزه."
+      },
+      "history": {
+        "title": "سجل التعلم",
+        "sub": "سجلك عبر الدورات والمسارات والجلسات",
+        "course": "الدورة",
+        "status": "الحالة",
+        "progress": "التقدم",
+        "score": "الدرجة",
+        "timeSpent": "الوقت المستغرق",
+        "learningPath": "مسار التعلم",
+        "nextStep": "الخطوة التالية",
+        "assigned": "تاريخ الإسناد",
+        "session": "الجلسة",
+        "type": "النوع",
+        "when": "الموعد",
+        "trainer": "المدرب",
+        "noCourses": "لا توجد دورات مسندة بعد.",
+        "noPaths": "لا توجد مسارات تعلم مسندة بعد. ينشئها المسؤول من الدورات الحالية.",
+        "noSessions": "لا توجد جلسات محجوزة بعد.",
+        "completedExternally": "أُنجز خارجياً"
+      }
+    },
+    "learningHours": {
+      "eyebrow": "تقدّمي",
+      "title": "ساعات",
+      "emphasis": "التعلم",
+      "summary": "الوقت الذي استثمرته، حسب الأسبوع أو الشهر أو الربع أو السنة، ويُقاس كلٌّ منها مقابل هدف تلك الفترة.",
+      "granularity": {
+        "weekly": "أسبوعي",
+        "monthly": "شهري",
+        "quarterly": "ربع سنوي",
+        "yearly": "سنوي"
+      },
+      "shownAs": "يُعرض كل ما يلي بشكل <b>{grain}</b>. ويتناسب الهدف مع الفترة.",
+      "shownGrain": {
+        "weekly": "أسبوعي",
+        "monthly": "شهري",
+        "quarterly": "ربع سنوي",
+        "yearly": "سنوي"
+      },
+      "noHoursTitle": "لا توجد ساعات تعلم بعد",
+      "noHoursBody": "تُحتسب الساعات عند إنهاء الدروس، وفي الجلسة المباشرة بعد أن يسجّل المدرب حضورك.",
+      "thisSoFar": "{grain, select, weekly {هذا الأسبوع حتى الآن} monthly {هذا الشهر حتى الآن} quarterly {هذا الربع حتى الآن} other {هذه السنة حتى الآن}}",
+      "latest": "{grain, select, weekly {آخر أسبوع · {label}} monthly {آخر شهر · {label}} quarterly {آخر ربع · {label}} other {آخر سنة · {label}}}",
+      "previous": "{grain, select, weekly {الأسبوع السابق} monthly {الشهر السابق} quarterly {الربع السابق} other {السنة السابقة}}",
+      "goalN": "الهدف {goal} س",
+      "moreNow": "{delta} س أكثر الآن",
+      "lessNow": "{delta} س أقل الآن",
+      "noChange": "لا تغيير",
+      "nothingBefore": "لا شيء قبل هذه الفترة",
+      "ofTheGoal": "من الهدف",
+      "toGo": "متبقٍ {n} س",
+      "goalReached": "تم بلوغ الهدف",
+      "allTime": "الإجمالي",
+      "everyPeriod": "كل الفترات",
+      "goalForCurrent": "{grain, select, weekly {هدف هذا الأسبوع} monthly {هدف هذا الشهر} quarterly {هدف هذا الربع} other {هدف هذه السنة}}",
+      "goalForPeriod": "هدف {label}",
+      "measuredPartial": "{grain, select, weekly {يُقاس بالجزء المنقضي من الأسبوع حتى الآن} monthly {يُقاس بالجزء المنقضي من الشهر حتى الآن} quarterly {يُقاس بالجزء المنقضي من الربع حتى الآن} other {يُقاس بالجزء المنقضي من السنة حتى الآن}}",
+      "wholePeriod": "{grain, select, weekly {الأسبوع كاملاً} monthly {الشهر كاملاً} quarterly {الربع كاملاً} other {السنة كاملة}}",
+      "ofGoalLine": "{total} س من {goal} س · {pct}%",
+      "remainingLine": "<b>{remaining} س إضافية</b> للوصول إلى هدف {goal} س {grain, select, weekly {الأسبوع} monthly {الشهر} quarterly {الربع} other {السنة}}{current, select, yes { عند هذه النقطة.} other {.}}",
+      "goalMet": "{grain, select, weekly {تم بلوغ الهدف لهذا الأسبوع. وكل ما يأتي بعد ذلك يتجاوزه.} monthly {تم بلوغ الهدف لهذا الشهر. وكل ما يأتي بعد ذلك يتجاوزه.} quarterly {تم بلوغ الهدف لهذا الربع. وكل ما يأتي بعد ذلك يتجاوزه.} other {تم بلوغ الهدف لهذه السنة. وكل ما يأتي بعد ذلك يتجاوزه.}}",
+      "everyTitle": "{grain, select, weekly {كل أسبوع} monthly {كل شهر} quarterly {كل ربع} other {كل سنة}}",
+      "everySub": "الساعات حسب نوع التعلم، مقابل هدف كل فترة",
+      "unit": "{grain, select, weekly {أسبوع} monthly {شهر} quarterly {ربع} other {سنة}}",
+      "total": "الإجمالي",
+      "goal": "الهدف",
+      "vsGoal": "مقابل الهدف",
+      "standing": "الوضع",
+      "soFar": "(حتى الآن)",
+      "hoursOverTime": "الساعات عبر الزمن",
+      "totalPerUnit": "{grain, select, weekly {إجماليك لكل أسبوع مقابل خط الهدف} monthly {إجماليك لكل شهر مقابل خط الهدف} quarterly {إجماليك لكل ربع مقابل خط الهدف} other {إجماليك لكل سنة مقابل خط الهدف}}",
+      "chartGoal": "الهدف",
+      "seriesHours": "الساعات",
+      "noneRecorded": "لم تُسجَّل ساعات تعلم بعد.",
+      "tooFew": "{rows, plural, zero {لا فترات} one {فترة واحدة} two {فترتان} few {# فترات} many {# فترة} other {# فترة}} فقط من النشاط بهذا المستوى من التفصيل، وهي قليلة جداً لرسم اتجاه. جرّب مستوى أدق.",
+      "whereFrom": "مصدر الساعات",
+      "whereFromSub": "الساعات نفسها موزعة حسب نوع التعلم",
+      "dept": {
+        "title": "قسمك: {dept}",
+        "sub": "هذا الشهر فقط: بقية الصفحة تتبع عنصر التحكم أعلاه",
+        "rank": "#{rank} من {total}",
+        "learner": "المتعلم",
+        "thisMonth": "هذا الشهر",
+        "lastMonth": "الشهر الماضي",
+        "nobody": "لا يوجد أحد آخر في قسمك بعد.",
+        "you": "أنت"
+      },
+      "org": {
+        "title": "على مستوى المؤسسة",
+        "sub": "هذا الشهر فقط · متوسط الساعات لكل شخص في كل قسم",
+        "avgPrefix": "المتوسط · ",
+        "atGoal": "{onTrack} من {total} حققوا الهدف",
+        "noneAtGoal": "لم يحقق أحد الهدف بعد"
+      }
+    },
+    "leaderboard": {
+      "tabs": {
+        "rankings": "الترتيب",
+        "points": "كيف تعمل النقاط",
+        "kudos": "الإشادات"
+      },
+      "filterDept": "تصفية حسب القسم",
+      "how": {
+        "title": "كيف تكسب النقاط",
+        "sub": "إجمالي نقاطك في هذه الأنشطة هو ما يحدد موقعك في اللوحة.",
+        "activity": "النشاط",
+        "earnedBy": "ما يمنحها",
+        "points": "النقاط",
+        "varies": "متغيرة",
+        "unavailable": "قواعد النقاط غير متاحة حالياً."
+      },
+      "kudos": {
+        "emptyTitle": "لا توجد إشادات بعد",
+        "emptyBody": "اشِد بزميل في المجتمع وستظهر الإشادة هنا.",
+        "title": "الأكثر تلقياً للإشادات",
+        "sub": "تقدير من الزملاء، منفصل عن النقاط."
+      },
+      "privacy": {
+        "hiddenTitle": "أنت مخفي من لوحة المتصدرين",
+        "hiddenBody": "لا يستطيع الزملاء رؤيتك هنا ولا يشملك الترتيب. ما زلت تكسب النقاط والشارات: {all} نقطة حتى الآن، {month} هذا الشهر. لتظهر من جديد، فعّل \"إظهاري في لوحات المتصدرين\" في ملفي الشخصي (قائمة حسابك).",
+        "hiddenCount": "{count, plural, zero {لا زملاء اختاروا} one {زميل واحد اختار} two {زميلان اختارا} few {# زملاء اختاروا} many {# زميلاً اختاروا} other {# زميل اختاروا}}"
+      },
+      "disabledTitle": "لوحة المتصدرين متوقفة",
+      "disabledBody": "اختارت مؤسستك عدم عرض لوحة المتصدرين. ما زلت تكسب النقاط والشارات التي يمكنك رؤيتها في إنجازاتي.",
+      "hero": {
+        "title": "لوحة المتصدرين والتقدير",
+        "body": "تأتي النقاط من إنهاء الدروس واجتياز التقييمات وإكمال مسارات التعلم. ويُحسب التقدير تلقائياً."
+      },
+      "recognition": {
+        "title": "تقدير هذا الشهر",
+        "learnerOfMonth": "متعلم الشهر",
+        "quickLearner": "المتعلم السريع",
+        "assessmentTopper": "المتفوق في التقييمات",
+        "noData": "لا توجد بيانات بعد",
+        "pointsBadges": "{points} نقطة · {badges, plural, zero {لا شارات} one {شارة واحدة} two {شارتان} few {# شارات} many {# شارة} other {# شارة}}",
+        "coursesCompleted": "{count, plural, zero {لا دورات مكتملة} one {دورة واحدة مكتملة} two {دورتان مكتملتان} few {# دورات مكتملة} many {# دورة مكتملة} other {# دورة مكتملة}}",
+        "attempts": "{attempts, plural, zero {لا محاولات} one {محاولة واحدة} two {محاولتان} few {# محاولات} many {# محاولة} other {# محاولة}} لكل نجاح · نجح {passed}",
+        "avgScore": "متوسط الدرجات {score}%"
+      },
+      "points": "النقاط",
+      "full": {
+        "title": "الترتيب الكامل",
+        "allTimeSub": "إجمالي النقاط",
+        "monthSub": "نقاط هذا الشهر",
+        "allTime": "الإجمالي",
+        "month": "هذا الشهر",
+        "rank": "الترتيب",
+        "learner": "المتعلم",
+        "department": "القسم",
+        "badges": "الشارات",
+        "completion": "الإكمال",
+        "pointsCol": "النقاط",
+        "none": "لم يُعثر على متعلمين."
+      }
+    },
+    "achievements": {
+      "tier": {
+        "BRONZE": "برونزية",
+        "SILVER": "فضية",
+        "GOLD": "ذهبية",
+        "PLATINUM": "بلاتينية"
+      },
+      "earned": "مكتسبة",
+      "locked": "مقفلة",
+      "totalPoints": "إجمالي النقاط",
+      "rankOf": "الترتيب من {total}",
+      "leaderboardOff": "لوحة المتصدرين متوقفة",
+      "hiddenFromRanking": "مخفي من الترتيب",
+      "badgesEarned": "الشارات المكتسبة",
+      "nextBadge": "الشارة التالية",
+      "collection": "مجموعة الشارات",
+      "history": "سجل النقاط",
+      "noHistory": "لا يوجد سجل نقاط بعد. ابدأ التعلم لتكسب النقاط!",
+      "activity": "النشاط",
+      "detail": "التفاصيل",
+      "date": "التاريخ",
+      "pointsCol": "النقاط"
+    },
+    "certificates": {
+      "eyebrow": "إنجازاتي",
+      "title": "شهاداتي",
+      "emphasis": "المعتمدة",
+      "summary": "كل دورة أكملتها، موثّقة وجاهزة للمشاركة.",
+      "slice": {
+        "certified": "حاصل على الشهادة",
+        "progress": "قيد التقدم",
+        "retake": "يحتاج إلى إعادة"
+      },
+      "status": {
+        "notStarted": "لم يبدأ",
+        "inProgress": "قيد التقدم",
+        "completed": "مكتمل",
+        "overdue": "متأخر"
+      },
+      "progressTitle": "تقدم الحصول على الشهادات",
+      "allAssigned": "جميع الدورات المسندة",
+      "noCourses": "لا توجد دورات مسندة بعد.",
+      "due": "الاستحقاق: {date}",
+      "cert": "شهادة",
+      "kind": {
+        "path": "مسار التعلم",
+        "session": "جلسة مباشرة",
+        "course": "دورة"
+      },
+      "revoked": "ملغاة",
+      "valid": "صالحة",
+      "issued": "تاريخ الإصدار: {date}",
+      "unavailable": "غير متاحة",
+      "download": "تنزيل",
+      "share": "مشاركة",
+      "shareText": "حصلت على شهادة في \"{name}\". معرّف الشهادة: {code}.",
+      "shareFallbackName": "دورة",
+      "emptyTitle": "لا توجد شهادات بعد",
+      "emptyBody": "أكمل دورة مسندة واجتز التقييم لتحصل على أول شهادة.",
+      "goToCourses": "الانتقال إلى دوراتي",
+      "summaryTitle": "ملخص شهاداتك",
+      "stat": {
+        "earned": "الشهادات المكتسبة",
+        "issuedValid": "صادرة وصالحة",
+        "rate": "معدل الحصول على الشهادات",
+        "ofCourses": "{earned} من {total} دورة",
+        "avgScore": "متوسط الدرجات",
+        "acrossEarned": "عبر الشهادات المكتسبة",
+        "inProgress": "قيد التقدم",
+        "pending": "شهادة قيد الانتظار",
+        "needsRetake": "يحتاج إلى إعادة",
+        "belowPass": "أقل من درجة النجاح",
+        "allPassed": "تم اجتياز الجميع"
+      },
+      "earnedHeading": "الشهادات المكتسبة",
+      "pendingHeading": "الشهادات قيد الانتظار",
+      "retakeHeading": "يحتاج إلى إعادة",
+      "progressLabel": "التقدم",
+      "continue": "متابعة",
+      "startCourse": "ابدأ الدورة",
+      "score": "الدرجة: {score}%",
+      "passMark": "درجة النجاح: {score}%",
+      "gap": "الفارق: مطلوب {gap}%",
+      "retake": "إعادة"
+    },
+    "external": {
+      "loadFailed": "تعذّر تحميل طلباتك",
+      "title": "شهادات من جهات أخرى",
+      "intro": "تدريب أكملته خارج هذه المنصة. بعد أن يؤكده مديرك وفريق التطوير والتعلم، ينضم إلى دوراتي وتُحتسب ساعاته ضمن إجماليك.",
+      "add": "إضافة شهادة خارجية",
+      "emptyTitle": "لم يُرسل شيء بعد",
+      "emptyBody": "هل أنهيت مؤهلاً في مكان آخر؟ أرسله هنا مع نسخة من الشهادة. لا يُضاف شيء إلى سجلك إلا بعد الموافقة عليه.",
+      "sentTo": "أُرسل إلى {to}",
+      "status": {
+        "pending_manager": "بانتظار مديرك",
+        "pending_admin": "بانتظار فريق التطوير والتعلم",
+        "approved": "تمت الموافقة",
+        "rejected": "لم تتم الموافقة"
+      },
+      "meta": "{body} · {hours} س · صادرة باسم {name}",
+      "yourManager": "مديرك",
+      "ld": "التطوير والتعلم",
+      "certificate": "الشهادة",
+      "dialogTitle": "إضافة شهادة خارجية",
+      "dialogNote": "لا يُضاف شيء إلى سجلك بعد. يؤكد مديرك أنك أكملتها، ثم يمنح فريق التطوير والتعلم الموافقة النهائية، وعندها فقط تظهر في دوراتي وتُحتسب ضمن ساعاتك.",
+      "nameLabel": "الاسم كما في الشهادة",
+      "namePlaceholder": "تماماً كما هو مطبوع",
+      "nameHelp": "كثيراً ما تحمل الشهادات تهجئة مختلفة أو اسماً سابقاً. ويقارن المراجع هذا الحقل بالوثيقة.",
+      "courseName": "اسم الدورة",
+      "courseNamePlaceholder": "مثال: PRINCE2 Practitioner",
+      "courseHours": "ساعات الدورة",
+      "courseHoursPlaceholder": "مثال: 21",
+      "courseHoursHelp": "تُضاف إلى ساعات تعلمك بعد الموافقة.",
+      "body": "الجهة المانحة",
+      "bodyPlaceholder": "مثال: AXELOS",
+      "certificateLabel": "الشهادة",
+      "removeFile": "إزالة هذا الملف",
+      "chooseFile": "اختر ملفاً",
+      "fileHelp": "PDF أو JPG أو PNG أو WebP، حتى 10 ميغابايت. لا يستطيع فتحه إلا أنت ومديرك وفريق التطوير والتعلم.",
+      "missingPrefix": {
+        "name": "الاسم الوارد في الشهادة",
+        "course": "اسم الدورة",
+        "hours": "ساعات الدورة",
+        "body": "الجهة المانحة",
+        "file": "نسخة من الشهادة"
+      },
+      "stillNeeds": "ما زال يلزم {what}.",
+      "stillNeedsTitle": "ما زال يلزم {what}",
+      "ready": "جاهز للإرسال.",
+      "cancel": "إلغاء",
+      "sending": "جارٍ الإرسال…",
+      "submit": "إرسال للموافقة",
+      "submitFailed": "تعذّر الإرسال"
+    },
+    "print": {
+      "dialogFallbackTitle": "شهادة",
+      "previewTitle": "معاينة الشهادة",
+      "revokedNote": "هذه الشهادة ملغاة. تشير صفحة التحقق منها إلى ذلك، ولم تعد بحوزة المتعلم.",
+      "close": "إغلاق",
+      "downloadPdf": "تنزيل PDF",
+      "printBtn": "تنزيل / طباعة",
+      "label": {
+        "course": "شهادة إتمام",
+        "path": "شهادة إنجاز",
+        "session": "شهادة مشاركة"
+      },
+      "pill": {
+        "course": "تعلم إلكتروني · ذاتي الوتيرة",
+        "path": "مسار تعلم · عدة دورات",
+        "virtual": "افتراضي · مباشر بقيادة مدرب",
+        "ilt": "تدريب بقيادة مدرب · مباشر"
+      },
+      "seal": {
+        "course": {
+          "l1": "دورة",
+          "l2": "معتمدة"
+        },
+        "path": {
+          "l1": "مسار",
+          "l2": "معتمد"
+        },
+        "session": {
+          "l1": "جلسة",
+          "l2": "حضور"
+        }
+      },
+      "lead": {
+        "course": "أتمّ بنجاح دورة التعلم الإلكتروني",
+        "path": "أتمّ بنجاح مسار التعلم المنظّم",
+        "session": "حضر وشارك بفعالية في جلسة التدريب المباشر"
+      },
+      "meta": {
+        "coursesCompleted": "الدورات المكتملة",
+        "courseCount": "{count, plural, zero {لا دورات} one {دورة واحدة} two {دورتان} few {# دورات} many {# دورة} other {# دورة}}",
+        "totalDuration": "المدة الإجمالية",
+        "completionDate": "تاريخ الإتمام",
+        "deliveryMode": "نمط التقديم",
+        "virtualMode": "افتراضي (مباشر عبر الإنترنت)",
+        "iltMode": "بقيادة مدرب (قاعة تدريب)",
+        "trainer": "المدرب",
+        "dates": "التواريخ",
+        "date": "التاريخ",
+        "duration": "المدة",
+        "venue": "المكان",
+        "category": "الفئة",
+        "issueDate": "تاريخ الإصدار"
+      },
+      "duration": {
+        "min": "{m} د",
+        "hm": "{h} س {m} د",
+        "h": "{h} س"
+      },
+      "pathTitle": "الدورات المكتملة في هذا المسار",
+      "certify": "تشهد هذه الوثيقة بأن",
+      "learnerFallback": "المتعلم",
+      "issuingOrg": "المؤسسة المصدِرة",
+      "scan": "امسح للتحقق",
+      "disclaimer": "تم إنشاء هذه الشهادة رقمياً ولا تتطلب توقيعاً.",
+      "disclaimerQr": "امسح رمز QR للتحقق من صحتها.",
+      "certId": "معرّف الشهادة: {code}"
+    },
+    "verify": {
+      "metaTitle": "التحقق من شهادة",
+      "metaDescription": "تأكد من أن شهادة Spectra LMS أصلية: صاحبها والتدريب والمؤسسة المصدِرة وما إذا كانت لا تزال سارية.",
+      "heading": "التحقق من الشهادة",
+      "failed": "تعذّر التحقق من هذه الشهادة الآن. يرجى المحاولة مجدداً بعد قليل.",
+      "footer": "تؤكد هذه الصفحة شهادة صادرة عبر {product}. معرّف الشهادة مطبوع على الوثيقة ومشفّر في رمز QR الخاص بها.",
+      "notFoundTitle": "لم يُعثر على شهادة",
+      "notFoundSub": "لا توجد شهادة تطابق المعرّف {code}. تحقق من المعرّف وحاول مرة أخرى.",
+      "revokedTitle": "تم إلغاء هذه الشهادة",
+      "revokedSub": "صدرت لكنها لم تعد سارية. تواصل مع المؤسسة المصدِرة.",
+      "verifiedTitle": "تم التحقق: هذه الشهادة أصلية",
+      "verifiedSub": "صادرة عبر {product}.",
+      "kind": {
+        "course": "شهادة إتمام",
+        "path": "شهادة إنجاز",
+        "session": "شهادة مشاركة"
+      },
+      "awardedTo": "مُنحت إلى",
+      "issuedBy": "صادرة عن",
+      "issuedOn": "تاريخ الإصدار",
+      "durationLabel": "المدة",
+      "category": "الفئة",
+      "path": "المسار",
+      "format": "الصيغة",
+      "sessionDates": "تواريخ الجلسة",
+      "sessionDate": "تاريخ الجلسة",
+      "trainer": "المدرب",
+      "certificateId": "معرّف الشهادة"
+    },
+    "badgeCatalogue": {
+      "first_steps": {
+        "title": "الخطوات الأولى",
+        "desc": "أكملت دورتك الأولى"
+      },
+      "quick_learner": {
+        "title": "متعلم سريع",
+        "desc": "أكملت دورة قبل تاريخ استحقاقها"
+      },
+      "assessment_topper": {
+        "title": "متفوق في التقييمات",
+        "desc": "حصلت على 90% أو أكثر في تقييم"
+      },
+      "perfectionist": {
+        "title": "الكمال",
+        "desc": "حققت 100% في تقييم"
+      },
+      "committed_learner": {
+        "title": "متعلم ملتزم",
+        "desc": "أكملت 3 دورات أو أكثر"
+      },
+      "scholar": {
+        "title": "باحث",
+        "desc": "أكملت 5 دورات أو أكثر"
+      },
+      "feedback_hero": {
+        "title": "بطل الملاحظات",
+        "desc": "قدّمت ملاحظات على 3 دورات أو أكثر"
+      },
+      "high_flyer": {
+        "title": "المحلّق",
+        "desc": "كسبت 500 نقطة أو أكثر"
+      },
+      "learning_champion": {
+        "title": "بطل التعلم",
+        "desc": "كسبت 1000 نقطة أو أكثر"
+      },
+      "journey_first": {
+        "title": "بداية المسار",
+        "desc": "أكملت مسار التعلم الأول"
+      },
+      "journey_three": {
+        "title": "مستكشف المسارات",
+        "desc": "أكملت 3 مسارات تعلم أو أكثر"
+      },
+      "journey_five": {
+        "title": "الرائد",
+        "desc": "أكملت 5 مسارات تعلم أو أكثر"
+      }
+    },
+    "badgeHint": {
+      "completedCourses": "أكمل {remaining, plural, zero {# دورة إضافية} one {دورة إضافية واحدة} two {دورتين إضافيتين} few {# دورات إضافية} many {# دورة إضافية} other {# دورة إضافية}}",
+      "completedBeforeDue": "أنهِ دورة قبل تاريخ استحقاقها",
+      "maxAssessmentScore": "احصل على {threshold}% أو أكثر في أي تقييم",
+      "feedbackCount": "قدّم ملاحظاتك على {remaining, plural, zero {# دورة إضافية} one {دورة إضافية واحدة} two {دورتين إضافيتين} few {# دورات إضافية} many {# دورة إضافية} other {# دورة إضافية}}",
+      "points": "اكسب {remaining, plural, zero {# نقطة إضافية} one {نقطة إضافية واحدة} two {نقطتين إضافيتين} few {# نقاط إضافية} many {# نقطة إضافية} other {# نقطة إضافية}}",
+      "journeysCompleted": "{remaining, plural, =0 {أكمل مسار تعلم} zero {أكمل مسار تعلم} one {أكمل مسار تعلم} two {أكمل مساري تعلم} few {أكمل # مسارات تعلم} many {أكمل # مسار تعلم} other {أكمل # مسار تعلم}}"
+    }
+  }
+}

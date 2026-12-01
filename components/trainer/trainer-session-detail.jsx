@@ -1,7 +1,10 @@
 "use client";
 
+import { AddToCalendar } from "@/components/shared/add-to-calendar";
+
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import {
   ArrowLeft,
   CalendarDays,
@@ -20,7 +23,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import Box from "@/components/ui/box";
 import Text from "@/components/ui/text";
 import { cn } from "@/lib/utils";
-import { formatDayDate } from "@/lib/sittings";
+import { useSessionFormat } from "@/lib/use-session-format";
 import { DateChangeChip, SessionDateList } from "@/components/shared/session-dates";
 import { usePermissions } from "@/hooks/use-permissions";
 
@@ -38,18 +41,18 @@ import { usePermissions } from "@/hooks/use-permissions";
  */
 
 const STATUS_OPTIONS = [
-  { value: "present", label: "Present", credits: true },
-  { value: "late", label: "Late", credits: true },
-  { value: "partial", label: "Partial", credits: true },
-  { value: "absent", label: "Absent", credits: false },
-  { value: "excused", label: "Excused", credits: false },
+  { value: "present", credits: true },
+  { value: "late", credits: true },
+  { value: "partial", credits: true },
+  { value: "absent", credits: false },
+  { value: "excused", credits: false },
 ];
 
 const SESSION_STATUS_CFG = {
-  upcoming: { label: "Upcoming", cls: "bg-paper-warm text-ink/60 border border-border" },
-  in_progress: { label: "In progress", cls: "bg-paper-cream text-ink border border-navy/20" },
-  completed: { label: "Completed", cls: "bg-navy text-paper border-0" },
-  cancelled: { label: "Cancelled", cls: "bg-error/10 text-error border-0" },
+  upcoming: { key: "upcoming", cls: "bg-paper-warm text-ink/60 border border-border" },
+  in_progress: { key: "inProgress", cls: "bg-paper-cream text-ink border border-navy/20" },
+  completed: { key: "completed", cls: "bg-navy text-paper border-0" },
+  cancelled: { key: "cancelled", cls: "bg-error/10 text-error border-0" },
 };
 
 function todayIso() {
@@ -83,6 +86,12 @@ function draftFor(rows, dateId) {
 }
 
 export function TrainerSessionDetail({ sessionId }) {
+  const t = useTranslations("trainer.detail");
+  const tStatus = useTranslations("sessions.status");
+  const tAtt = useTranslations("sessions.attendance");
+  const locale = useLocale();
+  const { dayDate, timeRange } = useSessionFormat();
+  const attLabel = (value) => (value ? tAtt(value) : t("notMarked"));
   const { can } = usePermissions();
   const canSeeRoster = can("view_session_participants");
   const canMark = can("mark_attendance");
@@ -157,7 +166,7 @@ export function TrainerSessionDetail({ sessionId }) {
           {error}
         </Text>
         <Link href="/trainer/sessions" className="mt-3 inline-block text-sm font-semibold text-navy">
-          Back to my sessions
+          {t("backError")}
         </Link>
       </Card>
     );
@@ -188,8 +197,8 @@ export function TrainerSessionDetail({ sessionId }) {
         href="/trainer/sessions"
         className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
       >
-        <ArrowLeft className="h-4 w-4" />
-        My sessions
+        <ArrowLeft className="h-4 w-4 rtl:-scale-x-100" />
+        {t("back")}
       </Link>
 
       {/* ── Session details ── */}
@@ -197,7 +206,7 @@ export function TrainerSessionDetail({ sessionId }) {
         <Box className="flex flex-wrap items-start gap-4">
           <Box className="min-w-0 flex-1 basis-[14rem] space-y-2">
             <Box className="flex flex-wrap items-center gap-2">
-              <Badge className={cn("text-[11px] font-medium", cfg.cls)}>{cfg.label}</Badge>
+              <Badge className={cn("text-[11px] font-medium", cfg.cls)}>{tStatus(cfg.key)}</Badge>
               {session.course_name && (
                 <Badge
                   variant="outline"
@@ -219,7 +228,7 @@ export function TrainerSessionDetail({ sessionId }) {
               <Box className="flex items-center gap-1.5">
                 <Clock className="h-3.5 w-3.5 shrink-0" />
                 <Text as="span">
-                  {session.start_time}–{session.end_time} IST
+                  {locale === "en" ? `${session.start_time}–${session.end_time}` : timeRange(session.start_time, session.end_time)} IST
                 </Text>
               </Box>
               <Box className="flex items-center gap-1.5">
@@ -237,24 +246,35 @@ export function TrainerSessionDetail({ sessionId }) {
               <CalendarDays className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" />
               <SessionDateList session={session} />
             </Box>
+            {session.status !== "completed" && session.status !== "cancelled" && (
+              <Box className="pt-1">
+                {/* A trainer gets every sitting they deliver, not one batch. */}
+                <AddToCalendar session={session} mineOnly={false} />
+              </Box>
+            )}
             {session.rescheduled && (
               <Text as="p" className="text-xs font-medium text-warning">
-                One or more dates of this session have moved. Check the dates above.
+                {t("datesMoved")}
               </Text>
             )}
           </Box>
 
           {canSeeRoster && (
-          <Box className="ml-auto flex w-full shrink-0 flex-col items-start gap-1 sm:w-auto sm:items-end">
+          <Box className="ms-auto flex w-full shrink-0 flex-col items-start gap-1 sm:w-auto sm:items-end">
             <Text as="p" className="text-sm font-semibold text-muted-foreground">
-              Registered{" "}
-              <Text as="span" className="text-foreground">
-                {participants.length}/{session.capacity}
-              </Text>
+              {t.rich("registered", {
+                value: `${participants.length}/${session.capacity}`,
+                b: (chunks) => (
+                  <Text as="span" className="text-foreground">
+                    {chunks}
+                  </Text>
+                ),
+              })}
             </Text>
             <Text as="p" className="text-xs text-muted-foreground">
-              Attendance marked for {marked} of {participants.length}
-              {selectedDate && multiDate ? ` on ${formatDayDate(selectedDate.date)}` : ""}
+              {selectedDate && multiDate
+                ? t("attendanceMarkedForOn", { marked, total: participants.length, date: dayDate(selectedDate.date) })
+                : t("attendanceMarkedFor", { marked, total: participants.length })}
             </Text>
           </Box>
           )}
@@ -267,18 +287,16 @@ export function TrainerSessionDetail({ sessionId }) {
         <Box className="flex flex-col gap-3 border-b px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
           <Box className="min-w-0">
             <Text as="h3" className="text-base font-bold">
-              Participants
+              {t("participants")}
             </Text>
             <Text as="p" className="text-xs text-muted-foreground">
-              {multiDate
-                ? "Every learner attends every date. Mark each date; the overall status is worked out from them. Present, late and partial credit the learner with the training."
-                : "Record who attended. Present, late and partial credit the learner with the training."}
+              {multiDate ? t("helpMulti") : t("helpSingle")}
             </Text>
           </Box>
           <Box className="flex shrink-0 items-center gap-2">
             {saved && (
               <Text as="span" className="text-xs font-semibold text-navy">
-                Saved
+                {t("saved")}
               </Text>
             )}
             {canMark && (
@@ -289,7 +307,7 @@ export function TrainerSessionDetail({ sessionId }) {
                 onClick={save}
               >
                 <Check className="h-3.5 w-3.5" />
-                {saving ? "Saving…" : "Save attendance"}
+                {saving ? t("saving") : t("save")}
               </Button>
             )}
           </Box>
@@ -307,7 +325,7 @@ export function TrainerSessionDetail({ sessionId }) {
           <Box
             className="flex flex-wrap gap-2 border-b bg-surface-2 px-4 py-3 sm:px-5"
             role="group"
-            aria-label="Attendance date"
+            aria-label={t("dateGroup")}
           >
             {dates.map((d) => (
               <Button
@@ -323,8 +341,8 @@ export function TrainerSessionDetail({ sessionId }) {
                   d.id === dateId && "border-navy bg-navy text-paper hover:bg-navy-soft hover:text-paper",
                 )}
               >
-                {formatDayDate(d.date)}
-                <DateChangeChip change={d.change} />
+                {dayDate(d.date)}
+                <DateChangeChip change={d.change} onDark={d.id === dateId} />
               </Button>
             ))}
           </Box>
@@ -334,8 +352,7 @@ export function TrainerSessionDetail({ sessionId }) {
           <Box className="flex flex-col items-center justify-center gap-3 py-14 text-center">
             <Users className="h-9 w-9 text-muted-foreground/25" />
             <Text as="p" className="px-6 text-sm text-muted-foreground">
-              No one is on this roster yet. An admin adds participants — you record
-              their attendance once they are on it.
+              {t("emptyRoster")}
             </Text>
           </Box>
         ) : (
@@ -363,14 +380,13 @@ export function TrainerSessionDetail({ sessionId }) {
                 )}
                 {multiDate && (
                   <Text as="p" className="mt-0.5 text-[11px] text-muted-foreground">
-                    Overall:{" "}
-                    {STATUS_OPTIONS.find((o) => o.value === p.status)?.label ?? "Not marked"}
+                    {t("overall", { status: attLabel(p.status) })}
                   </Text>
                 )}
               </Box>
 
               {canMark ? (
-              <Box className="ml-auto flex flex-wrap items-center gap-1.5">
+              <Box className="ms-auto flex flex-wrap items-center gap-1.5">
                 {STATUS_OPTIONS.map((opt) => {
                   const active = (draft[p.user_id] || "") === opt.value;
                   return (
@@ -392,14 +408,14 @@ export function TrainerSessionDetail({ sessionId }) {
                         active && !opt.credits && "border-error/30 bg-error/10 text-error",
                       )}
                     >
-                      {opt.label}
+                      {tAtt(opt.value)}
                     </Button>
                   );
                 })}
               </Box>
               ) : (
-                <Text as="span" className="ml-auto text-xs text-muted-foreground">
-                  {STATUS_OPTIONS.find((o) => o.value === statusOnDate(p, dateId))?.label ?? "Not marked"}
+                <Text as="span" className="ms-auto text-xs text-muted-foreground">
+                  {attLabel(statusOnDate(p, dateId))}
                 </Text>
               )}
             </Box>

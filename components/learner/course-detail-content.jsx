@@ -1,7 +1,9 @@
 "use client";
 
+import { useAppFormatter } from "@/lib/use-app-formatter";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -24,6 +26,7 @@ import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
 import { fetchCourseDetail, fetchCourseReviews, fetchCatalogue } from "@/services/api/learner/learner-api";
 import { CourseArt } from "@/components/shared/course-art";
+import { categoryKey } from "@/lib/course-taxonomy";
 import { CourseRewardHeroLine } from "@/components/learner/course-reward";
 import { CourseFeedbackCard } from "@/components/learner/course-feedback-card";
 import { apiClient } from "@/lib/api-client";
@@ -44,13 +47,13 @@ import {
  * which is what most lessons are.
  */
 const LESSON_TYPE = {
-  video:   { icon: Play,           label: "Video",        filled: true },
-  scorm:   { icon: Package,        label: "SCORM",        filled: false },
-  session: { icon: Users,          label: "Live session", filled: false },
-  pdf:     { icon: FileText,       label: "Document",     filled: false },
-  doc:     { icon: FileText,       label: "Document",     filled: false },
-  document:{ icon: FileText,       label: "Document",     filled: false },
-  quiz:    { icon: ClipboardList,  label: "Quiz",         filled: false },
+  video:   { icon: Play,           labelKey: "video",    filled: true },
+  scorm:   { icon: Package,        labelKey: "scorm",    filled: false },
+  session: { icon: Users,          labelKey: "session",  filled: false },
+  pdf:     { icon: FileText,       labelKey: "document", filled: false },
+  doc:     { icon: FileText,       labelKey: "document", filled: false },
+  document:{ icon: FileText,       labelKey: "document", filled: false },
+  quiz:    { icon: ClipboardList,  labelKey: "quiz",     filled: false },
 };
 
 function lessonTypeOf(contentType) {
@@ -74,6 +77,9 @@ function DetailSkeleton() {
  * learner-personal sections (reviews, feedback, recommendations).
  */
 export function CourseDetailContent({ courseId, preview = false }) {
+  const t = useTranslations("courses.courseDetail");
+  const tc = useTranslations("courses");
+  const format = useAppFormatter();
   const { user } = useAuth();
   const router = useRouter();
   const [data, setData] = useState(null);
@@ -105,7 +111,7 @@ export function CourseDetailContent({ courseId, preview = false }) {
   }, [user, preview]);
 
   const backHref = backToCoursePath(courseId, preview);
-  const backLabel = preview ? "Back to course" : "Back to My Courses";
+  const backLabel = preview ? t("back.toCourse") : t("back.toMyCourses");
   const backTo = preview ? backHref : "/my-courses";
 
   if (error) {
@@ -144,10 +150,17 @@ export function CourseDetailContent({ courseId, preview = false }) {
   );
   const durationLabel =
     totalMinutes >= 60
-      ? `${Math.floor(totalMinutes / 60)}h${totalMinutes % 60 ? ` ${totalMinutes % 60}m` : ""}`
+      ? totalMinutes % 60
+        ? tc("duration.hm", { h: Math.floor(totalMinutes / 60), m: totalMinutes % 60 })
+        : tc("duration.h", { h: Math.floor(totalMinutes / 60) })
       : totalMinutes > 0
-        ? `${totalMinutes}m`
+        ? tc("duration.m", { m: totalMinutes })
         : "";
+  const categoryName = (cat) => {
+    const k = categoryKey(cat);
+    return k ? tc(`categories.${k}`) : cat;
+  };
+  const levelName = (lv) => (tc.has(`levels.${String(lv).toLowerCase()}`) ? tc(`levels.${String(lv).toLowerCase()}`) : lv);
 
   // Topics are the course's free-text Tags: labels, not skills. The skills a
   // learner gains are `skillTags` (the course's Skill tags), shown above them.
@@ -166,7 +179,7 @@ export function CourseDetailContent({ courseId, preview = false }) {
         key: `c-${c.id}`,
         kind: "course",
         title: c.name,
-        meta: c.category || "Course",
+        meta: c.category ? categoryName(c.category) : t("recommended.course"),
         thumbnailUrl: c.thumbnail_url,
         contentType: null,
         href: c.is_enrolled && c.public_id ? `/my-courses/${c.public_id}` : "/catalogue",
@@ -175,7 +188,7 @@ export function CourseDetailContent({ courseId, preview = false }) {
       key: `s-${s.id}`,
       kind: "session",
       title: s.title,
-      meta: s.session_type === "Virtual" ? "Live · Virtual" : "Live · In person",
+      meta: s.session_type === "Virtual" ? t("recommended.liveVirtual") : t("recommended.liveInPerson"),
       thumbnailUrl: s.thumbnail_url,
       contentType: "session",
       href: "/catalogue",
@@ -185,8 +198,8 @@ export function CourseDetailContent({ courseId, preview = false }) {
   return (
     <Box className="space-y-5">
       {/* ── Back ── */}
-      <Button variant="ghost" size="sm" onClick={() => router.push(backTo)} className="w-fit -ml-1 text-muted-foreground">
-        <ArrowLeft className="h-4 w-4 mr-1.5" />
+      <Button variant="ghost" size="sm" onClick={() => router.push(backTo)} className="w-fit -ms-1 text-muted-foreground">
+        <ArrowLeft className="h-4 w-4 me-1.5 rtl:-scale-x-100" />
         {backLabel}
       </Button>
 
@@ -195,10 +208,10 @@ export function CourseDetailContent({ courseId, preview = false }) {
         <Box className="flex flex-wrap items-center gap-2.5 font-mono text-[10px] uppercase tracking-[0.18em] text-accent-soft">
           {course.is_mandatory && (
             <Text as="span" className="rounded bg-accent-blue px-2 py-0.5 font-extrabold text-white">
-              {course.category === "Compliance" ? "Compliance" : "Required"}
+              {course.category === "Compliance" ? t("hero.compliance") : t("hero.required")}
             </Text>
           )}
-          <Text as="span" className="text-[length:inherit] text-inherit">{course.category || "General"}</Text>
+          <Text as="span" className="text-[length:inherit] text-inherit">{categoryName(course.category || "General")}</Text>
         </Box>
         <Text as="h1" className="mt-3 max-w-3xl text-2xl font-semibold leading-tight text-paper sm:text-[30px]">
           {course.name}
@@ -209,13 +222,13 @@ export function CourseDetailContent({ courseId, preview = false }) {
           </Text>
         )}
         <Box className="mt-4 flex flex-wrap gap-x-5 gap-y-2 font-mono text-[12px] tracking-[0.02em] text-paper/85">
-          <Text as="span" className="text-[length:inherit] text-inherit"><b className="text-paper">{modules.length}</b> module{modules.length !== 1 ? "s" : ""}</Text>
-          <Text as="span" className="text-[length:inherit] text-inherit"><b className="text-paper">{totalLessons}</b> lesson{totalLessons !== 1 ? "s" : ""}</Text>
+          <Text as="span" className="text-[length:inherit] text-inherit">{t.rich("hero.modules", { count: modules.length, b: (c) => <b className="text-paper">{c}</b> })}</Text>
+          <Text as="span" className="text-[length:inherit] text-inherit">{t.rich("hero.lessons", { count: totalLessons, b: (c) => <b className="text-paper">{c}</b> })}</Text>
           {assessments.length > 0 && (
-            <Text as="span" className="text-[length:inherit] text-inherit"><b className="text-paper">{assessments.length}</b> assessment{assessments.length !== 1 ? "s" : ""}</Text>
+            <Text as="span" className="text-[length:inherit] text-inherit">{t.rich("hero.assessments", { count: assessments.length, b: (c) => <b className="text-paper">{c}</b> })}</Text>
           )}
-          {durationLabel && <Text as="span" className="text-[length:inherit] text-inherit"><b className="text-paper">{durationLabel}</b> total</Text>}
-          <Text as="span" className="text-[length:inherit] uppercase text-accent-soft">{isComplete ? "Completed" : progress > 0 ? "In progress" : "Not started"}</Text>
+          {durationLabel && <Text as="span" className="text-[length:inherit] text-inherit">{t.rich("hero.total", { duration: durationLabel, b: (c) => <b className="text-paper">{c}</b> })}</Text>}
+          <Text as="span" className="text-[length:inherit] uppercase text-accent-soft">{isComplete ? t("hero.completed") : progress > 0 ? t("hero.inProgress") : t("hero.notStarted")}</Text>
         </Box>
         <CourseRewardHeroLine reward={reward} isComplete={isComplete} isSession={course.session_id != null} />
       </Box>
@@ -226,14 +239,14 @@ export function CourseDetailContent({ courseId, preview = false }) {
           {skillTags.length > 0 && (
             <Box>
               <Text as="h2" className="mb-3 font-mono text-[12.5px] font-semibold uppercase tracking-[0.08em] text-ink">
-                {skillTags.every((s) => s.earned) ? "Skills you gained" : "Skills you\u2019ll gain"}
+                {skillTags.every((s) => s.earned) ? t("skills.gained") : t("skills.willGain")}
               </Text>
               <Box className="flex flex-wrap gap-2">
                 {skillTags.map((s) => (
                   <Text
                     key={s.skillId}
                     as="span"
-                    title={s.earned ? `Earned${s.heldLevel ? ` (${s.heldLevel})` : ""}` : `Complete the course to earn it at ${s.level} level`}
+                    title={s.earned ? (s.heldLevel ? t("skills.earnedAt", { level: levelName(s.heldLevel) }) : t("skills.earned")) : t("skills.toEarn", { level: levelName(s.level) })}
                     className={cn(
                       "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold",
                       s.earned ? "bg-success/10 text-success" : "bg-accent-tint text-accent-blue",
@@ -241,7 +254,7 @@ export function CourseDetailContent({ courseId, preview = false }) {
                   >
                     {s.earned ? <CheckCircle2 className="h-3.5 w-3.5" /> : <GraduationCap className="h-3.5 w-3.5" />}
                     {s.name}
-                    <Text as="span" className="text-[length:inherit] font-normal capitalize text-inherit opacity-75">· {s.level}</Text>
+                    <Text as="span" className="text-[length:inherit] font-normal capitalize text-inherit opacity-75">· {levelName(s.level)}</Text>
                   </Text>
                 ))}
               </Box>
@@ -249,7 +262,7 @@ export function CourseDetailContent({ courseId, preview = false }) {
           )}
           {topics.length > 0 && (
             <Box className="flex flex-wrap items-center gap-1.5">
-              <Text as="span" className="mr-1 font-mono text-[10.5px] uppercase tracking-[0.1em] text-text-3">Topics</Text>
+              <Text as="span" className="me-1 font-mono text-[10.5px] uppercase tracking-[0.1em] text-text-3">{t("topics")}</Text>
               {topics.map((t) => (
                 <Text key={t} as="span" className="rounded-full bg-surface-3 px-2.5 py-1 text-[11px] font-medium text-text-2">
                   {t}
@@ -261,7 +274,7 @@ export function CourseDetailContent({ courseId, preview = false }) {
       {modules.length > 0 && (
         <Box>
           <Text as="h2" className="font-mono text-[11px] uppercase tracking-[0.18em] text-ink/55 mb-3">
-            Course content
+            {t("content.heading")}
           </Text>
           <Accordion type="multiple" defaultValue={[`m-${modules[0]?.id}`]} className="space-y-2.5">
             {modules.map((module, mIdx) => {
@@ -272,8 +285,8 @@ export function CourseDetailContent({ courseId, preview = false }) {
                   value={`m-${module.id}`}
                   className="border rounded-xl overflow-hidden glass shadow-sm"
                 >
-                  <AccordionTrigger className="hover:no-underline hover:bg-paper-warm px-0 py-0 w-full items-center [&>svg]:mr-4 [&>svg]:self-center">
-                    <Box className="flex items-center gap-3.5 w-full px-4 sm:px-5 py-4 text-left">
+                  <AccordionTrigger className="hover:no-underline hover:bg-paper-warm px-0 py-0 w-full items-center [&>svg]:me-4 [&>svg]:self-center">
+                    <Box className="flex items-center gap-3.5 w-full px-4 sm:px-5 py-4 text-start">
                       {/* Module number. A tile rather than a bare digit, and it
                           carries the state: filled navy once the module is
                           finished, cream while it is not. */}
@@ -302,13 +315,13 @@ export function CourseDetailContent({ courseId, preview = false }) {
                           as="span"
                           className="block font-mono text-[10px] uppercase tracking-[0.18em] text-ink/50 mb-1"
                         >
-                          Module {mIdx + 1}
+                          {t("content.module", { n: mIdx + 1 })}
                         </Text>
                         <Text as="p" className="text-base font-bold leading-snug truncate text-ink">
                           {module.title}
                         </Text>
                         <Text as="span" className="text-xs text-ink/55">
-                          {module.completed_count} of {module.total_count} lesson{module.total_count !== 1 ? "s" : ""} completed
+                          {t("content.lessonsCompleted", { done: module.completed_count, total: module.total_count })}
                         </Text>
 
                         {/* Progress reads faster than the count alone, and only
@@ -327,7 +340,7 @@ export function CourseDetailContent({ courseId, preview = false }) {
                       {module.total_count > 0 && (
                         <Badge
                           className={cn(
-                            "text-[11px] font-semibold px-2.5 py-0.5 mr-2 shrink-0 border",
+                            "text-[11px] font-semibold px-2.5 py-0.5 me-2 shrink-0 border",
                             moduleComplete
                               ? "bg-navy text-paper border-navy"
                               : module.completed_count > 0
@@ -336,7 +349,7 @@ export function CourseDetailContent({ courseId, preview = false }) {
                           )}
                         >
                           {moduleComplete
-                            ? "Done"
+                            ? t("content.done")
                             : `${module.completed_count}/${module.total_count}`}
                         </Badge>
                       )}
@@ -367,7 +380,7 @@ export function CourseDetailContent({ courseId, preview = false }) {
                             {/* Lesson number */}
                             <Text
                               as="span"
-                              className="font-mono text-xs text-ink/40 w-4 shrink-0 text-right tabular-nums select-none"
+                              className="font-mono text-xs text-ink/40 w-4 shrink-0 text-end tabular-nums select-none"
                             >
                               {lIdx + 1}
                             </Text>
@@ -425,7 +438,7 @@ export function CourseDetailContent({ courseId, preview = false }) {
                               </Text>
                               <Box className="flex items-center gap-2 mt-0.5">
                                 <Text as="span" className="text-[11px] text-ink/45">
-                                  {type.label}
+                                  {t(`lessonType.${type.labelKey}`)}
                                 </Text>
                                 {lesson.duration_minutes ? (
                                   <>
@@ -433,7 +446,7 @@ export function CourseDetailContent({ courseId, preview = false }) {
                                     <Box className="flex items-center gap-1">
                                       <Clock className="h-3 w-3 text-ink/40" />
                                       <Text as="span" className="text-[11px] text-ink/45 tabular-nums">
-                                        {lesson.duration_minutes} min
+                                        {tc("duration.min", { n: lesson.duration_minutes })}
                                       </Text>
                                     </Box>
                                   </>
@@ -447,7 +460,7 @@ export function CourseDetailContent({ courseId, preview = false }) {
                                 as="span"
                                 className="hidden sm:inline text-[11px] font-semibold text-navy shrink-0"
                               >
-                                Completed
+                                {t("lesson.completed")}
                               </Text>
                             )}
                             {isScorm && !locked && (
@@ -460,7 +473,7 @@ export function CourseDetailContent({ courseId, preview = false }) {
                               // the one cue that a lesson was locked was invisible.
                               <Lock className="h-4 w-4 text-ink/30 shrink-0" />
                             ) : (
-                              <ChevronRight className="h-4 w-4 text-ink/30 group-hover:text-navy group-hover:translate-x-0.5 transition-all shrink-0" />
+                              <ChevronRight className="h-4 w-4 text-ink/30 group-hover:text-navy group-hover:translate-x-0.5 transition-all shrink-0 rtl:-scale-x-100" />
                             )}
                           </Box>
                         );
@@ -490,11 +503,11 @@ export function CourseDetailContent({ courseId, preview = false }) {
       {assessments.length > 0 && (
         <Box>
           <Box className="flex items-center gap-2 mb-3">
-            <Text as="h2" className="text-base font-semibold">Assessments</Text>
+            <Text as="h2" className="text-base font-semibold">{t("assessments.heading")}</Text>
             {!assessmentsUnlocked && (
               <Badge variant="secondary" className="text-[10px] bg-paper-cream text-ink/70 flex items-center gap-1">
                 <Lock className="h-2.5 w-2.5" />
-                Complete all lessons to unlock
+                {t("assessments.unlockHint")}
               </Badge>
             )}
           </Box>
@@ -506,9 +519,9 @@ export function CourseDetailContent({ courseId, preview = false }) {
                   <Lock className="h-4 w-4 text-ink/70" />
                 </Box>
                 <Box>
-                  <Text as="p" className="text-sm font-semibold text-ink/70">Assessments Locked</Text>
+                  <Text as="p" className="text-sm font-semibold text-ink/70">{t("assessments.lockedTitle")}</Text>
                   <Text as="p" className="text-xs text-ink/70 mt-0.5">
-                    Complete all {totalLessons} lessons before taking the assessment. Currently at {completedLessons}/{totalLessons}.
+                    {t("assessments.lockedBody", { total: totalLessons, done: completedLessons })}
                   </Text>
                 </Box>
               </Box>
@@ -540,19 +553,19 @@ export function CourseDetailContent({ courseId, preview = false }) {
                       <Text as="p" className="text-sm font-semibold truncate">{a.title}</Text>
                       <Box className="flex items-center gap-2 mt-0.5 flex-wrap">
                         <Text as="span" className="text-[11px] text-muted-foreground">
-                          Pass: {a.passing_score}% · {a.questions_count} questions
+                          {t("assessments.passInfo", { pass: a.passing_score, count: a.questions_count })}
                         </Text>
                         {hasAttempted && assessmentsUnlocked && (
                           <Badge
                             variant="secondary"
                             className={cn("text-[10px]", hasPassed ? "bg-paper-cream text-navy" : "bg-error/10 text-error")}
                           >
-                            Best: {a.best_score}%
+                            {t("assessments.best", { score: a.best_score })}
                           </Badge>
                         )}
                         {assessmentsUnlocked && (
                           <Text as="span" className="text-[11px] text-muted-foreground">
-                            {a.attempt_count} attempt{a.attempt_count !== 1 ? "s" : ""}
+                            {t("assessments.attempts", { count: a.attempt_count })}
                           </Text>
                         )}
                       </Box>
@@ -570,16 +583,16 @@ export function CourseDetailContent({ courseId, preview = false }) {
                           )}
                         >
                           {hasAttempted
-                            ? <RotateCcw className="h-3.5 w-3.5 mr-1.5" />
-                            : <ClipboardList className="h-3.5 w-3.5 mr-1.5" />
+                            ? <RotateCcw className="h-3.5 w-3.5 me-1.5" />
+                            : <ClipboardList className="h-3.5 w-3.5 me-1.5" />
                           }
-                          {hasAttempted ? "Retake" : "Start"}
+                          {hasAttempted ? t("assessments.retake") : t("assessments.start")}
                         </Button>
                       </Link>
                     ) : (
                       <Button size="sm" disabled className="shrink-0 text-xs opacity-50 cursor-not-allowed">
-                        <Lock className="h-3.5 w-3.5 mr-1.5" />
-                        Locked
+                        <Lock className="h-3.5 w-3.5 me-1.5" />
+                        {t("assessments.locked")}
                       </Button>
                     )}
                   </Box>
@@ -594,7 +607,7 @@ export function CourseDetailContent({ courseId, preview = false }) {
       {course.description && (
         <Box>
           <Text as="h2" className="mb-3 font-mono text-[12.5px] font-semibold uppercase tracking-[0.08em] text-ink">
-            About this course
+            {t("about")}
           </Text>
           <Text as="p" className="text-sm leading-relaxed text-text-2">{course.description}</Text>
         </Box>
@@ -606,7 +619,7 @@ export function CourseDetailContent({ courseId, preview = false }) {
       {(course.instructor_name ?? course.instructor) && (
         <Box>
           <Text as="h2" className="mb-3 font-mono text-[12.5px] font-semibold uppercase tracking-[0.08em] text-ink">
-            Instructor
+            {t("instructor")}
           </Text>
           <Box className="flex items-start gap-3.5">
             <Box className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent-tint">
@@ -637,7 +650,7 @@ export function CourseDetailContent({ courseId, preview = false }) {
       {!preview && reviews && reviews.count > 0 && (
         <Box>
           <Text as="h2" className="mb-3 font-mono text-[12.5px] font-semibold uppercase tracking-[0.08em] text-ink">
-            Learner reviews
+            {t("reviews.heading")}
           </Text>
 
           {/* Headline average + the 5★→1★ distribution. */}
@@ -651,7 +664,7 @@ export function CourseDetailContent({ courseId, preview = false }) {
                   <Stars value={Math.round(reviews.average ?? 0)} />
                 </Box>
                 <Text as="p" className="mt-1 text-xs text-text-3">
-                  {reviews.count} review{reviews.count !== 1 ? "s" : ""}
+                  {t("reviews.count", { count: reviews.count })}
                 </Text>
               </Box>
 
@@ -661,13 +674,13 @@ export function CourseDetailContent({ courseId, preview = false }) {
                   const pct = reviews.count ? Math.round((n / reviews.count) * 100) : 0;
                   return (
                     <Box key={star} className="flex items-center gap-2.5">
-                      <Text as="span" className="w-6 shrink-0 text-right font-mono text-[11px] text-text-3 tabular-nums">
+                      <Text as="span" className="w-6 shrink-0 text-end font-mono text-[11px] text-text-3 tabular-nums">
                         {star}★
                       </Text>
                       <Box className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-surface-3">
                         <Box className="h-full rounded-full bg-warning" style={{ width: `${pct}%` }} />
                       </Box>
-                      <Text as="span" className="w-5 shrink-0 text-right font-mono text-[11px] text-text-3 tabular-nums">
+                      <Text as="span" className="w-5 shrink-0 text-end font-mono text-[11px] text-text-3 tabular-nums">
                         {n}
                       </Text>
                     </Box>
@@ -697,7 +710,7 @@ export function CourseDetailContent({ courseId, preview = false }) {
                       </Box>
                       {r.date && (
                         <Text as="span" className="shrink-0 text-xs text-text-3">
-                          {new Date(r.date).toLocaleDateString(undefined, {
+                          {format.dateTime(new Date(r.date), {
                             day: "numeric", month: "short", year: "numeric",
                           })}
                         </Text>
@@ -738,7 +751,7 @@ export function CourseDetailContent({ courseId, preview = false }) {
               {progress > 0 && (
                 <Box className="mb-3">
                   <Box className="mb-1 flex justify-between text-[11px] text-text-3">
-                    <Text as="span">Your progress</Text>
+                    <Text as="span">{t("side.progress")}</Text>
                     <Text as="span" className="font-bold text-accent-blue">{progress}%</Text>
                   </Box>
                   <Box className="h-1.5 overflow-hidden rounded-full bg-surface-3">
@@ -749,22 +762,22 @@ export function CourseDetailContent({ courseId, preview = false }) {
               {nextLesson && (
                 <Link href={lessonPath(courseId, nextLesson.public_id ?? nextLesson.id, preview)} className="block">
                   <Button className="w-full gap-1.5 bg-navy text-paper hover:bg-navy-soft">
-                    {isComplete ? "Review course" : progress > 0 ? "Continue learning" : "Start course"}
-                    <ChevronRight className="h-4 w-4" />
+                    {isComplete ? t("side.review") : progress > 0 ? t("side.continue") : t("side.start")}
+                    <ChevronRight className="h-4 w-4 rtl:-scale-x-100" />
                   </Button>
                 </Link>
               )}
               <Text as="p" className="mt-2 text-center text-[11px] text-text-3">
-                {isComplete ? "You have completed this course" : "Self-paced \u00b7 learn anytime"}
+                {isComplete ? t("side.completedMsg") : t("side.selfPaced")}
               </Text>
               <Box as="ul" className="mt-4 flex flex-col gap-2.5 border-t border-line pt-4">
-                {durationLabel && <Include icon={Clock}>{durationLabel} of content</Include>}
+                {durationLabel && <Include icon={Clock}>{t("side.contentDuration", { duration: durationLabel })}</Include>}
                 <Include icon={Package}>
-                  {modules.length} module{modules.length !== 1 ? "s" : ""} · {totalLessons} lesson{totalLessons !== 1 ? "s" : ""}
+                  {t("side.modulesLessons", { modules: modules.length, lessons: totalLessons })}
                 </Include>
-                {assessments.length > 0 && <Include icon={ClipboardList}>Graded assessment</Include>}
-                <Include icon={Award}>Certificate on completion</Include>
-                <Include icon={Play}>Access on web &amp; mobile</Include>
+                {assessments.length > 0 && <Include icon={ClipboardList}>{t("side.graded")}</Include>}
+                <Include icon={Award}>{t("side.certificate")}</Include>
+                <Include icon={Play}>{t("side.access")}</Include>
               </Box>
             </Box>
           </Card>
@@ -775,7 +788,7 @@ export function CourseDetailContent({ courseId, preview = false }) {
           {!preview && recommended.length > 0 && (
             <Card className="p-4">
               <Text as="h2" className="mb-3 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-ink/70">
-                Recommended courses
+                {t("recommended.heading")}
               </Text>
               <Box className="space-y-1">
                 {recommended.map((item) => (
@@ -802,7 +815,7 @@ export function CourseDetailContent({ courseId, preview = false }) {
                         {item.meta}
                       </Text>
                     </Box>
-                    <ChevronRight className="h-4 w-4 shrink-0 text-text-3 transition-transform group-hover:translate-x-0.5" />
+                    <ChevronRight className="h-4 w-4 shrink-0 text-text-3 transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100" />
                   </Link>
                 ))}
               </Box>
@@ -810,7 +823,7 @@ export function CourseDetailContent({ courseId, preview = false }) {
                 href="/catalogue"
                 className="mt-2 block text-center text-[11px] font-semibold text-accent-blue hover:underline"
               >
-                Browse the catalogue →
+                {t("recommended.browse")}
               </Link>
             </Card>
           )}

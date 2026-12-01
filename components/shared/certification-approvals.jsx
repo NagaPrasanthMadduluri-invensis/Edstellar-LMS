@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { AlertTriangle, CheckCircle2, ExternalLink, FileText } from "lucide-react";
 
 import { ApiError } from "@/lib/api-client";
@@ -44,6 +45,7 @@ export function CertificationApprovals({
   decide,
   showLearner = true,
 }) {
+  const t = useTranslations("sessions.approvals");
   const [rows, setRows] = useState(null);
   const [target, setTarget] = useState(null);
   const [error, setError] = useState(null);
@@ -55,7 +57,7 @@ export function CertificationApprovals({
       setRows(d.certifications || []);
       setError(null);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not load the queue");
+      setError(err instanceof ApiError ? err.message : true);
       setRows([]);
     }
   }, [fetchQueue]);
@@ -83,7 +85,7 @@ export function CertificationApprovals({
       )}
       {error && (
         <Box className="border border-danger/40 bg-danger/10 px-3 py-2">
-          <Text as="p" className="text-[13px] text-danger">{error}</Text>
+          <Text as="p" className="text-[13px] text-danger">{error === true ? t("loadFailed") : error}</Text>
         </Box>
       )}
 
@@ -106,17 +108,17 @@ export function CertificationApprovals({
                 </Text>
                 <Text as="p" className="mt-0.5 text-xs text-muted-foreground">
                   {showLearner && `${r.learner_name} · `}
-                  {r.authorized_body} · {r.course_hours} h
+                  {r.authorized_body} · {t("courseHours", { hours: r.course_hours })}
                 </Text>
                 {/* Shown because it is the thing being checked: the name on
                     the document, which is often not the name on the account. */}
                 <Text as="p" className="mt-0.5 text-[11px] text-text-3">
-                  Certificate issued to {r.name_on_certificate}
+                  {t("certificateIssuedTo", { name: r.name_on_certificate })}
                 </Text>
                 {r.manager_note && (
                   <Text as="p" className="mt-1.5 text-[11px] text-muted-foreground">
                     <Text as="span" className="font-semibold">
-                      {r.manager_name || "Manager"}:
+                      {r.manager_name || t("managerFallback")}:
                     </Text>{" "}
                     {r.manager_note}
                   </Text>
@@ -129,7 +131,7 @@ export function CertificationApprovals({
                   rel="noreferrer"
                   className="flex items-center gap-1 text-[11px] text-accent-blue hover:underline"
                 >
-                  <ExternalLink className="size-3.5" /> Open certificate
+                  <ExternalLink className="size-3.5" /> {t("openCertificate")}
                 </a>
                 <Box className="flex gap-2">
                   <Button
@@ -138,7 +140,7 @@ export function CertificationApprovals({
                     className="h-8 cursor-pointer text-xs"
                     onClick={() => setTarget({ row: r, approve: false })}
                   >
-                    Decline
+                    {t("decline")}
                   </Button>
                   <Button
                     size="sm"
@@ -172,6 +174,7 @@ export function CertificationApprovals({
 }
 
 function DecisionDialog({ target, approveConsequence, onClose, onDone, decide }) {
+  const t = useTranslations("sessions.approvals");
   const { row, approve } = target;
   const [text, setText] = useState("");
   const [saving, setSaving] = useState(false);
@@ -186,11 +189,11 @@ function DecisionDialog({ target, approveConsequence, onClose, onDone, decide })
       await decide(row.id, approve, text.trim() || null);
       await onDone(
         approve
-          ? `"${row.course_name}" approved.`
-          : `"${row.course_name}" declined — ${row.learner_name} has been told why.`,
+          ? t("approved", { course: row.course_name })
+          : t("declined", { course: row.course_name, learner: row.learner_name }),
       );
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "That did not work");
+      setError(err instanceof ApiError ? err.message : t("failed"));
       setSaving(false);
     }
   }
@@ -200,12 +203,12 @@ function DecisionDialog({ target, approveConsequence, onClose, onDone, decide })
       <DialogContent className="gap-0 p-0 sm:max-w-md">
         <DialogHeader className="surface-dark px-4 py-3">
           <DialogTitle className="text-white">
-            {approve ? "Approve" : "Decline"} &ldquo;{row.course_name}&rdquo;
+            {approve ? t("approveTitle", { course: row.course_name }) : t("declineTitle", { course: row.course_name })}
           </DialogTitle>
           <Text as="p" className="mt-1 text-[12px] text-accent-soft">
             {approve
               ? approveConsequence
-              : `${row.learner_name} sees your reason. Nothing is added to their record.`}
+              : t("declineReason", { learner: row.learner_name })}
           </Text>
         </DialogHeader>
 
@@ -216,7 +219,7 @@ function DecisionDialog({ target, approveConsequence, onClose, onDone, decide })
             </Box>
           )}
           <Text as="label" className="text-[12px] font-semibold text-ink">
-            {approve ? "Note (optional)" : "Why not?"}
+            {approve ? t("noteOptional") : t("whyNot")}
           </Text>
           <Textarea
             rows={3}
@@ -225,30 +228,30 @@ function DecisionDialog({ target, approveConsequence, onClose, onDone, decide })
             maxLength={450}
             placeholder={
               approve
-                ? "Anything worth recording alongside the decision."
-                : "e.g. the certificate is for a different person, or the hours look wrong."
+                ? t("approvePlaceholder")
+                : t("declinePlaceholder")
             }
             className="resize-none"
           />
         </Box>
 
         <DialogFooter className="mx-0 mb-0 border-t border-line bg-surface-2 px-4 py-3">
-          <Text as="p" className="mr-auto text-[11px] text-text-3">
-            {blocked ? "A reason is required to decline." : ""}
+          <Text as="p" className="me-auto text-[11px] text-text-3">
+            {blocked ? t("reasonRequired") : ""}
           </Text>
           <Button variant="outline" onClick={onClose} disabled={saving} className="cursor-pointer">
-            Cancel
+            {t("cancel")}
           </Button>
           <Button
             onClick={save}
             disabled={saving || blocked}
-            title={blocked ? "A reason is required to decline" : undefined}
+            title={blocked ? t("reasonRequiredTitle") : undefined}
             className="cursor-pointer"
           >
-            {saving ? "Saving…" : approve ? (
-              <><CheckCircle2 className="mr-1.5 size-3.5" /> Approve</>
+            {saving ? t("saving") : approve ? (
+              <><CheckCircle2 className="me-1.5 size-3.5" /> {t("approve")}</>
             ) : (
-              <><AlertTriangle className="mr-1.5 size-3.5" /> Decline</>
+              <><AlertTriangle className="me-1.5 size-3.5" /> {t("decline")}</>
             )}
           </Button>
         </DialogFooter>

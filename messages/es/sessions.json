@@ -1,0 +1,264 @@
+{
+  "sessions": {
+    "pages": {
+      "mySessions": {
+        "eyebrow": "Mi aprendizaje",
+        "title": "Mis",
+        "emphasis": "sesiones",
+        "summary": "Todas las sesiones en vivo y presenciales en las que estás inscrito, y cómo asististe."
+      },
+      "trainingCalendar": {
+        "eyebrow": "Mi aprendizaje",
+        "title": "Calendario de",
+        "emphasis": "formación",
+        "summary": "Las sesiones en las que estás inscrito y cómo asististe."
+      },
+      "surveys": {
+        "eyebrow": "Mi aprendizaje",
+        "title": "Encuestas y",
+        "emphasis": "comentarios",
+        "summary": "Todo lo que te han pedido valorar y todo lo que ya has enviado. Nada de esto afecta a tu progreso, tus horas ni tus certificados."
+      },
+      "team": {
+        "eyebrow": "Mi equipo",
+        "title": "Aprendizaje del",
+        "emphasis": "equipo",
+        "summary": "Cómo avanzan las personas que dependen directamente de ti."
+      }
+    },
+    "format": {
+      "dateToBeSet": "Fecha por definir",
+      "range": "{start} a {end}",
+      "eachDay": "{time} cada día",
+      "durationHours": "{count} h",
+      "durationMinutes": "{count} min",
+      "hoursShort": "{hours} h",
+      "seatsLeft": "{registered} / {capacity} · {left, plural, one {# plaza libre} other {# plazas libres}}",
+      "seatsFull": "{registered} / {capacity} · Completa",
+      "seatsFullWaiting": "{registered} / {capacity} · Completa · {waiting} en espera",
+      "seatsCancelled": "{registered} / {capacity} · Cancelada"
+    },
+    "types": {
+      "ILT": "ILT presencial",
+      "Virtual": "ILT virtual",
+      "Webinar": "Webinar"
+    },
+    "status": {
+      "upcoming": "Próxima",
+      "inProgress": "En curso",
+      "completed": "Completada",
+      "cancelled": "Cancelada",
+      "scheduled": "Programada"
+    },
+    "attendance": {
+      "present": "Presente",
+      "late": "Tarde",
+      "partial": "Parcial",
+      "absent": "Ausente",
+      "excused": "Justificada"
+    },
+    "dates": {
+      "postponed": "Aplazada",
+      "preponed": "Adelantada",
+      "movedFrom": "movida desde el {date}",
+      "changed": "Las fechas de esta sesión han cambiado"
+    },
+    "rating": {
+      "excellent": "Excelente",
+      "good": "Buena",
+      "mixed": "Desigual",
+      "poor": "Floja",
+      "veryPoor": "Muy floja"
+    },
+    "dimensions": {
+      "content": {
+        "label": "Contenido del curso",
+        "help": "¿El material fue relevante, preciso y de un nivel adecuado?"
+      },
+      "trainer": {
+        "label": "Formador",
+        "help": "¿El formador fue claro, estaba bien preparado y atendió las preguntas?"
+      },
+      "delivery": {
+        "label": "Desarrollo y lugar",
+        "help": "Ritmo, horarios y si la sala o el enlace de acceso funcionaron."
+      }
+    },
+    "mySessions": {
+      "yourBatchOnEachDate": "Tu grupo en cada fecha",
+      "batchToBeConfirmed": "Grupo por confirmar",
+      "venueToBeConfirmed": "Lugar por confirmar",
+      "joinRoom": "Entrar en la sala virtual →",
+      "join": "Entrar →",
+      "inPerson": "Sesión presencial",
+      "giveFeedback": "Dar tu opinión",
+      "feedbackSubmitted": "Opinión enviada",
+      "feedbackAttendedOnly": "La opinión está abierta a quienes asistieron",
+      "attendanceNotMarked": "Asistencia aún sin registrar",
+      "emptyTitle": "No hay sesiones registradas",
+      "emptyBody": "Tu administrador te inscribe en sesiones en vivo y presenciales. Aparecerán aquí y en tu calendario de formación en cuanto lo haga.",
+      "totalSessions": "Sesiones totales",
+      "attended": "Asistidas",
+      "attendanceRate": "Tasa de asistencia",
+      "hoursNote": "Las sesiones a las que asistes cuentan para tus <link>horas de aprendizaje</link> y tus puntos de la clasificación, igual que los cursos. Solo tu formador puede marcarte como presente.",
+      "upcomingHeading": "Próximas sesiones",
+      "pastHeading": "Sesiones pasadas"
+    },
+    "calendar": {
+      "calendar": "Calendario",
+      "list": "Lista",
+      "prev": "Anterior",
+      "next": "Siguiente",
+      "today": "Hoy",
+      "todayMark": "· Hoy",
+      "noneEnrolled": "Aún no estás inscrito en ninguna sesión.",
+      "nothingIn": "No hay nada programado en {month}.",
+      "monthCount": "{count, plural, one {# sesión} other {# sesiones}} en {month}",
+      "monthCountUpcoming": "{count, plural, one {# sesión} other {# sesiones}} en {month} · {upcoming} próximas",
+      "jumpTo": "Ir a {month}",
+      "emptyState": "Aún no estás inscrito en ninguna sesión. Tu administrador te asignará a sesiones.",
+      "yourBatch": "Tu grupo",
+      "dayOf": "Día {no} de {count}",
+      "dateToBeSetList": "Fecha por definir: {titles}",
+      "otherBatch": "Este es otro grupo de tu sesión. Se muestra para que puedas ver su disponibilidad.",
+      "batchPending": "Tu grupo para esta sesión aún está por confirmar.",
+      "sessionDates": "Fechas de la sesión",
+      "trainerLine": "Formador: {name}",
+      "seatsLine": "Plazas: {seats}",
+      "capacityLine": "Aforo {capacity} · {registered} inscritos · {available} disponibles · {waiting} en espera",
+      "yourAttendance": "Tu asistencia: {status}",
+      "ratedNote": "Has valorado esta sesión. Tu formador ve las valoraciones, nunca tu nombre.",
+      "updateFeedback": "Actualizar tu opinión",
+      "attendedNote": "Asististe a esta sesión. Tu formador no verá tu nombre.",
+      "giveFeedback": "Dar tu opinión",
+      "openTraining": "Abrir formación"
+    },
+    "feedbackDialog": {
+      "ratingAria": "{label}: {n} de {max}",
+      "ratingTitle": "{n} de {max}",
+      "ratingValue": "{n} / {max}",
+      "notRated": "Sin valorar",
+      "titleUpdate": "Actualizar tu opinión",
+      "titleNew": "¿Cómo fue esta sesión?",
+      "anonymousLead": "Tu formador no verá tu nombre.",
+      "anonymousBody": "Ve las valoraciones y lo que escribas, nunca quién lo escribió. Di lo que piensas de verdad: es la única versión que vale la pena.",
+      "addComment": "¿Quieres añadir algo?",
+      "commentPlaceholder": "Opcional. ¿Qué funcionó y qué cambiarías?",
+      "replacesEarlier": "Esto sustituye tu respuesta anterior.",
+      "changeLater": "Puedes cambiarlo más tarde.",
+      "rateAll": "Valora los tres para guardar.",
+      "update": "Actualizar opinión",
+      "send": "Enviar opinión"
+    },
+    "surveys": {
+      "courseFeedback": "Opinión del curso",
+      "sessionFeedback": "Opinión de la sesión",
+      "submitted": "Enviada",
+      "retry": "Reintentar",
+      "opening": "Abriendo…",
+      "emptyTitle": "Aún no hay nada que valorar",
+      "emptyBody": "Cuando termines un curso que pida opinión o asistas a una sesión en vivo, el formulario aparecerá aquí. Nada de esto afecta a tu progreso ni a tu certificado.",
+      "waiting": "Tienes <b>{count, plural, one {# formulario} other {# formularios}}</b> pendientes. Responder es opcional, nada de esto cambia tu progreso, tus horas ni tus certificados.",
+      "nothingWaiting": "Nada pendiente. Todo lo que te han pedido está más abajo.",
+      "pendingCourse": "Opiniones de cursos pendientes",
+      "sessionToGive": "Opiniones de sesiones por dar",
+      "alreadySubmitted": "Ya enviadas",
+      "optional": "Opcional",
+      "courseMeta": "{template} · {count, plural, one {# pregunta} other {# preguntas}}",
+      "courseMetaFinished": "{template} · {count, plural, one {# pregunta} other {# preguntas}} · terminado el {date}",
+      "courseMetaSent": "{template} · {count, plural, one {# pregunta} other {# preguntas}} · enviada el {date}",
+      "sessionPending": "{type} · {trainer} · tu formador nunca ve tu nombre",
+      "sessionPendingDated": "{type} · {trainer} · {date} · tu formador nunca ve tu nombre",
+      "sessionDone": "{type} · {trainer}",
+      "sessionDoneSent": "{type} · {trainer} · enviada el {date}",
+      "rateCourse": "Valorar curso",
+      "respond": "Responder",
+      "change": "Cambiar"
+    },
+    "team": {
+      "status": {
+        "completed": "completado",
+        "in_progress": "en curso",
+        "not_started": "sin empezar"
+      },
+      "noReports": "Sin personas a tu cargo",
+      "headerTitle": "Tu equipo: {count, plural, one {# persona a tu cargo} other {# personas a tu cargo}}",
+      "completionLine": "<good>{pct}%</good> de finalización · Nota media: <bold>{score}</bold> · {onTrack}/{size} al día con las horas",
+      "needsAttention": "{count, plural, one {# necesita atención} other {# necesitan atención}}",
+      "exportReport": "Exportar informe del equipo",
+      "preparing": "Preparando…",
+      "teamSize": "Tamaño del equipo",
+      "completed": "Completado",
+      "inProgress": "En curso",
+      "notStarted": "Sin empezar",
+      "avgScore": "Nota media",
+      "avgHours": "Horas/mes (media)",
+      "teamCompletion": "Finalización del equipo",
+      "statusDistribution": "Distribución por estado",
+      "done": "hecho",
+      "actionRequired": "Requiere acción",
+      "items": "{count, plural, one {# elemento} other {# elementos}}",
+      "nothingNeeds": "Nada requiere atención, todos van al día este mes.",
+      "alreadyNudged": "Ya se le ha recordado",
+      "sendReminder": "Enviar un recordatorio a {name}",
+      "nudged": "Recordado",
+      "nudge": "Recordar",
+      "individualProgress": "Progreso individual",
+      "allCourses": "Todos los cursos asignados a cada persona",
+      "columns": {
+        "member": "Miembro",
+        "status": "Estado",
+        "courseProgress": "Progreso del curso",
+        "score": "Nota",
+        "pass": "¿Aprobado?",
+        "hours": "Horas",
+        "lastActive": "Última actividad"
+      },
+      "coursesOf": "{completed} de {assigned, plural, one {# curso} other {# cursos}}",
+      "pass": "Aprobado",
+      "notYet": "Aún no",
+      "learningHours": "Horas de aprendizaje",
+      "monthlyGoal": "Objetivo mensual {goal} h: {total} h en total este mes",
+      "hoursOfGoal": "{hours} h / {goal} h"
+    },
+    "approvals": {
+      "loadFailed": "No se pudo cargar la cola",
+      "failed": "Eso no funcionó",
+      "managerFallback": "Responsable",
+      "certificateIssuedTo": "Certificado emitido a nombre de {name}",
+      "courseHours": "{hours} h",
+      "openCertificate": "Abrir certificado",
+      "decline": "Rechazar",
+      "approve": "Aprobar",
+      "approved": "\"{course}\" aprobado.",
+      "declined": "\"{course}\" rechazado: se ha explicado el motivo a {learner}.",
+      "approveTitle": "Aprobar “{course}”",
+      "declineTitle": "Rechazar “{course}”",
+      "declineReason": "{learner} verá tu motivo. No se añade nada a su historial.",
+      "noteOptional": "Nota (opcional)",
+      "whyNot": "¿Por qué no?",
+      "approvePlaceholder": "Cualquier cosa que valga la pena registrar junto con la decisión.",
+      "declinePlaceholder": "p. ej., el certificado es de otra persona o las horas no cuadran.",
+      "reasonRequired": "Se necesita un motivo para rechazar.",
+      "reasonRequiredTitle": "Se necesita un motivo para rechazar",
+      "cancel": "Cancelar",
+      "saving": "Guardando…"
+    },
+    "managerApprovals": {
+      "title": "Certificaciones externas por confirmar",
+      "blurb": "Las personas a tu cargo han pedido que se cuente la formación que hicieron en otro lugar. Confirma que la completaron; tu equipo de L&D da la aprobación final.",
+      "emptyText": "No hay nada pendiente de ti.",
+      "approveLabel": "Confirmar",
+      "approveConsequence": "Esto lo pasa a tu equipo de L&D para la aprobación final. Todavía no se añade nada a su historial."
+    },
+    "sitting": {
+      "yourBatch": "Tu grupo",
+      "dayOf": "Día {day} de {count}"
+    },
+    "calendarFile": {
+      "add": "Añadir al calendario",
+      "hint": "{count, plural, one {Guarda # evento para Outlook, Apple o Google Calendar} other {Guarda # eventos para Outlook, Apple o Google Calendar}}",
+      "failed": "No se pudo crear el archivo de calendario. Inténtalo de nuevo."
+    }
+  }
+}

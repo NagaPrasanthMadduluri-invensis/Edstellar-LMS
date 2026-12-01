@@ -1,10 +1,14 @@
 "use client";
 
+import { useAppFormatter } from "@/lib/use-app-formatter";
 import { useEffect, useState } from "react";
 import {
   AlertTriangle, BookOpen, Building2, CalendarCheck, CalendarClock,
-  CheckCircle2, Lock, MessageSquare, Trophy, Users,
+  CheckCircle2, Globe, Lock, MessageSquare, Trophy, Users,
 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
+import { LOCALES, LOCALE_NAMES } from "@/i18n/config";
 
 import Box from "@/components/ui/box";
 import Text from "@/components/ui/text";
@@ -22,7 +26,7 @@ import {
 } from "@/services/api/profile-api";
 import { CONTRACT_STATE, PLANS, formatMoney } from "@/lib/tenant-account";
 import {
-  DEFAULT_LEADERBOARD_NAME_DISPLAY, LEADERBOARD_NAME_DISPLAYS, nameDisplayLabel,
+  DEFAULT_LEADERBOARD_NAME_DISPLAY, LEADERBOARD_NAME_DISPLAYS,
 } from "@/lib/leaderboard-privacy";
 import { cn } from "@/lib/utils";
 
@@ -49,7 +53,24 @@ import { cn } from "@/lib/utils";
  * whose role lacks it gets the read view rather than a Save that 403s
  * (§10.3.1.2).
  */
+/** A stored date (YYYY-MM-DD) reads in the reader's locale; anything else stays as sent. */
+function dateOnly(value, format) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value ?? "");
+  if (!m) return value;
+  return format.dateTime(new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])), {
+    day: "numeric", month: "short", year: "numeric",
+  });
+}
+
+/** The stored value picks the label; anything unknown reads as the default. */
+function nameDisplayKey(value) {
+  return LEADERBOARD_NAME_DISPLAYS.some((d) => d.value === value)
+    ? value
+    : LEADERBOARD_NAME_DISPLAYS[0].value;
+}
+
 export function OrganizationSettingsDialog({ open, onOpenChange }) {
+  const t = useTranslations("adminOrg.org");
   const { user } = useAuth();
   const [org, setOrg] = useState(null);
   const [editing, setEditing] = useState(false);
@@ -73,7 +94,7 @@ export function OrganizationSettingsDialog({ open, onOpenChange }) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="p-0 sm:max-w-2xl">
         <DialogHeader className="px-5 pt-5">
-          <DialogTitle>Organization settings</DialogTitle>
+          <DialogTitle>{t("title")}</DialogTitle>
         </DialogHeader>
 
         {error && (
@@ -126,7 +147,11 @@ export function OrganizationSettingsDialog({ open, onOpenChange }) {
 /* ── Read ────────────────────────────────────────────────────────────────── */
 
 function OrgView({ org: o, canEdit, onEdit }) {
+  const t = useTranslations("adminOrg.org");
+  const locale = useLocale();
+  const format = useAppFormatter();
   const cs = CONTRACT_STATE[o.contract_state] ?? CONTRACT_STATE.none;
+  const contractKey = CONTRACT_STATE[o.contract_state] ? o.contract_state : "none";
   const renewalSoon =
     o.contract_state === "expiring" || o.contract_state === "expired";
 
@@ -153,30 +178,29 @@ function OrgView({ org: o, canEdit, onEdit }) {
             <Text as="p" className="text-[12px] leading-relaxed text-text-2">
               <Text as="span" className="font-bold text-ink">
                 {o.contract_state === "expired"
-                  ? `Your contract expired ${Math.abs(o.contract_days_left)} days ago.`
-                  : `Your contract renews in ${o.contract_days_left} days.`}
+                  ? t("contractExpired", { days: Math.abs(o.contract_days_left) })
+                  : t("contractRenews", { days: o.contract_days_left })}
               </Text>{" "}
-              Nothing stops automatically — your learners carry on. Talk to
-              Edstellar to renew.
+              {t("renewalNote")}
             </Text>
           </Box>
         )}
 
         <Box>
           <Text as="p" className="mb-2 font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-text-3">
-            Profile
+            {t("profile")}
           </Text>
           <Box className="grid gap-px border border-line bg-line sm:grid-cols-2">
-            <Fact label="Name" value={o.name} />
-            <Fact label="Identifier" value={o.slug} mono />
-            <Fact label="Industry" value={o.industry} />
-            <Fact label="Region" value={o.region} />
+            <Fact label={t("fact.name")} value={o.name} />
+            <Fact label={t("fact.identifier")} value={o.slug} mono />
+            <Fact label={t("fact.industry")} value={o.industry} />
+            <Fact label={t("fact.region")} value={o.region} />
           </Box>
         </Box>
 
         <Box>
           <Text as="p" className="mb-2 font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-text-3">
-            Modules
+            {t("modules")}
           </Text>
           <Box className="flex items-center gap-3 border border-line bg-surface px-3.5 py-3">
             <Box className="flex size-8 shrink-0 items-center justify-center bg-accent-tint text-accent-blue">
@@ -184,11 +208,10 @@ function OrgView({ org: o, canEdit, onEdit }) {
             </Box>
             <Box className="min-w-0 flex-1">
               <Text as="p" className="text-[13px] font-semibold text-ink">
-                Learning Community
+                {t("community")}
               </Text>
               <Text as="p" className="text-[11px] text-text-3">
-                A shared space for your learners to ask questions, share
-                achievements and discuss.
+                {t("communityDesc")}
               </Text>
             </Box>
             <Text
@@ -198,7 +221,7 @@ function OrgView({ org: o, canEdit, onEdit }) {
                 o.community_enabled ? "chip-complete" : "chip-idle",
               )}
             >
-              {o.community_enabled ? "On" : "Off"}
+              {o.community_enabled ? t("on") : t("off")}
             </Text>
           </Box>
           {/* Leaderboard privacy (0064). */}
@@ -208,12 +231,14 @@ function OrgView({ org: o, canEdit, onEdit }) {
             </Box>
             <Box className="min-w-0 flex-1">
               <Text as="p" className="text-[13px] font-semibold text-ink">
-                Leaderboard
+                {t("leaderboard")}
               </Text>
               <Text as="p" className="text-[11px] text-text-3">
                 {o.leaderboard_enabled === false
-                  ? "Hidden from learners. Points and badges still count."
-                  : `Colleagues are shown as: ${nameDisplayLabel(o.leaderboard_name_display)}. Each learner can hide themselves.`}
+                  ? t("leaderboardHidden")
+                  : t("leaderboardShown", {
+                    display: t(`nameDisplay.${nameDisplayKey(o.leaderboard_name_display)}`),
+                  })}
               </Text>
             </Box>
             <Text
@@ -223,7 +248,24 @@ function OrgView({ org: o, canEdit, onEdit }) {
                 o.leaderboard_enabled === false ? "chip-idle" : "chip-complete",
               )}
             >
-              {o.leaderboard_enabled === false ? "Off" : "On"}
+              {o.leaderboard_enabled === false ? t("off") : t("on")}
+            </Text>
+          </Box>
+          {/* Default language (0077, specs/i18n.md). */}
+          <Box className="mt-px flex items-center gap-3 border border-line bg-surface px-3.5 py-3">
+            <Box className="flex size-8 shrink-0 items-center justify-center bg-accent-tint text-accent-blue">
+              <Globe className="size-4" />
+            </Box>
+            <Box className="min-w-0 flex-1">
+              <Text as="p" className="text-[13px] font-semibold text-ink">
+                {t("defaultLanguage")}
+              </Text>
+              <Text as="p" className="text-[11px] text-text-3">
+                {t("defaultLanguageView")}
+              </Text>
+            </Box>
+            <Text as="span" className="chip chip-complete shrink-0" lang={o.default_locale ?? "en"}>
+              {LOCALE_NAMES[o.default_locale] ?? LOCALE_NAMES.en}
             </Text>
           </Box>
         </Box>
@@ -232,44 +274,48 @@ function OrgView({ org: o, canEdit, onEdit }) {
           <Box className="mb-2 flex items-center gap-1.5">
             <Lock className="size-3 text-text-3" />
             <Text as="p" className="font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-text-3">
-              Your account with Edstellar
+              {t("account")}
             </Text>
           </Box>
           <Box className="grid gap-px border border-line bg-line sm:grid-cols-2">
-            <Fact label="Plan" value={o.plan ? (PLANS[o.plan] ?? o.plan) : null} />
-            <Fact label="Billing cycle" value={o.billing_cycle} />
-            <Fact label="Contract start" value={o.contract_start} />
             <Fact
-              label="Contract end"
-              value={o.contract_end}
-              chip={o.contract_end ? { label: cs.label, className: cs.chip } : null}
+              label={t("fact.plan")}
+              value={o.plan ? (PLANS[o.plan] ? t(`plan.${o.plan}`) : o.plan) : null}
             />
-            <Fact label="Contract value" value={formatMoney(o.contract_value)} />
             <Fact
-              label="Licensed seats"
+              label={t("fact.billingCycle")}
+              value={o.billing_cycle && t.has(`billing.${o.billing_cycle}`) ? t(`billing.${o.billing_cycle}`) : o.billing_cycle}
+            />
+            <Fact label={t("fact.contractStart")} value={dateOnly(o.contract_start, format)} />
+            <Fact
+              label={t("fact.contractEnd")}
+              value={dateOnly(o.contract_end, format)}
+              chip={o.contract_end ? { label: t(`contract.${contractKey}`), className: cs.chip } : null}
+            />
+            <Fact label={t("fact.contractValue")} value={formatMoney(o.contract_value, locale)} />
+            <Fact
+              label={t("fact.seats")}
               value={
                 o.seat_limit === null
-                  ? `${o.seats_used} active learners · no limit`
-                  : `${o.seats_used} of ${o.seat_limit} used`
+                  ? t("seatsNoLimit", { used: o.seats_used })
+                  : t("seatsUsed", { used: o.seats_used, limit: o.seat_limit })
               }
             />
           </Box>
           <Text as="p" className="mt-1.5 text-[11px] text-text-3">
-            These are set by Edstellar. To change a plan, a contract or your
-            seat limit, ask your Edstellar contact — or raise a seat request
-            from Manage Users.
+            {t("contractNote")}
           </Text>
         </Box>
 
         <Box>
           <Text as="p" className="mb-2 font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-text-3">
-            Usage
+            {t("usage")}
           </Text>
           <Box className="grid gap-px border border-line bg-line grid-cols-2 sm:grid-cols-4">
-            <Stat icon={Users} value={o.learners} label="Learners" />
-            <Stat icon={Users} value={o.admins} label="Admins" />
-            <Stat icon={BookOpen} value={o.courses} label="Courses" />
-            <Stat icon={CalendarCheck} value={o.sessions} label="Sessions" />
+            <Stat icon={Users} value={o.learners} label={t("stat.learners")} />
+            <Stat icon={Users} value={o.admins} label={t("stat.admins")} />
+            <Stat icon={BookOpen} value={o.courses} label={t("stat.courses")} />
+            <Stat icon={CalendarCheck} value={o.sessions} label={t("stat.sessions")} />
           </Box>
         </Box>
       </Box>
@@ -280,13 +326,13 @@ function OrgView({ org: o, canEdit, onEdit }) {
             onClick={onEdit}
             className="cursor-pointer gap-1.5 rounded-none bg-navy text-accent-soft hover:bg-accent-blue hover:text-white"
           >
-            <Building2 className="size-3.5" />Edit details
+            <Building2 className="size-3.5" />{t("editDetails")}
           </Button>
         ) : (
           /* No disabled Save button: the role simply cannot do this, and a
              greyed control invites a click that would 403. Say why instead. */
           <Text as="p" className="text-[11.5px] text-text-3">
-            Your role can view these settings but not change them.
+            {t("readOnly")}
           </Text>
         )}
       </DialogFooter>
@@ -334,6 +380,8 @@ function Stat({ icon: Icon, value, label }) {
 /* ── Edit ────────────────────────────────────────────────────────────────── */
 
 function OrgForm({ org: o, onCancel, onSaved }) {
+  const t = useTranslations("adminOrg.org");
+  const router = useRouter();
   const [form, setForm] = useState({
     name: o.name ?? "",
     slug: o.slug ?? "",
@@ -342,6 +390,7 @@ function OrgForm({ org: o, onCancel, onSaved }) {
     community_enabled: o.community_enabled !== false,
     leaderboard_enabled: o.leaderboard_enabled !== false,
     leaderboard_name_display: o.leaderboard_name_display ?? DEFAULT_LEADERBOARD_NAME_DISPLAY,
+    default_locale: o.default_locale ?? "en",
   });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
@@ -361,9 +410,13 @@ function OrgForm({ org: o, onCancel, onSaved }) {
           community_enabled: form.community_enabled,
           leaderboard_enabled: form.leaderboard_enabled,
           leaderboard_name_display: form.leaderboard_name_display,
+          default_locale: form.default_locale,
         },
       });
       onSaved(organization);
+      // A new default can change this admin's own language (when they have
+      // not chosen one), so re-render the page in it.
+      if (form.default_locale !== (o.default_locale ?? "en")) router.refresh();
     } catch (e) {
       setError(e.message);
     } finally {
@@ -375,42 +428,41 @@ function OrgForm({ org: o, onCancel, onSaved }) {
     <>
       <Box className="space-y-3.5 px-5 py-4">
         <Box className="space-y-1.5">
-          <Label>Organization name</Label>
+          <Label>{t("form.orgName")}</Label>
           <Input value={form.name} onChange={(e) => set("name", e.target.value)} />
           <Text as="p" className="text-[10.5px] text-text-3">
-            Shown to your learners and on certificates.
+            {t("form.orgNameHelp")}
           </Text>
         </Box>
 
         <Box className="space-y-1.5">
-          <Label>Identifier</Label>
+          <Label>{t("fact.identifier")}</Label>
           <Input
             value={form.slug}
             onChange={(e) => set("slug", e.target.value.toLowerCase())}
-            placeholder="e.g. acme-corp"
+            placeholder={t("form.identifierPh")}
             className="font-mono"
           />
           <Text as="p" className="text-[10.5px] text-text-3">
-            Your account identifier — lowercase letters, digits and hyphens.
-            Unique across Edstellar.
+            {t("form.identifierHelp")}
           </Text>
         </Box>
 
         <Box className="grid gap-3 sm:grid-cols-2">
           <Box className="space-y-1.5">
-            <Label>Industry</Label>
+            <Label>{t("fact.industry")}</Label>
             <Input
               value={form.industry}
               onChange={(e) => set("industry", e.target.value)}
-              placeholder="e.g. IT Services"
+              placeholder={t("form.industryPh")}
             />
           </Box>
           <Box className="space-y-1.5">
-            <Label>Region</Label>
+            <Label>{t("fact.region")}</Label>
             <Input
               value={form.region}
               onChange={(e) => set("region", e.target.value)}
-              placeholder="e.g. India · South"
+              placeholder={t("form.regionPh")}
             />
           </Box>
         </Box>
@@ -420,17 +472,17 @@ function OrgForm({ org: o, onCancel, onSaved }) {
             <MessageSquare className="size-4" />
           </Box>
           <Box className="min-w-0 flex-1">
-            <Label className="text-[13px]">Learning Community</Label>
+            <Label className="text-[13px]">{t("community")}</Label>
             <Text as="p" className="text-[11px] text-text-3">
               {form.community_enabled
-                ? "Learners can post, reply and react. Turning this off hides the module from everyone."
-                : "The module is hidden from your learners. Turn it on to open the space."}
+                ? t("form.communityOn")
+                : t("form.communityOff")}
             </Text>
           </Box>
           <Switch
             checked={form.community_enabled}
             onCheckedChange={(v) => set("community_enabled", v)}
-            aria-label="Learning Community"
+            aria-label={t("community")}
           />
         </Box>
 
@@ -441,26 +493,26 @@ function OrgForm({ org: o, onCancel, onSaved }) {
               <Trophy className="size-4" />
             </Box>
             <Box className="min-w-0 flex-1">
-              <Label className="text-[13px]">Leaderboard</Label>
+              <Label className="text-[13px]">{t("leaderboard")}</Label>
               <Text as="p" className="text-[11px] text-text-3">
                 {form.leaderboard_enabled
-                  ? "Learners see the leaderboard, the Home podium and the kudos board. Each learner can hide themselves."
-                  : "Hidden from learners. Points and badges still count, and you keep your own leaderboard view."}
+                  ? t("form.leaderboardOn")
+                  : t("form.leaderboardOff")}
               </Text>
             </Box>
             <Switch
               checked={form.leaderboard_enabled}
               onCheckedChange={(v) => set("leaderboard_enabled", v)}
-              aria-label="Leaderboard"
+              aria-label={t("leaderboard")}
             />
           </Box>
 
           {form.leaderboard_enabled && (
             <Box className="mt-3 border-t border-line pt-3">
               <Text as="p" className="mb-1.5 text-[11.5px] font-semibold text-ink">
-                How colleagues are named to each other
+                {t("form.howNamed")}
               </Text>
-              <Box role="radiogroup" aria-label="How colleagues are named" className="grid gap-1.5 sm:grid-cols-2">
+              <Box role="radiogroup" aria-label={t("form.howNamedAria")} className="grid gap-1.5 sm:grid-cols-2">
                 {LEADERBOARD_NAME_DISPLAYS.map((d) => {
                   const on = form.leaderboard_name_display === d.value;
                   return (
@@ -472,31 +524,52 @@ function OrgForm({ org: o, onCancel, onSaved }) {
                       key={d.value}
                       onClick={() => set("leaderboard_name_display", d.value)}
                       className={cn(
-                        "cursor-pointer border px-3 py-2 text-left transition-colors",
+                        "cursor-pointer border px-3 py-2 text-start transition-colors",
                         on
                           ? "border-accent-blue bg-accent-tint"
                           : "border-line bg-surface-2 hover:border-line-strong",
                       )}
                     >
-                      <Text as="span" className="block text-[12px] font-semibold text-ink">{d.label}</Text>
+                      <Text as="span" className="block text-[12px] font-semibold text-ink">{t(`nameDisplay.${d.value}`)}</Text>
                       <Text as="span" className="block font-mono text-[11px] text-text-3">{d.example}</Text>
                     </Box>
                   );
                 })}
               </Box>
               <Text as="p" className="mt-1.5 text-[10.5px] text-text-3">
-                Admin screens always show full names.
+                {t("form.adminFull")}
               </Text>
             </Box>
           )}
         </Box>
 
+        {/* Default language (0077): people who chose their own keep it. */}
+        <Box className="flex items-center gap-3 border border-line bg-surface px-3.5 py-3">
+          <Box className="flex size-8 shrink-0 items-center justify-center bg-accent-tint text-accent-blue">
+            <Globe className="size-4" />
+          </Box>
+          <Box className="min-w-0 flex-1">
+            <Label htmlFor="org-default-locale" className="text-[13px]">{t("defaultLanguage")}</Label>
+            <Text as="p" className="text-[11px] text-text-3">
+              {t("form.languageHelp")}
+            </Text>
+          </Box>
+          <select
+            id="org-default-locale"
+            value={form.default_locale}
+            onChange={(e) => set("default_locale", e.target.value)}
+            className="h-8 shrink-0 rounded-md border border-border bg-background px-2 text-sm text-ink"
+          >
+            {LOCALES.map((locale) => (
+              <option key={locale} value={locale} lang={locale}>{LOCALE_NAMES[locale]}</option>
+            ))}
+          </select>
+        </Box>
+
         <Box className="flex items-start gap-2 border border-line bg-surface-2 px-3 py-2">
           <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-text-3" />
           <Text as="p" className="text-[11.5px] leading-relaxed text-text-2">
-            Changing your identifier updates it everywhere it is used. Your plan,
-            contract and seat limit cannot change here — those are what you
-            bought; ask your Edstellar contact.
+            {t("form.changeNote")}
           </Text>
         </Box>
 
@@ -508,13 +581,13 @@ function OrgForm({ org: o, onCancel, onSaved }) {
       </Box>
 
       <DialogFooter className="mx-0 mb-0 border-t border-line px-5 py-3">
-        <Button variant="outline" onClick={onCancel} disabled={saving}>Cancel</Button>
+        <Button variant="outline" onClick={onCancel} disabled={saving}>{t("form.cancel")}</Button>
         <Button
           onClick={save}
           disabled={saving || !form.name.trim()}
           className="cursor-pointer rounded-none bg-navy text-accent-soft hover:bg-accent-blue hover:text-white"
         >
-          {saving ? "Saving…" : "Save changes"}
+          {saving ? t("form.saving") : t("form.save")}
         </Button>
       </DialogFooter>
     </>

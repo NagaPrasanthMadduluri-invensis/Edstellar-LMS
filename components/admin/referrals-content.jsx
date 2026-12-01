@@ -1,6 +1,8 @@
 "use client";
 
+import { useAppFormatter } from "@/lib/use-app-formatter";
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Building2, Check, Gift, Mail, Plus, Send, Sparkles } from "lucide-react";
 
 import Box from "@/components/ui/box";
@@ -28,6 +30,7 @@ import {
 } from "@/services/api/admin/referrals-api";
 
 export function ReferralsContent() {
+  const t = useTranslations("adminOrg.referrals");
   const { user } = useAuth();
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
@@ -70,15 +73,14 @@ export function ReferralsContent() {
 
       <Box className="flex items-center justify-between">
         <Text as="p" className="text-sm text-ink/60">
-          {data.counts?.total ?? 0}{" "}
-          {(data.counts?.total ?? 0) === 1 ? "referral" : "referrals"}
+          {t("count", { count: data.counts?.total ?? 0 })}
         </Text>
         <Button
           onClick={() => setOpen(true)}
           className="cursor-pointer gap-1.5 rounded-none bg-navy text-accent-soft hover:bg-accent-blue hover:text-white"
         >
           <Plus className="size-4" />
-          Refer a company
+          {t("refer")}
         </Button>
       </Box>
 
@@ -91,11 +93,9 @@ export function ReferralsContent() {
       {referrals.length === 0 ? (
         <Card className="p-10 text-center">
           <Gift className="mx-auto mb-3 size-8 text-ink/30" />
-          <Text as="p" className="font-semibold text-ink">No referrals yet</Text>
+          <Text as="p" className="font-semibold text-ink">{t("emptyTitle")}</Text>
           <Text as="p" className="mx-auto mt-1 max-w-md text-sm text-ink/60">
-            Refer a company you think would benefit from Spectra LMS. We will
-            reach out, and once two of your referrals become customers you earn
-            15% off your subscription.
+            {t("emptyBody")}
           </Text>
         </Card>
       ) : (
@@ -120,6 +120,7 @@ export function ReferralsContent() {
 }
 
 function RewardBanner({ reward }) {
+  const t = useTranslations("adminOrg.referrals.banner");
   const converted = reward?.convertedCount ?? 0;
   const discountPct = reward?.discountPct ?? 0;
   const toNext = reward?.toNext ?? 0;
@@ -135,24 +136,24 @@ function RewardBanner({ reward }) {
           <Box>
             <Text as="p" className="text-lg font-bold leading-tight text-white">
               {discountPct > 0
-                ? `You have unlocked ${discountPct}% off`
-                : "Earn up to 25% off your subscription"}
+                ? t("unlocked", { pct: discountPct })
+                : t("earn")}
             </Text>
             <Text as="p" className="mt-0.5 text-sm text-accent-soft">
               {nextDiscountPct !== null
-                ? `${converted} converted so far. ${toNext} more to reach ${nextDiscountPct}% off.`
-                : `${converted} referrals converted. You are at the top tier.`}
+                ? t("progress", { converted, toNext, next: nextDiscountPct })
+                : t("top", { converted })}
             </Text>
           </Box>
         </Box>
         <Box className="flex gap-2">
           {REFERRAL_TIERS.slice()
             .sort((a, b) => a.min - b.min)
-            .map((t) => {
-              const reached = converted >= t.min;
+            .map((tier) => {
+              const reached = converted >= tier.min;
               return (
                 <Box
-                  key={t.min}
+                  key={tier.min}
                   className={cn(
                     "flex min-w-[88px] flex-col items-center rounded-lg border px-3 py-2 text-center",
                     reached
@@ -168,10 +169,10 @@ function RewardBanner({ reward }) {
                     )}
                   >
                     {reached && <Check className="size-3.5 text-accent-soft" />}
-                    {t.discountPct}%
+                    {tier.discountPct}%
                   </Text>
                   <Text as="span" className="mt-0.5 text-[11px] text-accent-soft">
-                    {t.min} referrals
+                    {t("tierRefs", { min: tier.min })}
                   </Text>
                 </Box>
               );
@@ -183,6 +184,8 @@ function RewardBanner({ reward }) {
 }
 
 function ReferralRow({ referral: r }) {
+  const t = useTranslations("adminOrg.referrals");
+  const format = useAppFormatter();
   const status = statusOf(r.status);
   const isConverted = r.status === "converted";
   return (
@@ -194,10 +197,10 @@ function ReferralRow({ referral: r }) {
               <Building2 className="size-4 shrink-0 text-ink/40" />
               {r.company_name}
             </Text>
-            <Text as="span" className={cn("chip", status.chip)}>{status.label}</Text>
+            <Text as="span" className={cn("chip", status.chip)}>{t(`status.${status.key}`)}</Text>
             {isConverted && (
               <Text as="span" className="text-xs font-semibold text-success">
-                Now a Spectra customer
+                {t("nowCustomer")}
               </Text>
             )}
           </Box>
@@ -212,10 +215,10 @@ function ReferralRow({ referral: r }) {
             </Box>
           )}
         </Box>
-        <Box className="text-right">
+        <Box className="text-end">
           <Text as="p" className="font-mono text-xs font-bold text-accent-blue">{r.ref_no}</Text>
           <Text as="p" className="mt-1 text-[11px] text-ink/40">
-            {r.created_at?.slice(0, 10)}
+            {createdOn(r.created_at, format)}
           </Text>
         </Box>
       </Box>
@@ -223,7 +226,18 @@ function ReferralRow({ referral: r }) {
   );
 }
 
+/** A stored timestamp shows as a date only, written in the reader's locale. */
+function createdOn(value, format) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(value ?? "");
+  if (!m) return "";
+  return format.dateTime(new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])), {
+    day: "numeric", month: "short", year: "numeric",
+  });
+}
+
 function ReferDialog({ onClose, onSaved }) {
+  const t = useTranslations("adminOrg.referrals");
+  const td = useTranslations("adminOrg.referrals.dialog");
   const [form, setForm] = useState({
     company_name: "",
     contact_name: "",
@@ -274,17 +288,16 @@ function ReferDialog({ onClose, onSaved }) {
     <Dialog open onOpenChange={(o) => { if (!saving && !o) onClose(); }}>
       <DialogContent className="max-h-[88vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Refer a company</DialogTitle>
+          <DialogTitle>{t("refer")}</DialogTitle>
         </DialogHeader>
 
         <Box className="space-y-4">
           <Text as="p" className="text-sm text-ink/60">
-            We will send an introduction on your behalf to the contact below.
-            Once they become a customer, it counts toward your reward.
+            {td("intro")}
           </Text>
 
           <Box className="space-y-1.5">
-            <Label>Company name</Label>
+            <Label>{td("companyName")}</Label>
             <Input
               value={form.company_name}
               maxLength={160}
@@ -295,7 +308,7 @@ function ReferDialog({ onClose, onSaved }) {
 
           <Box className="grid gap-3 sm:grid-cols-2">
             <Box className="space-y-1.5">
-              <Label>Contact name</Label>
+              <Label>{td("contactName")}</Label>
               <Input
                 value={form.contact_name}
                 maxLength={120}
@@ -304,7 +317,7 @@ function ReferDialog({ onClose, onSaved }) {
               />
             </Box>
             <Box className="space-y-1.5">
-              <Label>Contact email</Label>
+              <Label>{td("contactEmail")}</Label>
               <Input
                 type="email"
                 value={form.contact_email}
@@ -317,52 +330,52 @@ function ReferDialog({ onClose, onSaved }) {
 
           <Box className="grid gap-3 sm:grid-cols-3">
             <Box className="space-y-1.5">
-              <Label>Phone</Label>
+              <Label>{td("phone")}</Label>
               <Input
                 value={form.contact_phone}
                 maxLength={40}
                 onChange={(e) => set("contact_phone", e.target.value)}
-                placeholder="Optional"
+                placeholder={td("optional")}
               />
             </Box>
             <Box className="space-y-1.5">
-              <Label>Industry</Label>
+              <Label>{td("industry")}</Label>
               <Input
                 value={form.industry}
                 maxLength={80}
                 onChange={(e) => set("industry", e.target.value)}
-                placeholder="Optional"
+                placeholder={td("optional")}
               />
             </Box>
             <Box className="space-y-1.5">
-              <Label>Team size</Label>
+              <Label>{td("teamSize")}</Label>
               <Input
                 value={form.team_size}
                 maxLength={40}
                 onChange={(e) => set("team_size", e.target.value)}
-                placeholder="e.g. 50-100"
+                placeholder={td("teamSizePh")}
               />
             </Box>
           </Box>
 
           <Box className="space-y-1.5">
-            <Label>Country</Label>
+            <Label>{td("country")}</Label>
             <Input
               value={form.country}
               maxLength={80}
               onChange={(e) => set("country", e.target.value)}
-              placeholder="Optional"
+              placeholder={td("optional")}
             />
           </Box>
 
           <Box className="space-y-1.5">
-            <Label>Why they would be a good fit</Label>
+            <Label>{td("whyFit")}</Label>
             <Textarea
               rows={3}
               value={form.notes}
               maxLength={450}
               onChange={(e) => set("notes", e.target.value)}
-              placeholder="Anything that helps us tailor the conversation (optional)."
+              placeholder={td("notesPh")}
             />
           </Box>
 
@@ -374,14 +387,14 @@ function ReferDialog({ onClose, onSaved }) {
         </Box>
 
         <DialogFooter>
-          <Button variant="outline" onClick={onClose} disabled={saving}>Cancel</Button>
+          <Button variant="outline" onClick={onClose} disabled={saving}>{td("cancel")}</Button>
           <Button
             onClick={save}
             disabled={saving || !canSave}
             className="cursor-pointer gap-1.5 rounded-none bg-navy text-accent-soft hover:bg-accent-blue hover:text-white"
           >
             <Send className="size-3.5" />
-            {saving ? "Sending…" : "Send referral"}
+            {saving ? td("sending") : td("send")}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -1,15 +1,17 @@
+import { getTranslations } from "next-intl/server";
 import Box from "@/components/ui/box";
 import { PageHeader } from "@/components/shared/page-header";
 import { DataRequestsContent } from "@/components/admin/data-requests-content";
 
-export default function AdminDataRequestsPage() {
+export default async function AdminDataRequestsPage() {
+  const t = await getTranslations("adminEngage.pages.dataRequests");
   return (
     <Box className="space-y-6">
       <PageHeader
-        eyebrow="Privacy"
-        title="Data"
-        emphasis="requests"
-        summary="Correction, deletion and consent-withdrawal requests from people in your organization. Review each one and record the outcome."
+        eyebrow={t("eyebrow")}
+        title={t("title")}
+        emphasis={t("emphasis")}
+        summary={t("summary")}
       />
       <DataRequestsContent />
     </Box>

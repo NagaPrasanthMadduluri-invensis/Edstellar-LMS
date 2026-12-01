@@ -1,0 +1,533 @@
+{
+  "progress": {
+    "common": {
+      "retry": "Reintentar",
+      "hours": "{n} h",
+      "hoursUnit": "h",
+      "you": "Tú",
+      "allDepartments": "Todos los departamentos",
+      "goalBand": {
+        "reached": "¡Objetivo alcanzado!",
+        "close": "Casi lo logras",
+        "ontrack": "Vas bien",
+        "behind": "Con retraso"
+      },
+      "learningTypes": {
+        "course": "Cursos",
+        "path": "Rutas de aprendizaje",
+        "session": "Sesiones"
+      }
+    },
+    "myProgress": {
+      "eyebrow": "Mi progreso",
+      "title": "Tu historial",
+      "emphasis": "de aprendizaje",
+      "summary": "Cursos completados, puntuaciones y tiempo dedicado en cada curso.",
+      "status": {
+        "notStarted": "sin empezar",
+        "inProgress": "en curso",
+        "completed": "completado",
+        "failed": "no superado",
+        "cancelled": "cancelado",
+        "upcoming": "próximo"
+      },
+      "tabs": {
+        "courses": "Cursos",
+        "paths": "Rutas de aprendizaje",
+        "sessions": "Sesiones"
+      },
+      "kpi": {
+        "assigned": "Cursos asignados",
+        "direct": "{count} directos",
+        "completed": "Completados",
+        "pctOfAssigned": "{pct}% de los asignados",
+        "completionRate": "Tasa de finalización",
+        "ofAssigned": "De los asignados",
+        "avgScore": "Puntuación media",
+        "best": "Mejor {score}%",
+        "noScores": "Aún sin puntuaciones",
+        "certificates": "Certificados",
+        "earned": "Obtenidos",
+        "allTimeHours": "Horas totales",
+        "acrossEvery": "En todos los cursos"
+      },
+      "deadlines": {
+        "title": "Fechas límite y en riesgo",
+        "sub": "Formación asignada que vence pronto o está vencida",
+        "counts": "{overdue} vencidos · {dueSoon} por vencer",
+        "onTrack": "Al día",
+        "caughtUp": "Nada vencido ni con vencimiento en las próximas dos semanas. Estás al día.",
+        "statusProgress": "{status} · {progress}% completado",
+        "daysOverdue": "{days} d de retraso",
+        "dueToday": "Vence hoy",
+        "dueIn": "Vence en {days} d",
+        "resume": "Continuar"
+      },
+      "skills": {
+        "title": "Habilidades de las rutas de aprendizaje",
+        "sub": "Lo que desarrollan tus rutas de aprendizaje",
+        "none": "Aún no tienes rutas de competencias asignadas. Tu administrador las crea a partir de cursos existentes.",
+        "gained": "Habilidades que has adquirido",
+        "earned": "✓ Obtenida",
+        "inProgress": "◐ En curso",
+        "notStarted": "○ Sin empezar"
+      },
+      "hours": {
+        "title": "Horas de aprendizaje",
+        "sub": "Este mes frente a tu objetivo",
+        "pctOfGoal": "{pct}% del objetivo de {goal} h",
+        "thisMonth": "Este mes",
+        "vsLast": "{n} h vs el anterior",
+        "lastMonth": "Mes anterior",
+        "monthlyGoal": "Objetivo mensual",
+        "remaining": "Restantes",
+        "avgWeek": "Media / semana",
+        "allTime": "Total",
+        "need": "Necesitas <b>{n} h más</b> para alcanzar tu objetivo de {goal} h este mes.",
+        "met": "Has alcanzado el objetivo de {goal} h de este mes. Todo lo que hagas a partir de ahora va por delante."
+      },
+      "history": {
+        "title": "Historial de aprendizaje",
+        "sub": "Tu registro en cursos, rutas y sesiones",
+        "course": "Curso",
+        "status": "Estado",
+        "progress": "Progreso",
+        "score": "Puntuación",
+        "timeSpent": "Tiempo dedicado",
+        "learningPath": "Ruta de aprendizaje",
+        "nextStep": "Siguiente paso",
+        "assigned": "Asignado",
+        "session": "Sesión",
+        "type": "Tipo",
+        "when": "Cuándo",
+        "trainer": "Formador",
+        "noCourses": "Aún no tienes cursos asignados.",
+        "noPaths": "Aún no tienes rutas de aprendizaje asignadas. Tu administrador las crea a partir de cursos existentes.",
+        "noSessions": "Aún no tienes sesiones reservadas.",
+        "completedExternally": "completado externamente"
+      }
+    },
+    "learningHours": {
+      "eyebrow": "Mi progreso",
+      "title": "Horas de",
+      "emphasis": "aprendizaje",
+      "summary": "El tiempo que has invertido, por semana, mes, trimestre o año, cada uno medido frente al objetivo de ese periodo.",
+      "granularity": {
+        "weekly": "Semanal",
+        "monthly": "Mensual",
+        "quarterly": "Trimestral",
+        "yearly": "Anual"
+      },
+      "shownAs": "Todo lo que aparece abajo se muestra de forma <b>{grain}</b>. El objetivo se ajusta al periodo.",
+      "shownGrain": {
+        "weekly": "semanal",
+        "monthly": "mensual",
+        "quarterly": "trimestral",
+        "yearly": "anual"
+      },
+      "noHoursTitle": "Aún no hay horas de aprendizaje",
+      "noHoursBody": "Las horas se acreditan al terminar lecciones y, en una sesión en vivo, cuando tu formador te marca como presente.",
+      "thisSoFar": "{grain, select, weekly {Esta semana hasta ahora} monthly {Este mes hasta ahora} quarterly {Este trimestre hasta ahora} other {Este año hasta ahora}}",
+      "latest": "{grain, select, weekly {Última semana · {label}} monthly {Último mes · {label}} quarterly {Último trimestre · {label}} other {Último año · {label}}}",
+      "previous": "{grain, select, weekly {Semana anterior} monthly {Mes anterior} quarterly {Trimestre anterior} other {Año anterior}}",
+      "goalN": "Objetivo {goal} h",
+      "moreNow": "{delta} h más ahora",
+      "lessNow": "{delta} h menos ahora",
+      "noChange": "Sin cambios",
+      "nothingBefore": "Nada antes de este",
+      "ofTheGoal": "Del objetivo",
+      "toGo": "Faltan {n} h",
+      "goalReached": "Objetivo alcanzado",
+      "allTime": "Total",
+      "everyPeriod": "Todos los periodos",
+      "goalForCurrent": "{grain, select, weekly {Objetivo de esta semana} monthly {Objetivo de este mes} quarterly {Objetivo de este trimestre} other {Objetivo de este año}}",
+      "goalForPeriod": "Objetivo de {label}",
+      "measuredPartial": "{grain, select, weekly {Medido frente a la parte de la semana transcurrida hasta ahora} monthly {Medido frente a la parte del mes transcurrida hasta ahora} quarterly {Medido frente a la parte del trimestre transcurrida hasta ahora} other {Medido frente a la parte del año transcurrida hasta ahora}}",
+      "wholePeriod": "{grain, select, weekly {La semana completa} monthly {El mes completo} quarterly {El trimestre completo} other {El año completo}}",
+      "ofGoalLine": "{total} h de {goal} h · {pct}%",
+      "remainingLine": "<b>{remaining} h más</b> para alcanzar el objetivo de {goal} h {grain, select, weekly {de la semana} monthly {del mes} quarterly {del trimestre} other {del año}}{current, select, yes { a estas alturas.} other {.}}",
+      "goalMet": "{grain, select, weekly {Objetivo cumplido esta semana. Todo lo que hagas a partir de ahora va por delante.} monthly {Objetivo cumplido este mes. Todo lo que hagas a partir de ahora va por delante.} quarterly {Objetivo cumplido este trimestre. Todo lo que hagas a partir de ahora va por delante.} other {Objetivo cumplido este año. Todo lo que hagas a partir de ahora va por delante.}}",
+      "everyTitle": "{grain, select, weekly {Cada semana} monthly {Cada mes} quarterly {Cada trimestre} other {Cada año}}",
+      "everySub": "Horas por tipo de aprendizaje, frente al objetivo de cada periodo",
+      "unit": "{grain, select, weekly {semana} monthly {mes} quarterly {trimestre} other {año}}",
+      "total": "Total",
+      "goal": "Objetivo",
+      "vsGoal": "Vs objetivo",
+      "standing": "Situación",
+      "soFar": "(hasta ahora)",
+      "hoursOverTime": "Horas a lo largo del tiempo",
+      "totalPerUnit": "{grain, select, weekly {Tu total por semana, frente a la línea del objetivo} monthly {Tu total por mes, frente a la línea del objetivo} quarterly {Tu total por trimestre, frente a la línea del objetivo} other {Tu total por año, frente a la línea del objetivo}}",
+      "chartGoal": "objetivo",
+      "seriesHours": "Horas",
+      "noneRecorded": "Aún no hay horas de aprendizaje registradas.",
+      "tooFew": "Solo {rows, plural, one {# periodo} other {# periodos}} de actividad con este nivel de detalle, muy pocos para dibujar una tendencia. Prueba con uno más fino.",
+      "whereFrom": "De dónde vinieron las horas",
+      "whereFromSub": "Las mismas horas, divididas por tipo de aprendizaje",
+      "dept": {
+        "title": "Tu departamento: {dept}",
+        "sub": "Solo este mes: el resto de esta página sigue el control de arriba",
+        "rank": "N.º {rank} de {total}",
+        "learner": "Participante",
+        "thisMonth": "Este mes",
+        "lastMonth": "Mes anterior",
+        "nobody": "Todavía no hay nadie más en tu departamento.",
+        "you": "tú"
+      },
+      "org": {
+        "title": "En toda la organización",
+        "sub": "Solo este mes · horas medias por persona en cada departamento",
+        "avgPrefix": "media · ",
+        "atGoal": "{onTrack} de {total} en el objetivo",
+        "noneAtGoal": "ninguno en el objetivo todavía"
+      }
+    },
+    "leaderboard": {
+      "tabs": {
+        "rankings": "Clasificación",
+        "points": "Cómo funcionan los puntos",
+        "kudos": "Kudos"
+      },
+      "filterDept": "Filtrar por departamento",
+      "how": {
+        "title": "Cómo ganas puntos",
+        "sub": "Tu total en todas estas actividades es lo que te sitúa en la clasificación.",
+        "activity": "Actividad",
+        "earnedBy": "Qué la otorga",
+        "points": "Puntos",
+        "varies": "varía",
+        "unavailable": "Las reglas de puntos no están disponibles ahora mismo."
+      },
+      "kudos": {
+        "emptyTitle": "Aún no hay kudos",
+        "emptyBody": "Reconoce a un compañero en la comunidad y aparecerá aquí.",
+        "title": "Más kudos recibidos",
+        "sub": "Reconocimiento de los compañeros, aparte de los puntos."
+      },
+      "privacy": {
+        "hiddenTitle": "Estás oculto en la clasificación",
+        "hiddenBody": "Tus compañeros no te ven aquí y no apareces en la clasificación. Sigues ganando puntos e insignias: {all} puntos hasta ahora, {month} este mes. Para volver a aparecer, activa \"Mostrarme en las clasificaciones\" en Mi perfil (el menú de tu cuenta).",
+        "hiddenCount": "{count, plural, one {# compañero ha elegido no aparecer en la clasificación.} other {# compañeros han elegido no aparecer en la clasificación.}}"
+      },
+      "disabledTitle": "La clasificación está desactivada",
+      "disabledBody": "Tu organización ha decidido no mostrar una clasificación. Sigues ganando puntos e insignias, que puedes ver en Mis logros.",
+      "hero": {
+        "title": "Clasificación y reconocimiento",
+        "body": "Los puntos se obtienen al terminar lecciones, aprobar evaluaciones y completar rutas de aprendizaje. El reconocimiento se calcula automáticamente."
+      },
+      "recognition": {
+        "title": "Reconocimientos de este mes",
+        "learnerOfMonth": "Participante del mes",
+        "quickLearner": "Aprendizaje rápido",
+        "assessmentTopper": "Mejor en evaluaciones",
+        "noData": "Aún no hay datos",
+        "pointsBadges": "{points} puntos · {badges, plural, one {# insignia} other {# insignias}}",
+        "coursesCompleted": "{count, plural, one {# curso completado} other {# cursos completados}}",
+        "attempts": "{attempts, plural, one {# intento} other {# intentos}} por aprobado · {passed} aprobadas",
+        "avgScore": "Puntuación media {score}%"
+      },
+      "points": "Puntos",
+      "full": {
+        "title": "Clasificación completa",
+        "allTimeSub": "Puntos totales",
+        "monthSub": "Puntos de este mes",
+        "allTime": "Total",
+        "month": "Este mes",
+        "rank": "POSICIÓN",
+        "learner": "PARTICIPANTE",
+        "department": "DEPARTAMENTO",
+        "badges": "INSIGNIAS",
+        "completion": "FINALIZACIÓN",
+        "pointsCol": "PUNTOS",
+        "none": "No se encontraron participantes."
+      }
+    },
+    "achievements": {
+      "tier": {
+        "BRONZE": "BRONCE",
+        "SILVER": "PLATA",
+        "GOLD": "ORO",
+        "PLATINUM": "PLATINO"
+      },
+      "earned": "OBTENIDA",
+      "locked": "Bloqueada",
+      "totalPoints": "Puntos totales",
+      "rankOf": "Posición de {total}",
+      "leaderboardOff": "Clasificación desactivada",
+      "hiddenFromRanking": "Oculto en la clasificación",
+      "badgesEarned": "Insignias obtenidas",
+      "nextBadge": "Próxima insignia",
+      "collection": "Colección de insignias",
+      "history": "Historial de puntos",
+      "noHistory": "Aún no hay historial de puntos. ¡Empieza a aprender para ganar puntos!",
+      "activity": "ACTIVIDAD",
+      "detail": "DETALLE",
+      "date": "FECHA",
+      "pointsCol": "PUNTOS"
+    },
+    "certificates": {
+      "eyebrow": "Mis logros",
+      "title": "Mis",
+      "emphasis": "certificados",
+      "summary": "Todos los cursos que has completado, verificados y listos para compartir.",
+      "slice": {
+        "certified": "Certificado",
+        "progress": "En curso",
+        "retake": "Debe repetirse"
+      },
+      "status": {
+        "notStarted": "sin empezar",
+        "inProgress": "en curso",
+        "completed": "completado",
+        "overdue": "vencido"
+      },
+      "progressTitle": "Progreso de certificación",
+      "allAssigned": "Todos los cursos asignados",
+      "noCourses": "Aún no tienes cursos asignados.",
+      "due": "Vence: {date}",
+      "cert": "Cert.",
+      "kind": {
+        "path": "Ruta de aprendizaje",
+        "session": "Sesión en vivo",
+        "course": "Curso"
+      },
+      "revoked": "Revocado",
+      "valid": "Válido",
+      "issued": "Emitido: {date}",
+      "unavailable": "No disponible",
+      "download": "Descargar",
+      "share": "Compartir",
+      "shareText": "He obtenido un certificado en \"{name}\". ID del certificado: {code}.",
+      "shareFallbackName": "un curso",
+      "emptyTitle": "Aún no tienes certificados",
+      "emptyBody": "Completa un curso asignado y aprueba la evaluación para obtener tu primer certificado.",
+      "goToCourses": "Ir a Mis cursos",
+      "summaryTitle": "Resumen de tus certificaciones",
+      "stat": {
+        "earned": "Certificados obtenidos",
+        "issuedValid": "Emitidos y válidos",
+        "rate": "Tasa de certificación",
+        "ofCourses": "{earned} de {total} cursos",
+        "avgScore": "Puntuación media",
+        "acrossEarned": "En los certificados obtenidos",
+        "inProgress": "En curso",
+        "pending": "Certificado pendiente",
+        "needsRetake": "Debe repetirse",
+        "belowPass": "Por debajo de la nota mínima",
+        "allPassed": "Todos aprobados"
+      },
+      "earnedHeading": "Certificados obtenidos",
+      "pendingHeading": "Certificados pendientes",
+      "retakeHeading": "Debe repetirse",
+      "progressLabel": "Progreso",
+      "continue": "Continuar",
+      "startCourse": "Empezar curso",
+      "score": "Puntuación: {score}%",
+      "passMark": "Nota mínima: {score}%",
+      "gap": "Diferencia: faltan {gap}%",
+      "retake": "Repetir"
+    },
+    "external": {
+      "loadFailed": "No se pudieron cargar tus envíos",
+      "title": "Certificaciones de otros lugares",
+      "intro": "Formación que completaste fuera de esta plataforma. Cuando tu responsable y tu equipo de L&D la confirmen, pasa a Mis cursos y sus horas cuentan en tu total.",
+      "add": "Añadir certificación externa",
+      "emptyTitle": "Aún no has enviado nada",
+      "emptyBody": "¿Terminaste una titulación en otro lugar? Envíala aquí con una copia del certificado. No se añade nada a tu registro hasta que se apruebe.",
+      "sentTo": "Enviado a {to}",
+      "status": {
+        "pending_manager": "A la espera de tu responsable",
+        "pending_admin": "A la espera de L&D",
+        "approved": "Aprobada",
+        "rejected": "No aprobada"
+      },
+      "meta": "{body} · {hours} h · emitido a {name}",
+      "yourManager": "Tu responsable",
+      "ld": "L&D",
+      "certificate": "Certificado",
+      "dialogTitle": "Añadir una certificación externa",
+      "dialogNote": "Todavía no se añade nada a tu registro. Tu responsable confirma que lo completaste y después tu equipo de L&D da la aprobación final; solo entonces aparece en Mis cursos y cuenta para tus horas.",
+      "nameLabel": "Nombre según el certificado",
+      "namePlaceholder": "Exactamente como está impreso",
+      "nameHelp": "Los certificados suelen llevar otra grafía o un nombre anterior. Quien lo revise lo compara con el documento.",
+      "courseName": "Nombre del curso",
+      "courseNamePlaceholder": "p. ej. PRINCE2 Practitioner",
+      "courseHours": "Horas del curso",
+      "courseHoursPlaceholder": "p. ej. 21",
+      "courseHoursHelp": "Se suma a tus horas de aprendizaje cuando se apruebe.",
+      "body": "Entidad emisora",
+      "bodyPlaceholder": "p. ej. AXELOS",
+      "certificateLabel": "Certificado",
+      "removeFile": "Quitar este archivo",
+      "chooseFile": "Elegir un archivo",
+      "fileHelp": "PDF, JPG, PNG o WebP, hasta 10 MB. Solo tú, tu responsable y tu equipo de L&D pueden abrirlo.",
+      "missingPrefix": {
+        "name": "el nombre del certificado",
+        "course": "el nombre del curso",
+        "hours": "las horas del curso",
+        "body": "la entidad emisora",
+        "file": "una copia del certificado"
+      },
+      "stillNeeds": "Falta {what}.",
+      "stillNeedsTitle": "Falta {what}",
+      "ready": "Listo para enviar.",
+      "cancel": "Cancelar",
+      "sending": "Enviando…",
+      "submit": "Enviar para aprobación",
+      "submitFailed": "No se pudo enviar"
+    },
+    "print": {
+      "dialogFallbackTitle": "Certificado",
+      "previewTitle": "Vista previa del certificado",
+      "revokedNote": "Este certificado está revocado. Su página de verificación lo indica y el participante ya no lo tiene.",
+      "close": "Cerrar",
+      "downloadPdf": "Descargar PDF",
+      "printBtn": "Descargar / Imprimir",
+      "label": {
+        "course": "Certificado de finalización",
+        "path": "Certificado de logro",
+        "session": "Certificado de participación"
+      },
+      "pill": {
+        "course": "E-learning · A tu ritmo",
+        "path": "Ruta de aprendizaje · Varios cursos",
+        "virtual": "Virtual · En vivo, con formador",
+        "ilt": "ILT · En vivo, con formador"
+      },
+      "seal": {
+        "course": {
+          "l1": "Curso",
+          "l2": "Certificado"
+        },
+        "path": {
+          "l1": "Ruta",
+          "l2": "Certificada"
+        },
+        "session": {
+          "l1": "Sesión",
+          "l2": "Asistida"
+        }
+      },
+      "lead": {
+        "course": "ha completado con éxito el curso e-learning",
+        "path": "ha completado con éxito la ruta de aprendizaje estructurada",
+        "session": "asistió y participó activamente en la sesión de formación en vivo"
+      },
+      "meta": {
+        "coursesCompleted": "Cursos completados",
+        "courseCount": "{count, plural, one {# curso} other {# cursos}}",
+        "totalDuration": "Duración total",
+        "completionDate": "Fecha de finalización",
+        "deliveryMode": "Modalidad",
+        "virtualMode": "Virtual (en línea y en vivo)",
+        "iltMode": "Presencial con formador (aula)",
+        "trainer": "Formador",
+        "dates": "Fechas",
+        "date": "Fecha",
+        "duration": "Duración",
+        "venue": "Lugar",
+        "category": "Categoría",
+        "issueDate": "Fecha de emisión"
+      },
+      "duration": {
+        "min": "{m} min",
+        "hm": "{h} h {m} min",
+        "h": "{h} h"
+      },
+      "pathTitle": "Cursos completados en esta ruta",
+      "certify": "Por la presente se certifica que",
+      "learnerFallback": "Participante",
+      "issuingOrg": "Organización emisora",
+      "scan": "Escanea para verificar",
+      "disclaimer": "Este certificado se genera digitalmente y no requiere firma.",
+      "disclaimerQr": "Escanea el código QR para verificar su autenticidad.",
+      "certId": "ID del certificado: {code}"
+    },
+    "verify": {
+      "metaTitle": "Verificar certificado",
+      "metaDescription": "Confirma que un certificado de Spectra LMS es auténtico: el titular, la formación, la organización emisora y si sigue siendo válido.",
+      "heading": "Verificación de certificados",
+      "failed": "No pudimos comprobar este certificado ahora mismo. Inténtalo de nuevo en unos instantes.",
+      "footer": "Esta página confirma un certificado emitido a través de {product}. El ID del certificado está impreso en el documento y codificado en su código QR.",
+      "notFoundTitle": "No se encontró ningún certificado",
+      "notFoundSub": "Ningún certificado coincide con el ID {code}. Revisa el ID e inténtalo de nuevo.",
+      "revokedTitle": "Este certificado ha sido revocado",
+      "revokedSub": "Fue emitido, pero ya no es válido. Ponte en contacto con la organización emisora.",
+      "verifiedTitle": "Verificado: este certificado es auténtico",
+      "verifiedSub": "Emitido a través de {product}.",
+      "kind": {
+        "course": "Certificado de finalización",
+        "path": "Certificado de logro",
+        "session": "Certificado de participación"
+      },
+      "awardedTo": "Otorgado a",
+      "issuedBy": "Emitido por",
+      "issuedOn": "Emitido el",
+      "durationLabel": "Duración",
+      "category": "Categoría",
+      "path": "Ruta",
+      "format": "Formato",
+      "sessionDates": "Fechas de la sesión",
+      "sessionDate": "Fecha de la sesión",
+      "trainer": "Formador",
+      "certificateId": "ID del certificado"
+    },
+    "badgeCatalogue": {
+      "first_steps": {
+        "title": "Primeros pasos",
+        "desc": "Completaste tu primer curso"
+      },
+      "quick_learner": {
+        "title": "Aprendiz veloz",
+        "desc": "Completaste un curso antes de su fecha límite"
+      },
+      "assessment_topper": {
+        "title": "Mejor en evaluaciones",
+        "desc": "Obtuviste un 90% o más en una evaluación"
+      },
+      "perfectionist": {
+        "title": "Perfeccionista",
+        "desc": "Lograste un 100% en una evaluación"
+      },
+      "committed_learner": {
+        "title": "Participante comprometido",
+        "desc": "Completaste 3 cursos o más"
+      },
+      "scholar": {
+        "title": "Erudito",
+        "desc": "Completaste 5 cursos o más"
+      },
+      "feedback_hero": {
+        "title": "Héroe de las opiniones",
+        "desc": "Enviaste tu opinión sobre 3 cursos o más"
+      },
+      "high_flyer": {
+        "title": "Gran avance",
+        "desc": "Ganaste 500 puntos o más"
+      },
+      "learning_champion": {
+        "title": "Campeón del aprendizaje",
+        "desc": "Ganaste 1000 puntos o más"
+      },
+      "journey_first": {
+        "title": "Primera ruta",
+        "desc": "Completaste tu primera ruta de aprendizaje"
+      },
+      "journey_three": {
+        "title": "Explorador de rutas",
+        "desc": "Completaste 3 rutas de aprendizaje o más"
+      },
+      "journey_five": {
+        "title": "Pionero",
+        "desc": "Completaste 5 rutas de aprendizaje o más"
+      }
+    },
+    "badgeHint": {
+      "completedCourses": "Completa {remaining, plural, one {# curso más} other {# cursos más}}",
+      "completedBeforeDue": "Termina un curso antes de su fecha límite",
+      "maxAssessmentScore": "Obtén un {threshold}% o más en cualquier evaluación",
+      "feedbackCount": "Da tu opinión sobre {remaining, plural, one {# curso más} other {# cursos más}}",
+      "points": "Gana {remaining, plural, one {# punto más} other {# puntos más}}",
+      "journeysCompleted": "{remaining, plural, =0 {Completa una ruta de aprendizaje} one {Completa una ruta de aprendizaje} other {Completa # rutas de aprendizaje}}"
+    }
+  }
+}
