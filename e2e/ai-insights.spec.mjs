@@ -19,12 +19,16 @@ function aiRequests() {
 test('learner generates their coach guidance and sees structured sections', async ({ browser }) => {
   const f = fx();
   const learner = await as(browser, f.A.learner);
+  // Open by default (2026-12-01): the page writes the coach, the two lenses
+  // and the full Learning report on its own, no button to press first.
+  const before = aiRequests().length;
   await learner.getByRole('link', { name: 'AI Insights' }).click();
   await expect(learner).toHaveURL(/\/ai-insights$/);
-  await expect(learner.getByRole('heading', { name: 'Your learning coach' })).toBeVisible();
-
-  const before = aiRequests().length;
-  await learner.getByRole('button', { name: /^(Guide my learning|View my guidance)$/ }).click();
+  await expect(learner.getByRole('heading', { name: 'Your learning coach' })).toBeVisible({ timeout: 30_000 });
+  await expect(learner.getByText('AI learning report')).toBeVisible();
+  await expect(learner.getByRole('heading', { name: 'Your 30-day plan' })).toBeVisible({ timeout: 30_000 });
+  await expect(learner.getByRole('heading', { name: 'What is working' })).toBeVisible();
+  await expect(learner.getByRole('heading', { name: 'The numbers behind it' })).toBeVisible();
   // The model's sections: a heading and points, with the marked words in bold.
   await expect(learner.getByText('e2e sample text with').first()).toBeVisible({ timeout: 30_000 });
   await expect(learner.locator('strong', { hasText: 'bold' }).first()).toBeVisible();
@@ -57,9 +61,8 @@ test('"Courses chosen for you" is matched to the job role: an engineer is never 
   await db("UPDATE users SET job_role = 'Software engineer' WHERE id = $1", [f.A.learner2.id]);
 
   const learner = await as(browser, f.A.learner2);
-  await learner.goto('/ai-insights');
   const before = aiRequests().length;
-  await learner.getByRole('button', { name: /^(Find my best courses|View .*)$/ }).first().click();
+  await learner.goto('/ai-insights');
   await expect(learner.getByText('Matched to your role:')).toBeVisible({ timeout: 30_000 });
   await expect(learner.getByText('Software engineer', { exact: true })).toBeVisible();
   await expect(learner.getByText(techCourse)).toBeVisible();

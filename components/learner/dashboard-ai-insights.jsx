@@ -82,7 +82,7 @@ function SkillRadar({ data }) {
 }
 
 /** The revealed coach panel — what the AI is showing is labelled up top. */
-function CoachView({ data, onRegenerate }) {
+export function CoachView({ data, onRegenerate }) {
   const t = useTranslations("dashboard.ai.coach");
   const tAi = useTranslations("dashboard.ai");
   const tr = useTranslations("dashboard.relative");

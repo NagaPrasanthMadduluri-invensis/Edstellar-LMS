@@ -102,6 +102,20 @@
       "current": {
         "summary": "{inProgress} en cours · {toStart} à commencer · {completed} sur {total} terminés",
         "lessons": "{done} leçons sur {total}"
+      },
+      "month": {
+        "title": "Ce mois-ci",
+        "details": "Détails",
+        "ofGoal": "sur un objectif de {goal} h",
+        "reached": "Objectif atteint. Tout le reste est un bonus.",
+        "paceAhead": "À ce rythme, {hours} h ce mois-ci, au-delà de votre objectif.",
+        "paceBehind": "À ce rythme, {hours} h. Environ {perWeek} h par semaine permettent encore d'atteindre votre objectif.",
+        "mixTitle": "Votre apprentissage",
+        "mixCaption": "Un carré par cours assigné",
+        "mixDone": "{count} terminés",
+        "mixGoing": "{count} en cours",
+        "mixWaiting": "{count} non commencés",
+        "paceEarly": "Encore {left} h ce mois-ci : environ {perWeek} h par semaine atteignent votre objectif."
       }
     },
     "quickActions": {
@@ -352,6 +366,31 @@
       "title": "Votre apprentissage,",
       "emphasis": "guidé par l'AI",
       "summary": "Votre AI personnelle est prête quand vous l'êtes. Chaque option lit votre propre parcours d'apprentissage et le transforme en prochaines étapes claires et assurées, choisissez-en une pour commencer."
+    },
+    "aiReport": {
+      "eyebrow": "Rapport d'apprentissage IA",
+      "generatedAt": "Rédigé {when}",
+      "writing": "Votre coach IA le rédige en ce moment…",
+      "fallbackHeadline": "Votre rapport d'apprentissage personnel",
+      "regenerateAll": "Rédiger un nouveau rapport",
+      "regenerating": "Rédaction de votre rapport…",
+      "aiNote": "Rédigé par l'IA à partir de votre propre parcours",
+      "off": "Les Analyses IA ne sont pas encore activées pour votre organisation.",
+      "failed": "Cette partie n'a pas pu être rédigée pour le moment. Réessayez dans un instant.",
+      "deepDive": "L'analyse approfondie",
+      "strengths": "Ce qui fonctionne",
+      "growth": "Où progresser ensuite",
+      "nextStep": "Prochaine étape",
+      "plan": "Votre plan sur 30 jours",
+      "week": "Semaine {n}",
+      "courseNotes": "Cours par cours",
+      "career": "Perspectives de carrière",
+      "milestone": "Prochain palier",
+      "picks": "Cours choisis pour vous",
+      "skillPlan": "Votre plan de compétences",
+      "data": "Les chiffres derrière",
+      "dataNote": "Vos vrais chiffres, issus de votre parcours. Non rédigés par l'IA.",
+      "writingDeep": "Rédaction de votre rapport approfondi en deux passes soignées. Cela prend une à deux minutes…"
     }
   }
 }

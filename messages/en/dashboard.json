@@ -102,6 +102,20 @@
       "current": {
         "summary": "{inProgress} in progress · {toStart} to start · {completed} of {total} completed",
         "lessons": "{done} of {total} lessons"
+      },
+      "month": {
+        "title": "This month",
+        "details": "Details",
+        "ofGoal": "of {goal}h goal",
+        "reached": "Goal reached. Everything from here is extra.",
+        "paceAhead": "On pace for {hours}h this month, past your goal.",
+        "paceBehind": "On pace for {hours}h. About {perWeek}h a week still reaches your goal.",
+        "mixTitle": "Your learning",
+        "mixCaption": "One square per assigned course",
+        "mixDone": "{count} completed",
+        "mixGoing": "{count} in progress",
+        "mixWaiting": "{count} not started",
+        "paceEarly": "{left}h to go this month: about {perWeek}h a week reaches your goal."
       }
     },
     "quickActions": {
@@ -352,6 +366,31 @@
       "title": "Your learning,",
       "emphasis": "guided by AI",
       "summary": "Your personal AI is ready when you are. Each option reads your own learning story and turns it into clear, confident next steps, choose one to begin."
+    },
+    "aiReport": {
+      "eyebrow": "AI learning report",
+      "generatedAt": "Written {when}",
+      "writing": "Your AI coach is writing this now…",
+      "fallbackHeadline": "Your personal learning report",
+      "regenerateAll": "Write a fresh report",
+      "regenerating": "Writing your report…",
+      "aiNote": "Written by AI from your own learning record",
+      "off": "AI Insights is not switched on for your organisation yet.",
+      "failed": "This part could not be written just now. Try again in a moment.",
+      "deepDive": "The deep dive",
+      "strengths": "What is working",
+      "growth": "Where to grow next",
+      "nextStep": "Next step",
+      "plan": "Your 30-day plan",
+      "week": "Week {n}",
+      "courseNotes": "Course by course",
+      "career": "Career outlook",
+      "milestone": "Next milestone",
+      "picks": "Courses chosen for you",
+      "skillPlan": "Your skill plan",
+      "data": "The numbers behind it",
+      "dataNote": "Your real figures, drawn from your record. Not written by AI.",
+      "writingDeep": "Writing your deep report in two careful passes. This takes a minute or two…"
     }
   }
 }

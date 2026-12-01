@@ -45,6 +45,14 @@ test('Home: achievements on top, the course in progress, quick actions and the f
   await expect(quick).toBeVisible();
   await expect(quick.getByRole('link', { name: /Messages/ })).toHaveAttribute('href', '/messages');
 
+  // This month: the hours against the goal, with the pace in words; and
+  // Your learning: one square per assigned course, every count labelled.
+  const month = page.locator('section', { has: page.getByRole('heading', { name: 'This month' }) });
+  await expect(month.getByText(/of \d+(\.\d+)?h goal/)).toBeVisible();
+  await expect(month.getByRole('meter')).toBeVisible();
+  const mix = page.locator('section', { has: page.getByRole('heading', { name: 'Your learning' }) });
+  await expect(mix.getByText('1 in progress')).toBeVisible();
+
   // The date is not repeated above the greeting (the top bar has it).
   const weekday = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
   await expect(page.locator('main').getByText(weekday, { exact: true })).toHaveCount(0);

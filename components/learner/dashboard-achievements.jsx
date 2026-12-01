@@ -11,21 +11,29 @@ import { cn } from "@/lib/utils";
 import { fetchMyCompetencies } from "@/services/api/learner/learner-api";
 
 /**
- * Home: the Achievements strip, the first thing under the greeting.
+ * Home: Achievements, the first block under the greeting.
  *
- * ONE row of six figures, replacing three stacks of tiles that repeated each
- * other (the hero chips, the Achievements card with four stat tiles, and "At a
- * glance"). Every figure is read, never derived here:
- *   points + points this month and rank: the shared leaderboard standings, so
- *     Home and the Leaderboard agree; a null rank is an em dash with the reason
- *     (opted out, or the board is off, 0064);
+ * Six small BENTO tiles (2026-12-01 restyle, ui-ux-pro-max "Bento Box Grid":
+ * modular tiles, generous radius, soft shadow, a lift on hover, a staggered
+ * entrance). Each tile owns one colour from the palette, painted as a soft
+ * wash with the figure large and the label beside an icon blob, so the row
+ * reads as a set of trophies rather than a table of numbers.
+ *
+ * Every figure is READ, never derived here:
+ *   points + this month and rank: the shared leaderboard standings; a null
+ *     rank is an em dash with the reason (opted out, or the board is off, 0064);
  *   badges, streak, certificates: the dashboard payload;
  *   skills: the same rows as My Progress's "My skills" (its own small fetch).
- *
- * It is one frosted band divided by hairlines, not six boxed cards: the figures
- * are one idea (what you have earned), so they read as one object. Each cell
- * links to the page that owns its number where there is one.
+ * Each tile links to the page that owns its number where there is one.
  */
+const TONE = {
+  accent:  { wash: "from-accent-tint to-white/60",       blob: "bg-accent-blue text-white" },
+  warning: { wash: "from-warning/15 to-white/60",        blob: "bg-warning text-white" },
+  rust:    { wash: "from-rust/12 to-white/60",           blob: "bg-rust text-white" },
+  success: { wash: "from-success/12 to-white/60",        blob: "bg-success text-white" },
+  navy:    { wash: "from-navy/10 to-white/60",           blob: "bg-navy text-white" },
+};
+
 export function DashboardAchievements({
   points = 0, pointsThisMonth = 0, rank = null, rankOf = 0, boardOn = true,
   badges = 0, streak = 0, certificates = null,
@@ -50,39 +58,39 @@ export function DashboardAchievements({
 
   const cells = [
     {
-      key: "points", icon: Sparkles, tone: "text-accent-blue bg-accent-tint", href: "/leaderboard",
+      key: "points", icon: Sparkles, tone: "accent", href: "/leaderboard",
       value: points, label: t("points"),
       sub: pointsThisMonth > 0 ? t("thisMonth", { points: pointsThisMonth }) : tg("pointsSub"),
     },
     {
-      key: "rank", icon: Trophy, tone: "text-warning bg-warning/10", href: "/leaderboard",
+      key: "rank", icon: Trophy, tone: "warning", href: "/leaderboard",
       value: rank == null ? "—" : `#${rank}`,
       suffix: rank != null && rankOf ? `/ ${rankOf}` : null,
       label: rank != null ? t("rank") : boardOn ? t("hidden") : t("boardOff"),
     },
     {
-      key: "badges", icon: Medal, tone: "text-rust bg-rust/10", href: "/achievements",
+      key: "badges", icon: Medal, tone: "rust", href: "/achievements",
       value: badges, label: t("badges"),
     },
     {
-      key: "streak", icon: Flame, tone: "text-warning bg-warning/10", href: null,
+      key: "streak", icon: Flame, tone: "warning", href: null,
       value: tu("days", { days: streak }), label: tg("streak"),
       sub: streak > 0 ? tg("streakOn") : tg("streakOff"),
     },
     {
-      key: "certs", icon: Award, tone: "text-success bg-success/10", href: "/certifications",
+      key: "certs", icon: Award, tone: "success", href: "/certifications",
       value: certCount, label: tg("certificates"),
       sub: certificates?.latest?.name ? tg("latest", { name: certificates.latest.name }) : null,
     },
     {
-      key: "skills", icon: GraduationCap, tone: "text-success bg-success/10", href: "/progress",
+      key: "skills", icon: GraduationCap, tone: "navy", href: "/progress",
       value: skills === null ? "…" : skills.length, label: tg("skills"),
       sub: newestSkill ? tg("latest", { name: newestSkill.skill }) : null,
     },
   ];
 
   return (
-    <Box as="section" aria-labelledby="home-achievements" className="space-y-2">
+    <Box as="section" aria-labelledby="home-achievements" className="space-y-2.5">
       <Box className="flex items-center justify-between gap-2 px-0.5">
         <Text as="h2" id="home-achievements" className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-ink/70">
           {t("title")}
@@ -91,36 +99,39 @@ export function DashboardAchievements({
           {tu("viewAllArrow")}
         </Link>
       </Box>
-      <Box className="glass grid grid-cols-2 overflow-hidden rounded-2xl sm:grid-cols-3 xl:grid-cols-6">
+      <Box className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
         {cells.map((c, i) => {
+          const tone = TONE[c.tone];
           const body = (
-            <Box className="flex h-full items-center gap-3 px-4 py-3.5">
-              <Box className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-full", c.tone)}>
-                <c.icon className="h-4 w-4" />
+            <Box
+              className={cn(
+                "home-rise group relative flex h-full flex-col gap-3 overflow-hidden rounded-[20px] border border-white/70 bg-gradient-to-br p-4 shadow-[0_6px_20px_-12px_rgba(30,45,64,0.35)] transition-transform duration-200",
+                tone.wash,
+                c.href && "hover:-translate-y-0.5 hover:shadow-[0_12px_28px_-14px_rgba(30,45,64,0.45)]",
+              )}
+              style={{ "--i": i }}
+            >
+              <Box className="flex items-center justify-between gap-2">
+                <Box className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-xl shadow-sm", tone.blob)}>
+                  <c.icon className="h-4 w-4" aria-hidden />
+                </Box>
+                <Text as="span" className="truncate text-[11.5px] font-semibold text-text-2">{c.label}</Text>
               </Box>
               <Box className="min-w-0">
                 <Box className="flex items-baseline gap-1">
-                  <Text as="span" className="font-mono text-[20px] font-extrabold leading-none text-ink">{c.value}</Text>
-                  {c.suffix && <Text as="span" className="text-[11px] text-text-3">{c.suffix}</Text>}
+                  <Text as="span" className="font-mono text-[26px] font-extrabold leading-none tracking-tight text-ink">{c.value}</Text>
+                  {c.suffix && <Text as="span" className="text-[11px] font-medium text-text-3">{c.suffix}</Text>}
                 </Box>
-                <Text as="span" className="mt-1 block truncate text-[11.5px] font-medium text-text-2">{c.label}</Text>
-                {c.sub && <Text as="span" className="block truncate text-[10.5px] text-text-3">{c.sub}</Text>}
+                {c.sub && <Text as="span" className="mt-1 block truncate text-[11px] text-text-2">{c.sub}</Text>}
               </Box>
             </Box>
           );
-          const edge = cn(
-            "min-w-0 border-line/70",
-            // hairlines between cells, whatever the column count
-            i % 2 === 1 && "border-s sm:border-s-0",
-            i % 3 !== 0 && "sm:border-s xl:border-s-0",
-            i > 0 && "xl:border-s",
-            i >= 2 && "border-t sm:border-t-0",
-            i >= 3 && "sm:border-t xl:border-t-0",
-          );
           return c.href ? (
-            <Link key={c.key} href={c.href} className={cn(edge, "transition-colors hover:bg-white/40")}>{body}</Link>
+            <Link key={c.key} href={c.href} className="block rounded-[20px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue">
+              {body}
+            </Link>
           ) : (
-            <Box key={c.key} className={edge}>{body}</Box>
+            <Box key={c.key}>{body}</Box>
           );
         })}
       </Box>

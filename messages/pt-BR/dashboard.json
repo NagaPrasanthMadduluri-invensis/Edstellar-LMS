@@ -102,6 +102,20 @@
       "current": {
         "summary": "{inProgress} em andamento · {toStart} a iniciar · {completed} de {total} concluídos",
         "lessons": "{done} de {total} aulas"
+      },
+      "month": {
+        "title": "Este mês",
+        "details": "Detalhes",
+        "ofGoal": "de uma meta de {goal} h",
+        "reached": "Meta atingida. Tudo daqui em diante é extra.",
+        "paceAhead": "Neste ritmo, {hours} h este mês, acima da sua meta.",
+        "paceBehind": "Neste ritmo, {hours} h. Cerca de {perWeek} h por semana ainda alcançam sua meta.",
+        "mixTitle": "Seu aprendizado",
+        "mixCaption": "Um quadrado por curso atribuído",
+        "mixDone": "{count} concluídos",
+        "mixGoing": "{count} em andamento",
+        "mixWaiting": "{count} não iniciados",
+        "paceEarly": "Faltam {left} h este mês: cerca de {perWeek} h por semana alcançam sua meta."
       }
     },
     "quickActions": {
@@ -352,6 +366,31 @@
       "title": "Sua aprendizagem,",
       "emphasis": "guiada por IA",
       "summary": "Sua IA pessoal está pronta quando você estiver. Cada opção lê a sua própria história de aprendizagem e a transforma em próximos passos claros e seguros, escolha uma para começar."
+    },
+    "aiReport": {
+      "eyebrow": "Relatório de aprendizagem com IA",
+      "generatedAt": "Escrito {when}",
+      "writing": "Seu coach de IA está escrevendo agora…",
+      "fallbackHeadline": "Seu relatório pessoal de aprendizagem",
+      "regenerateAll": "Escrever um novo relatório",
+      "regenerating": "Escrevendo seu relatório…",
+      "aiNote": "Escrito por IA a partir do seu próprio histórico",
+      "off": "Os Insights de IA ainda não estão ativados para sua organização.",
+      "failed": "Esta parte não pôde ser escrita agora. Tente novamente em instantes.",
+      "deepDive": "A análise aprofundada",
+      "strengths": "O que está funcionando",
+      "growth": "Onde crescer a seguir",
+      "nextStep": "Próximo passo",
+      "plan": "Seu plano de 30 dias",
+      "week": "Semana {n}",
+      "courseNotes": "Curso a curso",
+      "career": "Perspectiva de carreira",
+      "milestone": "Próximo marco",
+      "picks": "Cursos escolhidos para você",
+      "skillPlan": "Seu plano de habilidades",
+      "data": "Os números por trás",
+      "dataNote": "Seus números reais, tirados do seu histórico. Não escritos por IA.",
+      "writingDeep": "Escrevendo seu relatório aprofundado em duas etapas cuidadosas. Leva um ou dois minutos…"
     }
   }
 }

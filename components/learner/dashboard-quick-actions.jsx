@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { LibraryBig, Calendar, MessageCircle, ClipboardList, Award, ChevronRight } from "lucide-react";
+import { LibraryBig, Calendar, MessageCircle, ClipboardList, Award } from "lucide-react";
 import Text from "@/components/ui/text";
 import Box from "@/components/ui/box";
 import { useUnreadMessages } from "@/hooks/use-unread-messages";
@@ -57,28 +57,28 @@ export function DashboardQuickActions({ variant = "rail" }) {
   }
 
   return (
-    <Box as="nav" aria-labelledby="home-quick" className="glass rounded-2xl p-2">
-      <Text as="h2" id="home-quick" className="px-2.5 pb-1 pt-1.5 font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-text-3">
+    // Right column: five small icon tiles in one row (bento, 2026-12-01),
+    // each a 44px target with its label under it, so the block stays short.
+    <Box as="nav" aria-labelledby="home-quick" className="home-rise rounded-[20px] border border-white/70 bg-white/75 p-3 shadow-[0_6px_20px_-14px_rgba(30,45,64,0.4)] backdrop-blur" style={{ "--i": 1 }}>
+      <Text as="h2" id="home-quick" className="px-1 pb-2 font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-text-3">
         {t("title")}
       </Text>
-      <Box as="ul">
+      <Box as="ul" className="grid grid-cols-5 gap-1.5">
         {ACTIONS.map((a) => (
-          <Box as="li" key={a.href}>
+          <Box as="li" key={a.href} className="min-w-0">
             <Link
               href={a.href}
-              className="group flex min-h-9 items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-ink transition-colors hover:bg-accent-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue"
+              className="group flex flex-col items-center gap-1.5 rounded-xl px-0.5 py-1.5 text-center transition-colors hover:bg-accent-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue"
             >
-              <Box className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-accent-tint text-accent-blue transition-colors group-hover:bg-white">
-                <a.icon className="h-3.5 w-3.5" />
+              <Box className="relative flex h-11 w-11 items-center justify-center rounded-xl bg-accent-tint text-accent-blue transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:bg-accent-blue group-hover:text-white">
+                <a.icon className="h-[18px] w-[18px]" aria-hidden />
+                {a.badge && unread > 0 && (
+                  <Text as="span" className="absolute -end-1 -top-1 min-w-4 rounded-full bg-danger px-1 font-mono text-[10px] font-bold leading-4 text-white">
+                    {unread > 99 ? "99+" : unread}
+                  </Text>
+                )}
               </Box>
-              <Text as="span" className="min-w-0 flex-1 truncate text-inherit">{t(a.key)}</Text>
-              {a.badge && unread > 0 ? (
-                <Text as="span" className="rounded-full bg-accent-blue px-1.5 py-0.5 font-mono text-[10px] font-bold leading-none text-white">
-                  {unread > 99 ? "99+" : unread}
-                </Text>
-              ) : (
-                <ChevronRight className="h-3.5 w-3.5 shrink-0 text-text-3 opacity-0 transition-opacity group-hover:opacity-100 rtl:-scale-x-100" />
-              )}
+              <Text as="span" className="line-clamp-2 text-[11px] font-medium leading-tight text-ink">{t(a.key)}</Text>
             </Link>
           </Box>
         ))}

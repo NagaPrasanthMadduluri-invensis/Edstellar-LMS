@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import createNextIntlPlugin from "next-intl/plugin";
 
 const withNextIntl = createNextIntlPlugin("./i18n/request.js");
@@ -53,6 +54,21 @@ if (!SERVER_URL) {
 }
 
 const nextConfig = {
+  /*
+   * @splinetool/react-spline 4.x declares only an "import" export condition,
+   * which webpack's resolver here does not match ("Package path . is not
+   * exported"). Point the bare import at its ESM build directly. Used only by
+   * the lazily-loaded AI orb on the learner's AI Insights page.
+   */
+  webpack(config) {
+    config.resolve.alias = {
+      ...config.resolve.alias,
+      "@splinetool/react-spline$": fileURLToPath(
+        new URL("./node_modules/@splinetool/react-spline/dist/react-spline.js", import.meta.url),
+      ),
+    };
+    return config;
+  },
   // The Playwright journeys build into their own folder (NEXT_DIST_DIR=.next-e2e)
   // so a test build never wipes the running dev server's .next.
   distDir: process.env.NEXT_DIST_DIR || ".next",

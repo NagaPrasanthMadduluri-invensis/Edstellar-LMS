@@ -12,14 +12,14 @@ import Text from "@/components/ui/text";
  * is used rather than `Text as="strong"` because `Text` has no `strong` mapping
  * and would silently fall back to a block `<p>`.
  */
-export function RichText({ text }) {
+export function RichText({ text, onDark = false }) {
   if (text === null || text === undefined) return null;
   const parts = String(text).split(/(\*\*[^*]+\*\*)/g);
   return parts.map((part, i) => {
     const match = /^\*\*([^*]+)\*\*$/.exec(part);
     if (match) {
       return (
-        <Box as="strong" key={i} className="font-semibold text-ink">
+        <Box as="strong" key={i} className={onDark ? "font-semibold text-violet-100" : "font-semibold text-ink"}>
           {match[1]}
         </Box>
       );

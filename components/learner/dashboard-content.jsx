@@ -7,7 +7,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
-  CheckCircle2, ArrowRight, Play, ClipboardList, ChevronRight,
+  CheckCircle2, Play, ClipboardList, ChevronRight,
   AlertTriangle, PartyPopper,
 } from "lucide-react";
 import Text from "@/components/ui/text";
@@ -23,32 +23,34 @@ import { DashboardCohortPeers } from "@/components/learner/dashboard-cohort-peer
 import { DashboardQuickActions } from "@/components/learner/dashboard-quick-actions";
 import { DashboardAchievements } from "@/components/learner/dashboard-achievements";
 import { DashboardInProgress } from "@/components/learner/dashboard-in-progress";
+import { DashboardMonth } from "@/components/learner/dashboard-month";
 import { DashboardAiInsights } from "@/components/learner/dashboard-ai-insights";
 import { EngagementVsLearning } from "@/components/shared/engagement-vs-learning";
 import { DashboardCommunity } from "@/components/learner/dashboard-community";
 
 /**
- * The learner's Home (2026-12-01 refactor, owner request).
+ * The learner's Home (2026-12-01, rebuilt twice the same day on the owner's
+ * word; the second pass follows the ui-ux-pro-max skill: product "LMS",
+ * style "Bento Box Grid", charts "Performance vs Target" and "Waffle").
  *
- * The page used to be a stack of boxed rows: a hero with chips, a row of quick
- * action pills, an Achievements card with four stat tiles, five "at a glance"
- * tiles, a coach card, then grids of photo cards. Several of those repeated
- * the same numbers. It is now:
- *
- *   1. a slimmer greeting with ONE call to action (resume the last course);
+ *   1. an open greeting header (no box, no photo banner);
  *   2. the attention strip (overdue, a fresh badge), only when there is one;
- *   3. Achievements: one frosted strip of six figures, at the top;
- *   4. two columns: the main column leads with the courses in progress, then
- *      the path, the hours chart, the cohort, community, surveys and
- *      recommendations; a narrow right column holds the compact quick
- *      actions, due dates, the hours goal, booked sessions and recent
- *      activity. On a phone the quick actions ride under the greeting as a
- *      scrolling row, and the right column follows the main one;
- *   5. the learning coach as a floating "Your coach" button, not a page row.
+ *   3. Achievements: six small bento tiles, each its own palette colour;
+ *   4. two columns of bento tiles. Main: "Continue learning" as the page's one
+ *      big tile (themed gradient, course cover, progress ring, Continue), the
+ *      other courses in progress as small ring tiles, then the path, the
+ *      hours chart, the cohort, community, surveys and recommendations.
+ *      Right: quick actions as five icon tiles, This month (a bullet gauge
+ *      against the goal plus the pace), Your learning (a waffle, one square
+ *      per assigned course), Due soon as a timeline ("in 3 days"), booked
+ *      sessions and recent activity. On a phone the quick actions ride under
+ *      the greeting as chips and the right column follows the main one;
+ *   5. the learning coach as a floating "Your coach" button, top-right.
  *
- * Nothing on the page is new data: every figure is the same field the old
- * layout showed, from the same `GET /learner/dashboard` and the same
- * sub-fetches, so Home still agrees with each figure's own page.
+ * Tiles rise in on load with a short stagger (`.home-rise`, transform and
+ * opacity only, off under reduced motion). Nothing on the page is new data:
+ * every figure is a field the API already sends; the pace is arithmetic on
+ * this month's hours, labelled "on pace", never a promise.
  */
 
 function greeting() {
@@ -69,6 +71,23 @@ function dueParts(iso, locale) {
     month: date.toLocaleDateString(locale === "en" ? "en-GB" : locale, { month: "short" }),
     full: date.toLocaleDateString(locale === "en" ? "en-GB" : locale, { day: "numeric", month: "short", year: "numeric" }),
   };
+}
+
+/** Whole days from today (local) to a bare YYYY-MM-DD; negative = past. */
+function daysUntil(iso) {
+  const [y, m, d] = String(iso || "").slice(0, 10).split("-").map(Number);
+  if (!y || !m || !d) return null;
+  const now = new Date();
+  return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+}
+
+/** "in 3 days", "tomorrow", "2 days ago", in the page's language. */
+function relDays(days, locale) {
+  try {
+    return new Intl.RelativeTimeFormat(locale === "en" ? "en-GB" : locale, { numeric: "auto" }).format(days, "day");
+  } catch {
+    return `${days}d`;
+  }
 }
 
 const ACTIVITY_ICON = {
@@ -93,7 +112,7 @@ function DashboardSkeleton() {
 /** A right-column block: a quiet mono heading, an optional link, the body. */
 function RailBlock({ title, href, linkLabel, children }) {
   return (
-    <Box as="section" className="glass rounded-2xl p-4">
+    <Box as="section" className="home-rise rounded-[20px] border border-white/70 bg-white/75 p-4 shadow-[0_6px_20px_-14px_rgba(30,45,64,0.4)] backdrop-blur" style={{ "--i": 4 }}>
       <Box className="mb-3 flex items-center justify-between gap-2">
         <Text as="h2" className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-text-3">{title}</Text>
         {href && (
@@ -147,12 +166,8 @@ export function DashboardContent() {
 
   const hoursThisMonth = stats.hours_this_month ?? 0;
   const hoursGoal = stats.hours_goal ?? 10;
-  const hoursGoalPct = Math.min(Math.round((hoursThisMonth / hoursGoal) * 100), 100);
 
   const firstName = user?.firstName || t("defaultName");
-  const nextUp = continue_learning;
-  const resumeHref = nextUp ? `/my-courses/${nextUp.course.public_id ?? nextUp.course.id}` : "/catalogue";
-  const resumeLabel = nextUp ? t("resume", { name: nextUp.course.name }) : t("exploreCatalogue");
   const heroSubline =
     inProgressCount > 0
       ? t("subline.inProgress", { count: inProgressCount })
@@ -163,27 +178,17 @@ export function DashboardContent() {
   return (
     <Box className="space-y-6 pb-8">
 
-      {/* ── Greeting: one sentence and one action. The themed panel and the
-          cover photo stay; the stat chips moved into Achievements. ── */}
-      <Box className="home-hero-panel relative overflow-hidden rounded-2xl">
-        <Box aria-hidden className="home-hero-photo hidden md:block" style={{ backgroundImage: "url('/home-hero.jpg')" }} />
-        <Box className="relative z-[2] flex min-h-[176px] w-full flex-col justify-center gap-3.5 p-6 text-white md:w-[55%] md:p-8">
-          <Box className="flex items-center gap-3.5">
-            <UserAvatar src={user?.avatar} name={user?.name} className="size-11 shrink-0 ring-2 ring-white/30" />
-            <Box className="min-w-0">
-              <Text as="p" className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-white/60">{t("welcomeBack")}</Text>
-              <Text as="h1" className="text-[26px] font-semibold leading-[1.1] text-white md:text-[28px]">
-                {t(`greeting.${greet}`, { name: firstName })}
-              </Text>
-            </Box>
-          </Box>
-          <Text as="p" className="text-[13px] leading-relaxed text-white/85">{heroSubline}</Text>
-          <Link href={resumeHref} className="self-start">
-            <Button className="gap-2 bg-accent-blue text-white hover:brightness-110">
-              <Text as="span" className="max-w-[16rem] truncate text-inherit">{resumeLabel}</Text>
-              <ArrowRight className="h-4 w-4 shrink-0 rtl:-scale-x-100" />
-            </Button>
-          </Link>
+      {/* ── Greeting: an open typographic header, not a box. The big resume
+          tile right below is the call to action, so the greeting does not
+          repeat it (bento restyle, 2026-12-01). ── */}
+      <Box as="header" className="home-rise flex flex-wrap items-center gap-4" style={{ "--i": 0 }}>
+        <UserAvatar src={user?.avatar} name={user?.name} className="size-14 shrink-0 ring-4 ring-white/80 shadow-md" />
+        <Box className="min-w-0 flex-1">
+          <Text as="p" className="font-mono text-[10.5px] font-bold uppercase tracking-[0.16em] text-text-3">{t("welcomeBack")}</Text>
+          <Text as="h1" className="text-[28px] font-semibold leading-[1.1] tracking-tight text-ink md:text-[32px]">
+            {t(`greeting.${greet}`, { name: firstName })}
+          </Text>
+          <Text as="p" className="mt-1 text-[13.5px] text-text-2">{heroSubline}</Text>
         </Box>
       </Box>
 
@@ -311,28 +316,31 @@ export function DashboardContent() {
             <DashboardQuickActions variant="rail" />
           </Box>
 
+          <DashboardMonth hours={hoursThisMonth} goal={hoursGoal} stats={stats} />
+
           {upcoming_deadlines.length > 0 && (
             <RailBlock title={t("upcoming.subtitle")} href="/my-courses" linkLabel={t("upcoming.viewAll")}>
-              <Box as="ul" className="space-y-1">
+              {/* A timeline: each due date a dot on one line, its urgency in
+                  the dot AND in words ("in 3 days"), never colour alone. */}
+              <Box as="ol" className="relative ms-1.5 space-y-3 border-s-2 border-line/80 ps-4">
                 {upcoming_deadlines.map((d) => {
                   const due = dueParts(d.due_date, locale);
+                  const days = daysUntil(d.due_date);
+                  const dot = days == null ? "bg-line-strong" : days < 0 ? "bg-danger" : days <= 3 ? "bg-danger" : days <= 7 ? "bg-warning" : "bg-success";
                   return (
-                    <Box as="li" key={d.course_id}>
+                    <Box as="li" key={d.course_id} className="relative">
+                      <Box aria-hidden className={cn("absolute -start-[23px] top-1.5 h-3 w-3 rounded-full ring-4 ring-white", dot)} />
                       <Link
                         href={`/my-courses/${d.course_public_id ?? d.course_id}`}
-                        className="flex items-center gap-3 rounded-lg px-1.5 py-1.5 transition-colors hover:bg-white/50"
+                        className="block rounded-lg transition-colors hover:text-accent-blue"
                         title={due ? t("upcoming.due", { date: due.full }) : undefined}
                       >
-                        <Box className="flex h-10 w-10 shrink-0 flex-col items-center justify-center rounded-lg bg-white/80 leading-none">
-                          <Text as="span" className="font-mono text-[14px] font-extrabold text-ink">{due?.day ?? "?"}</Text>
-                          <Text as="span" className="mt-0.5 text-[9px] font-bold uppercase text-text-3">{due?.month ?? ""}</Text>
-                        </Box>
-                        <Box className="min-w-0 flex-1">
-                          <Text as="p" className="truncate text-[12.5px] font-medium text-ink">{d.name}</Text>
-                          {typeof d.progress_percentage === "number" && (
-                            <Text as="p" className="text-[10.5px] text-text-3">{d.progress_percentage}%</Text>
-                          )}
-                        </Box>
+                        <Text as="p" className="truncate text-[12.5px] font-semibold text-ink">{d.name}</Text>
+                        <Text as="p" className="text-[11px] text-text-2">
+                          {days == null ? "" : relDays(days, locale)}
+                          {due ? ` · ${due.day} ${due.month}` : ""}
+                          {typeof d.progress_percentage === "number" ? ` · ${d.progress_percentage}%` : ""}
+                        </Text>
                       </Link>
                     </Box>
                   );
@@ -340,32 +348,6 @@ export function DashboardContent() {
               </Box>
             </RailBlock>
           )}
-
-          <RailBlock title={t("hoursGoal.title")} href="/progress" linkLabel={t("hoursGoal.details")}>
-            <Box className="flex items-baseline gap-1">
-              <Text as="span" className="font-mono text-[26px] font-extrabold leading-none text-ink">{tu("hours", { hours: hoursThisMonth })}</Text>
-              <Text as="span" className="text-xs text-text-3">{t("hoursGoal.goal", { goal: hoursGoal })}</Text>
-            </Box>
-            <Box
-              role="progressbar"
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={hoursGoalPct}
-              aria-label={t("hoursGoal.title")}
-              className="mt-3 h-2 overflow-hidden rounded-full bg-surface-3"
-            >
-              <Box
-                className={cn(
-                  "h-full rounded-full transition-[width] duration-500",
-                  hoursGoalPct >= 100 ? "bg-success" : hoursGoalPct >= 60 ? "bg-accent-blue" : "bg-danger",
-                )}
-                style={{ width: `${hoursGoalPct}%` }}
-              />
-            </Box>
-            <Text as="p" className="mt-1.5 text-[11px] text-text-3">
-              {new Date().toLocaleDateString(locale, { month: "long", year: "numeric" })} · {hoursGoalPct}%
-            </Text>
-          </RailBlock>
 
           <DashboardUpcomingSessions limit={3} />
 

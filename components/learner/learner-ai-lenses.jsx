@@ -135,7 +135,7 @@ function CourseRecommendationsView(payload, onRegenerate) {
   return <CourseRecommendationsBody payload={payload} onRegenerate={onRegenerate} />;
 }
 
-function CourseRecommendationsBody({ payload, onRegenerate }) {
+export function CourseRecommendationsBody({ payload, onRegenerate }) {
   const t = useTranslations("dashboard.ai.lens");
   const recs = Array.isArray(payload?.recommendations) ? payload.recommendations : [];
   const role = payload?.role ?? null;
@@ -214,7 +214,7 @@ function SkillPlanView(payload, onRegenerate) {
   return <SkillPlanBody payload={payload} onRegenerate={onRegenerate} />;
 }
 
-function SkillPlanBody({ payload, onRegenerate }) {
+export function SkillPlanBody({ payload, onRegenerate }) {
   const t = useTranslations("dashboard.ai.lens.plan");
   const strengths = Array.isArray(payload?.strengths) ? payload.strengths : [];
   const gaps = Array.isArray(payload?.gaps) ? payload.gaps : [];

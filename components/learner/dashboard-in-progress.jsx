@@ -41,16 +41,31 @@ function hrefOf(c) {
   return `/my-courses/${c.course.public_id ?? c.course.id}`;
 }
 
-function Bar({ pct, className }) {
+
+/**
+ * A progress ring: a conic-gradient track with the percentage in the middle.
+ * The figure is always printed, so the ring is decoration on a number, not
+ * the only carrier of it. `aria-hidden` on the ring; the % is real text.
+ */
+function Ring({ pct, size = "sm", onDark = false }) {
+  const big = size === "lg";
+  const fill = onDark ? "var(--color-accent-soft)" : "var(--color-accent-blue)";
+  const track = onDark ? "rgba(255,255,255,0.16)" : "var(--color-surface-3)";
   return (
     <Box
-      role="progressbar"
-      aria-valuemin={0}
-      aria-valuemax={100}
-      aria-valuenow={pct}
-      className={cn("h-1.5 overflow-hidden rounded-full bg-surface-3", className)}
+      className={cn("relative grid shrink-0 place-items-center rounded-full", big ? "size-[72px]" : "size-11")}
+      style={{ background: `conic-gradient(${fill} ${pct * 3.6}deg, ${track} 0)` }}
     >
-      <Box className="h-full rounded-full bg-accent-blue transition-[width] duration-500" style={{ width: `${pct}%` }} />
+      <Box
+        className={cn(
+          "grid place-items-center rounded-full",
+          big ? "size-[58px] bg-navy-deep/80" : "size-[34px] bg-white",
+        )}
+      >
+        <Text as="span" className={cn("font-mono font-extrabold", big ? "text-[15px] text-white" : "text-[10.5px] text-ink")}>
+          {pct}%
+        </Text>
+      </Box>
     </Box>
   );
 }
@@ -106,90 +121,89 @@ export function DashboardInProgress({ courses = [], featured = null, stats = {} 
           </Link>
         </Box>
       ) : (
-        <Box className="glass overflow-hidden rounded-2xl">
-          {/* Featured: the course touched last. */}
-          <Box className="grid gap-0 sm:grid-cols-[minmax(0,15rem)_1fr]">
-            <Link href={hrefOf(lead)} className="relative block h-36 overflow-hidden sm:h-auto sm:min-h-[11rem]" tabIndex={-1} aria-hidden>
-              <Image
-                src={courseCoverFor({ thumbnailUrl: lead.course.thumbnail_url, category: lead.category, contentType: lead.session ? "session" : undefined })}
-                alt=""
-                fill
-                sizes="(max-width:640px) 100vw, 240px"
-                className="object-cover transition-transform duration-500 hover:scale-105"
-              />
-            </Link>
-            <Box className="flex min-w-0 flex-col justify-center gap-2.5 p-5">
+        <Box className="space-y-3">
+          {/* Featured: the course touched last, as the page's one big tile.
+              Themed gradient with the course cover melting in from the end
+              side, and a progress RING (a single KPI against its target:
+              the figure and "x of y lessons" sit beside it, so colour is
+              never the only signal). */}
+          <Box className="home-rise home-hero-panel relative overflow-hidden rounded-[24px] text-white shadow-[0_18px_40px_-22px_rgba(30,45,64,0.7)]" style={{ "--i": 0 }}>
+            <Box
+              aria-hidden
+              className="home-hero-photo hidden opacity-90 md:block"
+              style={{ backgroundImage: `url('${courseCoverFor({ thumbnailUrl: lead.course.thumbnail_url, category: lead.category, contentType: lead.session ? "session" : undefined })}')` }}
+            />
+            <Box className="relative z-[2] flex min-h-[200px] flex-col justify-center gap-3 p-6 md:w-[62%] md:p-7">
               <Box className="flex flex-wrap items-center gap-2">
-                <Text as="span" className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-text-3">
-                  {catLabel(lead)}
+                <Text as="span" className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-white/65">
+                  {t("continue.subtitle")}
                 </Text>
+                <Text as="span" className="rounded-full bg-white/15 px-2 py-0.5 text-[10.5px] font-semibold text-white">{catLabel(lead)}</Text>
                 {dueOf(lead) && (
-                  <Text as="span" className="text-[11px] font-medium text-text-2">· {dueOf(lead)}</Text>
+                  <Text as="span" className="rounded-full bg-white/15 px-2 py-0.5 text-[10.5px] font-semibold text-white">{dueOf(lead)}</Text>
                 )}
                 {flagOf(lead) && (
-                  <Text as="span" className="rounded-full bg-danger/10 px-2 py-0.5 text-[10px] font-bold text-danger">{flagOf(lead)}</Text>
+                  <Text as="span" className="rounded-full bg-danger px-2 py-0.5 text-[10.5px] font-bold text-white">{flagOf(lead)}</Text>
                 )}
               </Box>
-              <Link href={hrefOf(lead)} className="min-w-0 hover:underline">
-                <Text as="h3" className="line-clamp-2 text-[19px] font-semibold leading-snug text-ink">{lead.course.name}</Text>
-              </Link>
-              {lead.session ? (
-                <Box className="flex items-center gap-1.5 text-xs text-text-2">
-                  <Users className="h-3.5 w-3.5" />
-                  <Text as="span" className="text-inherit">{tc("card.type.session")}</Text>
-                </Box>
-              ) : (
-                <Box className="space-y-1.5">
-                  <Box className="flex items-center justify-between gap-2 text-xs">
-                    <Text as="span" className="text-text-2">
+              <Box className="flex items-center gap-4">
+                {!lead.session && <Ring pct={lead.progress_percentage ?? 0} size="lg" onDark />}
+                <Box className="min-w-0">
+                  <Link href={hrefOf(lead)} className="hover:underline">
+                    <Text as="h3" className="line-clamp-2 text-[22px] font-semibold leading-tight text-white">{lead.course.name}</Text>
+                  </Link>
+                  {lead.session ? (
+                    <Box className="mt-1 flex items-center gap-1.5 text-xs text-white/80">
+                      <Users className="h-3.5 w-3.5" />
+                      <Text as="span" className="text-inherit">{tc("card.type.session")}</Text>
+                    </Box>
+                  ) : (
+                    <Text as="p" className="mt-1 text-[12.5px] text-white/80">
                       {t("current.lessons", { done: lead.course.completed_lessons ?? 0, total: lead.course.total_lessons ?? 0 })}
                     </Text>
-                    <Text as="span" className="font-mono font-bold text-ink">{lead.progress_percentage ?? 0}%</Text>
-                  </Box>
-                  <Bar pct={lead.progress_percentage ?? 0} />
+                  )}
                 </Box>
-              )}
-              <Link href={hrefOf(lead)} className="mt-1 self-start">
-                <Button size="sm" className="gap-1.5 bg-accent-blue text-white hover:brightness-110">
+              </Box>
+              <Link href={hrefOf(lead)} className="self-start">
+                <Button className="gap-1.5 bg-white text-navy hover:bg-white/90">
                   {(lead.progress_percentage ?? 0) > 0 ? t("continue.continue") : t("continue.start")}
-                  <ArrowRight className="h-3.5 w-3.5 rtl:-scale-x-100" />
+                  <ArrowRight className="h-4 w-4 rtl:-scale-x-100" />
                 </Button>
               </Link>
             </Box>
           </Box>
 
-          {/* The rest of what is in progress, as slim rows. */}
+          {/* The rest of what is in progress, as small bento tiles. */}
           {rest.length > 0 && (
-            <Box as="ul" className="divide-y divide-line/70 border-t border-line/70">
-              {rest.map((c) => {
+            <Box as="ul" className="grid gap-3 sm:grid-cols-2">
+              {rest.map((c, i) => {
                 const pct = c.progress_percentage ?? 0;
                 return (
-                  <Box as="li" key={c.enrollment_id ?? c.course.id}>
-                    <Link href={hrefOf(c)} className="group flex items-center gap-3.5 px-4 py-3 transition-colors hover:bg-white/40">
-                      <Box className="relative h-11 w-11 shrink-0 overflow-hidden rounded-lg">
+                  <Box as="li" key={c.enrollment_id ?? c.course.id} className="home-rise" style={{ "--i": i + 1 }}>
+                    <Link
+                      href={hrefOf(c)}
+                      className="group flex h-full items-center gap-3.5 rounded-[20px] border border-white/70 bg-white/70 p-3.5 shadow-[0_6px_20px_-14px_rgba(30,45,64,0.4)] backdrop-blur transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue"
+                    >
+                      <Box className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl">
                         <Image
                           src={courseCoverFor({ thumbnailUrl: c.course.thumbnail_url, category: c.category, contentType: c.session ? "session" : undefined })}
                           alt=""
                           fill
-                          sizes="44px"
+                          sizes="48px"
                           className="object-cover"
                         />
                       </Box>
                       <Box className="min-w-0 flex-1">
-                        <Box className="flex items-baseline gap-2">
-                          <Text as="p" className="min-w-0 flex-1 truncate text-[13.5px] font-medium text-ink">{c.course.name}</Text>
-                          {dueOf(c) && <Text as="span" className="shrink-0 text-[11px] text-text-3">{dueOf(c)}</Text>}
-                        </Box>
-                        {c.session ? (
-                          <Text as="p" className="mt-0.5 text-[11px] text-text-3">{tc("card.type.session")}</Text>
-                        ) : (
-                          <Box className="mt-1.5 flex items-center gap-2.5">
-                            <Bar pct={pct} className="flex-1" />
-                            <Text as="span" className="w-9 shrink-0 text-end font-mono text-[11px] font-bold text-text-2">{pct}%</Text>
-                          </Box>
-                        )}
+                        <Text as="p" className="truncate text-[13.5px] font-semibold text-ink">{c.course.name}</Text>
+                        <Text as="p" className="mt-0.5 truncate text-[11px] text-text-3">
+                          {c.session ? tc("card.type.session") : dueOf(c) ?? catLabel(c)}
+                        </Text>
                       </Box>
-                      <ChevronRight className="h-4 w-4 shrink-0 text-text-3 transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100" />
+                      {c.session ? (
+                        <ChevronRight className="h-4 w-4 shrink-0 text-text-3 rtl:-scale-x-100" />
+                      ) : (
+                        <Ring pct={pct} />
+                      )}
                     </Link>
                   </Box>
                 );
