@@ -200,7 +200,7 @@ export async function fetchCities({ countryCode }) {
   return apiClient(`/api/platform/geo/countries/${countryCode}/cities`);
 }
 
-/** A tenant's branch locations and job levels, including retired ones. */
+/** A tenant's branch locations, departments and job levels, including retired ones. */
 export async function fetchOrgOptions({ organizationId }) {
   return apiClient(`/api/platform/organizations/${organizationId}/options`);
 }
@@ -209,6 +209,16 @@ export async function fetchOrgOptions({ organizationId }) {
 export async function setOrgLocations({ organizationId, locations }) {
   return apiClient(`/api/platform/organizations/${organizationId}/options/locations`, {
     method: "PUT", body: { locations },
+  });
+}
+
+/**
+ * Replaces the whole set, by id: an entry with its `id` keeps that record
+ * (renamed if the name changed), one without is new. Omitted = retired.
+ */
+export async function setOrgDepartments({ organizationId, departments }) {
+  return apiClient(`/api/platform/organizations/${organizationId}/options/departments`, {
+    method: "PUT", body: { departments },
   });
 }
 

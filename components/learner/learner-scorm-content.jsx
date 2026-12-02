@@ -14,6 +14,7 @@ import Box from "@/components/ui/box";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
 import { apiClient } from "@/lib/api-client";
+import { standardLabel } from "@/lib/package-standard";
 
 const VERSION_CFG = {
   "1.2":  { label: "SCORM 1.2",  cls: "bg-paper-cream text-navy border-0"    },
@@ -102,7 +103,7 @@ export function LearnerScormContent() {
       {/* ── Package grid ── */}
       <Box className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
         {packages.map((pkg) => {
-          const vCfg  = VERSION_CFG[pkg.version] || VERSION_CFG["1.2"];
+          const vCfg  = { ...(VERSION_CFG[pkg.version] || VERSION_CFG["1.2"]), label: standardLabel(pkg) };
           const sCfg  = statusConfig(pkg);
           const score = pkg.score_raw !== null && pkg.score_raw !== undefined ? Math.round(Number(pkg.score_raw)) : null;
           const StatusIcon = sCfg.icon;

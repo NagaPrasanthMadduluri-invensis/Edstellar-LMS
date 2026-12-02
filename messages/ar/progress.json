@@ -324,7 +324,10 @@
       "score": "الدرجة: {score}%",
       "passMark": "درجة النجاح: {score}%",
       "gap": "الفارق: مطلوب {gap}%",
-      "retake": "إعادة"
+      "retake": "إعادة",
+      "addToLinkedIn": "إضافة إلى LinkedIn",
+      "shareOnLinkedIn": "المشاركة على LinkedIn",
+      "linkedInHint": "يضيفها إلى التراخيص والشهادات في ملفك على LinkedIn، مع رقم الشهادة ورابط التحقق."
     },
     "external": {
       "loadFailed": "تعذّر تحميل طلباتك",
@@ -373,7 +376,11 @@
       "cancel": "إلغاء",
       "sending": "جارٍ الإرسال…",
       "submit": "إرسال للموافقة",
-      "submitFailed": "تعذّر الإرسال"
+      "submitFailed": "تعذّر الإرسال",
+      "sourceLabel": "أين أكملتها؟",
+      "sourceElsewhere": "جهة أخرى",
+      "sourceLinkedIn": "LinkedIn Learning",
+      "linkedInHelp": "في LinkedIn Learning افتح أنا، ثم سجل التعلم، واختر الدورة ونزّل شهادة الإتمام بصيغة PDF. ارفعها أدناه."
     },
     "print": {
       "dialogFallbackTitle": "شهادة",
@@ -469,7 +476,10 @@
       "sessionDates": "تواريخ الجلسة",
       "sessionDate": "تاريخ الجلسة",
       "trainer": "المدرب",
-      "certificateId": "معرّف الشهادة"
+      "certificateId": "معرّف الشهادة",
+      "metaCredential": "{title}: شهادة من {org}",
+      "metaValid": "شهادة موثقة أصدرتها {org} إلى {name} عبر Spectra LMS. رقم الشهادة {code}.",
+      "metaRevoked": "ألغت الجهة المصدرة الشهادة {code}."
     },
     "badgeCatalogue": {
       "first_steps": {

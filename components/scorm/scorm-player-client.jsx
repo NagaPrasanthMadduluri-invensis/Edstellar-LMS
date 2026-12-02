@@ -1,6 +1,7 @@
 "use client";
 
-import { apiClient } from "@/lib/api-client";
+import { apiClient, SERVER_URL } from "@/lib/api-client";
+import { isXapiPackage, lrsEndpoint, standardLabel } from "@/lib/package-standard";
 import {
   attachRecorder,
   createDatamodelRecorder,
@@ -120,6 +121,10 @@ export function ScormPlayerClient({
   // resume record and flipped on whenever a live save reports completion, so a
   // learner who finishes IN this sitting sees it without reloading.
   const [completed, setCompleted] = useState(false);
+  // xAPI packages (Tin Can, cmi5; server 0091): the content URL with its launch
+  // parameters. The content then reports to Spectra's LRS by itself, so there
+  // is no SCORM API on window and progress is read back by polling tracking.
+  const [launchUrl, setLaunchUrl] = useState(null);
 
   /* ── Persist CMI data to server ── */
   const persistTracking = useCallback(async (api, recorder) => {
@@ -179,6 +184,23 @@ export function ScormPlayerClient({
         const loaded = trackingData.tracking;
         if (DONE.has(loaded?.lesson_status) || DONE.has(loaded?.completion_status)) {
           setCompleted(true);
+        }
+
+        if (isXapiPackage(pkgData.package)) {
+          const plain = `/scorm/${pkgData.package.package_dir}/${pkgData.package.entry_point}`;
+          if (preview) {
+            // Admin preview: the content runs, nothing is tracked (no launch credential).
+            setLaunchUrl(plain);
+          } else {
+            const d = await apiClient(`/api/learner/xapi/launch/${packageId}`, {
+              method: "POST",
+              body: { endpoint: lrsEndpoint(SERVER_URL) },
+            });
+            if (cancelled) return;
+            setLaunchUrl(d.launch.url);
+          }
+          setStatus("ready");
+          return;
         }
 
         /* Dynamically import scorm-again (browser only) */
@@ -266,6 +288,25 @@ export function ScormPlayerClient({
       delete window.API_1484_11;
     };
   }, [user, packageId, persistTracking, preview]);
+
+  /**
+   * xAPI packages report to the LRS directly, so the player learns about
+   * progress by reading tracking back: every 10 seconds while the frame is open.
+   */
+  useEffect(() => {
+    if (!launchUrl || preview || status !== "ready") return undefined;
+    let stop = false;
+    const tick = async () => {
+      try {
+        const d = await apiClient(`/api/learner/scorm/${packageId}/tracking`);
+        if (stop) return;
+        setTracking(d.tracking);
+        if (DONE.has(d.tracking?.completion_status) || DONE.has(d.tracking?.lesson_status)) setCompleted(true);
+      } catch { /* the next tick tries again */ }
+    };
+    const timer = setInterval(tick, 10_000);
+    return () => { stop = true; clearInterval(timer); };
+  }, [launchUrl, preview, status, packageId]);
 
   /** Flush the final save/batch while the page still exists (unlike pagehide). */
   const saveThenLeave = async () => {
@@ -358,7 +399,7 @@ export function ScormPlayerClient({
 
   const currentStatus = tracking?.lesson_status ?? tracking?.completion_status ?? "not attempted";
   const statusCfg     = STATUS_CFG[currentStatus] ?? STATUS_CFG["not attempted"];
-  const iframeSrc     = `/scorm/${pkg.package_dir}/${pkg.entry_point}`;
+  const iframeSrc     = launchUrl ?? `/scorm/${pkg.package_dir}/${pkg.entry_point}`;
 
   return (
     <Box className={cn("flex flex-col bg-background overflow-hidden", frameH)}>
@@ -370,7 +411,7 @@ export function ScormPlayerClient({
           <Text as="span" className="text-sm font-semibold truncate">{pkg.title}</Text>
           <Badge className={cn("text-[11px] hidden sm:flex", statusCfg.cls)}>{t(`status.${statusCfg.labelKey}`)}</Badge>
           <Badge className="text-[11px] border-0 bg-paper-cream text-navy hidden md:flex">
-            SCORM {pkg.version}
+            {standardLabel(pkg)}
           </Badge>
         </Box>
 

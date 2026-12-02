@@ -239,6 +239,7 @@
         "status": "Estado",
         "courses": "Cursos",
         "completion": "Finalización",
+        "skills": "Habilidades",
         "lastActivity": "Última actividad",
         "actions": "Acciones"
       },
@@ -360,6 +361,18 @@
         "badManagers": "{count, plural, one {# fila fallará en la columna Responsable: la dirección no es de un usuario activo aquí, o es la del propio participante. Corrige la dirección, añade primero al responsable o vacía la columna.} other {# filas fallarán en la columna Responsable: la dirección no es de un usuario activo aquí, o es la del propio participante. Corrige la dirección, añade primero al responsable o vacía la columna.}}",
         "uploading": "Subiendo…",
         "upload": "Subir {count} usuarios"
+      }
+    },
+    "skills": {
+      "title": "Habilidades adquiridas",
+      "count": "{count, plural, one {# habilidad} other {# habilidades}}",
+      "none": "Aún no tiene habilidades. Se obtienen al completar cursos con etiquetas de habilidad.",
+      "loadFailed": "No se pudieron cargar sus habilidades.",
+      "from": "de {course}",
+      "level": {
+        "beginner": "Principiante",
+        "intermediate": "Intermedio",
+        "advanced": "Avanzado"
       }
     }
   }

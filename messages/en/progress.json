@@ -324,7 +324,10 @@
       "score": "Score: {score}%",
       "passMark": "Pass mark: {score}%",
       "gap": "Gap: {gap}% needed",
-      "retake": "Retake"
+      "retake": "Retake",
+      "addToLinkedIn": "Add to LinkedIn",
+      "shareOnLinkedIn": "Share on LinkedIn",
+      "linkedInHint": "Adds it to Licenses and certifications on your LinkedIn profile, with this certificate's ID and verification link."
     },
     "external": {
       "loadFailed": "Could not load your submissions",
@@ -373,7 +376,11 @@
       "cancel": "Cancel",
       "sending": "Sending…",
       "submit": "Submit for approval",
-      "submitFailed": "Could not submit that"
+      "submitFailed": "Could not submit that",
+      "sourceLabel": "Where did you take it?",
+      "sourceElsewhere": "Another provider",
+      "sourceLinkedIn": "LinkedIn Learning",
+      "linkedInHelp": "In LinkedIn Learning, open Me, then Learning history, choose the course and download its certificate of completion as a PDF. Upload it below."
     },
     "print": {
       "dialogFallbackTitle": "Certificate",
@@ -469,7 +476,10 @@
       "sessionDates": "Session dates",
       "sessionDate": "Session date",
       "trainer": "Trainer",
-      "certificateId": "Certificate ID"
+      "certificateId": "Certificate ID",
+      "metaCredential": "{title}: certificate from {org}",
+      "metaValid": "A verified certificate issued by {org} to {name} through Spectra LMS. Certificate ID {code}.",
+      "metaRevoked": "Certificate {code} has been revoked by the issuing organisation."
     },
     "badgeCatalogue": {
       "first_steps": {

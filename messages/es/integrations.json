@@ -1,0 +1,116 @@
+{
+  "integrations": {
+    "pages": {
+      "admin": {
+        "eyebrow": "Admin · Integraciones",
+        "title": "Conecte sus",
+        "emphasis": "herramientas de aprendizaje",
+        "summary": "Permita que LinkedIn Learning y otras herramientas xAPI envíen finalizaciones a Spectra LMS. Cada conexión escribe solo en su organización y puede revocarla en cualquier momento."
+      }
+    },
+    "admin": {
+      "tabs": {
+        "connections": "Conexiones",
+        "received": "Recibidas",
+        "unmatched": "Sin asignar"
+      },
+      "loadError": "No se pudieron cargar las integraciones. {message}",
+      "retry": "Reintentar",
+      "newConnection": "Nueva conexión",
+      "connectionsEmpty": "Aún no hay conexiones. Cree una para cada herramienta que vaya a enviar finalizaciones, como LinkedIn Learning.",
+      "col": {
+        "name": "Nombre",
+        "clientId": "ID de cliente",
+        "defaultHours": "Horas por defecto",
+        "statements": "Declaraciones",
+        "lastUsed": "Último uso",
+        "status": "Estado",
+        "createdBy": "Creada por",
+        "actions": "Acciones",
+        "received": "Recibida",
+        "connection": "Conexión",
+        "verb": "Verbo",
+        "activity": "Actividad",
+        "learner": "Alumno",
+        "outcome": "Resultado"
+      },
+      "never": "Nunca",
+      "active": "Activa",
+      "revoked": "Revocada",
+      "revoke": "Revocar",
+      "revokeTitle": "¿Revocar {name}?",
+      "revokeBody": "La herramienta ya no podrá enviar declaraciones con estas credenciales y cualquier token de acceso que tenga dejará de funcionar de inmediato. Las finalizaciones ya recibidas se conservan.",
+      "revokeConfirm": "Revocar conexión",
+      "cancel": "Cancelar",
+      "create": {
+        "title": "Nueva conexión xAPI",
+        "name": "Nombre",
+        "namePlaceholder": "LinkedIn Learning",
+        "defaultHours": "Horas por defecto por finalización",
+        "defaultHoursHint": "Se usan cuando una declaración no indica cuánto duró el aprendizaje. Déjelo vacío para no usar ninguna.",
+        "submit": "Crear conexión",
+        "creating": "Creando..."
+      },
+      "created": {
+        "title": "Conexión creada",
+        "warning": "Copie el secreto ahora. Solo se muestra una vez; si se pierde, revoque esta conexión y cree otra.",
+        "endpoint": "Endpoint LRS",
+        "tokenUrl": "URL del token (credenciales de cliente OAuth 2.0)",
+        "clientId": "ID de cliente",
+        "secret": "Secreto de cliente",
+        "copy": "Copiar",
+        "copied": "Copiado",
+        "linkedin": "En LinkedIn Learning, abra Configure reporting integrations, elija xAPI e introduzca la URL del token, el endpoint LRS, el ID de cliente y el secreto.",
+        "done": "Listo"
+      },
+      "filter": {
+        "label": "Mostrar",
+        "all": "Todos los resultados"
+      },
+      "outcomes": {
+        "matched": "Asignada",
+        "unmatched": "Sin asignar",
+        "ignored": "Ignorada",
+        "discarded": "Descartada"
+      },
+      "receivedEmpty": "Aún no se ha recibido nada. Las declaraciones aparecen aquí en cuanto una herramienta conectada las envía.",
+      "unmatchedEmpty": "No hay nada pendiente. Aquí aparecen las declaraciones cuyo correo no pertenece a una persona activa de su organización.",
+      "unmatchedIntro": "Llegaron para un correo que no pertenece a una persona activa de su organización. Spectra LMS nunca crea cuentas a partir de ellas: asigne cada una a una persona o descártela.",
+      "match": "Asignar",
+      "matchTitle": "Asignar a una persona",
+      "matchBody": "La finalización de {email} se registrará para la persona que elija.",
+      "matchSearch": "Buscar personas",
+      "matchConfirm": "Asignar",
+      "noPeople": "Ninguna persona activa coincide.",
+      "peopleError": "No se pudieron cargar las personas. Asignar requiere el permiso Ver empleados.",
+      "discard": "Descartar",
+      "discardTitle": "¿Descartar esta declaración?",
+      "discardBody": "Permanece en la lista como descartada y no se registra nada para nadie.",
+      "completion": "Finalización registrada",
+      "showing": "Mostrando {shown} de {total}",
+      "loadMore": "Cargar más",
+      "view": "Ver declaración",
+      "detailTitle": "Declaración",
+      "detailStored": "Guardada en R2.",
+      "detailPending": "Aún no está en R2: se conserva aquí hasta que el almacenamiento esté disponible."
+    },
+    "learner": {
+      "tabs": {
+        "assigned": "Mis cursos",
+        "external": "Finalizaciones externas"
+      },
+      "note": "Completados fuera de Spectra LMS, por ejemplo en LinkedIn Learning, y enviados aquí por las herramientas conectadas de su organización. Las horas cuentan para sus horas de aprendizaje. Spectra LMS no emite un certificado por ellos: el certificado del proveedor es el registro.",
+      "empty": "Aún no hay finalizaciones externas. Cuando su organización conecte una herramienta como LinkedIn Learning, los cursos que complete allí aparecerán aquí.",
+      "loadError": "No se pudieron cargar sus finalizaciones externas.",
+      "col": {
+        "title": "Curso",
+        "provider": "Proveedor",
+        "completed": "Completado",
+        "hours": "Horas",
+        "score": "Puntuación"
+      },
+      "noScore": "Sin puntuación",
+      "noCertificate": "Sin certificado de Spectra"
+    }
+  }
+}

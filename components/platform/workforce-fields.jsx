@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Building2, Check, MapPin, Plus, Search, X } from "lucide-react";
+import { Building2, Check, MapPin, Pencil, Plus, Search, X } from "lucide-react";
 
 import Box from "@/components/ui/box";
 import Text from "@/components/ui/text";
@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * The onboarding form's workforce section: industry, country, branch
- * locations and job levels.
+ * locations, departments and job levels.
  *
  * Shared by the New-tenant and Edit-tenant dialogs so the two cannot drift —
  * a tenant created with a curated list and then edited through a free-text
@@ -276,6 +276,118 @@ export function BranchLocationFields({
         )}
       </Box>
     </>
+  );
+}
+
+/* ── Departments ─────────────────────────────────────────────────────────── */
+
+/**
+ * `value` is an array of `{ id, name }`: `id` for a department that already
+ * exists, absent for one added here. Renaming keeps the id, which is the
+ * point (0079): everybody in the department moves with it, and a later HRIS
+ * match is by id, not by spelling.
+ */
+export function DepartmentFields({ value, onChange }) {
+  const [draft, setDraft] = useState("");
+  const [editing, setEditing] = useState(null); // index being renamed
+  const [rename, setRename] = useState("");
+
+  const taken = (name, exceptIndex = -1) =>
+    value.some((v, i) => i !== exceptIndex && v.name.toLowerCase() === name.toLowerCase());
+
+  function add() {
+    const clean = draft.trim();
+    if (!clean || taken(clean)) return;
+    onChange([...value, { name: clean }]);
+    setDraft("");
+  }
+
+  function commitRename(index) {
+    const clean = rename.trim();
+    if (clean && !taken(clean, index)) {
+      onChange(value.map((v, i) => (i === index ? { ...v, name: clean } : v)));
+    }
+    setEditing(null);
+  }
+
+  return (
+    <Box className="space-y-1.5 sm:col-span-2">
+      <Label>Departments</Label>
+
+      <Box className="flex gap-2">
+        <Input
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") { e.preventDefault(); add(); }
+          }}
+          placeholder="Add a department, e.g. Technology"
+          aria-label="New department"
+        />
+        <button
+          type="button"
+          onClick={add}
+          disabled={!draft.trim() || taken(draft.trim())}
+          className="inline-flex shrink-0 cursor-pointer items-center gap-1 border border-line bg-surface px-2.5 text-[12px] font-semibold text-text-2 transition-colors hover:bg-accent-blue hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          <Plus className="size-3.5" />Add
+        </button>
+      </Box>
+
+      {value.length > 0 && (
+        <Box className="flex flex-wrap gap-1.5 pt-1">
+          {value.map((d, i) => (
+            editing === i ? (
+              <Input
+                key={d.id ?? `new-${d.name}`}
+                autoFocus
+                value={rename}
+                onChange={(e) => setRename(e.target.value)}
+                onBlur={() => commitRename(i)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") { e.preventDefault(); commitRename(i); }
+                  if (e.key === "Escape") setEditing(null);
+                }}
+                aria-label={`Rename ${d.name}`}
+                className="h-7 w-44 text-[11.5px]"
+              />
+            ) : (
+              <Text
+                key={d.id ?? `new-${d.name}`}
+                as="span"
+                className="inline-flex items-center gap-1.5 border border-line bg-surface-2 py-1 pl-2 pr-1 text-[11.5px] text-ink"
+              >
+                <Building2 className="size-3 shrink-0 text-text-3" />
+                {d.name}
+                <button
+                  type="button"
+                  onClick={() => { setEditing(i); setRename(d.name); }}
+                  aria-label={`Rename ${d.name}`}
+                  title={`Rename ${d.name}`}
+                  className="cursor-pointer p-0.5 text-text-3 transition-colors hover:text-accent-blue"
+                >
+                  <Pencil className="size-3" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onChange(value.filter((_, j) => j !== i))}
+                  aria-label={`Remove ${d.name}`}
+                  title={`Remove ${d.name}`}
+                  className="cursor-pointer p-0.5 text-text-3 transition-colors hover:text-danger"
+                >
+                  <X className="size-3" />
+                </button>
+              </Text>
+            )
+          ))}
+        </Box>
+      )}
+
+      <Text as="p" className="text-[10.5px] text-text-3">
+        Renaming moves everybody in the department with it. Removing one hides
+        it from new forms; anybody already in it keeps it.
+      </Text>
+    </Box>
   );
 }
 

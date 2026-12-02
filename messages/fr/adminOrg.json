@@ -220,7 +220,11 @@
         "changeNote": "Modifier votre identifiant le met à jour partout où il est utilisé. Votre formule, votre contrat et votre limite de licences ne peuvent pas être modifiés ici, ce sont ceux que vous avez souscrits ; contactez votre interlocuteur Edstellar.",
         "cancel": "Annuler",
         "saving": "Enregistrement…",
-        "save": "Enregistrer les modifications"
+        "save": "Enregistrer les modifications",
+        "linkedinLabel": "ID de la page entreprise LinkedIn",
+        "linkedinHelp": "Facultatif. Fait de votre organisation l'émetteur, avec son logo, quand les apprenants ajoutent un certificat à LinkedIn. C'est le nombre dans l'adresse d'administration de votre page : linkedin.com/company/NOMBRE/admin.",
+        "linkedinPh": "Par exemple 1234567",
+        "linkedinInvalid": "Indiquez uniquement le numéro de la page, en chiffres sans espaces."
       }
     },
     "emailTypes": {

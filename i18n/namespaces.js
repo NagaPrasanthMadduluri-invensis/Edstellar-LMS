@@ -26,4 +26,5 @@ export const MESSAGE_FILES = [
   "adminEngage",
   "adminOrg",
   "trainer",
+  "integrations",
 ];

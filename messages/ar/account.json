@@ -233,7 +233,12 @@
       "justNow": "الآن",
       "minutesAgo": "منذ {count} د",
       "hoursAgo": "منذ {count} س",
-      "daysAgo": "منذ {count} ي"
+      "daysAgo": "منذ {count} ي",
+      "popupOpen": "فتح",
+      "popupClose": "إغلاق",
+      "popupMore": "{count, plural, one {إشعار آخر} other {# إشعارات أخرى}} في الجرس",
+      "soundOn": "صوت التنبيهات مفعّل. انقر لكتمه",
+      "soundOff": "صوت التنبيهات متوقف. انقر لتشغيله"
     },
     "myData": {
       "page": {

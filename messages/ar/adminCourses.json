@@ -25,14 +25,16 @@
         "pdf": "PDF",
         "image": "صورة",
         "link": "رابط خارجي",
-        "scorm": "حزمة SCORM"
+        "scorm": "حزمة SCORM",
+        "xapi": "حزمة xAPI"
       },
       "contentHints": {
         "video": "MP4 أو WebM أو MOV",
         "pdf": "PDF فقط",
         "image": "PNG أو JPG أو GIF أو WebP أو AVIF أو BMP",
         "link": "يُفتح في علامة تبويب جديدة للمتعلم",
-        "scorm": "SCORM 1.2 أو 2004، بصيغة .zip"
+        "scorm": "SCORM 1.2 أو 2004، بصيغة .zip",
+        "xapi": "Tin Can (tincan.xml) أو cmi5 (cmi5.xml) بصيغة .zip"
       }
     },
     "pages": {
@@ -141,7 +143,9 @@
       "errNoPackageId": "لم يُرجع الخادم معرّف الحزمة.",
       "errScormUpload": "تعذّر رفع حزمة SCORM.",
       "errVideoUpload": "تعذّر رفع الفيديو.",
-      "errDocumentUpload": "تعذّر رفع المستند."
+      "errDocumentUpload": "تعذّر رفع المستند.",
+      "errNotXapi": "ملف .zip هذا حزمة SCORM وليس xAPI. اختر حزمة SCORM كنوع المحتوى، أو ارفع حزمة Tin Can أو cmi5.",
+      "errNotScorm": "ملف .zip هذا حزمة xAPI (Tin Can أو cmi5). اختر حزمة xAPI كنوع المحتوى."
     },
     "outline": {
       "emptyTitle": "لا شيء لعرضه في المخطط بعد",
@@ -311,7 +315,7 @@
       "scormUploaded": "تم رفع حزمة SCORM مسبقًا",
       "scormReplace": "انقر للاستبدال بملف .zip جديد",
       "browse": "انقر للتصفح أو اسحب وأفلت",
-      "zipOnly": "حزم SCORM بصيغة .zip فقط",
+      "zipOnly": "حزم ‎.zip‎ بمعيار SCORM أو xAPI (Tin Can وcmi5) فقط",
       "extracting": "جارٍ استخراج الحزمة على الخادم…",
       "uploadingPackage": "جارٍ رفع {name}…",
       "packageWord": "الحزمة",

@@ -19,6 +19,11 @@ export async function learnerIn(orgKey, department, first = 'Ln') {
   const t = tag();
   const firstName = `${first}${t}`;
   const email = `w3-${t}-${Date.now().toString(36)}@${org.slug}.e2e.test`;
+  // Departments are a closed list (0079): SETUP puts this one on the org's list.
+  await db(
+    'INSERT INTO organization_departments (organization_id, name) VALUES ($1, $2) ON CONFLICT DO NOTHING',
+    [org.id, department],
+  );
   await admin.post('/api/admin/users', {
     first_name: firstName, last_name: 'Journey', email, role_id: org.roles.learner, department,
   });

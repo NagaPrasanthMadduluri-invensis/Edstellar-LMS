@@ -4,9 +4,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import {
-  Award, Bell, BellRing, BookOpen, CalendarCheck, CalendarClock, CalendarPlus,
+  AlertTriangle, Award, Bell, BellRing, BookOpen, CalendarCheck, CalendarClock, CalendarPlus,
   CalendarX, CheckCircle2, Gift, MailWarning, Map as MapIcon, MessageSquare, ShieldAlert,
-  ShieldCheck, Sparkles, Trophy, UserCheck, UserPlus, Users,
+  ShieldCheck, Sparkles, Trophy, UserCheck, UserPlus, Users, Volume2, VolumeX,
 } from "lucide-react";
 
 import Box from "@/components/ui/box";
@@ -20,6 +20,11 @@ import {
   fetchNotifications, markAllNotificationsRead,
 } from "@/services/api/notifications-api";
 import { NOTIFICATION_GROUPS } from "@/lib/notifications";
+import {
+  POPUP_MAX_AGE_MS, POPUP_MAX_VISIBLE, POPUP_TONE,
+  popupSeen, popupSoundOn, rememberPopped, setPopupSound, showPopup,
+} from "@/lib/popup-notifications";
+import { markNotificationRead } from "@/services/api/notifications-api";
 import { useAuth } from "@/hooks/use-auth";
 import { cn } from "@/lib/utils";
 
@@ -30,13 +35,17 @@ import { cn } from "@/lib/utils";
  * this codebase has already shipped once.
  */
 const ICONS = {
-  Award, BellRing, BookOpen, CalendarCheck, CalendarClock, CalendarPlus, CalendarX,
+  AlertTriangle, Award, BellRing, BookOpen, CalendarCheck, CalendarClock, CalendarPlus, CalendarX,
   CheckCircle2, Gift, MailWarning, Map: MapIcon, MessageSquare, ShieldAlert, ShieldCheck,
   Sparkles, Trophy, UserCheck, UserPlus, Users,
 };
 
-/** How often the bell re-checks. Slow on purpose — see the docblock. */
-const POLL_MS = 60_000;
+/**
+ * How often the bell re-checks: every 15s while the tab is VISIBLE, so an
+ * important event pops up within seconds (owner, 2026-12-02); nothing while
+ * hidden; and at once when the tab comes back. Was 60s before popups.
+ */
+const POLL_MS = 15_000;
 
 /**
  * The notification bell.
@@ -89,11 +98,45 @@ export function NotificationBell() {
   const [badgeCleared, setBadgeCleared] = useState(false);
   const inFlight = useRef(false);
 
+  const [soundOn, setSoundOn] = useState(true);
+  useEffect(() => { setSoundOn(popupSoundOn()); }, []);
+
+  /**
+   * Pop up the important unread ones this browser has not popped yet, from the
+   * last 24 hours: at most three, then one "+N more in your bell".
+   */
+  const popNew = useCallback((list) => {
+    if (!user?.id) return;
+    const seen = popupSeen(user.id);
+    const fresh = list.filter((n) =>
+      !n.is_read
+      && POPUP_TONE[n.type]
+      && !seen.has(n.id)
+      && Date.now() - new Date(n.created_at).getTime() < POPUP_MAX_AGE_MS,
+    );
+    if (fresh.length === 0) return;
+    rememberPopped(user.id, fresh.map((n) => n.id));
+    fresh.slice(0, POPUP_MAX_VISIBLE).forEach((n) => showPopup({
+      id: n.id,
+      tone: POPUP_TONE[n.type],
+      title: n.title,
+      body: n.body,
+      href: n.link,
+      onOpen: () => { markNotificationRead({ id: n.id }).catch(() => {}); },
+    }));
+    if (fresh.length > POPUP_MAX_VISIBLE) {
+      showPopup({ tone: "info", title: t("popupMore", { count: fresh.length - POPUP_MAX_VISIBLE }) });
+    }
+  }, [user, t]);
+
   const load = useCallback(async () => {
     if (!user || inFlight.current) return;
+    if (typeof document !== "undefined" && document.hidden) return;
     inFlight.current = true;
     try {
-      setData(await fetchNotifications({ limit: 20 }));
+      const next = await fetchNotifications({ limit: 20 });
+      setData(next);
+      popNew(next?.notifications ?? []);
       setError(null);
     } catch (e) {
       // A failed poll must not put an error banner in the top bar of every
@@ -111,9 +154,11 @@ export function NotificationBell() {
     const timer = setInterval(load, POLL_MS);
     const onFocus = () => load();
     window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onFocus);
     return () => {
       clearInterval(timer);
       window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onFocus);
     };
   }, [user, load]);
 
@@ -192,11 +237,24 @@ export function NotificationBell() {
           <Text as="p" className="text-[12.5px] font-bold text-ink">
             {t("title")}
           </Text>
-          {rows.length > 0 && (
-            <Text as="p" className="text-[11px] text-text-3">
-              {t("total", { count: data.total })}
-            </Text>
-          )}
+          <Box className="flex items-center gap-2">
+            {rows.length > 0 && (
+              <Text as="p" className="text-[11px] text-text-3">
+                {t("total", { count: data.total })}
+              </Text>
+            )}
+            {/* Popup sound on/off, remembered in this browser (2026-12-02). */}
+            <button
+              type="button"
+              onClick={() => { setPopupSound(!soundOn); setSoundOn(!soundOn); }}
+              aria-pressed={soundOn}
+              aria-label={soundOn ? t("soundOn") : t("soundOff")}
+              title={soundOn ? t("soundOn") : t("soundOff")}
+              className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-text-2 hover:bg-surface-2"
+            >
+              {soundOn ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+            </button>
+          </Box>
         </Box>
 
         {!data ? (

@@ -233,7 +233,12 @@
       "justNow": "agora mesmo",
       "minutesAgo": "há {count} min",
       "hoursAgo": "há {count} h",
-      "daysAgo": "há {count} d"
+      "daysAgo": "há {count} d",
+      "popupOpen": "Abrir",
+      "popupClose": "Fechar",
+      "popupMore": "{count, plural, one {mais #} other {mais #}} no seu sino",
+      "soundOn": "O som dos avisos está ativado. Clique para silenciar",
+      "soundOff": "O som dos avisos está desativado. Clique para ativar"
     },
     "myData": {
       "page": {

@@ -391,11 +391,14 @@ function OrgForm({ org: o, onCancel, onSaved }) {
     leaderboard_enabled: o.leaderboard_enabled !== false,
     leaderboard_name_display: o.leaderboard_name_display ?? DEFAULT_LEADERBOARD_NAME_DISPLAY,
     default_locale: o.default_locale ?? "en",
+    linkedin_page_id: o.linkedin_page_id ?? "",
   });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
 
   const set = (k, v) => setForm((p) => ({ ...p, [k]: v }));
+  // Digits only, mirroring the API's check, so the admin hears it while typing.
+  const linkedinInvalid = form.linkedin_page_id.trim() !== "" && !/^\d{1,20}$/.test(form.linkedin_page_id.trim());
 
   async function save() {
     setSaving(true);
@@ -411,6 +414,7 @@ function OrgForm({ org: o, onCancel, onSaved }) {
           leaderboard_enabled: form.leaderboard_enabled,
           leaderboard_name_display: form.leaderboard_name_display,
           default_locale: form.default_locale,
+          linkedin_page_id: form.linkedin_page_id.trim() || null,
         },
       });
       onSaved(organization);
@@ -566,6 +570,24 @@ function OrgForm({ org: o, onCancel, onSaved }) {
           </select>
         </Box>
 
+        {/* LinkedIn Company Page ID (0081): the employer becomes the issuer,
+            with its logo, when a learner adds a certificate to LinkedIn. */}
+        <Box className="space-y-1.5">
+          <Label htmlFor="org-linkedin-page">{t("form.linkedinLabel")}</Label>
+          <Input
+            id="org-linkedin-page"
+            inputMode="numeric"
+            value={form.linkedin_page_id}
+            onChange={(e) => set("linkedin_page_id", e.target.value)}
+            placeholder={t("form.linkedinPh")}
+            maxLength={20}
+            aria-invalid={linkedinInvalid}
+          />
+          <Text as="p" className={linkedinInvalid ? "text-[10.5px] text-danger" : "text-[10.5px] text-text-3"}>
+            {linkedinInvalid ? t("form.linkedinInvalid") : t("form.linkedinHelp")}
+          </Text>
+        </Box>
+
         <Box className="flex items-start gap-2 border border-line bg-surface-2 px-3 py-2">
           <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-text-3" />
           <Text as="p" className="text-[11.5px] leading-relaxed text-text-2">
@@ -584,7 +606,7 @@ function OrgForm({ org: o, onCancel, onSaved }) {
         <Button variant="outline" onClick={onCancel} disabled={saving}>{t("form.cancel")}</Button>
         <Button
           onClick={save}
-          disabled={saving || !form.name.trim()}
+          disabled={saving || !form.name.trim() || linkedinInvalid}
           className="cursor-pointer rounded-none bg-navy text-accent-soft hover:bg-accent-blue hover:text-white"
         >
           {saving ? t("form.saving") : t("form.save")}

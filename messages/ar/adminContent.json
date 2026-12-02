@@ -290,7 +290,7 @@
       "uploadDialog": {
         "title": "رفع حزمة SCORM",
         "browse": "انقر للاستعراض أو اسحب وأفلت",
-        "zipOnly": "حزم SCORM بصيغة .zip فقط",
+        "zipOnly": "حزم ‎.zip‎ بمعيار SCORM أو xAPI (Tin Can وcmi5) فقط",
         "sizeChange": "{size} ميغابايت · انقر للتغيير",
         "packageTitle": "عنوان الحزمة",
         "packageTitleHint": "(اختياري، يُكتشف من ملف البيان)",

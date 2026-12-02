@@ -314,7 +314,8 @@ export function AdminReportsContent() {
       } else if (scope === "individual") {
         const d = await buildIndividualReport({ userId: Number(personId), window: window_ });
         setPerson(d.person);
-        setResult({ window: d.window, reports: d.report ? [d.report] : [] });
+        // The person's gained skills ride along as a second table (2026-12-01).
+        setResult({ window: d.window, reports: [d.report, d.skillsReport].filter(Boolean) });
       } else {
         const d = await buildComparisonReport({ dimension, items, metrics, window: window_ });
         setResult(d);

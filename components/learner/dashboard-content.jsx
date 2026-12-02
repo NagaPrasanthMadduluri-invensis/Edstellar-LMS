@@ -13,6 +13,7 @@ import {
 import Text from "@/components/ui/text";
 import Box from "@/components/ui/box";
 import { cn } from "@/lib/utils";
+import { showPopup } from "@/lib/popup-notifications";
 import { useAuth } from "@/hooks/use-auth";
 import { UserAvatar } from "@/components/shared/user-avatar";
 import { fetchDashboard } from "@/services/api/learner/learner-api";
@@ -95,6 +96,32 @@ const ACTIVITY_ICON = {
   assessment: CheckCircle2,
   assignment: ClipboardList,
 };
+
+/**
+ * The overdue strip, as a popup (2026-12-02): the same title, course names and
+ * "Review" link, red, shown once per browser session so it informs without
+ * nagging on every visit. The server's once-only course_overdue notification
+ * pops up through the bell as well.
+ */
+function OverduePopup({ items }) {
+  const t = useTranslations("dashboard.home");
+  useEffect(() => {
+    let shown = false;
+    try { shown = window.sessionStorage.getItem("lms_overdue_popup") === "1"; } catch { /* private mode */ }
+    if (shown) return;
+    try { window.sessionStorage.setItem("lms_overdue_popup", "1"); } catch { /* private mode */ }
+    showPopup({
+      tone: "alert",
+      title: t("overdue.title", { count: items.length }),
+      body: items.slice(0, 2).map((o) => o.name).join(", ")
+        + (items.length > 2 ? ` ${t("overdue.more", { count: items.length - 2 })}` : ""),
+      href: "/my-courses",
+      cta: t("overdue.review"),
+    });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return null;
+}
 
 function DashboardSkeleton() {
   return (
@@ -198,25 +225,13 @@ export function DashboardContent() {
         <DashboardQuickActions variant="chips" />
       </Box>
 
-      {/* ── Attention: overdue work and a fresh badge, only when present. ── */}
-      {(overdue_items.length > 0 || latest_badge) && (
+      {/* Overdue work is no longer a static strip: the SAME message comes as a
+          red popup at the top centre, once per browser session (owner,
+          2026-12-02). The new-badge strip stays here. */}
+      {overdue_items.length > 0 && <OverduePopup items={overdue_items} />}
+
+      {latest_badge && (
         <Box className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {overdue_items.length > 0 && (
-            <Link
-              href="/my-courses"
-              className="flex items-center gap-3 rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 transition-colors hover:bg-danger/15"
-            >
-              <AlertTriangle className="h-5 w-5 shrink-0 text-danger" />
-              <Box className="min-w-0 flex-1">
-                <Text as="p" className="text-sm font-bold text-ink">{t("overdue.title", { count: overdue_items.length })}</Text>
-                <Text as="p" className="truncate text-xs text-text-2">
-                  {overdue_items.slice(0, 2).map((o) => o.name).join(", ")}
-                  {overdue_items.length > 2 ? ` ${t("overdue.more", { count: overdue_items.length - 2 })}` : ""}
-                </Text>
-              </Box>
-              <Text as="span" className="shrink-0 text-xs font-bold text-danger">{t("overdue.review")}</Text>
-            </Link>
-          )}
           {latest_badge && (
             <Box className="flex items-center gap-3 rounded-xl border border-warning/35 bg-warning/10 px-4 py-3">
               <PartyPopper className="h-5 w-5 shrink-0 text-warning" />

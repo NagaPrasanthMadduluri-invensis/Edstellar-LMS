@@ -24,10 +24,10 @@ import {
 import { useAuth } from "@/hooks/use-auth";
 import {
   createTenant, fetchOrgOptions, fetchTenants, openSupportSession,
-  setOrgJobLevels, setOrgLocations, updateTenant,
+  setOrgDepartments, setOrgJobLevels, setOrgLocations, updateTenant,
 } from "@/services/api/platform/platform-api";
 import {
-  BranchLocationFields, IndustryField, JobLevelFields,
+  BranchLocationFields, DepartmentFields, IndustryField, JobLevelFields,
 } from "@/components/platform/workforce-fields";
 import {
   BILLING_CYCLES, CONTRACT_STATE, PLANS, formatMoney,
@@ -490,7 +490,7 @@ function TenantDialog({ tenant, onClose, onSaved }) {
     name: tenant.name ?? "",
     isActive: tenant.is_active,
     industry: tenant.industry ?? "",
-    country: "", locations: [], jobLevels: [],
+    country: "", locations: [], departments: [], jobLevels: [],
     region: tenant.region ?? "",
     contactName: tenant.contact_name ?? "",
     contactEmail: tenant.contact_email ?? "",
@@ -527,6 +527,9 @@ function TenantDialog({ tenant, onClose, onSaved }) {
             country_name: l.country_name,
             state_name: l.state_name,
           })),
+          departments: (d.departments ?? [])
+            .filter((x) => x.is_active)
+            .map((x) => ({ id: x.id, name: x.name })),
           jobLevels: d.job_levels.filter((j) => j.is_active).map((j) => j.name),
         }));
       })
@@ -566,7 +569,7 @@ function TenantDialog({ tenant, onClose, onSaved }) {
       });
 
       /*
-       * The two lists are separate PUTs, not fields on the tenant patch.
+       * The lists are separate PUTs, not fields on the tenant patch.
        *
        * They live in their own tables with their own replace semantics
        * (absent means deactivated, never deleted), and folding them into the
@@ -577,6 +580,10 @@ function TenantDialog({ tenant, onClose, onSaved }) {
       await setOrgLocations({
         organizationId: tenant.id,
         locations: form.locations,
+      });
+      await setOrgDepartments({
+        organizationId: tenant.id,
+        departments: form.departments,
       });
       await setOrgJobLevels({
         organizationId: tenant.id,
@@ -619,6 +626,7 @@ function TenantDialog({ tenant, onClose, onSaved }) {
               locations={form.locations}
               onLocationsChange={(v) => set("locations", v)}
             />
+            <DepartmentFields value={form.departments} onChange={(v) => set("departments", v)} />
             <JobLevelFields value={form.jobLevels} onChange={(v) => set("jobLevels", v)} />
           </Box>
 

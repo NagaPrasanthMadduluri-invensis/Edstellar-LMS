@@ -66,7 +66,7 @@ test('a two-step path holds step 2 until step 1 is complete', async ({ browser }
   // ── Learner: open the path; step 2 is Locked ──
   const page = await pageAs(browser, learner);
   await page.goto('/learning-paths');
-  await page.getByText(pathTitle).first().click();
+  await page.getByText('View full path').first().click();  // the card opens the full path (summary cards since the five-languages release)
   // A step card: the course name, its state chip and its one action (a link, or why it is locked).
   const stepRow = (name) => page.locator('div')
     .filter({ hasText: name })
@@ -84,7 +84,7 @@ test('a two-step path holds step 2 until step 1 is complete', async ({ browser }
 
   // ── Learner: complete step 1 from the path ──
   await page.goto('/learning-paths');
-  await page.getByText(pathTitle).first().click();
+  await page.getByText('View full path').first().click();  // the card opens the full path (summary cards since the five-languages release)
   await stepRow(step1.name).getByRole('link').click();
   await expect(page.getByRole('heading', { name: step1.name })).toBeVisible();
   await page.getByRole('link', { name: /Lesson 1/ }).first().click();
@@ -93,7 +93,7 @@ test('a two-step path holds step 2 until step 1 is complete', async ({ browser }
 
   // ── Step 2 is now open ──
   await page.goto('/learning-paths');
-  await page.getByText(pathTitle).first().click();
+  await page.getByText('View full path').first().click();  // the card opens the full path (summary cards since the five-languages release)
   await expect(stepRow(step1.name)).toContainText('Completed');
   await expect(stepRow(step2.name)).not.toContainText('Locked');
   await expect(stepRow(step2.name).getByRole('link')).toBeVisible();

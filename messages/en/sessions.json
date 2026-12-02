@@ -219,7 +219,19 @@
       "notYet": "Not yet",
       "learningHours": "Learning hours",
       "monthlyGoal": "Monthly goal {goal}h: {total}h total this month",
-      "hoursOfGoal": "{hours}h / {goal}h"
+      "hoursOfGoal": "{hours}h / {goal}h",
+      "skills": {
+        "title": "Skills across your team",
+        "summary": "{count, plural, one {# skill held} other {# skills held}} in total",
+        "held": "{count, plural, =0 {No skills yet} one {# skill} other {# skills}}",
+        "none": "None yet. Skills come from completing courses that carry skill tags.",
+        "from": "From {course}",
+        "level": {
+          "beginner": "Beginner",
+          "intermediate": "Intermediate",
+          "advanced": "Advanced"
+        }
+      }
     },
     "approvals": {
       "loadFailed": "Could not load the queue",

@@ -13,6 +13,7 @@ import {
   Globe,
   Download,
   Share2,
+  BadgeCheck,
   Play,
   ClipboardList,
   CircleDashed,
@@ -283,6 +284,34 @@ function EarnedCard({ cert, onView }) {
           <Share2 className="h-3.5 w-3.5" />
           {t("share")}
         </Button>
+        {/* LinkedIn's own public links (2026-12-02), built by the API so the
+            issuer is the learner's organisation. Plain links in a new tab, no
+            popup. Absent on a revoked certificate. */}
+        {cert.linkedin && (
+          <>
+            <a
+              href={cert.linkedin.addToProfileUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={t("linkedInHint")}
+              data-testid="add-to-linkedin"
+              className="inline-flex h-8 items-center gap-1.5 border border-accent-blue bg-accent-blue px-3 text-xs font-semibold text-white transition hover:bg-navy"
+            >
+              <BadgeCheck className="h-3.5 w-3.5" />
+              {t("addToLinkedIn")}
+            </a>
+            <a
+              href={cert.linkedin.shareUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-testid="share-on-linkedin"
+              className="inline-flex h-8 items-center gap-1.5 border border-line bg-surface px-3 text-xs font-semibold text-ink transition hover:bg-surface-2"
+            >
+              <Share2 className="h-3.5 w-3.5 text-accent-blue" />
+              {t("shareOnLinkedIn")}
+            </a>
+          </>
+        )}
       </Box>
     </Box>
   );

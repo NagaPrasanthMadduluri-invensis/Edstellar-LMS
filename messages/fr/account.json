@@ -233,7 +233,12 @@
       "justNow": "à l'instant",
       "minutesAgo": "il y a {count} min",
       "hoursAgo": "il y a {count} h",
-      "daysAgo": "il y a {count} j"
+      "daysAgo": "il y a {count} j",
+      "popupOpen": "Ouvrir",
+      "popupClose": "Fermer",
+      "popupMore": "{count, plural, one {# de plus} other {# de plus}} dans votre cloche",
+      "soundOn": "Le son des alertes est activé. Cliquez pour le couper",
+      "soundOff": "Le son des alertes est coupé. Cliquez pour l'activer"
     },
     "myData": {
       "page": {

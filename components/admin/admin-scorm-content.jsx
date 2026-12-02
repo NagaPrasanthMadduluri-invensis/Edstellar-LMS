@@ -29,6 +29,7 @@ import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
 import { usePermissions } from "@/hooks/use-permissions";
 import { apiClient } from "@/lib/api-client";
+import { standardLabel } from "@/lib/package-standard";
 import { uploadScormPackage, scormSizeError } from "@/services/api/admin/admin-api";
 
 const VERSION_CFG = {
@@ -263,7 +264,7 @@ export function AdminScormContent() {
       {/* ── Package list ── */}
       <Box className="space-y-3">
         {packages.map((pkg) => {
-          const vCfg = VERSION_CFG[pkg.version] || VERSION_CFG["1.2"];
+          const vCfg = { ...(VERSION_CFG[pkg.version] || VERSION_CFG["1.2"]), label: standardLabel(pkg) };
           const pct  = pkg.assigned_count > 0
             ? Math.round((pkg.completed_count / pkg.assigned_count) * 100)
             : 0;

@@ -290,7 +290,7 @@
       "uploadDialog": {
         "title": "Importer un package SCORM",
         "browse": "Cliquez pour parcourir ou glissez-déposez",
-        "zipOnly": "Packages SCORM .zip uniquement",
+        "zipOnly": "Paquets .zip SCORM ou xAPI (Tin Can, cmi5) uniquement",
         "sizeChange": "{size} Mo · Cliquez pour changer",
         "packageTitle": "Titre du package",
         "packageTitleHint": "(facultatif, détecté depuis le manifeste)",

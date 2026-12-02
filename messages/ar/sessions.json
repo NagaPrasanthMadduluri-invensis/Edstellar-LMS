@@ -219,7 +219,19 @@
       "notYet": "ليس بعد",
       "learningHours": "ساعات التعلم",
       "monthlyGoal": "الهدف الشهري {goal} س: {total} س إجمالًا هذا الشهر",
-      "hoursOfGoal": "{hours} س / {goal} س"
+      "hoursOfGoal": "{hours} س / {goal} س",
+      "skills": {
+        "title": "مهارات فريقك",
+        "summary": "{count, plural, one {مهارة واحدة} other {# مهارات}} إجمالًا",
+        "held": "{count, plural, =0 {لا مهارات بعد} one {مهارة واحدة} other {# مهارات}}",
+        "none": "لا شيء بعد. تأتي المهارات من إكمال دورات تحمل وسوم مهارات.",
+        "from": "من {course}",
+        "level": {
+          "beginner": "مبتدئ",
+          "intermediate": "متوسط",
+          "advanced": "متقدم"
+        }
+      }
     },
     "approvals": {
       "loadFailed": "تعذّر تحميل قائمة الانتظار",

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
+import { TeamSkills } from "@/components/learner/team-skills";
 import {
   AlertTriangle, Award, CheckCircle2, Clock, Download,
   TrendingUp, Users2,
@@ -356,6 +357,9 @@ export function TeamLearningContent() {
           </table>
         </Box>
       </Card>
+
+      {/* ── Skills each direct report holds (2026-12-01) ── */}
+      {team.length > 0 && <TeamSkills team={team} />}
 
       {/* ── Learning hours ── */}
       <Card className="gap-0 p-0">

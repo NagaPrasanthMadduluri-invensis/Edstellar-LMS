@@ -220,7 +220,11 @@
         "changeNote": "Changing your identifier updates it everywhere it is used. Your plan, contract and seat limit cannot change here, those are what you bought; ask your Edstellar contact.",
         "cancel": "Cancel",
         "saving": "Saving…",
-        "save": "Save changes"
+        "save": "Save changes",
+        "linkedinLabel": "LinkedIn Company Page ID",
+        "linkedinHelp": "Optional. Makes your organisation the issuer, with its logo, when learners add a certificate to LinkedIn. It is the number in your page's admin address: linkedin.com/company/NUMBER/admin.",
+        "linkedinPh": "For example 1234567",
+        "linkedinInvalid": "Use the page's number only, digits with no spaces."
       }
     },
     "emailTypes": {

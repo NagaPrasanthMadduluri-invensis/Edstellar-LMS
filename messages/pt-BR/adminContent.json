@@ -290,7 +290,7 @@
       "uploadDialog": {
         "title": "Enviar pacote SCORM",
         "browse": "Clique para procurar ou arraste e solte",
-        "zipOnly": "Somente pacotes SCORM em .zip",
+        "zipOnly": "Somente pacotes .zip SCORM ou xAPI (Tin Can, cmi5)",
         "sizeChange": "{size} MB · Clique para alterar",
         "packageTitle": "Título do pacote",
         "packageTitleHint": "(opcional, detectado do manifesto)",

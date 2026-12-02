@@ -239,6 +239,7 @@
         "status": "Status",
         "courses": "Cursos",
         "completion": "Conclusão",
+        "skills": "Habilidades",
         "lastActivity": "Última atividade",
         "actions": "Ações"
       },
@@ -360,6 +361,18 @@
         "badManagers": "{count, plural, one {# linha falhará na coluna Gestor: o endereço não é de um usuário ativo aqui, ou é o do próprio colaborador. Corrija o endereço, adicione o gestor primeiro ou limpe a coluna.} other {# linhas falharão na coluna Gestor: o endereço não é de um usuário ativo aqui, ou é o do próprio colaborador. Corrija o endereço, adicione o gestor primeiro ou limpe a coluna.}}",
         "uploading": "Enviando…",
         "upload": "Enviar {count} usuários"
+      }
+    },
+    "skills": {
+      "title": "Habilidades adquiridas",
+      "count": "{count, plural, one {# habilidade} other {# habilidades}}",
+      "none": "Ainda sem habilidades. Elas são obtidas ao concluir cursos com tags de habilidade.",
+      "loadFailed": "Não foi possível carregar as habilidades.",
+      "from": "de {course}",
+      "level": {
+        "beginner": "Iniciante",
+        "intermediate": "Intermediário",
+        "advanced": "Avançado"
       }
     }
   }

@@ -233,7 +233,12 @@
       "justNow": "just now",
       "minutesAgo": "{count}m ago",
       "hoursAgo": "{count}h ago",
-      "daysAgo": "{count}d ago"
+      "daysAgo": "{count}d ago",
+      "popupOpen": "Open",
+      "popupClose": "Close",
+      "popupMore": "{count, plural, one {# more} other {# more}} in your bell",
+      "soundOn": "Popup sound is on. Click to mute it",
+      "soundOff": "Popup sound is off. Click to turn it on"
     },
     "myData": {
       "page": {

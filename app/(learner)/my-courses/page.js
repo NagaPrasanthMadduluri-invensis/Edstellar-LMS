@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 
 import Box from "@/components/ui/box";
 import { PageHeader } from "@/components/shared/page-header";
-import { MyCoursesContent } from "@/components/learner/my-courses-content";
+import { MyCoursesTabs } from "@/components/learner/my-courses-tabs";
 
 export default async function MyCoursesPage() {
   const t = await getTranslations("courses.myCourses.header");
@@ -14,7 +14,7 @@ export default async function MyCoursesPage() {
         emphasis={t("emphasis")}
         summary={t("summary")}
       />
-      <MyCoursesContent />
+      <MyCoursesTabs />
     </Box>
   );
 }

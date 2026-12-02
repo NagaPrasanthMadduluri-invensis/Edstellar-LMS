@@ -1,0 +1,116 @@
+{
+  "integrations": {
+    "pages": {
+      "admin": {
+        "eyebrow": "Admin · Integrations",
+        "title": "Connect your",
+        "emphasis": "learning tools",
+        "summary": "Let LinkedIn Learning and other xAPI tools send completions to Spectra LMS. Each connection writes only into your organisation, and you can revoke it at any time."
+      }
+    },
+    "admin": {
+      "tabs": {
+        "connections": "Connections",
+        "received": "Received",
+        "unmatched": "Unmatched"
+      },
+      "loadError": "Could not load integrations. {message}",
+      "retry": "Try again",
+      "newConnection": "New connection",
+      "connectionsEmpty": "No connections yet. Create one for each tool that will send completions, such as LinkedIn Learning.",
+      "col": {
+        "name": "Name",
+        "clientId": "Client ID",
+        "defaultHours": "Default hours",
+        "statements": "Statements",
+        "lastUsed": "Last used",
+        "status": "Status",
+        "createdBy": "Created by",
+        "actions": "Actions",
+        "received": "Received",
+        "connection": "Connection",
+        "verb": "Verb",
+        "activity": "Activity",
+        "learner": "Learner",
+        "outcome": "Outcome"
+      },
+      "never": "Never",
+      "active": "Active",
+      "revoked": "Revoked",
+      "revoke": "Revoke",
+      "revokeTitle": "Revoke {name}?",
+      "revokeBody": "The tool can no longer send statements with these credentials, and any access token it holds stops working at once. Completions already received stay.",
+      "revokeConfirm": "Revoke connection",
+      "cancel": "Cancel",
+      "create": {
+        "title": "New xAPI connection",
+        "name": "Name",
+        "namePlaceholder": "LinkedIn Learning",
+        "defaultHours": "Default hours per completion",
+        "defaultHoursHint": "Used when a statement does not say how long the learning took. Leave empty for none.",
+        "submit": "Create connection",
+        "creating": "Creating..."
+      },
+      "created": {
+        "title": "Connection created",
+        "warning": "Copy the secret now. It is shown only once; if it is lost, revoke this connection and create a new one.",
+        "endpoint": "LRS endpoint",
+        "tokenUrl": "Token URL (OAuth 2.0 client credentials)",
+        "clientId": "Client ID",
+        "secret": "Client secret",
+        "copy": "Copy",
+        "copied": "Copied",
+        "linkedin": "In LinkedIn Learning, open Configure reporting integrations, choose xAPI and enter the token URL, the LRS endpoint, the client ID and the secret.",
+        "done": "Done"
+      },
+      "filter": {
+        "label": "Show",
+        "all": "All outcomes"
+      },
+      "outcomes": {
+        "matched": "Matched",
+        "unmatched": "Unmatched",
+        "ignored": "Ignored",
+        "discarded": "Discarded"
+      },
+      "receivedEmpty": "Nothing received yet. Statements appear here as soon as a connected tool sends them.",
+      "unmatchedEmpty": "Nothing waiting. Statements whose email is not an active person in your organisation appear here.",
+      "unmatchedIntro": "These arrived for an email that is not an active person in your organisation. Spectra LMS never creates accounts from them: match each one to a person, or discard it.",
+      "match": "Match",
+      "matchTitle": "Match to a person",
+      "matchBody": "The completion from {email} will be recorded for the person you choose.",
+      "matchSearch": "Search people",
+      "matchConfirm": "Match",
+      "noPeople": "No active people match.",
+      "peopleError": "Could not load people. Matching needs the View employees permission.",
+      "discard": "Discard",
+      "discardTitle": "Discard this statement?",
+      "discardBody": "It stays in the list as discarded and nothing is recorded for anyone.",
+      "completion": "Completion recorded",
+      "showing": "Showing {shown} of {total}",
+      "loadMore": "Load more",
+      "view": "View statement",
+      "detailTitle": "Statement",
+      "detailStored": "Stored in R2.",
+      "detailPending": "Not yet in R2: kept here until storage is available."
+    },
+    "learner": {
+      "tabs": {
+        "assigned": "My courses",
+        "external": "External completions"
+      },
+      "note": "Completed outside Spectra LMS, for example in LinkedIn Learning, and sent here by your organisation's connected tools. The hours count toward your learning hours. Spectra LMS does not issue a certificate for these: the provider's own certificate is the record.",
+      "empty": "No external completions yet. When your organisation connects a tool such as LinkedIn Learning, courses you complete there appear here.",
+      "loadError": "Could not load your external completions.",
+      "col": {
+        "title": "Course",
+        "provider": "Provider",
+        "completed": "Completed",
+        "hours": "Hours",
+        "score": "Score"
+      },
+      "noScore": "No score",
+      "noCertificate": "No Spectra certificate"
+    }
+  }
+}

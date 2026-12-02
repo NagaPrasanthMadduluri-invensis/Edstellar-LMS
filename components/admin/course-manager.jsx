@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { isXapiStandard } from "@/lib/package-standard";
 import { useTranslations } from "next-intl";
 import {
   ArrowLeft, BookOpen, Eye, ChevronDown, ChevronUp, ClipboardList, Clock,
@@ -73,7 +74,17 @@ function formatDuration(minutes, t) {
 
 /** A lesson's content type label: translated when known, else as the API sent it. */
 function typeLabel(t, key) {
+  if (key === "xapi") return t("contentTypes.xapi");
   return contentTypeOf(key) ? t(`contentTypes.${key}`) : key;
+}
+
+/**
+ * The key a lesson is SHOWN under. An xAPI package (Tin Can or cmi5, 0091) is
+ * stored as a `scorm` lesson, the one package path for playback, hours and the
+ * Path gate; the list's `package_standard` says which standard it is.
+ */
+function shownType(contentType, packageStandard) {
+  return contentType === "scorm" && isXapiStandard(packageStandard) ? "xapi" : contentType;
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -564,7 +575,7 @@ function LessonsTab({ courseId, modules, lessons, locked, canManage, onChanged }
       <Box className="min-w-0 flex-1">
         <Text as="p" className="truncate text-[13px] font-semibold text-ink">{l.title}</Text>
         <Text as="p" className="text-[11px] text-text-3">
-          {typeLabel(tc, l.content_type)}
+          {typeLabel(tc, shownType(l.content_type, l.package_standard))}
           {l.duration_minutes ? ` · ${formatDuration(l.duration_minutes, tc)}` : ""}
           {l.resource_count > 0 ? ` · ${tc("resourceCount", { count: l.resource_count })}` : ""}
           {l.assessment_count > 0 ? ` · ${tc("assessmentCount", { count: l.assessment_count })}` : ""}
@@ -716,6 +727,8 @@ const EMPTY_LESSON = {
   scorm_file: null,
   /** Set once the zip is uploaded, or carried in when editing. */
   scorm_package_id: null,
+  // "scorm" or "xapi": which package option the admin chose (both store as content_type "scorm").
+  package_kind: "scorm",
   /** The chosen video, and the R2 key once it is up but the row is not. */
   video_file: null,
   video_key_pending: null,
@@ -752,6 +765,7 @@ function LessonDialog({ open, onOpenChange, courseId, modules, editing, onSaved 
           is_active: editing.is_active !== false,
           scorm_file: null,
           scorm_package_id: editing.scorm_package_id ?? null,
+          package_kind: isXapiStandard(editing.package_standard) ? "xapi" : "scorm",
           video_file: null,
           video_key_pending: null,
           video_duration_seconds: editing.video_duration_seconds ?? null,
@@ -789,6 +803,7 @@ function LessonDialog({ open, onOpenChange, courseId, modules, editing, onSaved 
    * reason is invisible reads as a bug rather than a rule.
    */
   const isScorm = form.content_type === "scorm";
+  const shownKey = isScorm && form.package_kind === "xapi" ? "xapi" : form.content_type;
   const isVideo = form.content_type === "video";
   const isDocument = ["pdf", "image"].includes(form.content_type);
   const canUpload = Boolean(type?.upload);
@@ -923,6 +938,13 @@ function LessonDialog({ open, onOpenChange, courseId, modules, editing, onSaved 
         scormPackageId = res?.package?.id ?? res?.id ?? null;
         uploadedNow = scormPackageId;
         if (!scormPackageId) throw new Error(t("errNoPackageId"));
+        // The zip decides its own standard. If it is not what the admin chose, say
+        // which option to pick, and remove the provisional package just uploaded.
+        const isX = isXapiStandard(res?.package?.standard);
+        if (isX !== (form.package_kind === "xapi")) {
+          await deleteScormPackage({ packageId: scormPackageId }).catch(() => {});
+          throw new Error(t(isX ? "errNotScorm" : "errNotXapi"));
+        }
       } catch (e) {
         setUploading(null); setSaving(false);
         setError(e?.message ?? t("errScormUpload"));
@@ -1093,19 +1115,25 @@ function LessonDialog({ open, onOpenChange, courseId, modules, editing, onSaved 
             <Box className="space-y-1.5">
               <Label>{t("contentType")} <Text as="span" className="text-danger">*</Text></Label>
               <Select
-                value={form.content_type}
-                onValueChange={(v) => setForm((p) => ({ ...p, content_type: v }))}
+                value={shownKey}
+                onValueChange={(v) => setForm((p) => {
+                  const kind = v === "xapi" ? "xapi" : "scorm";
+                  // Switching between SCORM and xAPI drops a file picked for the other one.
+                  const reset = p.package_kind !== kind ? { scorm_file: null } : {};
+                  return { ...p, ...reset, content_type: v === "xapi" ? "scorm" : v, package_kind: kind };
+                })}
               >
                 <SelectTrigger>
-                  <SelectValue>{typeLabel(tc, form.content_type)}</SelectValue>
+                  <SelectValue>{typeLabel(tc, shownKey)}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   {LESSON_CONTENT_TYPES.map((ct) => (
                     <SelectItem key={ct.key} value={ct.key}>{tc(`contentTypes.${ct.key}`)}</SelectItem>
                   ))}
+                  <SelectItem value="xapi">{tc("contentTypes.xapi")}</SelectItem>
                 </SelectContent>
               </Select>
-              {type && <Text as="p" className="text-[10.5px] text-text-3">{tc(`contentHints.${type.key}`)}</Text>}
+              {type && <Text as="p" className="text-[10.5px] text-text-3">{tc(`contentHints.${shownKey}`)}</Text>}
             </Box>
 
             <Box className="space-y-1.5">
@@ -1187,7 +1215,7 @@ function LessonDialog({ open, onOpenChange, courseId, modules, editing, onSaved 
                         {t("chooseFile")}
                       </Text>
                       <Text as="p" className="text-[11px] text-text-3">
-                        {t("uploadedOnSave", { hint: type ? tc(`contentHints.${type.key}`) : "" })}
+                        {t("uploadedOnSave", { hint: type ? tc(`contentHints.${shownKey}`) : "" })}
                       </Text>
                     </>
                   )}

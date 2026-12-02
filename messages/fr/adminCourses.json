@@ -25,14 +25,16 @@
         "pdf": "PDF",
         "image": "Image",
         "link": "Lien externe",
-        "scorm": "Package SCORM"
+        "scorm": "Package SCORM",
+        "xapi": "Package xAPI"
       },
       "contentHints": {
         "video": "MP4, WebM ou MOV",
         "pdf": "PDF uniquement",
         "image": "PNG, JPG, GIF, WebP, AVIF ou BMP",
         "link": "S'ouvre dans un nouvel onglet pour l'apprenant",
-        "scorm": "SCORM 1.2 ou 2004, au format .zip"
+        "scorm": "SCORM 1.2 ou 2004, au format .zip",
+        "xapi": "Tin Can (tincan.xml) ou cmi5 (cmi5.xml), au format .zip"
       }
     },
     "pages": {
@@ -141,7 +143,9 @@
       "errNoPackageId": "Le serveur n'a pas renvoyé d'identifiant de package.",
       "errScormUpload": "Le package SCORM n'a pas pu être téléversé.",
       "errVideoUpload": "La vidéo n'a pas pu être téléversée.",
-      "errDocumentUpload": "Le document n'a pas pu être téléversé."
+      "errDocumentUpload": "Le document n'a pas pu être téléversé.",
+      "errNotXapi": "Ce .zip est un package SCORM, pas xAPI. Choisissez Package SCORM comme type de contenu, ou importez un package Tin Can ou cmi5.",
+      "errNotScorm": "Ce .zip est un package xAPI (Tin Can ou cmi5). Choisissez Package xAPI comme type de contenu."
     },
     "outline": {
       "emptyTitle": "Rien à afficher pour le moment",
@@ -311,7 +315,7 @@
       "scormUploaded": "Package SCORM déjà téléversé",
       "scormReplace": "Cliquez pour le remplacer par un nouveau fichier .zip",
       "browse": "Cliquez pour parcourir ou glissez-déposez",
-      "zipOnly": "Packages SCORM .zip uniquement",
+      "zipOnly": "Paquets .zip SCORM ou xAPI (Tin Can, cmi5) uniquement",
       "extracting": "Extraction du package sur le serveur…",
       "uploadingPackage": "Téléversement de {name}…",
       "packageWord": "package",

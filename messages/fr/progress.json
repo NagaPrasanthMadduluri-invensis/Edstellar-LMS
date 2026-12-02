@@ -324,7 +324,10 @@
       "score": "Score : {score} %",
       "passMark": "Note de réussite : {score} %",
       "gap": "Écart : {gap} % à gagner",
-      "retake": "Repasser"
+      "retake": "Repasser",
+      "addToLinkedIn": "Ajouter à LinkedIn",
+      "shareOnLinkedIn": "Partager sur LinkedIn",
+      "linkedInHint": "L'ajoute à Licences et certifications sur votre profil LinkedIn, avec l'identifiant du certificat et le lien de vérification."
     },
     "external": {
       "loadFailed": "Impossible de charger vos demandes",
@@ -373,7 +376,11 @@
       "cancel": "Annuler",
       "sending": "Envoi…",
       "submit": "Soumettre pour approbation",
-      "submitFailed": "Impossible de soumettre"
+      "submitFailed": "Impossible de soumettre",
+      "sourceLabel": "Où l'avez-vous suivie ?",
+      "sourceElsewhere": "Un autre organisme",
+      "sourceLinkedIn": "LinkedIn Learning",
+      "linkedInHelp": "Dans LinkedIn Learning, ouvrez Vous, puis Historique d'apprentissage, choisissez le cours et téléchargez son certificat de réussite en PDF. Déposez-le ci-dessous."
     },
     "print": {
       "dialogFallbackTitle": "Certificat",
@@ -469,7 +476,10 @@
       "sessionDates": "Dates de la session",
       "sessionDate": "Date de la session",
       "trainer": "Formateur",
-      "certificateId": "ID du certificat"
+      "certificateId": "ID du certificat",
+      "metaCredential": "{title} : certificat délivré par {org}",
+      "metaValid": "Certificat vérifié délivré par {org} à {name} via Spectra LMS. Identifiant du certificat {code}.",
+      "metaRevoked": "Le certificat {code} a été révoqué par l'organisation émettrice."
     },
     "badgeCatalogue": {
       "first_steps": {

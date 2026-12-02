@@ -53,6 +53,7 @@ import { useRoleText } from "@/components/shared/role-editor";
 import { fetchMyOrgOptions } from "@/services/api/profile-api";
 import { cn } from "@/lib/utils";
 import { progressFill } from "@/lib/brand";
+import { PersonSkillsSection, SkillCountCell, useSkillCounts } from "@/components/admin/person-skills";
 
 /** The locale dates are written in. English keeps the en-IN day-month-year order it always had. */
 function useDateLocale() {
@@ -79,11 +80,6 @@ const AVATAR_COLORS = [
   "bg-navy text-white",
   "bg-navy text-white",
   "bg-navy text-white",
-];
-
-const DEPARTMENTS = [
-  "Sales", "HR", "Technology", "Finance", "Marketing",
-  "Operations", "Legal", "Customer Support", "Product", "Design",
 ];
 
 const EMPTY_FORM = { first_name: "", last_name: "", email: "", department: "", location: "", job_role: "", job_level: "", role_id: "", manager_id: "" };
@@ -498,6 +494,9 @@ function UserDetailModal({ userId, open, onClose }) {
               </Box>
             </Box>
 
+            {/* Skills held (2026-12-01): gained from completed courses. */}
+            <PersonSkillsSection userId={userId} locale={dl} />
+
             <Box className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {summaryCards.map((s) => (
                 <Box key={s.labelKey} className={`${s.bg} rounded-xl p-3 text-center border`}>
@@ -816,6 +815,8 @@ export function AdminEmployeesContent() {
 
   // view detail modal
   const [detailUserId, setDetailUserId] = useState(null);
+  // Skills held per person, for the Skills column (2026-12-01).
+  const skillCounts = useSkillCounts();
 
   // edit modal
   const [editUser, setEditUser]     = useState(null);
@@ -1161,6 +1162,8 @@ export function AdminEmployeesContent() {
   // Active options only. An empty array is a real state, not a loading one:
   // a tenant Edstellar has not given branch locations to yet genuinely has
   // none to offer, and the forms say so rather than showing a blank dropdown.
+  // The organization's own department list (0079), stored by id server-side.
+  const departmentOptions = (orgOptions?.departments ?? []).map((d) => d.name);
   const locationOptions = (orgOptions?.locations ?? []).map((l) => l.name);
   const jobLevelOptions = (orgOptions?.job_levels ?? []).map((j) => j.name);
 
@@ -1400,10 +1403,10 @@ export function AdminEmployeesContent() {
           </Box>
         ) : (
           <Box className="overflow-x-auto">
-            <table className="w-full min-w-[1180px] text-sm">
+            <table className="w-full min-w-[1260px] text-sm">
               <thead>
                 <tr className="border-b bg-muted/20">
-                  {["user", "role", "department", "location", "level", "status", "courses", "completion", "lastActivity", "actions"].map((h) => (
+                  {["user", "role", "department", "location", "level", "status", "courses", "completion", "skills", "lastActivity", "actions"].map((h) => (
                     <th key={h} className="text-start text-[11px] font-semibold text-muted-foreground tracking-wide uppercase px-3 py-3 whitespace-nowrap">
                       {t(`columns.${h}`)}
                     </th>
@@ -1497,6 +1500,10 @@ export function AdminEmployeesContent() {
                           </Box>
                           <Text as="span" className="shrink-0 text-xs font-semibold text-text-2">{emp.progress}%</Text>
                         </Box>
+                      </td>
+
+                      <td className="px-3 py-3">
+                        <SkillCountCell count={skillCounts?.[emp.id]} />
                       </td>
 
                       {/* Last ACTIVITY. This printed `created_at` before, so
@@ -1825,7 +1832,7 @@ export function AdminEmployeesContent() {
                   <Select value={editForm.department} onValueChange={(v) => setEditForm((p) => ({ ...p, department: v }))}>
                     <SelectTrigger className="w-full text-sm"><SelectValue placeholder={t("selectDepartment")} /></SelectTrigger>
                     <SelectContent>
-                      {DEPARTMENTS.map((d) => <SelectItem key={d} value={d}>{d}</SelectItem>)}
+                      {departmentOptions.map((d) => <SelectItem key={d} value={d}>{d}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </Box>
@@ -1930,7 +1937,7 @@ export function AdminEmployeesContent() {
                 <Field id="nu-dept" label={t("add_department")}>
                   <Select value={form.department} onValueChange={(v) => setForm((p) => ({ ...p, department: v }))}>
                     <SelectTrigger id="nu-dept" className="w-full text-sm"><SelectValue placeholder={t("selectDepartment")} /></SelectTrigger>
-                    <SelectContent>{DEPARTMENTS.map((d) => <SelectItem key={d} value={d}>{d}</SelectItem>)}</SelectContent>
+                    <SelectContent>{departmentOptions.map((d) => <SelectItem key={d} value={d}>{d}</SelectItem>)}</SelectContent>
                   </Select>
                 </Field>
                 <Field id="nu-loc" label={t("add_location")}>

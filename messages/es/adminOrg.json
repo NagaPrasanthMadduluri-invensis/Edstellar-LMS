@@ -220,7 +220,11 @@
         "changeNote": "Cambiar el identificador lo actualiza en todos los lugares donde se usa. Tu plan, contrato y límite de licencias no se pueden cambiar aquí, son lo que contrataste; consulta con tu contacto de Edstellar.",
         "cancel": "Cancelar",
         "saving": "Guardando…",
-        "save": "Guardar cambios"
+        "save": "Guardar cambios",
+        "linkedinLabel": "ID de la página de empresa en LinkedIn",
+        "linkedinHelp": "Opcional. Hace que tu organización figure como emisora, con su logotipo, cuando los participantes añaden un certificado a LinkedIn. Es el número de la dirección de administración de tu página: linkedin.com/company/NÚMERO/admin.",
+        "linkedinPh": "Por ejemplo 1234567",
+        "linkedinInvalid": "Usa solo el número de la página, dígitos sin espacios."
       }
     },
     "emailTypes": {

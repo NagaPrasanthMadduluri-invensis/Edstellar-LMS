@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { applySource, sourceOf } from "@/lib/linkedin-learning";
 import { useTranslations } from "next-intl";
 import {
   AlertTriangle,
@@ -266,6 +267,33 @@ function SubmitDialog({ onClose, onDone }) {
               <Text as="p" className="text-[13px] text-danger">{error}</Text>
             </Box>
           )}
+
+          {/* LinkedIn Learning (2026-12-02): the same claim, with the provider
+              filled in and a line on where its certificate lives. */}
+          <Box className="space-y-1.5">
+            <Label>{t("sourceLabel")}</Label>
+            <Box role="radiogroup" aria-label={t("sourceLabel")} className="flex flex-wrap gap-2">
+              {[["elsewhere", t("sourceElsewhere")], ["linkedin", t("sourceLinkedIn")]].map(([key, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  role="radio"
+                  aria-checked={sourceOf(form) === key}
+                  data-source={key}
+                  onClick={() => setForm((p) => applySource(p, key))}
+                  className={
+                    "cursor-pointer border px-3 py-1.5 text-[12.5px] font-semibold transition " +
+                    (sourceOf(form) === key ? "border-navy bg-navy text-white" : "border-line bg-surface text-ink hover:bg-surface-2")
+                  }
+                >
+                  {label}
+                </button>
+              ))}
+            </Box>
+            {sourceOf(form) === "linkedin" && (
+              <Text as="p" className="text-[11px] text-text-3">{t("linkedInHelp")}</Text>
+            )}
+          </Box>
 
           <Box className="space-y-1.5">
             <Label>

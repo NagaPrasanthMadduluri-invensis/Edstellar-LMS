@@ -1,0 +1,116 @@
+{
+  "integrations": {
+    "pages": {
+      "admin": {
+        "eyebrow": "Admin · Intégrations",
+        "title": "Connectez vos",
+        "emphasis": "outils de formation",
+        "summary": "Permettez à LinkedIn Learning et à d'autres outils xAPI d'envoyer des achèvements à Spectra LMS. Chaque connexion n'écrit que dans votre organisation, et vous pouvez la révoquer à tout moment."
+      }
+    },
+    "admin": {
+      "tabs": {
+        "connections": "Connexions",
+        "received": "Reçues",
+        "unmatched": "Non rapprochées"
+      },
+      "loadError": "Impossible de charger les intégrations. {message}",
+      "retry": "Réessayer",
+      "newConnection": "Nouvelle connexion",
+      "connectionsEmpty": "Aucune connexion pour l'instant. Créez-en une pour chaque outil qui enverra des achèvements, comme LinkedIn Learning.",
+      "col": {
+        "name": "Nom",
+        "clientId": "ID client",
+        "defaultHours": "Heures par défaut",
+        "statements": "Déclarations",
+        "lastUsed": "Dernière utilisation",
+        "status": "Statut",
+        "createdBy": "Créée par",
+        "actions": "Actions",
+        "received": "Reçue",
+        "connection": "Connexion",
+        "verb": "Verbe",
+        "activity": "Activité",
+        "learner": "Apprenant",
+        "outcome": "Résultat"
+      },
+      "never": "Jamais",
+      "active": "Active",
+      "revoked": "Révoquée",
+      "revoke": "Révoquer",
+      "revokeTitle": "Révoquer {name} ?",
+      "revokeBody": "L'outil ne pourra plus envoyer de déclarations avec ces identifiants, et tout jeton d'accès qu'il détient cesse de fonctionner immédiatement. Les achèvements déjà reçus sont conservés.",
+      "revokeConfirm": "Révoquer la connexion",
+      "cancel": "Annuler",
+      "create": {
+        "title": "Nouvelle connexion xAPI",
+        "name": "Nom",
+        "namePlaceholder": "LinkedIn Learning",
+        "defaultHours": "Heures par défaut par achèvement",
+        "defaultHoursHint": "Utilisées lorsqu'une déclaration n'indique pas la durée de la formation. Laissez vide pour n'en utiliser aucune.",
+        "submit": "Créer la connexion",
+        "creating": "Création..."
+      },
+      "created": {
+        "title": "Connexion créée",
+        "warning": "Copiez le secret maintenant. Il n'est affiché qu'une seule fois ; s'il est perdu, révoquez cette connexion et créez-en une nouvelle.",
+        "endpoint": "Point de terminaison LRS",
+        "tokenUrl": "URL du jeton (identifiants client OAuth 2.0)",
+        "clientId": "ID client",
+        "secret": "Secret client",
+        "copy": "Copier",
+        "copied": "Copié",
+        "linkedin": "Dans LinkedIn Learning, ouvrez Configure reporting integrations, choisissez xAPI et saisissez l'URL du jeton, le point de terminaison LRS, l'ID client et le secret.",
+        "done": "Terminé"
+      },
+      "filter": {
+        "label": "Afficher",
+        "all": "Tous les résultats"
+      },
+      "outcomes": {
+        "matched": "Rapprochée",
+        "unmatched": "Non rapprochée",
+        "ignored": "Ignorée",
+        "discarded": "Écartée"
+      },
+      "receivedEmpty": "Rien de reçu pour l'instant. Les déclarations apparaissent ici dès qu'un outil connecté les envoie.",
+      "unmatchedEmpty": "Rien en attente. Les déclarations dont l'e-mail n'est pas celui d'une personne active de votre organisation apparaissent ici.",
+      "unmatchedIntro": "Elles sont arrivées pour un e-mail qui n'est pas celui d'une personne active de votre organisation. Spectra LMS ne crée jamais de compte à partir d'elles : rapprochez chacune d'une personne ou écartez-la.",
+      "match": "Rapprocher",
+      "matchTitle": "Rapprocher d'une personne",
+      "matchBody": "L'achèvement de {email} sera enregistré pour la personne choisie.",
+      "matchSearch": "Rechercher des personnes",
+      "matchConfirm": "Rapprocher",
+      "noPeople": "Aucune personne active ne correspond.",
+      "peopleError": "Impossible de charger les personnes. Le rapprochement nécessite l'autorisation Voir les employés.",
+      "discard": "Écarter",
+      "discardTitle": "Écarter cette déclaration ?",
+      "discardBody": "Elle reste dans la liste comme écartée et rien n'est enregistré pour personne.",
+      "completion": "Achèvement enregistré",
+      "showing": "{shown} sur {total} affichées",
+      "loadMore": "Charger plus",
+      "view": "Voir la déclaration",
+      "detailTitle": "Déclaration",
+      "detailStored": "Stockée dans R2.",
+      "detailPending": "Pas encore dans R2 : conservée ici jusqu'à ce que le stockage soit disponible."
+    },
+    "learner": {
+      "tabs": {
+        "assigned": "Mes cours",
+        "external": "Achèvements externes"
+      },
+      "note": "Terminés en dehors de Spectra LMS, par exemple dans LinkedIn Learning, et envoyés ici par les outils connectés de votre organisation. Les heures comptent dans vos heures de formation. Spectra LMS ne délivre pas de certificat pour ceux-ci : le certificat du fournisseur fait foi.",
+      "empty": "Aucun achèvement externe pour l'instant. Lorsque votre organisation connecte un outil comme LinkedIn Learning, les cours que vous y terminez apparaissent ici.",
+      "loadError": "Impossible de charger vos achèvements externes.",
+      "col": {
+        "title": "Cours",
+        "provider": "Fournisseur",
+        "completed": "Terminé",
+        "hours": "Heures",
+        "score": "Score"
+      },
+      "noScore": "Aucun score",
+      "noCertificate": "Aucun certificat Spectra"
+    }
+  }
+}

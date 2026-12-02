@@ -876,6 +876,20 @@
 
 @keyframes ai-shift { to { background-position: 200% 0; } }
 @keyframes ai-spin  { to { transform: rotate(360deg); } }
+/* Popup notifications slide down from the top centre (2026-12-02). */
+@keyframes popup-in { from { opacity: 0; transform: translateY(-14px) scale(.98); } to { opacity: 1; transform: none; } }
+.popup-in { animation: popup-in .32s cubic-bezier(.2,.8,.2,1) both; }
+
+/* ── Charts (owner's call, 2026-12-02): no hover band, no focus border ──
+   Recharts draws a grey "cursor" band behind the hovered bar (and a line on
+   line charts), and since v3 the chart itself is focusable, so a click left the
+   theme's focus ring (red) round the whole chart. Both are removed for EVERY
+   chart here, in one place; the tooltip still shows the values on hover. */
+.recharts-tooltip-cursor { display: none; }
+.recharts-wrapper,
+.recharts-wrapper *,
+.recharts-surface { outline: none !important; }
+
 /* ── The AI orb (learner AI Insights, 2026-12-01) ──
    A code-drawn 3D-looking "learning core": a lit sphere, two tilted orbit rings
    turning in opposite directions (rotateX gives the depth), a soft halo and a

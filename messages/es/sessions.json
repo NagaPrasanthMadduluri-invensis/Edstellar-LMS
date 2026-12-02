@@ -219,7 +219,19 @@
       "notYet": "Aún no",
       "learningHours": "Horas de aprendizaje",
       "monthlyGoal": "Objetivo mensual {goal} h: {total} h en total este mes",
-      "hoursOfGoal": "{hours} h / {goal} h"
+      "hoursOfGoal": "{hours} h / {goal} h",
+      "skills": {
+        "title": "Habilidades de tu equipo",
+        "summary": "{count, plural, one {# habilidad} other {# habilidades}} en total",
+        "held": "{count, plural, =0 {Sin habilidades} one {# habilidad} other {# habilidades}}",
+        "none": "Aún ninguna. Se obtienen al completar cursos con etiquetas de habilidad.",
+        "from": "De {course}",
+        "level": {
+          "beginner": "Principiante",
+          "intermediate": "Intermedio",
+          "advanced": "Avanzado"
+        }
+      }
     },
     "approvals": {
       "loadFailed": "No se pudo cargar la cola",

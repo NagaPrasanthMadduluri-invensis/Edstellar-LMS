@@ -3,6 +3,7 @@
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { TopNav } from "@/components/layout/top-nav";
 import { SupportSessionBanner } from "@/components/layout/support-session-banner";
+import { NotificationPopups } from "@/components/layout/notification-popups";
 import { AuthProvider } from "@/providers/auth-provider";
 import Box from "@/components/ui/box";
 
@@ -44,6 +45,8 @@ export function PortalShell({ user, sidebar, children }) {
             {/* The language menu is left out where the product is English by
                 rule: the platform console and a support session. */}
             <TopNav showLanguage={!user?.isPlatformAdmin && !user?.impersonation} />
+            {/* Important notifications pop up at the top centre (2026-12-02). */}
+            <NotificationPopups />
             <Box
               as="main"
               className="min-w-0 flex-1 overflow-auto p-4 sm:p-5 lg:p-6"

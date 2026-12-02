@@ -219,7 +219,19 @@
       "notYet": "Pas encore",
       "learningHours": "Heures d'apprentissage",
       "monthlyGoal": "Objectif mensuel {goal} h : {total} h au total ce mois-ci",
-      "hoursOfGoal": "{hours} h / {goal} h"
+      "hoursOfGoal": "{hours} h / {goal} h",
+      "skills": {
+        "title": "Compétences de votre équipe",
+        "summary": "{count, plural, one {# compétence} other {# compétences}} au total",
+        "held": "{count, plural, =0 {Aucune compétence} one {# compétence} other {# compétences}}",
+        "none": "Aucune pour l'instant. Elles s'obtiennent en terminant des cours associés à des compétences.",
+        "from": "Via {course}",
+        "level": {
+          "beginner": "Débutant",
+          "intermediate": "Intermédiaire",
+          "advanced": "Avancé"
+        }
+      }
     },
     "approvals": {
       "loadFailed": "Impossible de charger la file",

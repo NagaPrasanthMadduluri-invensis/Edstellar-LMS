@@ -239,6 +239,7 @@
         "status": "Statut",
         "courses": "Cours",
         "completion": "Achèvement",
+        "skills": "Compétences",
         "lastActivity": "Dernière activité",
         "actions": "Actions"
       },
@@ -360,6 +361,18 @@
         "badManagers": "{count, plural, one {# ligne échouera dans la colonne Responsable : l'adresse n'est pas celle d'un utilisateur actif ici, ou c'est celle de l'apprenant lui-même. Corrigez l'adresse, ajoutez d'abord le responsable ou videz la colonne.} other {# lignes échoueront dans la colonne Responsable : l'adresse n'est pas celle d'un utilisateur actif ici, ou c'est celle de l'apprenant lui-même. Corrigez l'adresse, ajoutez d'abord le responsable ou videz la colonne.}}",
         "uploading": "Téléversement…",
         "upload": "Téléverser {count} utilisateurs"
+      }
+    },
+    "skills": {
+      "title": "Compétences acquises",
+      "count": "{count, plural, one {# compétence} other {# compétences}}",
+      "none": "Aucune compétence pour l'instant. Elles s'obtiennent en terminant des cours associés à des compétences.",
+      "loadFailed": "Impossible de charger ses compétences.",
+      "from": "via {course}",
+      "level": {
+        "beginner": "Débutant",
+        "intermediate": "Intermédiaire",
+        "advanced": "Avancé"
       }
     }
   }

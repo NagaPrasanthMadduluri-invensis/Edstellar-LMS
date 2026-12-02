@@ -56,6 +56,7 @@
     },
     "feedback": "Opiniones",
     "changePassword": "Cambiar contraseña",
-    "logout": "Cerrar sesión"
+    "logout": "Cerrar sesión",
+    "integrations": "Integraciones"
   }
 }
