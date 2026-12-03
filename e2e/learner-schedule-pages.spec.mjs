@@ -109,11 +109,12 @@ test('a rostered session appears on the learner and trainer training calendars',
   // The same button is on the session's card in My Sessions.
   await page.goto('/my-sessions');
   const card = page.locator('[data-slot="card"]').filter({ hasText: title });
-  // Once 10:00 IST has passed the session sits under "Past sessions", whose
-  // cards offer nothing to add to a calendar (learner audit: past by date).
-  const istHour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', hour12: false }).format(new Date()));
-  if (istHour >= 10) {
-    await expect(card).toBeVisible();
+  // The page files the session by the browser's clock: once it has ended it
+  // sits under "Past sessions", whose cards offer nothing to add to a
+  // calendar (learner audit: past by date). This learner has one session, so
+  // the section heading says which case this run is in.
+  await expect(card).toBeVisible();
+  if (await page.getByRole('heading', { name: 'Past sessions' }).isVisible()) {
     await expect(card.getByTestId('add-to-calendar')).toHaveCount(0);
   } else {
     expect(await saveCalendar(page, card)).toContain(`SUMMARY:${title}`);
