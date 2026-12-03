@@ -11,7 +11,6 @@ import {
   Clock,
   Trophy,
   Globe,
-  Download,
   Share2,
   BadgeCheck,
   Play,
@@ -19,14 +18,26 @@ import {
   CircleDashed,
   XCircle,
   Target,
+  Eye,
+  Copy,
+  Check,
+  ChevronDown,
 } from "lucide-react";
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { Button, buttonVariants } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
 import Text from "@/components/ui/text";
 import Box from "@/components/ui/box";
 import { cn } from "@/lib/utils";
+import { formatDay } from "@/lib/dates";
 import { useAuth } from "@/hooks/use-auth";
 import { apiClient } from "@/lib/api-client";
 import { CertificatePrintView } from "@/components/shared/certificate-print-view";
@@ -83,11 +94,7 @@ function statusKey(status) {
  * whole column of em dashes caused by exactly this. Normalised first.
  */
 function formatDate(value, locale) {
-  if (!value) return "—";
-  const iso = String(value).trim().replace(" ", "T").replace(/([+-]\d{2})$/, "$1:00");
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "—";
-  return d.toLocaleDateString(locale === "en" ? "en-IN" : locale, { day: "numeric", month: "short", year: "numeric" });
+  return formatDay(value, locale) ?? "—";
 }
 
 function isCompleted(status) {
@@ -125,6 +132,7 @@ function StatTile({ icon: Icon, label, value, sub, tone }) {
 
 function CertificationProgress({ counts, certRate, courses }) {
   const t = useTranslations("progress.certificates");
+  const locale = useLocale();
   const data = SLICES.map((s) => ({ ...s, value: counts[s.key] }));
   const hasAny = data.some((d) => d.value > 0);
 
@@ -201,7 +209,7 @@ function CertificationProgress({ counts, certRate, courses }) {
                     <Icon className="h-4 w-4 shrink-0" style={{ color }} />
                     <Box className="min-w-0 flex-1">
                       <Text as="p" className="truncate text-xs font-semibold text-ink">{lc.course.name}</Text>
-                      <Text as="p" className="text-[11px] text-text-3">{t("due", { date: lc.dueFmt || "—" })}</Text>
+                      <Text as="p" className="text-[11px] text-text-3">{t("due", { date: formatDate(lc.dueDate, locale) })}</Text>
                     </Box>
                     {lc.bestScore != null && (
                       <Text as="span" className="shrink-0 text-xs font-bold" style={{ color }}>
@@ -229,7 +237,7 @@ function EarnedCard({ cert, onView }) {
   const locale = useLocale();
   return (
     <Box
-      className="flex items-start gap-4 border p-5"
+      className="flex flex-wrap items-start gap-4 border p-5 sm:flex-nowrap"
       style={{ borderColor: "rgba(26,94,58,.25)", background: "rgba(26,94,58,.04)" }}
     >
       <Box
@@ -247,14 +255,14 @@ function EarnedCard({ cert, onView }) {
           <Text as="p" className="text-base font-extrabold text-ink">
             {cert.courseName || cert.journeyName}
           </Text>
-          <Text as="span" className="chip-progress text-[9px] font-bold">
+          <Box as="span" className="chip chip-progress">
             {/* The kind comes from the API, so the chip and the document's
                 own heading cannot disagree. */}
             {cert.kind === "path" ? t("kind.path") : cert.kind === "session" ? t("kind.session") : t("kind.course")}
-          </Text>
-          <Text as="span" className={cert.isRevoked ? "chip-error text-[10px] font-bold" : "chip-complete text-[10px] font-bold"}>
+          </Box>
+          <Box as="span" className={cert.isRevoked ? "chip chip-error" : "chip chip-complete"}>
             {cert.isRevoked ? t("revoked") : t("valid")}
-          </Text>
+          </Box>
         </Box>
 
         <Box className="mb-2 flex flex-wrap gap-4 text-xs">
@@ -263,57 +271,73 @@ function EarnedCard({ cert, onView }) {
         </Box>
       </Box>
 
-      <Box className="flex shrink-0 flex-col gap-2">
+      {/* Audit CE1: ONE primary action (View, whose dialog carries Download
+          PDF) and ONE Share menu holding LinkedIn and copy. Four stacked
+          buttons, with LinkedIn outranking Download, made the main job the
+          hardest to find. */}
+      <Box className="flex w-full shrink-0 gap-2 sm:w-auto">
         <Button
           size="sm"
-          variant="outline"
           disabled={cert.isRevoked}
           onClick={() => onView(cert.id)}
-          className="gap-1.5 text-xs"
+          className="min-h-10 flex-1 gap-1.5 text-xs sm:flex-none"
         >
-          <Download className="h-3.5 w-3.5" />
-          {cert.isRevoked ? t("unavailable") : t("download")}
+          <Eye className="h-3.5 w-3.5" />
+          {cert.isRevoked ? t("unavailable") : t("view")}
         </Button>
-        <Button
-          size="sm"
-          variant="outline"
-          disabled={cert.isRevoked}
-          onClick={() => shareCertificate(cert, t)}
-          className="gap-1.5 text-xs"
-        >
-          <Share2 className="h-3.5 w-3.5" />
-          {t("share")}
-        </Button>
-        {/* LinkedIn's own public links (2026-12-02), built by the API so the
-            issuer is the learner's organisation. Plain links in a new tab, no
-            popup. Absent on a revoked certificate. */}
-        {cert.linkedin && (
-          <>
-            <a
-              href={cert.linkedin.addToProfileUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              title={t("linkedInHint")}
-              data-testid="add-to-linkedin"
-              className="inline-flex h-8 items-center gap-1.5 border border-accent-blue bg-accent-blue px-3 text-xs font-semibold text-white transition hover:bg-navy"
-            >
-              <BadgeCheck className="h-3.5 w-3.5" />
-              {t("addToLinkedIn")}
-            </a>
-            <a
-              href={cert.linkedin.shareUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-testid="share-on-linkedin"
-              className="inline-flex h-8 items-center gap-1.5 border border-line bg-surface px-3 text-xs font-semibold text-ink transition hover:bg-surface-2"
-            >
-              <Share2 className="h-3.5 w-3.5 text-accent-blue" />
-              {t("shareOnLinkedIn")}
-            </a>
-          </>
-        )}
+        {!cert.isRevoked && <ShareMenu cert={cert} t={t} />}
       </Box>
     </Box>
+  );
+}
+
+function ShareMenu({ cert, t }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button size="sm" variant="outline" className="min-h-10 flex-1 gap-1.5 text-xs sm:flex-none" data-testid="certificate-share">
+          <Share2 className="h-3.5 w-3.5" />
+          {t("share")}
+          <ChevronDown aria-hidden className="h-3.5 w-3.5" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-60">
+        {/* LinkedIn's own public links (2026-12-02), built by the API so the
+            issuer is the learner's organisation. Plain links in a new tab. */}
+        {cert.linkedin && (
+          <>
+            <DropdownMenuItem asChild>
+              <a href={cert.linkedin.addToProfileUrl} target="_blank" rel="noopener noreferrer" title={t("linkedInHint")} data-testid="add-to-linkedin">
+                <BadgeCheck className="h-4 w-4 text-accent-blue" />
+                {t("addToLinkedIn")}
+              </a>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <a href={cert.linkedin.shareUrl} target="_blank" rel="noopener noreferrer" data-testid="share-on-linkedin">
+                <Share2 className="h-4 w-4 text-accent-blue" />
+                {t("shareOnLinkedIn")}
+              </a>
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+          </>
+        )}
+        <DropdownMenuItem
+          onSelect={(e) => {
+            e.preventDefault();
+            if (shareCertificate(cert, t)) {
+              setCopied(true);
+              setTimeout(() => setCopied(false), 2000);
+            }
+          }}
+        >
+          {copied ? <Check className="h-4 w-4 text-success" /> : <Copy className="h-4 w-4" />}
+          <Text as="span" role="status" className="text-[length:inherit] text-inherit">
+            {copied ? t("copied") : t("copyText")}
+          </Text>
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
@@ -329,9 +353,12 @@ function shareCertificate(cert, t) {
   const name = cert.courseName || cert.journeyName || t("shareFallbackName");
   const text = t("shareText", { name, code: cert.certificateCode });
   try {
-    navigator.clipboard?.writeText(text);
+    if (!navigator.clipboard) return false;
+    navigator.clipboard.writeText(text);
+    return true;
   } catch {
     /* Clipboard is unavailable in some embedded browsers; nothing to do. */
+    return false;
   }
 }
 
@@ -353,6 +380,7 @@ function CertificationsSkeleton() {
 
 export function CertificationsContent() {
   const t = useTranslations("progress.certificates");
+  const locale = useLocale();
   const tc = useTranslations("progress.common");
   const { user } = useAuth();
   const params = useSearchParams();
@@ -425,15 +453,18 @@ export function CertificationsContent() {
      * still outstanding; a course that is complete AND certified is counted
      * once, on the earned side.
      */
-    const tracked = earned.length + enriched.filter((c) => !isCompleted(c.status)).length;
-    const certRate = tracked ? Math.round((earned.length / tracked) * 100) : 0;
+    // Course certificates over the courses My Courses lists (audit X1): the
+    // same denominator Home and My Progress use. Session certificates still
+    // count in "Earned", but a session is not a course here.
+    const certifiedCourses = enriched.filter((c) => c.certificateId != null).length;
+    const certRate = enriched.length ? Math.round((certifiedCourses / enriched.length) * 100) : 0;
 
     const scores = earned.map((c) => c.finalScore).filter((s) => s != null);
     const avgScore = scores.length
       ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length)
       : null;
 
-    return { earned, enriched, failed, pending, certRate, avgScore };
+    return { earned, enriched, failed, pending, certRate, certifiedCourses, avgScore };
   }, [certificates, courses]);
 
   if (error) {
@@ -449,7 +480,7 @@ export function CertificationsContent() {
 
   if (!view) return <CertificationsSkeleton />;
 
-  const { earned, enriched, failed, pending, certRate, avgScore } = view;
+  const { earned, enriched, failed, pending, certRate, certifiedCourses, avgScore } = view;
 
   if (earned.length === 0 && pending.length === 0 && failed.length === 0) {
     return (
@@ -475,7 +506,7 @@ export function CertificationsContent() {
   return (
     <Box className="space-y-5">
       <Box>
-        <Text as="h2" className="mb-2.5 font-mono text-[11px] uppercase tracking-wider text-text-3">
+        <Text as="h2" className="mb-2.5 text-[15px] font-semibold leading-snug text-ink">
           {t("summaryTitle")}
         </Text>
         <Box className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
@@ -487,7 +518,7 @@ export function CertificationsContent() {
           <StatTile
             icon={TrendingUp} tone="success"
             label={t("stat.rate")} value={`${certRate}%`}
-            sub={t("stat.ofCourses", { earned: earned.length, total: enriched.length })}
+            sub={t("stat.ofCourses", { earned: certifiedCourses, total: enriched.length })}
           />
           <StatTile
             icon={Star} tone="warning"
@@ -519,7 +550,7 @@ export function CertificationsContent() {
 
       {earned.length > 0 && (
         <Box>
-          <Text as="h2" className="mb-2.5 font-mono text-[11px] uppercase tracking-wider text-text-3">
+          <Text as="h2" className="mb-2.5 text-[15px] font-semibold leading-snug text-ink">
             {t("earnedHeading")}
           </Text>
           <Box className="flex flex-col gap-3.5">
@@ -530,7 +561,7 @@ export function CertificationsContent() {
 
       {pending.length > 0 && (
         <Box>
-          <Text as="h2" className="mb-2.5 font-mono text-[11px] uppercase tracking-wider text-text-3">
+          <Text as="h2" className="mb-2.5 text-[15px] font-semibold leading-snug text-ink">
             {t("pendingHeading")}
           </Text>
           <Box className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -546,7 +577,7 @@ export function CertificationsContent() {
                     </Box>
                     <Box className="min-w-0 flex-1">
                       <Text as="p" className="truncate text-[13px] font-bold text-ink">{lc.course.name}</Text>
-                      <Text as="p" className="text-[11px] text-text-3">{t("due", { date: lc.dueFmt || "—" })}</Text>
+                      <Text as="p" className="text-[11px] text-text-3">{t("due", { date: formatDate(lc.dueDate, locale) })}</Text>
                     </Box>
                   </Box>
 
@@ -577,7 +608,7 @@ export function CertificationsContent() {
 
       {failed.length > 0 && (
         <Box>
-          <Text as="h2" className="mb-2.5 font-mono text-[11px] uppercase tracking-wider text-text-3">
+          <Text as="h2" className="mb-2.5 text-[15px] font-semibold leading-snug text-ink">
             {t("retakeHeading")}
           </Text>
           <Box className="flex flex-col gap-3">

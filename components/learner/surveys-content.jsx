@@ -56,7 +56,7 @@ const KIND = {
 function SectionHead({ label, count, tone }) {
   return (
     <Box className="flex items-center gap-2">
-      <Text as="h3" className="font-mono text-[11px] font-semibold uppercase tracking-widest text-text-3">
+      <Text as="h3" className="text-[15px] font-semibold leading-snug text-ink">
         {label}
       </Text>
       <Text as="span" className={cn("px-1.5 py-0.5 text-[10px] font-bold", tone)}>{count}</Text>

@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import Text from "@/components/ui/text";
 import Box from "@/components/ui/box";
 import { cn } from "@/lib/utils";
+import { formatDay } from "@/lib/dates";
 import { useAuth } from "@/hooks/use-auth";
 import { UserAvatar } from "@/components/shared/user-avatar";
 import { EmojiPicker, insertEmoji } from "@/components/shared/emoji-picker";
@@ -50,7 +51,7 @@ function dayLabel(value, t, locale) {
   yesterday.setDate(today.getDate() - 1);
   if (d.toDateString() === today.toDateString()) return t("today");
   if (d.toDateString() === yesterday.toDateString()) return t("yesterday");
-  return d.toLocaleDateString(locale === "en" ? "en-GB" : locale, { day: "numeric", month: "short", year: "numeric" });
+  return formatDay(d, locale);
 }
 
 /* ── Presence (0055): green "Available" when online, else "Active … ago" ── */

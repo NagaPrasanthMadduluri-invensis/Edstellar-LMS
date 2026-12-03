@@ -1,28 +1,29 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
-import { Play, Package, FileText, Users, ClipboardList, ArrowRight, Lock, Sparkles } from "lucide-react";
+import { Play, Package, FileText, Users, ClipboardList, ArrowRight, Award, Sparkles, CalendarClock, Clock } from "lucide-react";
 
 import Box from "@/components/ui/box";
 import Text from "@/components/ui/text";
-import { courseArtFor } from "@/components/shared/course-art";
+import { courseArtFor, CoverImage } from "@/components/shared/course-art";
 import { cn } from "@/lib/utils";
 import { categoryKey } from "@/lib/course-taxonomy";
 import { useTranslations } from "next-intl";
 
 /**
- * The course card, Harbor "spotlight" format (reference `.lx-card`).
+ * The course card (rebuilt 2026-12-03 from the learner design audit).
  *
- * A large, clearly visible cover photo that zooms on hover, with the text on a
- * frosted-glass panel floating at the foot: a mono category·duration eyebrow, a
- * Fraunces title, and only the two things that matter — points and progress.
- * No badge nudges here. The gradient is weighted to the bottom so the top of
- * the photo reads cleanly while the panel stays legible.
+ * What changed, and why:
+ *  - Text sits on a SOLID card body under the photo, never on frosted glass
+ *    over it. The old points line measured about 1.3:1 against the photo.
+ *  - A state chip leads the body, so overdue, not passed and completed read at
+ *    a glance (the chip's colour carries the meaning, `lib/course-state.js`).
+ *  - The due date and time left are in plain words: "Due 22 Dec · 25 min left".
+ *  - One primary action whose label comes from the state (Start, Resume,
+ *    Retake assessment, View certificate), plus an optional secondary.
  *
- * Colours stay in the Spectra palette (white type on the photo; the CTA, when
- * shown, is `accent-blue`, which follows the active theme). The whole card is a
- * link to `href`.
+ * The title is the card's link (stretched over the card), so the action
+ * buttons can be links of their own without nesting one link in another.
  */
 
 const TYPE = {
@@ -39,154 +40,175 @@ const TYPE = {
 };
 const typeInfo = (t) => TYPE[(t || "").toLowerCase()] || { labelKey: "course", Icon: Play };
 
-/**
- * A real cover photo per category, so a course with no uploaded thumbnail still
- * gets a large, attractive image (reference `CL_CAT_PHOTOS`). Served from
- * Unsplash (next.config allows https remote images). Falls through to the
- * derived illustration via `courseArtFor` for anything unmapped.
- */
-const CATEGORY_PHOTO = {
-  Technical:     "https://images.unsplash.com/photo-1518186285589-2f7649de83e0?auto=format&fit=crop&w=640&q=70",
-  Leadership:    "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=640&q=70",
-  Compliance:    "https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=640&q=70",
-  "Soft Skills": "https://images.unsplash.com/photo-1600880292203-757bb62b4baf?auto=format&fit=crop&w=640&q=70",
-  Finance:       "https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=640&q=70",
-  Operations:    "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=640&q=70",
-  HR:            "https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=640&q=70",
-};
-
-/** The cover a course shows anywhere: its upload, else its category photo,
- *  else the derived illustration. Shared so Home's course rows match the cards. */
-export function courseCoverFor({ thumbnailUrl, category, contentType } = {}) {
-  return thumbnailUrl || CATEGORY_PHOTO[category] || courseArtFor({ contentType });
+/** The cover a course shows anywhere: its upload, else its category photo.
+ *  Shared so Home's course rows match the cards. */
+export function courseCoverFor({ thumbnailUrl, category, seed } = {}) {
+  return courseArtFor({ thumbnailUrl, category, seed });
 }
 
-const CTA_CLASS = {
-  solid:  "bg-accent-blue text-white hover:brightness-110",
-  ghost:  "bg-white/90 text-ink hover:bg-white",
-  done:   "bg-white/85 text-success",
-  locked: "bg-white/20 text-white/90",
-};
-
+/**
+ * @param {object}  p
+ * @param {string}  p.href          The course page
+ * @param {string}  p.title
+ * @param {string}  [p.category]
+ * @param {string|number} [p.seed]  Stable per course; picks the fallback photo
+ * @param {string}  [p.contentType]
+ * @param {string}  [p.thumbnailUrl]
+ * @param {{label: string, className: string}} [p.status]  The state chip
+ * @param {string}  [p.flag]        Required / Compliance
+ * @param {string}  [p.due]         "Due 22 Dec 2026"
+ * @param {boolean} [p.dueAlert]    Paint the due line in the danger ink
+ * @param {string}  [p.timeLeft]    "25 min left"
+ * @param {string}  [p.note]        One extra fact, e.g. "Scored 25%, 70% needed"
+ * @param {number}  [p.progress]    0..100, omitted when it would say nothing
+ * @param {string}  [p.points]      "Up to 300 pts" / "175 pts earned"
+ * @param {{label: string, href: string}} [p.primary]
+ * @param {{label: string, href: string}} [p.secondary]
+ */
 export function CourseCard({
   href,
   title,
-  category = "General",
-  duration,
-  eyebrow = null,       // overrides the default "category · duration" line
+  category,
+  seed,
   contentType,
   thumbnailUrl,
-  progress = null,
-  points = null,        // e.g. "225 pts" — overall points gained / to be gained
-  rating = null,
+  status = null,
   flag = null,
-  ctaLabel = null,      // optional; the whole card is already a link
-  ctaVariant = "solid",
-  topRight,
-  sizes = "(max-width:640px) 100vw, (max-width:1050px) 50vw, 33vw",
+  due = null,
+  dueAlert = false,
+  timeLeft = null,
+  note = null,
+  progress = null,
+  points = null,
+  primary = null,
+  secondary = null,
+  sizes = "(max-width:640px) 100vw, (max-width:1280px) 50vw, 25vw",
   className,
 }) {
   const t = useTranslations("courses");
   const { labelKey, Icon } = typeInfo(contentType);
-  const typeLabel = t(`card.type.${labelKey}`);
   const catKey = categoryKey(category);
-  const categoryLabel = catKey ? t(`categories.${catKey}`) : category;
-  const img =
-    thumbnailUrl ||
-    CATEGORY_PHOTO[category] ||
-    courseArtFor({ contentType });
+  const rawCategoryLabel = category ? (catKey ? t(`categories.${catKey}`) : category) : null;
+  // The Compliance flag already names the category; saying it twice is noise.
+  const categoryLabel = flag && flag === rawCategoryLabel ? null : rawCategoryLabel;
   const hasProgress = typeof progress === "number";
-  const locked = ctaVariant === "locked";
-  const meta = [duration].filter(Boolean).join("");
 
   return (
-    <Link
-      href={href || "#"}
+    <Box
+      as="article"
       className={cn(
-        "group relative block h-[22rem] overflow-hidden rounded-2xl border border-line text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl",
+        "group relative flex flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-sm transition-shadow duration-200 hover:shadow-lg",
         className,
       )}
     >
-      {/* Cover photo — large and clear, zooms on hover. */}
-      <Image
-        src={img}
-        alt=""
-        fill
-        sizes={sizes}
-        className="object-cover transition-transform duration-500 ease-out group-hover:scale-110"
-      />
-      {/* Gradient weighted to the bottom: top of the photo stays clear, the
-          panel area darkens just enough for white type. */}
-      <Box
-        aria-hidden
-        className="absolute inset-0 bg-gradient-to-t from-navy/90 via-navy/25 to-transparent"
-      />
-
-      {/* Top chips */}
-      <Box className="absolute inset-x-3 top-3 z-10 flex items-start justify-between gap-1.5">
-        <Text
-          as="span"
-          className="inline-flex items-center gap-1.5 rounded-md bg-navy/55 px-2 py-1 font-mono text-[9px] font-semibold uppercase tracking-[0.05em] text-white backdrop-blur-sm"
-        >
-          <Icon className="h-3 w-3" />
-          {typeLabel}
-        </Text>
-        {topRight !== undefined ? (
-          topRight
-        ) : flag ? (
-          <Text as="span" className="rounded-md bg-danger px-2 py-1 text-[8.5px] font-extrabold uppercase tracking-[0.04em] text-white">
-            {flag}
-          </Text>
-        ) : rating ? (
-          <Text as="span" className="rounded-md bg-accent-blue px-2 py-1 text-[10px] font-extrabold text-white">
-            ★ {rating}
-          </Text>
-        ) : null}
-      </Box>
-
-      {/* Frosted glass panel — text over blur */}
-      <Box className="absolute inset-x-3 bottom-3 z-10 rounded-xl border border-white/20 bg-white/15 p-3.5 backdrop-blur-md">
-        <Text as="p" className="mb-1 font-mono text-[9px] uppercase tracking-[0.12em] text-white/85">
-          {eyebrow ?? `${categoryLabel}${meta ? ` · ${meta}` : ""}`}
-        </Text>
-        <Text as="h3" className="line-clamp-2 text-base font-semibold leading-tight text-white">
-          {title}
-        </Text>
-
-        {/* Points + progress — the only facts shown. */}
-        {(points != null || hasProgress) && (
-          <Box className="mt-2.5 space-y-2">
-            {points != null && (
-              <Box className="flex items-center gap-1.5 text-white">
-                <Sparkles className="h-3.5 w-3.5 shrink-0" />
-                <Text as="span" className="font-mono text-[11px] font-bold tracking-tight">{points}</Text>
-              </Box>
-            )}
-            {hasProgress && (
-              <Box className="flex items-center gap-2.5">
-                <Box className="h-[5px] flex-1 overflow-hidden rounded-full bg-white/30">
-                  <Box className="h-full rounded-full bg-white" style={{ width: `${progress}%` }} />
-                </Box>
-                <Text as="span" className="text-[10px] font-extrabold text-white">{progress}%</Text>
-              </Box>
-            )}
-          </Box>
-        )}
-
-        {ctaLabel && (
-          <Box
-            className={cn(
-              "mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition",
-              CTA_CLASS[ctaVariant] || CTA_CLASS.solid,
-            )}
+      {/* Photo: decorative, so it carries no text a learner must read. */}
+      <Box className="relative h-36 overflow-hidden">
+        <CoverImage
+          thumbnailUrl={thumbnailUrl}
+          category={category}
+          seed={seed}
+          alt=""
+          fill
+          sizes={sizes}
+          className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+        />
+        <Box aria-hidden className="absolute inset-0 bg-gradient-to-b from-navy/35 via-transparent to-transparent" />
+        <Box className="absolute inset-x-2.5 top-2.5 flex items-start justify-between gap-1.5">
+          <Text
+            as="span"
+            className="inline-flex items-center gap-1.5 rounded-md bg-white/90 px-2 py-1 text-[11px] font-semibold text-navy"
           >
-            {locked && <Lock className="h-3.5 w-3.5" />}
-            {ctaLabel}
-            {!locked && ctaVariant !== "done" && <ArrowRight className="h-3.5 w-3.5 rtl:-scale-x-100" />}
+            <Icon aria-hidden className="h-3 w-3" />
+            {t(`card.type.${labelKey}`)}
+          </Text>
+          {flag && (
+            <Text as="span" className="rounded-md bg-danger px-2 py-1 text-[11px] font-bold text-white">
+              {flag}
+            </Text>
+          )}
+        </Box>
+      </Box>
+
+      <Box className="flex flex-1 flex-col gap-2 p-4">
+        <Box className="flex flex-wrap items-center gap-2">
+          {status && (
+            <Box as="span" className={status.className}>
+              {status.label}
+            </Box>
+          )}
+          {categoryLabel && (
+            <Text as="span" className="text-[11.5px] text-text-3">{categoryLabel}</Text>
+          )}
+        </Box>
+
+        <Text as="h3" className="text-[15px] font-semibold leading-snug text-ink">
+          <Link
+            href={href || "#"}
+            className="line-clamp-2 min-h-[2.6em] rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue after:absolute after:inset-0 after:content-['']"
+          >
+            {title}
+          </Link>
+        </Text>
+
+        {(due || timeLeft) && (
+          <Box className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] text-text-2">
+            {due && (
+              <Text as="span" className={cn("inline-flex items-center gap-1", dueAlert && "font-semibold text-danger")}>
+                <CalendarClock aria-hidden className="h-3.5 w-3.5" />
+                {due}
+              </Text>
+            )}
+            {timeLeft && (
+              <Text as="span" className="inline-flex items-center gap-1">
+                <Clock aria-hidden className="h-3.5 w-3.5" />
+                {timeLeft}
+              </Text>
+            )}
+          </Box>
+        )}
+
+        {note && <Text as="p" className="text-[12.5px] text-text-2">{note}</Text>}
+
+        {hasProgress && (
+          <Box className="flex items-center gap-2.5" aria-label={t("card.progressLabel", { pct: progress })}>
+            <Box className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-3">
+              <Box className="h-full rounded-full bg-accent-blue" style={{ width: `${progress}%` }} />
+            </Box>
+            <Text as="span" className="text-[12px] font-semibold tabular-nums text-ink">{progress}%</Text>
+          </Box>
+        )}
+
+        {points && (
+          <Text as="p" className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-text-2">
+            <Sparkles aria-hidden className="h-3.5 w-3.5 text-warning" />
+            {points}
+          </Text>
+        )}
+
+        {(primary || secondary) && (
+          <Box className="relative z-10 mt-auto flex gap-2 pt-2">
+            {primary && (
+              <Link
+                href={primary.href}
+                className="inline-flex min-h-10 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-lg bg-accent-blue px-3 text-[13px] font-semibold text-white transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue focus-visible:ring-offset-2"
+              >
+                {primary.icon === "certificate" && <Award aria-hidden className="h-4 w-4" />}
+                <Text as="span" className="truncate text-[length:inherit] text-inherit">{primary.label}</Text>
+                {primary.icon !== "certificate" && <ArrowRight aria-hidden className="h-3.5 w-3.5 shrink-0 rtl:-scale-x-100" />}
+              </Link>
+            )}
+            {secondary && (
+              <Link
+                href={secondary.href}
+                className="inline-flex min-h-10 min-w-0 flex-1 items-center justify-center rounded-lg border border-line bg-surface px-3 text-[13px] font-semibold text-ink transition hover:border-line-strong hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue"
+              >
+                <Text as="span" className="truncate text-[length:inherit] text-inherit">{secondary.label}</Text>
+              </Link>
+            )}
           </Box>
         )}
       </Box>
-    </Link>
+    </Box>
   );
 }
 

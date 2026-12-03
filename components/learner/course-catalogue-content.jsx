@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { formatDay, formatTimeRange } from "@/lib/dates";
 import { ApiError } from "@/lib/api-client";
 import { categoryColor, categoryKey, categoryTint } from "@/lib/course-taxonomy";
 import { useLocale, useTranslations } from "next-intl";
@@ -113,9 +114,16 @@ export function CourseCatalogueContent() {
   const [format, setFormat] = useState("all");
   const tTypes = useTranslations("sessions.types");
   const [category, setCategory] = useState("all");
+  // Audit CT1: the catalogue opens on what the learner can still join.
+  // "All" brings the joined ones back, marked as already theirs.
+  const [show, setShow] = useState("open");
   const [query, setQuery] = useState("");
   const [busyId, setBusyId] = useState(null);
   const [note, setNote] = useState(null);
+  // Cards joined during THIS visit stay on screen under "Open to join", so the
+  // learner sees "Booked, see My Sessions" instead of the card vanishing the
+  // moment they press the button. A reload applies the filter to them again.
+  const [touched, setTouched] = useState(() => new Set());
 
   const load = useCallback(async () => {
     try {
@@ -134,6 +142,7 @@ export function CourseCatalogueContent() {
   async function act(key, fn, said) {
     setBusyId(key);
     setNote(null);
+    setTouched((prev) => new Set(prev).add(key));
     try {
       const res = await fn();
       setNote(said(res));
@@ -161,15 +170,17 @@ export function CourseCatalogueContent() {
       shownCourses: courses.filter(
         (c) =>
           (category === "all" || c.category === category) &&
+          (show === "all" || !c.is_enrolled || touched.has(`c${c.id}`)) &&
           match(c.name, c.category, c.tags, c.description),
       ),
       shownSessions: sessions.filter(
         (s) =>
           (format === "all" || (s.session_type || "ILT") === format) &&
+          (show === "all" || (!s.is_enrolled && !s.is_waitlisted) || touched.has(`s${s.id}`)) &&
           match(s.title, s.trainer, s.venue_url, s.description),
       ),
     };
-  }, [courses, sessions, format, category, query]);
+  }, [courses, sessions, format, category, query, show, touched]);
 
   if (!data) {
     return (
@@ -192,13 +203,6 @@ export function CourseCatalogueContent() {
   const available =
     courses.filter((c) => !c.is_enrolled).length +
     sessions.filter((s) => !s.is_enrolled && !s.is_waitlisted).length;
-
-  // Recommended: courses the learner has not joined, on the Courses tab only
-  // and only while no filter narrows it (it would repeat the filtered grid).
-  const noFilter = tab === "courses" && !query.trim() && category === "all";
-  const recommended = noFilter
-    ? courses.filter((c) => !c.is_enrolled).slice(0, 6)
-    : [];
 
   return (
     <Box className="space-y-5">
@@ -269,11 +273,27 @@ export function CourseCatalogueContent() {
               </SelectContent>
             </Select>
           )}
+          <Box role="group" aria-label={t("show.label")} className="inline-flex h-9 rounded-lg border border-line bg-surface p-0.5">
+            {["open", "all"].map((v) => (
+              <button
+                key={v}
+                type="button"
+                aria-pressed={show === v}
+                onClick={() => setShow(v)}
+                className={cn(
+                  "rounded-md px-3 text-[12.5px] font-semibold whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue",
+                  show === v ? "bg-accent-blue text-white" : "text-text-2 hover:bg-surface-2",
+                )}
+              >
+                {t(`show.${v}`)}
+              </button>
+            ))}
+          </Box>
         </Box>
 
         <TabsContent value="courses" className="space-y-3">
           {shownCourses.length === 0 ? (
-            <NoMatch empty={courses.length === 0} kind="courses" />
+            <NoMatch empty={courses.length === 0} kind="courses" allJoined={show === "open" && courses.length > 0 && courses.every((c) => c.is_enrolled)} onShowAll={() => setShow("all")} />
           ) : (
             <Box className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
               {shownCourses.map((c) => (
@@ -290,7 +310,7 @@ export function CourseCatalogueContent() {
 
         <TabsContent value="sessions" className="space-y-3">
           {shownSessions.length === 0 ? (
-            <NoMatch empty={sessions.length === 0} kind="sessions" />
+            <NoMatch empty={sessions.length === 0} kind="sessions" allJoined={show === "open" && sessions.length > 0 && sessions.every((x) => x.is_enrolled || x.is_waitlisted)} onShowAll={() => setShow("all")} />
           ) : (
             <Box className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
               {shownSessions.map((s) => (
@@ -319,28 +339,30 @@ export function CourseCatalogueContent() {
         </TabsContent>
       </Tabs>
 
-      {recommended.length > 0 && (
-        <Box className="space-y-3 pt-2">
-          <SectionHeading accent>{t("recommended")}</SectionHeading>
-          <Box className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {recommended.map((c) => (
-              <CourseCard
-                key={`r${c.id}`}
-                course={c}
-                busy={busyId === `c${c.id}`}
-                onEnrol={() => act(`c${c.id}`, () => enrolInCourse(c.id), () => t("notes.courseAdded", { name: c.name }))}
-              />
-            ))}
-          </Box>
-        </Box>
-      )}
     </Box>
   );
 }
 
 /** An empty tab: nothing open of this kind, or nothing matching the filters. */
-function NoMatch({ empty, kind }) {
+function NoMatch({ empty, kind, allJoined = false, onShowAll }) {
   const t = useTranslations("courses.catalogue");
+  if (allJoined) {
+    // Everything here is already theirs: say so, and offer the way back.
+    return (
+      <Box className="rounded-xl border border-dashed border-line-strong bg-surface px-4 py-12 text-center">
+        <CheckCircle2 className="mx-auto size-7 text-success" />
+        <Text as="p" className="mt-2 text-[13px] font-semibold text-ink">{t(`allJoined.${kind}`)}</Text>
+        <Text as="p" className="mt-1 text-[12px] text-text-2">{t("allJoined.hint")}</Text>
+        <button
+          type="button"
+          onClick={onShowAll}
+          className="mt-3 inline-flex min-h-10 items-center rounded-lg border border-line bg-surface px-4 text-[13px] font-semibold text-ink hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue"
+        >
+          {t("allJoined.showAll")}
+        </button>
+      </Box>
+    );
+  }
   const Icon = kind === "sessions" ? CalendarDays : empty ? BookOpen : Search;
   return (
     <Box className="rounded-xl border border-dashed border-line-strong bg-surface px-4 py-12 text-center">
@@ -349,15 +371,6 @@ function NoMatch({ empty, kind }) {
         {empty ? t(`tabs.${kind}Empty`) : t("noMatch")}
       </Text>
       {!empty && <Text as="p" className="mt-1 text-[12px] text-text-2">{t("noMatchHint")}</Text>}
-    </Box>
-  );
-}
-
-function SectionHeading({ children, accent }) {
-  return (
-    <Box className="flex items-center gap-2">
-      <Box className={cn("h-4 w-1 rounded-full", accent ? "bg-rust" : "bg-accent-blue")} />
-      <Text as="h2" className="text-[15px] font-bold text-ink">{children}</Text>
     </Box>
   );
 }
@@ -388,7 +401,7 @@ function CourseCard({ course, busy, onEnrol }) {
   return (
     <Box className="flex flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-[var(--shadow)] transition-transform hover:-translate-y-0.5">
       <Box className="relative h-32 w-full overflow-hidden">
-        <CourseArt thumbnailUrl={course.thumbnail_url} contentType="MIXED" alt="" className="h-full w-full" />
+        <CourseArt thumbnailUrl={course.thumbnail_url} contentType="MIXED" category={course.category} seed={course.public_id ?? course.id} alt="" className="h-full w-full" />
         <Box className="h-[3px] w-full absolute top-0 start-0 z-10" style={{ backgroundColor: colour }} />
         <Box className="absolute start-2 top-2.5 z-10 flex items-center gap-1 rounded-md bg-white/85 px-1.5 py-0.5 backdrop-blur-sm">
           <BookOpen className="size-3 text-accent-blue" />
@@ -474,7 +487,7 @@ function SessionCard({ session, busy, onEnrol, onLeave }) {
   return (
     <Box className="flex flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-[var(--shadow)] transition-transform hover:-translate-y-0.5">
       <Box className="relative h-32 w-full overflow-hidden">
-        <CourseArt thumbnailUrl={session.thumbnail_url} contentType="session" alt="" className="h-full w-full" />
+        <CourseArt thumbnailUrl={session.thumbnail_url} contentType="session" seed={session.public_id ?? session.id} alt="" className="h-full w-full" />
         <Box className={cn("absolute top-0 start-0 z-10 h-[3px] w-full", tone.bar)} />
         <Box className="absolute start-2 top-2.5 z-10 flex items-center gap-1 rounded-md bg-white/85 px-1.5 py-0.5 backdrop-blur-sm">
           <ToneIcon className={cn("size-3", tone.text)} />
@@ -504,7 +517,7 @@ function SessionCard({ session, busy, onEnrol, onLeave }) {
               <CalendarDays className="size-3.5 shrink-0 text-text-3" />
               {batched
                 ? t("session.batchesOpen", { count: openSittings.length })
-                : `${formatDate(session.date, locale, t)} · ${session.start_time}–${session.end_time}`}
+                : `${formatDate(session.date, locale, t)} · ${(formatTimeRange(session.start_time, session.end_time, locale) ?? "")}`}
             </Text>
           )}
           <Text as="p" className="flex items-center gap-1.5">
@@ -767,7 +780,5 @@ function formatMinutes(total, tc) {
 
 function formatDate(value, locale, t) {
   if (!value) return t("session.dateTbc");
-  const [y, m, d] = String(value).slice(0, 10).split("-").map(Number);
-  if (!y || !m || !d) return String(value);
-  return new Date(y, m - 1, d).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" });
+  return formatDay(value, locale) ?? String(value);
 }

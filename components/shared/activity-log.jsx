@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/select";
 import { fetchActivity, fetchActivityOptions } from "@/services/api/activity-api";
 import { cn } from "@/lib/utils";
+import { formatDayTime } from "@/lib/dates";
 
 /**
  * The activity log, rendered for whichever portal passed its `base`.
@@ -87,13 +88,7 @@ const PORTALS = {
 const PAGE = 50;
 
 function timeOf(iso, locale) {
-  if (!iso) return "—";
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "—";
-  return d.toLocaleString(locale === "en" ? "en-GB" : locale, {
-    day: "numeric", month: "short", year: "numeric",
-    hour: "2-digit", minute: "2-digit",
-  });
+  return formatDayTime(iso, locale) ?? "—";
 }
 
 /** `courses` → `Courses`, `external-certifications` → `External certifications`. */

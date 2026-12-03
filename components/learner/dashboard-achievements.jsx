@@ -92,7 +92,7 @@ export function DashboardAchievements({
   return (
     <Box as="section" aria-labelledby="home-achievements" className="space-y-2.5">
       <Box className="flex items-center justify-between gap-2 px-0.5">
-        <Text as="h2" id="home-achievements" className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-ink/70">
+        <Text as="h2" id="home-achievements" className="text-[15px] font-semibold leading-snug text-ink">
           {t("title")}
         </Text>
         <Link href="/achievements" className="shrink-0 text-[11.5px] font-bold text-accent-blue hover:underline">

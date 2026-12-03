@@ -35,6 +35,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
+import { useDates } from "@/lib/use-dates";
 import { useAuth } from "@/hooks/use-auth";
 import { DATA_REQUEST_DETAILS_MAX } from "@/lib/content-limits";
 import { PRIVACY_POLICY_URL } from "@/lib/consent";
@@ -225,6 +226,7 @@ function ExportCard({ note }) {
  */
 function PrivacyRecord({ record }) {
   const t = useTranslations("account.myData");
+  const dates = useDates();
   const { notice, events = [] } = record;
   return (
     <Card className="p-5">
@@ -235,7 +237,7 @@ function PrivacyRecord({ record }) {
             {notice.acknowledged_at
               ? t("record.acknowledged", {
                   version: notice.acknowledged_version,
-                  date: notice.acknowledged_at.slice(0, 10),
+                  date: dates.day(notice.acknowledged_at),
                 })
               : t("record.notAcknowledged")}
             {!notice.up_to_date &&
@@ -273,7 +275,7 @@ function PrivacyRecord({ record }) {
                   )}
                 </Text>
                 <Text as="span" className="font-mono text-[11px] text-ink/40">
-                  {e.created_at?.slice(0, 10)}
+                  {dates.day(e.created_at)}
                   {e.source ? ` · ${label(t, "consentSources", e.source)}` : ""}
                 </Text>
               </Box>
@@ -339,6 +341,7 @@ function HoldingGrid({ counts }) {
 
 function RequestRow({ request: r }) {
   const t = useTranslations("account.myData");
+  const dates = useDates();
   const Icon =
     r.type === "deletion" ? Trash2 : r.type === "withdrawal" ? ShieldOff : FilePenLine;
   return (
@@ -366,11 +369,11 @@ function RequestRow({ request: r }) {
         </Box>
         <Box className="text-end">
           <Text as="p" className="text-[11px] text-ink/40">
-            {t("request.filed", { date: r.created_at?.slice(0, 10) ?? "" })}
+            {t("request.filed", { date: dates.day(r.created_at) ?? "" })}
           </Text>
           {r.handled_at && (
             <Text as="p" className="text-[11px] text-ink/40">
-              {t("request.handled", { date: r.handled_at.slice(0, 10) })}
+              {t("request.handled", { date: dates.day(r.handled_at) ?? "" })}
             </Text>
           )}
         </Box>

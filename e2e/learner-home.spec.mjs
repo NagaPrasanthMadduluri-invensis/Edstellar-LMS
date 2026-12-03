@@ -27,6 +27,11 @@ test('Home: achievements on top, the course in progress, quick actions and the f
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/dashboard');
 
+  // The "Do now" card sits on Home: what is due this week, or that nothing is.
+  const doNow = page.locator('section[aria-labelledby="home-do-now"]');
+  await expect(doNow).toBeVisible();
+  await expect(doNow.getByRole('heading', { name: /Do now|Nothing due this week/ })).toBeVisible();
+
   // Achievements, one strip at the top of the content.
   const achievements = page.locator('section', { has: page.getByRole('heading', { name: 'Achievements' }) });
   await expect(achievements).toBeVisible();
@@ -74,8 +79,8 @@ test('Home: achievements on top, the course in progress, quick actions and the f
   // The right-hand column: booked sessions, and recent activity dated in
   // calendar days (it once read "-1 days ago" for something done today).
   const aside = page.locator('aside');
-  await expect(aside.getByRole('heading', { name: 'Upcoming Sessions' })).toBeVisible();
-  await expect(aside.getByRole('heading', { name: 'Recent Activity' })).toBeVisible();
+  await expect(aside.getByRole('heading', { name: 'Upcoming sessions' })).toBeVisible();
+  await expect(aside.getByRole('heading', { name: 'Recent activity' })).toBeVisible();
   await expect(aside.getByText('Today').first()).toBeVisible();
   await expect(aside.getByText(/^-\d+ days? ago$/)).toHaveCount(0);
 

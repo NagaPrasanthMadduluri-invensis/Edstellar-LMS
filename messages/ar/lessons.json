@@ -29,8 +29,8 @@
       "unitHours": "{n} س",
       "unitMinutes": "{n} د",
       "unitSeconds": "{n} ث",
-      "launchCourse": "بدء الدورة",
-      "resumeCourse": "استئناف الدورة",
+      "launchCourse": "بدء الدرس",
+      "resumeCourse": "استئناف الدرس",
       "yourResults": "نتائجك",
       "passed": "ناجح",
       "failed": "راسب",
@@ -40,7 +40,7 @@
       "courseCompleted": "اكتملت الدورة.",
       "readyToStart": "هل أنت مستعد للبدء؟",
       "opensHerePreview": "تُفتح الدورة هنا مباشرة. لا يُحفظ شيء في المعاينة.",
-      "opensHere": "تُفتح الدورة هنا مباشرة. يُحفظ تقدمك إذا خرجت في منتصفها.",
+      "opensHere": "يفتح الدرس بملء الشاشة. يُحفظ موضعك إذا خرجت قبل الانتهاء.",
       "launchCoursePreview": "بدء الدورة",
       "reviewCourse": "مراجعة الدورة",
       "nextLessonCap": "الدرس التالي",
@@ -82,7 +82,16 @@
       "finishedReadingSave": "هل انتهيت من القراءة؟ احفظ هذا الدرس لإنهاء الدورة.",
       "finishedWatchingSave": "هل انتهيت من المشاهدة؟ احفظ هذا الدرس لإنهاء الدورة.",
       "watchToUnlock": "شاهد الفيديو كاملًا لإتاحة إكمال الدرس.",
-      "markComplete": "وضع علامة مكتمل"
+      "markComplete": "وضع علامة مكتمل",
+      "lessonOf": "الدرس {n} من {total}",
+      "lessonNav": "التنقل بين الدروس",
+      "previous": "السابق",
+      "nextNamed": "التالي: {title} ({min} دقيقة)",
+      "nextLockedWhy": "أكمل هذا الدرس لفتح الدرس التالي",
+      "aboutLesson": "عن هذا الدرس",
+      "typeElearning": "تعلم إلكتروني",
+      "emptyReading": "لم تتم إضافة هذه القراءة بعد.",
+      "emptyHint": "لا يزال محتواها قيد الإعداد، لذا لا يمكن تعليمها كمكتملة. تابع وعد لاحقًا."
     },
     "playlist": {
       "typeSession": "جلسة",
@@ -93,7 +102,8 @@
       "courseContent": "محتوى الدورة",
       "progressCount": "اكتمل {done} من {total}",
       "minutes": "{count} د",
-      "lockedHint": "أكمل الدرس السابق لفتح هذا الدرس."
+      "lockedHint": "أكمل الدرس السابق لفتح هذا الدرس.",
+      "typeElearning": "تعلم إلكتروني"
     },
     "youtube": {
       "seek": "موضع التشغيل",
@@ -137,7 +147,17 @@
       "previousAttempts": "المحاولات السابقة",
       "answeredProgress": "تمت الإجابة عن {answered} من {total} أسئلة",
       "submitting": "جارٍ الإرسال...",
-      "submit": "إرسال التقييم"
+      "submit": "إرسال التقييم",
+      "start": {
+        "questions": "الأسئلة",
+        "toPass": "للنجاح",
+        "attempts": "المحاولات حتى الآن",
+        "best": "أفضل نتيجة لك",
+        "alreadyPassed": "لقد اجتزت التقييم بالفعل. يتم الاحتفاظ بأفضل نتيجة لك، لذا لن تخفضها محاولة أخرى.",
+        "tryAgain": "تحتاج إلى {score}% للنجاح. أجب عن جميع الأسئلة ثم أرسل، وستظهر نتيجتك فورًا.",
+        "firstTime": "أجب عن جميع الأسئلة ثم أرسل. ستظهر نتيجتك والإجابات الصحيحة فورًا.",
+        "cta": "ابدأ المحاولة {n}"
+      }
     },
     "assessments": {
       "passShort": "النجاح: {score}%",

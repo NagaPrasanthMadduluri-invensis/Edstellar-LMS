@@ -27,6 +27,7 @@ import {
 import { markNotificationRead } from "@/services/api/notifications-api";
 import { useAuth } from "@/hooks/use-auth";
 import { cn } from "@/lib/utils";
+import { formatDayShort } from "@/lib/dates";
 
 /**
  * Icon NAME → component. The catalogue stores the name so it stays plain data
@@ -82,7 +83,7 @@ function timeAgo(value, t, locale) {
   if (hours < 24) return t("hoursAgo", { count: hours });
   const days = Math.floor(hours / 24);
   if (days < 7) return t("daysAgo", { count: days });
-  return then.toLocaleDateString(locale === "en" ? "en-GB" : locale, { day: "numeric", month: "short" });
+  return formatDayShort(then, locale);
 }
 
 export function NotificationBell() {

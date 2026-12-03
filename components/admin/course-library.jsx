@@ -624,6 +624,8 @@ function CourseCard({
       <Box className="relative h-[92px] shrink-0 cursor-pointer sm:h-[100px]" onClick={onOpen}>
         <CourseArt
           thumbnailUrl={course.thumbnail_url}
+          category={course.category}
+          seed={course.public_id ?? course.id}
           alt=""
           scrim="light"
           priority={priority}

@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { courseCoverFor } from "@/components/shared/course-card";
 import { categoryKey } from "@/lib/course-taxonomy";
 import { cn } from "@/lib/utils";
+import { formatDayShort } from "@/lib/dates";
 
 /**
  * Home: the courses the learner is in the middle of.
@@ -32,9 +33,7 @@ const MAX_ROWS = 5;
 
 /** `due_date` is a bare YYYY-MM-DD; build it from its parts (§10.3.1.15). */
 function fmtDue(iso, locale) {
-  const [y, m, d] = String(iso || "").slice(0, 10).split("-").map(Number);
-  if (!y || !m || !d) return null;
-  return new Date(y, m - 1, d).toLocaleDateString(locale === "en" ? "en-GB" : locale, { day: "numeric", month: "short" });
+  return formatDayShort(iso, locale);
 }
 
 function hrefOf(c) {

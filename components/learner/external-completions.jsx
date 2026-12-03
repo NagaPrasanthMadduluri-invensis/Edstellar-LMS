@@ -7,7 +7,7 @@ import Box from "@/components/ui/box";
 import Text from "@/components/ui/text";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useAppFormatter } from "@/lib/use-app-formatter";
+import { useDates } from "@/lib/use-dates";
 
 /**
  * My Courses > External completions (xAPI receive, 0090). Learning finished
@@ -17,7 +17,7 @@ import { useAppFormatter } from "@/lib/use-app-formatter";
  */
 export function ExternalCompletions({ data, error }) {
   const t = useTranslations("integrations.learner");
-  const format = useAppFormatter();
+  const dates = useDates();
 
   if (error) return <Card className="p-6 text-sm text-danger" role="alert">{t("loadError")}</Card>;
   if (!data) return <Skeleton className="h-40 w-full rounded-lg" />;
@@ -51,7 +51,7 @@ export function ExternalCompletions({ data, error }) {
                       <Text as="span" className="block text-xs text-text-3">{t("noCertificate")}</Text>
                     </td>
                     <td className="px-4 py-3">{c.provider}</td>
-                    <td className="whitespace-nowrap px-4 py-3">{format.dateTime(new Date(c.completedAt), { day: "numeric", month: "short", year: "numeric" })}</td>
+                    <td className="whitespace-nowrap px-4 py-3">{dates.day(c.completedAt)}</td>
                     <td className="px-4 py-3 font-mono">{c.hours}</td>
                     <td className="px-4 py-3 font-mono">{c.score === null ? <span className="text-text-3">{t("noScore")}</span> : `${c.score}%`}</td>
                   </tr>

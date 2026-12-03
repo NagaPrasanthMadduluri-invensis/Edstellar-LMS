@@ -1,73 +1,90 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Image from "next/image";
 
 import Box from "@/components/ui/box";
 
+import { coursePhotoFor } from "@/lib/course-photos";
+
 /**
  * Course and lesson artwork, with a dependable fallback.
  *
- * Most courses have no uploaded thumbnail, and the previous placeholder was a
- * cream tile with the course initials in it — decoration that took the most
- * prominent slot on the page and told the learner nothing. These two
- * illustrations fill that slot instead.
+ * Most courses have no uploaded thumbnail. The fallback used to be two green
+ * illustrations (video or "dashboard") laid under a heavy navy scrim, so every
+ * course looked the same. It is now a real photo of people learning or at
+ * work, chosen by category and course id in `lib/course-photos.js`: the same
+ * course always shows the same picture, and neighbours differ.
  *
- * Which fallback is used is derived, not random: a course whose lessons are
- * video gets the video illustration, everything else gets the dashboard one.
- * The same course therefore always looks the same, and the picture says
- * something true about what is inside.
- *
- * The illustrations are green, which is outside the brand palette, so they are
- * always laid under a navy scrim. On the dark hero that reads as tinted
- * artwork rather than a foreign colour; on light cards the scrim is lighter and
- * the art stays quiet behind the type.
+ * `contentType` is still accepted (older callers pass it) but no longer picks
+ * the art; `category` and `seed` do.
  */
 
-const ART = {
-  video: "/course-art/course-video.jpg",
-  default: "/course-art/course-default.jpg",
-};
-
-/** Video-led content gets the video illustration. */
-export function courseArtFor({ thumbnailUrl, contentType } = {}) {
+export function courseArtFor({ thumbnailUrl, category, seed } = {}) {
   if (thumbnailUrl) return thumbnailUrl;
-  const type = (contentType || "").toLowerCase();
-  return type === "video" || type === "scorm" ? ART.video : ART.default;
+  return coursePhotoFor({ category, seed });
+}
+
+/**
+ * The cover as a `next/image`, falling back to the category photo when an
+ * uploaded thumbnail fails to load (a file lost from storage, a stale URL).
+ * A broken-image icon on a learner's card says the product is broken; the
+ * stock photo says nothing false.
+ */
+export function CoverImage({ thumbnailUrl, category, seed, alt = "", ...props }) {
+  const fallback = coursePhotoFor({ category, seed });
+  const [src, setSrc] = useState(thumbnailUrl || fallback);
+  useEffect(() => { setSrc(thumbnailUrl || fallback); }, [thumbnailUrl, fallback]);
+  return (
+    <Image
+      {...props}
+      src={src}
+      alt={alt}
+      onError={() => { if (src !== fallback) setSrc(fallback); }}
+    />
+  );
 }
 
 /**
  * @param {string}  [thumbnailUrl] Uploaded thumbnail, when the course has one
- * @param {string}  [contentType]  Drives which fallback is chosen
+ * @param {string}  [category]     Picks the fallback photo set
+ * @param {string|number} [seed]  Stable per course (public id); picks the photo
  * @param {string}  alt            Describe the course, not the picture
  * @param {"dark"|"light"} [scrim] How strongly to tint it
  * @param {boolean} [priority]     Set on the hero image only
  */
 export function CourseArt({
   thumbnailUrl,
+  // eslint-disable-next-line no-unused-vars
   contentType,
+  category,
+  seed,
   alt,
   scrim = "dark",
   priority = false,
   className = "",
   sizes = "(max-width: 768px) 100vw, 33vw",
 }) {
-  const src = courseArtFor({ thumbnailUrl, contentType });
-
   return (
     <Box className={`relative overflow-hidden ${className}`}>
-      <Image
-        src={src}
+      <CoverImage
+        thumbnailUrl={thumbnailUrl}
+        category={category}
+        seed={seed}
         alt={alt}
         fill
         priority={priority}
         sizes={sizes}
         className="object-cover"
       />
-      {/* The scrim is what keeps an off-palette illustration on-brand. */}
+      {/* A photo needs only enough tint for type laid over it; the old
+          multiply scrim was for off-palette illustrations and hid faces. */}
       <Box
         aria-hidden="true"
         className={
           scrim === "dark"
-            ? "absolute inset-0 bg-navy/72 mix-blend-multiply"
-            : "absolute inset-0 bg-navy/12"
+            ? "absolute inset-0 bg-gradient-to-t from-navy/80 via-navy/35 to-navy/10"
+            : "absolute inset-0 bg-navy/5"
         }
       />
     </Box>

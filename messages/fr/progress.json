@@ -24,12 +24,12 @@
       "emphasis": "d'apprentissage",
       "summary": "Cours terminés, scores et temps passé sur chaque cours.",
       "status": {
-        "notStarted": "non commencé",
-        "inProgress": "en cours",
-        "completed": "terminé",
-        "failed": "échoué",
-        "cancelled": "annulé",
-        "upcoming": "à venir"
+        "notStarted": "Non commencé",
+        "inProgress": "En cours",
+        "completed": "Terminé",
+        "failed": "Non réussi",
+        "cancelled": "Annulé",
+        "upcoming": "À venir"
       },
       "tabs": {
         "courses": "Cours",
@@ -49,7 +49,9 @@
         "certificates": "Certificats",
         "earned": "Obtenus",
         "allTimeHours": "Heures cumulées",
-        "acrossEvery": "Sur tous les cours"
+        "acrossEvery": "Sur tous les cours",
+        "plusSessions": "Plus {count, plural, one {# session} other {# sessions}}",
+        "coursesOnly": "Cours qui vous sont attribués"
       },
       "deadlines": {
         "title": "Échéances et cours à risque",
@@ -104,7 +106,8 @@
         "noCourses": "Aucun cours assigné pour l'instant.",
         "noPaths": "Aucun parcours d'apprentissage assigné pour l'instant. Votre administrateur les crée à partir de cours existants.",
         "noSessions": "Aucune session réservée pour l'instant.",
-        "completedExternally": "terminé en externe"
+        "completedExternally": "terminé en externe",
+        "fromPath": "d'un parcours d'apprentissage"
       }
     },
     "learningHours": {
@@ -228,17 +231,24 @@
       "points": "Points",
       "full": {
         "title": "Classement complet",
-        "allTimeSub": "Points cumulés",
+        "allTimeSub": "Top 3 par points, puis classement par cours terminés",
         "monthSub": "Points de ce mois-ci",
         "allTime": "Cumul",
         "month": "Ce mois-ci",
-        "rank": "RANG",
-        "learner": "APPRENANT",
-        "department": "DÉPARTEMENT",
-        "badges": "BADGES",
-        "completion": "PROGRESSION",
-        "pointsCol": "POINTS",
-        "none": "Aucun apprenant trouvé."
+        "rank": "Rang",
+        "learner": "Apprenant",
+        "department": "Département",
+        "badges": "Badges",
+        "completion": "Progression",
+        "pointsCol": "Points",
+        "none": "Aucun apprenant trouvé.",
+        "badgeCount": "{count, plural, one {# badge} other {# badges}}"
+      },
+      "page": {
+        "eyebrow": "Mes réussites",
+        "title": "Classement",
+        "emphasis": "et reconnaissance",
+        "summary": "Les points viennent des leçons terminées, des évaluations réussies et des parcours complétés. La reconnaissance est calculée automatiquement."
       }
     },
     "achievements": {
@@ -248,7 +258,7 @@
         "GOLD": "OR",
         "PLATINUM": "PLATINE"
       },
-      "earned": "OBTENU",
+      "earned": "Obtenu",
       "locked": "Verrouillé",
       "totalPoints": "Total des points",
       "rankOf": "Rang sur {total}",
@@ -259,10 +269,16 @@
       "collection": "Collection de badges",
       "history": "Historique des points",
       "noHistory": "Pas encore d'historique de points. Commencez à apprendre pour en gagner !",
-      "activity": "ACTIVITÉ",
-      "detail": "DÉTAIL",
-      "date": "DATE",
-      "pointsCol": "POINTS"
+      "activity": "Activité",
+      "detail": "Détail",
+      "date": "Date",
+      "pointsCol": "Points",
+      "page": {
+        "eyebrow": "Mes réussites",
+        "title": "Mes",
+        "emphasis": "badges et points",
+        "summary": "Chaque badge obtenu, le prochain à portée de main et l'origine de vos points."
+      }
     },
     "certificates": {
       "eyebrow": "Mes réussites",
@@ -327,7 +343,10 @@
       "retake": "Repasser",
       "addToLinkedIn": "Ajouter à LinkedIn",
       "shareOnLinkedIn": "Partager sur LinkedIn",
-      "linkedInHint": "L'ajoute à Licences et certifications sur votre profil LinkedIn, avec l'identifiant du certificat et le lien de vérification."
+      "linkedInHint": "L'ajoute à Licences et certifications sur votre profil LinkedIn, avec l'identifiant du certificat et le lien de vérification.",
+      "view": "Voir le certificat",
+      "copyText": "Copier le texte à partager",
+      "copied": "Copié"
     },
     "external": {
       "loadFailed": "Impossible de charger vos demandes",

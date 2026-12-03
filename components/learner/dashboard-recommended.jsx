@@ -98,6 +98,8 @@ function RecommendedCard({ course }) {
           <CourseArt
             thumbnailUrl={course.thumbnail_url}
             contentType="MIXED"
+            category={course.category}
+            seed={course.public_id ?? course.id}
             alt=""
             className="h-full w-full"
           />

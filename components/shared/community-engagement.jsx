@@ -38,6 +38,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import Text from "@/components/ui/text";
 import Box from "@/components/ui/box";
 import { cn } from "@/lib/utils";
+import { formatDayShort } from "@/lib/dates";
 import { COMMUNITY_BODY_MAX } from "@/lib/content-limits";
 import {
   applyReaction,
@@ -72,7 +73,7 @@ export function useTimeAgo() {
     if (hours < 24) return t("hoursAgo", { count: hours });
     const days = Math.floor(hours / 24);
     if (days < 7) return t("daysAgo", { count: days });
-    return then.toLocaleDateString(locale === "en" ? "en-GB" : locale, { day: "numeric", month: "short" });
+    return formatDayShort(then, locale);
   };
 }
 

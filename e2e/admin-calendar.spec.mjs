@@ -43,8 +43,8 @@ test('a scheduled session appears on its date in the admin Training Calendar', a
   const dlg = page.getByRole('dialog');
   await expect(dlg.getByRole('heading', { name: title })).toBeVisible();
   await expect(dlg).toContainText(`${MONTHS[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()}`);
-  await expect(dlg).toContainText('2:00 PM');
-  await expect(dlg).toContainText('3:30 PM');
+  await expect(dlg).toContainText('14:00');
+  await expect(dlg).toContainText('15:30');
   await expect(dlg).toContainText('Room 12');
   await expect(dlg).toContainText('0 / 12 enrolled');
   await expect(dlg).toContainText('Upcoming');

@@ -4,7 +4,7 @@ import { AddToCalendar } from "@/components/shared/add-to-calendar";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import {
   CalendarCheck, CalendarDays, CheckCircle2, Clock, Layers, MapPin,
   MessageSquare, TrendingUp, UserCircle, Video,
@@ -24,6 +24,7 @@ import { sessionTypeLabel } from "@/lib/session-types";
 import { useSessionFormat } from "@/lib/use-session-format";
 import { cn } from "@/lib/utils";
 import { isMyBatch, scheduleOf, sittingsOf } from "@/lib/sittings";
+import { isAhead, joinOpensLabel, timingOf } from "@/lib/session-timing";
 import { SessionDateList } from "@/components/shared/session-dates";
 
 /**
@@ -67,6 +68,11 @@ function statusOf(s) {
   return s?.display_status || s?.status || "upcoming";
 }
 
+/* Upcoming vs Past is by TIME, from the API's `timing` (lib/session-timing.js):
+   a session is Past once its last date's end has passed, even before the
+   trainer marks it complete. It used to stay under Upcoming, offering Join and
+   Add to calendar, until somebody marked it (learner audit 2026-12-02). */
+
 function Tile({ icon: Icon, value, label, tone = "tile-accent" }) {
   return (
     <Card className="gap-0 p-4">
@@ -87,9 +93,13 @@ function SessionCard({ session: s, mode, eligible, onGiveFeedback }) {
   const tDates = useTranslations("sessions.dates");
   const tTypes = useTranslations("sessions.types");
   const { dateRange, dayDate, timeRange, duration } = useSessionFormat();
+  const locale = useLocale();
   const att = ATTENDANCE[s.attendance_status] ?? null;
   const isVirtual = s.session_type !== "ILT";
   const isLink = typeof s.venue_url === "string" && s.venue_url.startsWith("http");
+  const live = timingOf(s) === "live";
+  const completed = statusOf(s) === "completed";
+  const opensAt = joinOpensLabel(s, locale);
   /* The learner's own sitting: their batch when the session has batches, or
      the one sitting when it has none. A batched session they are not yet placed
      in has no sitting of theirs, and says so rather than naming someone else's. */
@@ -116,6 +126,7 @@ function SessionCard({ session: s, mode, eligible, onGiveFeedback }) {
         <CourseArt
           thumbnailUrl={s.thumbnail_url}
           contentType="session"
+          seed={s.public_id ?? s.id}
           alt=""
           className="h-full w-full"
         />
@@ -123,10 +134,12 @@ function SessionCard({ session: s, mode, eligible, onGiveFeedback }) {
           as="span"
           className={cn(
             "absolute end-2 top-2 px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-white",
-            mode === "past" ? "bg-success" : "bg-accent-blue",
+            mode === "past" ? (completed ? "bg-success" : "bg-navy") : live ? "bg-danger" : "bg-accent-blue",
           )}
         >
-          {mode === "past" ? tStatus("completed") : tStatus("scheduled")}
+          {mode === "past"
+            ? completed ? tStatus("completed") : t("ended")
+            : live ? t("liveNow") : tStatus("scheduled")}
         </Text>
       </Box>
 
@@ -220,6 +233,11 @@ function SessionCard({ session: s, mode, eligible, onGiveFeedback }) {
                     : t("attendanceNotMarked")}
               </Text>
             )
+          ) : isVirtual && isLink && s.joinable === false ? (
+            // Join opens 10 minutes before the sitting; until then say when.
+            <Text as="p" className="text-center text-[11.5px] text-text-2">
+              {opensAt ? t("joinFrom", { time: opensAt }) : t("joinLater")}
+            </Text>
           ) : isVirtual && isLink ? (
             <a
               href={s.venue_url}
@@ -296,16 +314,20 @@ export function MySessionsContent() {
 
   const { upcoming, past, counts } = useMemo(() => {
     const rows = sessions ?? [];
+    // The attendance rate counts sessions a trainer has closed; Past also
+    // holds ended ones still waiting on that.
     const done = rows.filter((s) => statusOf(s) === "completed");
     const attended = rows.filter(
       (s) => ATTENDANCE[s.attendance_status]?.credited,
     ).length;
     return {
-      upcoming: rows.filter((s) => statusOf(s) !== "completed" && statusOf(s) !== "cancelled"),
-      past: done,
+      upcoming: rows
+        .filter(isAhead)
+        .sort((a, b) => (timingOf(a) === "live" ? 0 : 1) - (timingOf(b) === "live" ? 0 : 1)),
+      past: rows.filter((s) => timingOf(s) === "ended"),
       counts: {
         total: rows.length,
-        upcoming: rows.filter((s) => statusOf(s) === "upcoming").length,
+        upcoming: rows.filter(isAhead).length,
         attended,
         // `—`, never 0%: "nothing has finished yet" and "you attended none of
         // them" are different facts (§10.3.1.8).
@@ -373,7 +395,7 @@ export function MySessionsContent() {
 
       {upcoming.length > 0 && (
         <Box className="space-y-3">
-          <Text as="h2" className="font-mono text-[11px] uppercase tracking-wider text-text-3">
+          <Text as="h2" className="text-[15px] font-semibold leading-snug text-ink">
             {t("upcomingHeading")}
           </Text>
           <Box className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-3">
@@ -386,7 +408,7 @@ export function MySessionsContent() {
 
       {past.length > 0 && (
         <Box className="space-y-3">
-          <Text as="h2" className="font-mono text-[11px] uppercase tracking-wider text-text-3">
+          <Text as="h2" className="text-[15px] font-semibold leading-snug text-ink">
             {t("pastHeading")}
           </Text>
           <Box className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-3">

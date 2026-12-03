@@ -29,8 +29,8 @@
       "unitHours": "{n} h",
       "unitMinutes": "{n} min",
       "unitSeconds": "{n} s",
-      "launchCourse": "Iniciar curso",
-      "resumeCourse": "Reanudar curso",
+      "launchCourse": "Empezar lección",
+      "resumeCourse": "Reanudar lección",
       "yourResults": "Tus resultados",
       "passed": "Aprobado",
       "failed": "Suspendido",
@@ -40,7 +40,7 @@
       "courseCompleted": "Curso completado.",
       "readyToStart": "¿Listo para empezar?",
       "opensHerePreview": "El curso se abre aquí mismo. En la vista previa no se guarda nada.",
-      "opensHere": "El curso se abre aquí mismo. Tu progreso se guarda si sales a mitad.",
+      "opensHere": "La lección se abre a pantalla completa. Tu progreso se guarda si sales a mitad.",
       "launchCoursePreview": "Iniciar curso",
       "reviewCourse": "Repasar curso",
       "nextLessonCap": "Siguiente lección",
@@ -82,7 +82,16 @@
       "finishedReadingSave": "¿Has terminado de leer? Guarda esta lección para terminar el curso.",
       "finishedWatchingSave": "¿Has terminado de ver? Guarda esta lección para terminar el curso.",
       "watchToUnlock": "Mira el vídeo completo para poder completar la lección.",
-      "markComplete": "Marcar como completada"
+      "markComplete": "Marcar como completada",
+      "lessonOf": "Lección {n} de {total}",
+      "lessonNav": "Navegación entre lecciones",
+      "previous": "Anterior",
+      "nextNamed": "Siguiente: {title} ({min} min)",
+      "nextLockedWhy": "Termina esta lección para desbloquear la siguiente",
+      "aboutLesson": "Sobre esta lección",
+      "typeElearning": "E-learning",
+      "emptyReading": "Esta lectura aún no se ha añadido.",
+      "emptyHint": "Su contenido aún se está preparando, así que no se puede marcar como hecha. Continúa y vuelve más tarde."
     },
     "playlist": {
       "typeSession": "Sesión",
@@ -93,7 +102,8 @@
       "courseContent": "Contenido del curso",
       "progressCount": "{done} de {total} completadas",
       "minutes": "{count} min",
-      "lockedHint": "Termina la lección anterior para desbloquear esta."
+      "lockedHint": "Termina la lección anterior para desbloquear esta.",
+      "typeElearning": "E-learning"
     },
     "youtube": {
       "seek": "Posición del vídeo",
@@ -137,7 +147,17 @@
       "previousAttempts": "Intentos anteriores",
       "answeredProgress": "{answered} de {total} preguntas respondidas",
       "submitting": "Enviando...",
-      "submit": "Enviar evaluación"
+      "submit": "Enviar evaluación",
+      "start": {
+        "questions": "Preguntas",
+        "toPass": "Para aprobar",
+        "attempts": "Intentos hasta ahora",
+        "best": "Tu mejor nota",
+        "alreadyPassed": "Ya has aprobado. Se conserva tu mejor resultado, así que otro intento no puede bajarlo.",
+        "tryAgain": "Necesitas {score}% para aprobar. Responde todas las preguntas y envía; verás el resultado al instante.",
+        "firstTime": "Responde todas las preguntas y envía. Verás al instante tu resultado y las respuestas correctas.",
+        "cta": "Empezar intento {n}"
+      }
     },
     "assessments": {
       "passShort": "Aprobado: {score}%",

@@ -183,7 +183,10 @@
       "browse": "Parcourir les sessions ouvertes",
       "now": "En cours",
       "dateTbc": "Date à confirmer",
-      "viewAll": "Tout voir"
+      "viewAll": "Tout voir",
+      "liveNow": "En direct",
+      "joinFrom": "Accès dès {time}",
+      "join": "Rejoindre"
     },
     "skills": {
       "title": "Mes compétences",
@@ -391,6 +394,23 @@
       "data": "Les chiffres derrière",
       "dataNote": "Vos vrais chiffres, issus de votre parcours. Non rédigés par l'IA.",
       "writingDeep": "Rédaction de votre rapport approfondi en deux passes soignées. Cela prend une à deux minutes…"
+    },
+    "doNow": {
+      "title": "À faire maintenant",
+      "summary": "{count, plural, one {# cours à rendre cette semaine} other {# cours à rendre cette semaine}}",
+      "summaryOverdue": "{overdue} en retard",
+      "total": "environ {time} au total",
+      "all": "Voir les {count}",
+      "overdueSince": "En retard depuis le {date}",
+      "dueToday": "À rendre aujourd’hui",
+      "dueIn": "À rendre le {date}, {days, plural, one {dans # jour} other {dans # jours}}",
+      "left": "Reste {time}",
+      "done": "{pct} % fait",
+      "resume": "Reprendre",
+      "start": "Commencer",
+      "clearTitle": "Rien à rendre cette semaine",
+      "clearBody": "Aucun cours n’est en retard ni à rendre dans les {days} prochains jours.",
+      "andSoon": "{count} de plus à rendre cette semaine"
     }
   }
 }

@@ -95,7 +95,7 @@ export function DashboardCohortPeers({ cohort, peers = [] }) {
       {/* ── Learning with you ── */}
       {hasPeers && (
         <Card className="gap-0 p-5">
-          <Text as="h3" className="mb-4 font-mono text-[12px] font-bold uppercase tracking-[0.14em] text-ink/70">
+          <Text as="h3" className="mb-4 text-[15px] font-semibold leading-snug text-ink">
             {t("learningWithYou")}
           </Text>
           <Box className="flex flex-wrap gap-x-5 gap-y-4">
@@ -120,7 +120,7 @@ export function DashboardCohortPeers({ cohort, peers = [] }) {
       {hasPodium && (
         <Card className="gap-0 p-5">
           <Box className="mb-4 flex items-center justify-between gap-2">
-            <Text as="h3" className="font-mono text-[12px] font-bold uppercase tracking-[0.14em] text-ink/70">
+            <Text as="h3" className="text-[15px] font-semibold leading-snug text-ink">
               {t("title")}
             </Text>
             <Link href="/leaderboard" className="shrink-0 text-[11.5px] font-bold text-accent-blue hover:underline">

@@ -29,7 +29,8 @@
         "quiz": "Quiz",
         "document": "Documento",
         "course": "Curso"
-      }
+      },
+      "progressLabel": "{pct}% concluído"
     },
     "myCourses": {
       "header": {
@@ -97,7 +98,17 @@
         "total": "<b>{duration}</b> no total",
         "completed": "Concluído",
         "inProgress": "Em andamento",
-        "notStarted": "Não iniciado"
+        "notStarted": "Não iniciado",
+        "percentDone": "{pct}% concluído",
+        "resumeLesson": "Retomar: {title}",
+        "startLesson": "Iniciar: {title}",
+        "takeAssessment": "Fazer a avaliação",
+        "passMark": "Nota mínima {pct}%",
+        "nextLine": "Próxima: lição {n} de {total} · {type} · {min} min",
+        "pathLock": {
+          "goTo": "Ir para {course}",
+          "line": "Desbloqueia quando você concluir {course}, o curso anterior na sua trilha de aprendizagem {path}."
+        }
       },
       "skills": {
         "gained": "Habilidades que você adquiriu",
@@ -207,7 +218,6 @@
       "allLearning": "Todo o aprendizado",
       "noMatch": "Nenhum aprendizado corresponde à sua pesquisa",
       "noMatchHint": "Tente outro termo ou limpe os filtros.",
-      "recommended": "Recomendado para você",
       "empty": {
         "title": "Ainda não há nada aberto para participar",
         "body": "O catálogo lista os cursos e sessões que sua organização abriu para todos. O que foi atribuído diretamente a você já está esperando em <courses>Meus cursos</courses> e <sessions>Minhas sessões</sessions>."
@@ -259,7 +269,18 @@
         "sessionsEmpty": "No momento não há sessões ao vivo abertas para reserva."
       },
       "searchSessions": "Buscar sessões, instrutores…",
-      "allFormats": "Todos os formatos"
+      "allFormats": "Todos os formatos",
+      "show": {
+        "label": "Mostrar",
+        "open": "Ainda não inscrito",
+        "all": "Tudo"
+      },
+      "allJoined": {
+        "courses": "Você já se inscreveu em todos os cursos daqui",
+        "sessions": "Você já se inscreveu ou está na espera de todas as sessões daqui",
+        "hint": "Seu aprendizado está em Meus cursos e Minhas sessões.",
+        "showAll": "Mostrar tudo"
+      }
     },
     "catalogMock": {
       "header": {
@@ -405,6 +426,41 @@
       "moreCourses": "Mais {count} cursos para o selo <b>{title}</b>",
       "finishByStrip": "Conclua até {by} para o selo {title}",
       "finishByHero": "Conclua até {by} para ganhar o selo <b>{title}</b>"
+    },
+    "state": {
+      "overdue": "Atrasado há {days, plural, one {# dia} other {# dias}}",
+      "failed": "Avaliação não aprovada",
+      "dueToday": "Vence hoje",
+      "dueIn": "Vence em {days, plural, one {# dia} other {# dias}}",
+      "inProgress": "Em andamento",
+      "notStarted": "Não iniciado",
+      "completed": "Concluído",
+      "due": "Vence em {date}",
+      "left": "Faltam {time}",
+      "minutes": "{m} min",
+      "hours": "{h} h",
+      "hoursMinutes": "{h} h {m} min",
+      "scoreNeeded": "Você obteve {score}%, são necessários {pass}%",
+      "assessmentDue": "Seja aprovado na avaliação para concluir",
+      "pointsUpTo": "Até {points} pts",
+      "cta": {
+        "start": "Iniciar curso",
+        "resume": "Retomar",
+        "retake": "Refazer avaliação",
+        "review": "Revisar curso",
+        "certificate": "Ver certificado"
+      }
+    },
+    "points": {
+      "heading": "Pontos deste curso",
+      "complete": "Concluir o curso",
+      "attend": "Participar da sessão",
+      "early": "Concluir antes do prazo",
+      "earlyBy": "Concluir até {date} (antecipado)",
+      "assessment": "{count, plural, one {Ser aprovado na avaliação (nota maior rende mais)} other {Ser aprovado em cada avaliação (nota maior rende mais)}}",
+      "range": "de +{min} a +{max}",
+      "earnedSoFar": "Ganhos até agora",
+      "ofUpTo": "{earned} de até {max}"
     }
   }
 }

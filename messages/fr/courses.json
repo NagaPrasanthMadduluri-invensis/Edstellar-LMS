@@ -29,7 +29,8 @@
         "quiz": "Quiz",
         "document": "Document",
         "course": "Cours"
-      }
+      },
+      "progressLabel": "{pct} % terminé"
     },
     "myCourses": {
       "header": {
@@ -97,7 +98,17 @@
         "total": "<b>{duration}</b> au total",
         "completed": "Terminé",
         "inProgress": "En cours",
-        "notStarted": "Non commencé"
+        "notStarted": "Non commencé",
+        "percentDone": "{pct} % terminé",
+        "resumeLesson": "Reprendre : {title}",
+        "startLesson": "Commencer : {title}",
+        "takeAssessment": "Passer l'évaluation",
+        "passMark": "Note de passage {pct} %",
+        "nextLine": "Suivant : leçon {n} sur {total} · {type} · {min} min",
+        "pathLock": {
+          "goTo": "Aller à {course}",
+          "line": "Se débloque lorsque vous terminez {course}, le cours qui le précède dans votre parcours d'apprentissage {path}."
+        }
       },
       "skills": {
         "gained": "Compétences acquises",
@@ -207,7 +218,6 @@
       "allLearning": "Toute la formation",
       "noMatch": "Aucune formation ne correspond à votre recherche",
       "noMatchHint": "Essayez un autre terme ou effacez les filtres.",
-      "recommended": "Recommandé pour vous",
       "empty": {
         "title": "Rien n'est encore ouvert à l'inscription",
         "body": "Le catalogue présente les cours et sessions que votre organisation a ouverts à tous. Ce qui vous est assigné directement vous attend déjà dans <courses>Mes cours</courses> et <sessions>Mes sessions</sessions>."
@@ -259,7 +269,18 @@
         "sessionsEmpty": "Aucune session en direct n'est ouverte à la réservation pour le moment."
       },
       "searchSessions": "Rechercher des sessions, formateurs…",
-      "allFormats": "Tous les formats"
+      "allFormats": "Tous les formats",
+      "show": {
+        "label": "Afficher",
+        "open": "Pas encore rejoint",
+        "all": "Tout"
+      },
+      "allJoined": {
+        "courses": "Vous avez rejoint tous les cours proposés ici",
+        "sessions": "Vous avez rejoint toutes les sessions ici, ou êtes en liste d’attente",
+        "hint": "Votre apprentissage se trouve dans Mes cours et Mes sessions.",
+        "showAll": "Tout afficher"
+      }
     },
     "catalogMock": {
       "header": {
@@ -405,6 +426,41 @@
       "moreCourses": "{count} cours de plus pour le badge <b>{title}</b>",
       "finishByStrip": "Terminez avant le {by} pour le badge {title}",
       "finishByHero": "Terminez avant le {by} pour obtenir le badge <b>{title}</b>"
+    },
+    "state": {
+      "overdue": "En retard de {days, plural, one {# jour} other {# jours}}",
+      "failed": "Évaluation non réussie",
+      "dueToday": "À rendre aujourd'hui",
+      "dueIn": "À rendre dans {days, plural, one {# jour} other {# jours}}",
+      "inProgress": "En cours",
+      "notStarted": "Pas commencé",
+      "completed": "Terminé",
+      "due": "À rendre le {date}",
+      "left": "{time} restantes",
+      "minutes": "{m} min",
+      "hours": "{h} h",
+      "hoursMinutes": "{h} h {m} min",
+      "scoreNeeded": "Score {score} %, {pass} % requis",
+      "assessmentDue": "Réussissez l'évaluation pour terminer",
+      "pointsUpTo": "Jusqu'à {points} pts",
+      "cta": {
+        "start": "Commencer le cours",
+        "resume": "Reprendre",
+        "retake": "Repasser l'évaluation",
+        "review": "Revoir le cours",
+        "certificate": "Voir le certificat"
+      }
+    },
+    "points": {
+      "heading": "Points pour ce cours",
+      "complete": "Terminer le cours",
+      "attend": "Assister à la session",
+      "early": "Terminer en avance",
+      "earlyBy": "Terminer avant le {date} (en avance)",
+      "assessment": "{count, plural, one {Réussir l'évaluation (meilleur score, plus de points)} other {Réussir chaque évaluation (meilleur score, plus de points)}}",
+      "range": "de +{min} à +{max}",
+      "earnedSoFar": "Gagnés jusqu'ici",
+      "ofUpTo": "{earned} sur {max} max."
     }
   }
 }

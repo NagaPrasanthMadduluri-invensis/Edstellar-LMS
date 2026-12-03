@@ -56,9 +56,10 @@ test('admin previews a draft course as a learner and nothing is recorded', async
   await expect(page).toHaveURL(new RegExp(`/admin/courses/${publicId}/preview$`));
   await page.getByRole('link', { name: 'Start', exact: true }).click();
   await expect(page).toHaveURL(/\/preview\/assessments\//);
+  await page.getByRole('button', { name: /Start attempt/ }).click();
   await expect(page.getByText(question)).toBeVisible();
   await page.getByRole('radio', { name: 'Paris' }).click();
-  await page.getByRole('button', { name: 'Submit Assessment' }).click();
+  await page.getByRole('button', { name: 'Submit assessment' }).click();
   await expect(page.getByText('Congratulations!')).toBeVisible();
 
   // ── Nothing was written for the admin ──

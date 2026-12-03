@@ -43,6 +43,8 @@ test('Admin sets the LinkedIn page ID; the learner gets Add to LinkedIn and Shar
     // ── Learner: the two LinkedIn links ──
     const page = await pageAs(browser, learner);
     await page.goto('/certifications');
+    // The LinkedIn links live inside the certificate's Share menu.
+    await page.getByTestId('certificate-share').first().click();
     const add = page.getByTestId('add-to-linkedin').first();
     await expect(add).toBeVisible();
     await expect(add).toHaveAttribute('target', '_blank');
@@ -55,6 +57,8 @@ test('Admin sets the LinkedIn page ID; the learner gets Add to LinkedIn and Shar
     expect(href.searchParams.get('certUrl')).toMatch(new RegExp(`/verify/${cert.certificate_code}$`));
     const share = page.getByTestId('share-on-linkedin').first();
     expect(await share.getAttribute('href')).toMatch(/^https:\/\/www\.linkedin\.com\/sharing\/share-offsite\/\?url=/);
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('add-to-linkedin').first()).toBeHidden();
 
     // ── The external certification form offers LinkedIn Learning ──
     await page.getByRole('button', { name: /Add external certification/ }).click();

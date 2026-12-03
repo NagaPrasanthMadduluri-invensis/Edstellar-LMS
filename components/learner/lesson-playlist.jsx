@@ -31,7 +31,7 @@ const TYPE_LABEL_KEY = {
   quiz: "typeQuiz",
 };
 const typeLabel = (type, t) =>
-  type === "scorm" ? "SCORM" : t(TYPE_LABEL_KEY[type] || "typeVideo");
+  type === "scorm" ? t("typeElearning") : t(TYPE_LABEL_KEY[type] || "typeVideo");
 
 /**
  * The lesson playlist — every lesson in the course, grouped by module, with a
@@ -44,7 +44,7 @@ const typeLabel = (type, t) =>
  * server (LearnerService.lesson) so the sidebar and the lock the page enforces
  * can never disagree.
  */
-export function LessonPlaylist({ playlist = [], courseId, preview = false }) {
+export function LessonPlaylist({ playlist = [], courseId, courseName = null, preview = false }) {
   const t = useTranslations("lessons.playlist");
   const [open, setOpen] = useState(true);
   useEffect(() => {
@@ -90,10 +90,15 @@ export function LessonPlaylist({ playlist = [], courseId, preview = false }) {
         <Box className="flex items-center gap-2 min-w-0">
           <ListVideo className="h-4 w-4 shrink-0 text-navy" />
           <Box className="min-w-0">
-            <Text as="p" className="text-sm font-semibold leading-none">{t("courseContent")}</Text>
+            {/* The course is named, with its progress: "Course content" alone
+                left a learner unsure which course they were in. */}
+            <Text as="p" className="line-clamp-2 text-sm font-semibold leading-snug">{courseName || t("courseContent")}</Text>
             <Text as="p" className="mt-1 text-[11px] text-text-3">
               {t("progressCount", { done: doneCount, total: playlist.length })}
             </Text>
+            <Box className="mt-1.5 h-1 overflow-hidden rounded-full bg-surface-3">
+              <Box className="h-full rounded-full bg-accent-blue" style={{ width: `${Math.round((doneCount / playlist.length) * 100)}%` }} />
+            </Box>
           </Box>
         </Box>
         {open ? (

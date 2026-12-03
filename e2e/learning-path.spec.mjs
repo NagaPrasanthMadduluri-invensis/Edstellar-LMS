@@ -79,8 +79,14 @@ test('a two-step path holds step 2 until step 1 is complete', async ({ browser }
   // The gate is enforced, not just drawn: the step-2 lesson refuses to open.
   const [l2] = await db('SELECT public_id FROM lessons WHERE id = $1', [step2.lessonIds[0]]);
   await page.goto(`/my-courses/${step2.publicId}/lessons/${l2.public_id}`);
-  await expect(page.getByText('Complete the earlier required courses in this journey first.')).toBeVisible();
+  await expect(page.getByText(`Finish "${step1.name}" first. It comes before this course in your ${pathTitle} learning path.`)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Save & finish course' })).toHaveCount(0);
+
+  // The locked step's course page offers the way out, not a Start that would be refused.
+  await page.goto(`/my-courses/${step2.publicId}`);
+  await expect(page.getByRole('link', { name: `Go to ${step1.name}` })).toBeVisible();
+  await expect(page.getByText(`Unlocks when you finish ${step1.name}`)).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Start', exact: true })).toHaveCount(0);
 
   // ── Learner: complete step 1 from the path ──
   await page.goto('/learning-paths');
@@ -89,7 +95,7 @@ test('a two-step path holds step 2 until step 1 is complete', async ({ browser }
   await expect(page.getByRole('heading', { name: step1.name })).toBeVisible();
   await page.getByRole('link', { name: /Lesson 1/ }).first().click();
   await page.getByRole('button', { name: 'Save & finish course' }).first().click();
-  await expect(page.getByText('You have completed this course')).toBeVisible();
+  await expect(page.getByText('100% complete')).toBeVisible();
 
   // ── Step 2 is now open ──
   await page.goto('/learning-paths');

@@ -13,6 +13,7 @@ import {
 import Text from "@/components/ui/text";
 import Box from "@/components/ui/box";
 import { cn } from "@/lib/utils";
+import { toDate, formatDay } from "@/lib/dates";
 import { showPopup } from "@/lib/popup-notifications";
 import { useAuth } from "@/hooks/use-auth";
 import { UserAvatar } from "@/components/shared/user-avatar";
@@ -24,6 +25,7 @@ import { DashboardCohortPeers } from "@/components/learner/dashboard-cohort-peer
 import { DashboardQuickActions } from "@/components/learner/dashboard-quick-actions";
 import { DashboardAchievements } from "@/components/learner/dashboard-achievements";
 import { DashboardInProgress } from "@/components/learner/dashboard-in-progress";
+import { DashboardDoNow } from "@/components/learner/dashboard-do-now";
 import { DashboardMonth } from "@/components/learner/dashboard-month";
 import { DashboardAiInsights } from "@/components/learner/dashboard-ai-insights";
 import { EngagementVsLearning } from "@/components/shared/engagement-vs-learning";
@@ -64,13 +66,12 @@ function greeting() {
 /** A `due_date` is a bare YYYY-MM-DD; build it from its parts (§10.3.1.15). */
 function dueParts(iso, locale) {
   if (!iso) return null;
-  const [y, m, d] = String(iso).slice(0, 10).split("-").map(Number);
-  if (!y || !m || !d) return null;
-  const date = new Date(y, m - 1, d);
+  const date = toDate(iso);
+  if (!date) return null;
   return {
-    day: d,
-    month: date.toLocaleDateString(locale === "en" ? "en-GB" : locale, { month: "short" }),
-    full: date.toLocaleDateString(locale === "en" ? "en-GB" : locale, { day: "numeric", month: "short", year: "numeric" }),
+    day: date.getDate(),
+    month: new Intl.DateTimeFormat(locale === "en" ? "en-GB" : locale, { month: "short" }).format(date),
+    full: formatDay(date, locale),
   };
 }
 
@@ -141,7 +142,7 @@ function RailBlock({ title, href, linkLabel, children }) {
   return (
     <Box as="section" className="home-rise rounded-[20px] border border-white/70 bg-white/75 p-4 shadow-[0_6px_20px_-14px_rgba(30,45,64,0.4)] backdrop-blur" style={{ "--i": 4 }}>
       <Box className="mb-3 flex items-center justify-between gap-2">
-        <Text as="h2" className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-text-3">{title}</Text>
+        <Text as="h2" className="text-[15px] font-semibold leading-snug text-ink">{title}</Text>
         {href && (
           <Link href={href} className="flex shrink-0 items-center gap-0.5 text-[11px] font-bold text-accent-blue hover:underline">
             {linkLabel} <ChevronRight className="h-3 w-3 rtl:-scale-x-100" />
@@ -246,6 +247,10 @@ export function DashboardContent() {
           )}
         </Box>
       )}
+
+      {/* ── Do now: overdue and due-this-week work, before anything else
+          (learner audit 2026-12-02). ── */}
+      <DashboardDoNow courses={enrolled_courses} />
 
       {/* ── Achievements, at the top. ── */}
       <DashboardAchievements

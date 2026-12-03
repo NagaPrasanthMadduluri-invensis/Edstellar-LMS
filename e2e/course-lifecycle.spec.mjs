@@ -103,16 +103,17 @@ test('admin builds, publishes and assigns a course; the learner completes it and
   // Back on the Course page, the course reads Completed.
   await expect(page).toHaveURL(new RegExp(`/my-courses/${course.public_id}$`));
   await expect(page.getByText('Completed', { exact: true }).first()).toBeVisible();
-  await expect(page.getByText('You have completed this course')).toBeVisible();
+  await expect(page.getByText('100% complete')).toBeVisible();
 
   const done = await db('SELECT 1 FROM user_lesson_completions WHERE user_id = $1 AND lesson_id = $2', [learner.id, lessons[0].id]);
   expect(done).toHaveLength(1);
 
   // My Courses shows it complete at 100%.
   await page.goto('/my-courses');
-  const doneCard = page.getByRole('link', { name: new RegExp(courseName) });
+  // The card's body (state chip, progress, action) sits beside its title link.
+  const doneCard = page.getByRole('heading', { name: courseName }).locator('xpath=..');
   await expect(doneCard).toContainText('Completed');
-  await expect(doneCard).toContainText('100%');
+  await expect(doneCard).toContainText('View certificate');
 
   // The certificate was issued (best effort, so poll) and is on Certificates.
   const [cert] = await dbUntil(

@@ -29,7 +29,8 @@
         "quiz": "اختبار قصير",
         "document": "مستند",
         "course": "دورة"
-      }
+      },
+      "progressLabel": "مكتمل بنسبة {pct}%"
     },
     "myCourses": {
       "header": {
@@ -97,7 +98,17 @@
         "total": "<b>{duration}</b> في المجموع",
         "completed": "مكتمل",
         "inProgress": "قيد التقدم",
-        "notStarted": "لم يبدأ"
+        "notStarted": "لم يبدأ",
+        "percentDone": "مكتمل بنسبة {pct}%",
+        "resumeLesson": "متابعة: {title}",
+        "startLesson": "ابدأ: {title}",
+        "takeAssessment": "ابدأ التقييم",
+        "passMark": "درجة النجاح {pct}%",
+        "nextLine": "التالي: الدرس {n} من {total} · {type} · {min} دقيقة",
+        "pathLock": {
+          "goTo": "الانتقال إلى {course}",
+          "line": "يُفتح عند إنهاء {course}، الدورة التي تسبقها في مسار التعلم {path}."
+        }
       },
       "skills": {
         "gained": "المهارات التي اكتسبتها",
@@ -207,7 +218,6 @@
       "allLearning": "كل التعلم",
       "noMatch": "لا يوجد تعلّم يطابق بحثك",
       "noMatchHint": "جرّب كلمة أخرى أو امسح عوامل التصفية.",
-      "recommended": "موصى به لك",
       "empty": {
         "title": "لا يوجد ما هو متاح للانضمام بعد",
         "body": "يعرض الكتالوج الدورات والجلسات التي فتحتها مؤسستك للجميع. أما ما أُسند إليك مباشرة فهو بانتظارك في <courses>دوراتي</courses> و<sessions>جلساتي</sessions>."
@@ -259,7 +269,18 @@
         "sessionsEmpty": "لا توجد جلسات مباشرة مفتوحة للحجز حاليًا."
       },
       "searchSessions": "ابحث في الجلسات والمدربين…",
-      "allFormats": "جميع الصيغ"
+      "allFormats": "جميع الصيغ",
+      "show": {
+        "label": "عرض",
+        "open": "لم أنضم بعد",
+        "all": "الكل"
+      },
+      "allJoined": {
+        "courses": "لقد انضممت إلى كل الدورات هنا",
+        "sessions": "لقد انضممت إلى كل الجلسات هنا أو أنت في قائمة الانتظار",
+        "hint": "تجد تعلمك في دوراتي وجلساتي.",
+        "showAll": "عرض الكل"
+      }
     },
     "catalogMock": {
       "header": {
@@ -405,6 +426,41 @@
       "moreCourses": "{count} دورات أخرى للحصول على شارة <b>{title}</b>",
       "finishByStrip": "أنهِ قبل {by} للحصول على شارة {title}",
       "finishByHero": "أنهِ قبل {by} لتحصل على شارة <b>{title}</b>"
+    },
+    "state": {
+      "overdue": "متأخر {days, plural, one {يومًا واحدًا} other {# أيام}}",
+      "failed": "لم يتم اجتياز التقييم",
+      "dueToday": "مستحق اليوم",
+      "dueIn": "مستحق خلال {days, plural, one {يوم واحد} other {# أيام}}",
+      "inProgress": "قيد التقدم",
+      "notStarted": "لم يبدأ",
+      "completed": "مكتمل",
+      "due": "الاستحقاق {date}",
+      "left": "متبقٍ {time}",
+      "minutes": "{m} دقيقة",
+      "hours": "{h} س",
+      "hoursMinutes": "{h} س {m} د",
+      "scoreNeeded": "حصلت على {score}%، والمطلوب {pass}%",
+      "assessmentDue": "اجتز التقييم لإكمال الدورة",
+      "pointsUpTo": "حتى {points} نقطة",
+      "cta": {
+        "start": "ابدأ الدورة",
+        "resume": "متابعة",
+        "retake": "إعادة التقييم",
+        "review": "مراجعة الدورة",
+        "certificate": "عرض الشهادة"
+      }
+    },
+    "points": {
+      "heading": "نقاط هذه الدورة",
+      "complete": "إكمال الدورة",
+      "attend": "حضور الجلسة",
+      "early": "الإنهاء مبكرًا",
+      "earlyBy": "الإنهاء قبل {date} (مبكرًا)",
+      "assessment": "{count, plural, one {اجتياز التقييم (الدرجة الأعلى تمنح نقاطًا أكثر)} other {اجتياز كل تقييم (الدرجة الأعلى تمنح نقاطًا أكثر)}}",
+      "range": "من +{min} إلى +{max}",
+      "earnedSoFar": "المكتسب حتى الآن",
+      "ofUpTo": "{earned} من أصل {max}"
     }
   }
 }

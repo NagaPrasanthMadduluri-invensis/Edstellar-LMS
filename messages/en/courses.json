@@ -29,7 +29,8 @@
         "quiz": "Quiz",
         "document": "Document",
         "course": "Course"
-      }
+      },
+      "progressLabel": "{pct}% complete"
     },
     "myCourses": {
       "header": {
@@ -53,24 +54,24 @@
       "tabs": {
         "all": "All",
         "assigned": "Assigned",
-        "inProgress": "In Progress",
+        "inProgress": "In progress",
         "completed": "Completed",
         "failed": "Failed"
       },
       "retry": "Retry",
       "overview": {
-        "heading": "Your Learning Overview",
-        "totalAssigned": "Total Assigned",
+        "heading": "Your learning overview",
+        "totalAssigned": "Total assigned",
         "yetToStart": "{count} yet to start",
-        "inProgress": "In Progress",
+        "inProgress": "In progress",
         "currentlyActive": "Currently active",
         "completed": "Completed",
         "completionRate": "{pct}% completion rate",
-        "avgScore": "Avg Score",
+        "avgScore": "Avg score",
         "acrossAssessments": "Across assessments",
         "failed": "Failed",
         "needRetake": "Need retake",
-        "nextDeadline": "Next Deadline",
+        "nextDeadline": "Next deadline",
         "noDeadlines": "No upcoming deadlines"
       },
       "searchPlaceholder": "Search courses by name or category…",
@@ -97,7 +98,17 @@
         "total": "<b>{duration}</b> total",
         "completed": "Completed",
         "inProgress": "In progress",
-        "notStarted": "Not started"
+        "notStarted": "Not started",
+        "percentDone": "{pct}% complete",
+        "resumeLesson": "Resume: {title}",
+        "startLesson": "Start: {title}",
+        "takeAssessment": "Take the assessment",
+        "passMark": "Pass mark {pct}%",
+        "nextLine": "Next: lesson {n} of {total} · {type} · {min} min",
+        "pathLock": {
+          "goTo": "Go to {course}",
+          "line": "Unlocks when you finish {course}, the course before it in your {path} learning path."
+        }
       },
       "skills": {
         "gained": "Skills you gained",
@@ -126,7 +137,7 @@
       "assessments": {
         "heading": "Assessments",
         "unlockHint": "Complete all lessons to unlock",
-        "lockedTitle": "Assessments Locked",
+        "lockedTitle": "Assessments locked",
         "lockedBody": "Complete all {total} lessons before taking the assessment. Currently at {done}/{total}.",
         "passInfo": "Pass: {pass}% · {count, plural, one {# question} other {# questions}}",
         "best": "Best: {score}%",
@@ -207,7 +218,6 @@
       "allLearning": "All learning",
       "noMatch": "No learning matches your search",
       "noMatchHint": "Try a different term or clear the filters.",
-      "recommended": "Recommended for you",
       "empty": {
         "title": "Nothing is open to join yet",
         "body": "The catalogue lists courses and sessions your organization has opened to everyone. Anything assigned to you directly is already waiting in <courses>My Courses</courses> and <sessions>My Sessions</sessions>."
@@ -259,7 +269,18 @@
         "sessionsEmpty": "No live sessions are open to book right now."
       },
       "searchSessions": "Search sessions, trainers…",
-      "allFormats": "All formats"
+      "allFormats": "All formats",
+      "show": {
+        "label": "Show",
+        "open": "Not yet joined",
+        "all": "All"
+      },
+      "allJoined": {
+        "courses": "You have joined every course here",
+        "sessions": "You have joined or are waiting for every session here",
+        "hint": "Your learning is in My Courses and My Sessions.",
+        "showAll": "Show all"
+      }
     },
     "catalogMock": {
       "header": {
@@ -405,6 +426,41 @@
       "moreCourses": "{count} more courses to the <b>{title}</b> badge",
       "finishByStrip": "Finish by {by} for the {title} badge",
       "finishByHero": "Finish by {by} to earn the <b>{title}</b> badge"
+    },
+    "state": {
+      "overdue": "Overdue {days, plural, one {# day} other {# days}}",
+      "failed": "Assessment not passed",
+      "dueToday": "Due today",
+      "dueIn": "Due in {days, plural, one {# day} other {# days}}",
+      "inProgress": "In progress",
+      "notStarted": "Not started",
+      "completed": "Completed",
+      "due": "Due {date}",
+      "left": "{time} left",
+      "minutes": "{m} min",
+      "hours": "{h}h",
+      "hoursMinutes": "{h}h {m}m",
+      "scoreNeeded": "Scored {score}%, {pass}% needed",
+      "assessmentDue": "Pass the assessment to complete",
+      "pointsUpTo": "Up to {points} pts",
+      "cta": {
+        "start": "Start course",
+        "resume": "Resume",
+        "retake": "Retake assessment",
+        "review": "Review course",
+        "certificate": "View certificate"
+      }
+    },
+    "points": {
+      "heading": "Points for this course",
+      "complete": "Complete the course",
+      "attend": "Attend the session",
+      "early": "Finish early",
+      "earlyBy": "Finish by {date} (early)",
+      "assessment": "{count, plural, one {Pass the assessment (a higher score pays more)} other {Pass each assessment (a higher score pays more)}}",
+      "range": "+{min} to +{max}",
+      "earnedSoFar": "Earned so far",
+      "ofUpTo": "{earned} of up to {max}"
     }
   }
 }

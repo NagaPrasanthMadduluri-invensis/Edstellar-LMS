@@ -40,14 +40,14 @@ test('after finishing a course the learner sees it on My Progress, Learning Hour
   await expect(page).toHaveURL(new RegExp(`/my-courses/${course.publicId}$`));
   await page.getByRole('link', { name: /The long lesson/ }).first().click();
   await page.getByRole('button', { name: 'Save & finish course' }).first().click();
-  await expect(page.getByText('You have completed this course')).toBeVisible();
+  await expect(page.getByText('100% complete')).toBeVisible();
 
   // ── My Progress: learning history and hours ──
   await page.goto('/progress');
   await expect(page.getByRole('heading', { name: /Lifetime learning/ })).toBeVisible();
   const historyRow = page.getByRole('row').filter({ hasText: course.name });
   await expect(historyRow).toBeVisible();
-  await expect(historyRow).toContainText('completed');
+  await expect(historyRow.locator('.chip.chip-complete')).toContainText(/completed/i);
   await expect(page.getByText('This month', { exact: true }).first().locator('xpath=..')).toContainText('10h');
   await expect(page.getByText('Monthly goal', { exact: true }).first().locator('xpath=..')).toContainText('10h');
   const credited = await db(

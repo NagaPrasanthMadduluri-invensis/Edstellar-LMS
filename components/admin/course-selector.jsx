@@ -315,6 +315,8 @@ export function CourseSelector() {
                     {course.thumbnail_url ? (
                       <CourseArt
                         thumbnailUrl={course.thumbnail_url}
+                        category={course.category}
+                        seed={course.public_id ?? course.id}
                         alt={course.name}
                         scrim="light"
                         sizes="48px"

@@ -41,7 +41,10 @@ test('a learner launches a Tin Can package; the content reports passed and the l
   const launched = page.waitForResponse((r) => r.url().includes('/api/learner/xapi/launch/') && r.status() === 200);
   await page.goto(`/scorm-player/${pkg.public_id}`);
   const launch = (await (await launched).json()).launch;
-  await expect(page.getByText('xAPI (Tin Can)')).toBeVisible();
+  // The standard badge is for admins (preview only, learner audit LP6); a
+  // learner just sees their course. Wait for the player frame instead.
+  await expect(page.locator('iframe')).toBeVisible();
+  await expect(page.getByText('xAPI (Tin Can)')).toHaveCount(0);
   const frameSrc = await page.locator('iframe').getAttribute('src');
   expect(frameSrc).toContain(`/scorm/`);
   expect(frameSrc).toContain('endpoint=');

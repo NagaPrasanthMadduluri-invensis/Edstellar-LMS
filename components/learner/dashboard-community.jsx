@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
+import { formatDayShort } from "@/lib/dates";
 import { MessageSquare, Heart, MessagesSquare } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import Text from "@/components/ui/text";
@@ -36,7 +37,7 @@ function timeAgo(value, t, locale) {
   if (hours < 24) return t("hoursAgo", { count: hours });
   const days = Math.floor(hours / 24);
   if (days < 7) return t("daysAgo", { count: days });
-  return then.toLocaleDateString(locale === "en" ? "en-GB" : locale, { day: "numeric", month: "short" });
+  return formatDayShort(then, locale);
 }
 
 export function DashboardCommunity() {

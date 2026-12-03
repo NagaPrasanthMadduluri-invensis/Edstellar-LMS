@@ -1,6 +1,6 @@
 "use client";
 
-import { useAppFormatter } from "@/lib/use-app-formatter";
+import { useDates } from "@/lib/use-dates";
 import { useEffect, useState } from "react";
 import {
   AlertTriangle, BookOpen, Building2, CalendarCheck, CalendarClock,
@@ -54,12 +54,9 @@ import { cn } from "@/lib/utils";
  * (§10.3.1.2).
  */
 /** A stored date (YYYY-MM-DD) reads in the reader's locale; anything else stays as sent. */
-function dateOnly(value, format) {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value ?? "");
-  if (!m) return value;
-  return format.dateTime(new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])), {
-    day: "numeric", month: "short", year: "numeric",
-  });
+function dateOnly(value, dates) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value ?? "")) return value;
+  return dates.day(value);
 }
 
 /** The stored value picks the label; anything unknown reads as the default. */
@@ -149,7 +146,7 @@ export function OrganizationSettingsDialog({ open, onOpenChange }) {
 function OrgView({ org: o, canEdit, onEdit }) {
   const t = useTranslations("adminOrg.org");
   const locale = useLocale();
-  const format = useAppFormatter();
+  const dates = useDates();
   const cs = CONTRACT_STATE[o.contract_state] ?? CONTRACT_STATE.none;
   const contractKey = CONTRACT_STATE[o.contract_state] ? o.contract_state : "none";
   const renewalSoon =
@@ -286,10 +283,10 @@ function OrgView({ org: o, canEdit, onEdit }) {
               label={t("fact.billingCycle")}
               value={o.billing_cycle && t.has(`billing.${o.billing_cycle}`) ? t(`billing.${o.billing_cycle}`) : o.billing_cycle}
             />
-            <Fact label={t("fact.contractStart")} value={dateOnly(o.contract_start, format)} />
+            <Fact label={t("fact.contractStart")} value={dateOnly(o.contract_start, dates)} />
             <Fact
               label={t("fact.contractEnd")}
-              value={dateOnly(o.contract_end, format)}
+              value={dateOnly(o.contract_end, dates)}
               chip={o.contract_end ? { label: t(`contract.${contractKey}`), className: cs.chip } : null}
             />
             <Fact label={t("fact.contractValue")} value={formatMoney(o.contract_value, locale)} />

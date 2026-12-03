@@ -69,16 +69,24 @@ test('admin builds a live assessment; the learner fails, then passes, and earns 
   // ── First attempt: wrong answer ──
   await page.getByRole('link', { name: 'Start' }).click();
   await expect(page).toHaveURL(/\/assessments\//);
+  // A start screen comes first: the questions are not open until the learner starts.
+  await expect(page.getByRole('button', { name: 'Start attempt 1' })).toBeVisible();
+  await expect(page.getByText(question)).toHaveCount(0);
+  await page.getByRole('button', { name: 'Start attempt 1' }).click();
   await expect(page.getByText(question)).toBeVisible();
   await page.getByRole('radio', { name: 'Lyon' }).click();
-  await page.getByRole('button', { name: 'Submit Assessment' }).click();
+  await page.getByRole('button', { name: 'Submit assessment' }).click();
   await expect(page.getByText('Keep Trying!')).toBeVisible();
   await expect(page.getByText('You need 60% to pass.')).toBeVisible();
 
   // ── Retake: right answer ──
-  await page.getByRole('button', { name: 'Retake Assessment' }).first().click();
+  await page.getByRole('button', { name: 'Retake assessment' }).first().click();
+  // Retake returns to the start screen, showing the earlier attempt; the next attempt starts on click.
+  await expect(page.getByText(question)).toHaveCount(0);
+  await expect(page.getByText('#1 · 0%')).toBeVisible();
+  await page.getByRole('button', { name: 'Start attempt 2' }).click();
   await page.getByRole('radio', { name: 'Paris' }).click();
-  await page.getByRole('button', { name: 'Submit Assessment' }).click();
+  await page.getByRole('button', { name: 'Submit assessment' }).click();
   await expect(page.getByText('Congratulations!')).toBeVisible();
 
   const attempts = await db('SELECT percentage, is_passed FROM user_assessment_attempts WHERE user_id = $1 AND assessment_id = $2 ORDER BY id', [learner.id, assessment.id]);
@@ -88,11 +96,12 @@ test('admin builds a live assessment; the learner fails, then passes, and earns 
   await page.getByRole('button', { name: 'Back to Course' }).first().click();
   await expect(page.getByText('Best: 100%')).toBeVisible();
   await expect(page.getByText('2 attempts')).toBeVisible();
-  await expect(page.getByText('You have completed this course')).toBeVisible();
+  await expect(page.getByText('100% complete')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'View certificate' })).toBeVisible();
 
   // ── Points: course completed 100 + perfect score 200 + finished early 75 ──
   await page.goto('/achievements');
-  const total = page.getByText('Total Points').locator('xpath=..');
+  const total = page.getByText('Total points').locator('xpath=..');
   await expect(total).toContainText('375');
   await expect(page.getByText('+200').first()).toBeVisible();
 
@@ -122,6 +131,7 @@ test('the learner answers fill-in-the-blank, matching and multi-select questions
 
   const page = await pageAs(browser, learner);
   await page.goto(`/my-courses/${course.publicId}/assessments/${row.public_id}`);
+  await page.getByRole('button', { name: 'Start attempt 1' }).click();
   await expect(page.getByText('The capital of Italy is ___')).toBeVisible();
 
   // The key is not in the page: the matching question offers both capitals unpaired.
@@ -130,8 +140,8 @@ test('the learner answers fill-in-the-blank, matching and multi-select questions
   await page.getByLabel('Spain').selectOption('Madrid');
   await page.getByRole('checkbox', { name: '2' }).click();
   await page.getByRole('checkbox', { name: '3' }).click();
-  await expect(page.getByText('3 of 3 questions answered')).toBeVisible();
-  await page.getByRole('button', { name: 'Submit Assessment' }).click();
+  await expect(page.getByText('3 of 3 questions answered').first()).toBeVisible();
+  await page.getByRole('button', { name: 'Submit assessment' }).click();
 
   await expect(page.getByText('Congratulations!')).toBeVisible();
   await expect(page.getByText('Expected answer:')).toBeVisible();

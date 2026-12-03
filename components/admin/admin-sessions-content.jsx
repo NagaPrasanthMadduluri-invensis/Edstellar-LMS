@@ -914,6 +914,7 @@ function SessionCard({
         <CourseArt
           thumbnailUrl={s.thumbnail_url}
           contentType="session"
+          seed={s.public_id ?? s.id}
           alt=""
           scrim="light"
           sizes="(max-width: 768px) 100vw, 33vw"

@@ -102,7 +102,11 @@
       "attendanceRate": "Attendance rate",
       "hoursNote": "Sessions you attend count toward your <link>learning hours</link> and leaderboard points, exactly as courses do. Only your trainer can mark you present.",
       "upcomingHeading": "Upcoming sessions",
-      "pastHeading": "Past sessions"
+      "pastHeading": "Past sessions",
+      "ended": "Ended",
+      "liveNow": "Live now",
+      "joinFrom": "Join opens at {time}",
+      "joinLater": "Join opens 10 minutes before the start"
     },
     "calendar": {
       "calendar": "Calendar",

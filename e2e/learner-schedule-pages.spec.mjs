@@ -44,6 +44,7 @@ test('My Assessments shows a Live assessment Locked, then Start once the course 
   await expect(open.getByRole('button', { name: 'Start' })).toBeVisible();
   await open.getByRole('button', { name: 'Start' }).click();
   await expect(page).toHaveURL(new RegExp(`/my-courses/[^/]+/assessments/(${pub}|${assessment.id})$`));
+  await page.getByRole('button', { name: 'Start attempt 1' }).click();
   await expect(page.getByText('Capital of France?')).toBeVisible();
   await page.context().close();
 });
@@ -108,7 +109,15 @@ test('a rostered session appears on the learner and trainer training calendars',
   // The same button is on the session's card in My Sessions.
   await page.goto('/my-sessions');
   const card = page.locator('[data-slot="card"]').filter({ hasText: title });
-  expect(await saveCalendar(page, card)).toContain(`SUMMARY:${title}`);
+  // Once 10:00 IST has passed the session sits under "Past sessions", whose
+  // cards offer nothing to add to a calendar (learner audit: past by date).
+  const istHour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', hour12: false }).format(new Date()));
+  if (istHour >= 10) {
+    await expect(card).toBeVisible();
+    await expect(card.getByTestId('add-to-calendar')).toHaveCount(0);
+  } else {
+    expect(await saveCalendar(page, card)).toContain(`SUMMARY:${title}`);
+  }
   await page.context().close();
 
   // ── Trainer (the fixture trainer is only read, never changed) ──

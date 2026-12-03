@@ -183,7 +183,10 @@
       "browse": "Ver sesiones abiertas",
       "now": "Ahora",
       "dateTbc": "Fecha por confirmar",
-      "viewAll": "Ver todo"
+      "viewAll": "Ver todo",
+      "liveNow": "En directo",
+      "joinFrom": "Acceso desde las {time}",
+      "join": "Unirse"
     },
     "skills": {
       "title": "Mis habilidades",
@@ -391,6 +394,23 @@
       "data": "Las cifras detrás",
       "dataNote": "Tus cifras reales, tomadas de tu historial. No escritas por IA.",
       "writingDeep": "Escribiendo tu informe a fondo en dos pasadas cuidadosas. Tarda uno o dos minutos…"
+    },
+    "doNow": {
+      "title": "Para hacer ahora",
+      "summary": "{count, plural, one {# curso vence esta semana} other {# cursos vencen esta semana}}",
+      "summaryOverdue": "{overdue} vencidos",
+      "total": "unos {time} en total",
+      "all": "Ver los {count}",
+      "overdueSince": "Vencido desde el {date}",
+      "dueToday": "Vence hoy",
+      "dueIn": "Vence el {date}, {days, plural, one {en # día} other {en # días}}",
+      "left": "Quedan {time}",
+      "done": "{pct}% hecho",
+      "resume": "Continuar",
+      "start": "Empezar",
+      "clearTitle": "Nada vence esta semana",
+      "clearBody": "Ningún curso está vencido ni vence en los próximos {days} días.",
+      "andSoon": "{count} más vencen esta semana"
     }
   }
 }

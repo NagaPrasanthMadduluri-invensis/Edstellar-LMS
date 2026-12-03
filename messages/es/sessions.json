@@ -102,7 +102,11 @@
       "attendanceRate": "Tasa de asistencia",
       "hoursNote": "Las sesiones a las que asistes cuentan para tus <link>horas de aprendizaje</link> y tus puntos de la clasificación, igual que los cursos. Solo tu formador puede marcarte como presente.",
       "upcomingHeading": "Próximas sesiones",
-      "pastHeading": "Sesiones pasadas"
+      "pastHeading": "Sesiones pasadas",
+      "ended": "Finalizada",
+      "liveNow": "En directo",
+      "joinFrom": "El acceso se abre a las {time}",
+      "joinLater": "El acceso se abre 10 minutos antes del inicio"
     },
     "calendar": {
       "calendar": "Calendario",

@@ -410,9 +410,13 @@ export function ScormPlayerClient({
           <BookOpen className="h-4 w-4 text-navy shrink-0" />
           <Text as="span" className="text-sm font-semibold truncate">{pkg.title}</Text>
           <Badge className={cn("text-[11px] hidden sm:flex", statusCfg.cls)}>{t(`status.${statusCfg.labelKey}`)}</Badge>
-          <Badge className="text-[11px] border-0 bg-paper-cream text-navy hidden md:flex">
-            {standardLabel(pkg)}
-          </Badge>
+          {/* The package standard ("SCORM 1.2") is an admin's concern, not a
+              learner's (audit LP6), so only a preview shows it. */}
+          {preview && (
+            <Badge className="text-[11px] border-0 bg-paper-cream text-navy hidden md:flex">
+              {standardLabel(pkg)}
+            </Badge>
+          )}
         </Box>
 
         <Box className="flex items-center gap-3 shrink-0">

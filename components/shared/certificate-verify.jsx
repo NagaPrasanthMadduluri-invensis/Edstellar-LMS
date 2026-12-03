@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { formatDay } from "@/lib/dates";
 import {
   BadgeCheck,
   ShieldCheck,
@@ -29,8 +30,7 @@ function toDate(value) {
   return Number.isNaN(d.getTime()) ? null : d;
 }
 function longDate(value, locale) {
-  const d = toDate(value);
-  return d ? d.toLocaleDateString(locale === "en" ? "en-GB" : locale, { day: "numeric", month: "long", year: "numeric" }) : "—";
+  return formatDay(value, locale) ?? "—";
 }
 function duration(minutes, t) {
   if (minutes === null || minutes === undefined) return null;

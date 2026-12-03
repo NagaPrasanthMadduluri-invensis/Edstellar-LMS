@@ -35,6 +35,7 @@ import {
 // trainer both open this dialog, and both see their OWN organization's list.
 import { fetchMyOrgOptions } from "@/services/api/profile-api";
 import { cn } from "@/lib/utils";
+import { formatDay, toDate } from "@/lib/dates";
 
 /**
  * Where "Change password" lives differs per portal, and there is no shared
@@ -814,21 +815,16 @@ function ProfileForm({ profile: p, onCancel, onSaved }) {
 /* ── Dates ───────────────────────────────────────────────────────────────── */
 
 function dateLocale(locale) {
-  return locale === "en" ? "en-IN" : locale;
+  return locale === "en" ? "en-GB" : locale;
 }
 
 function formatMonth(value, locale) {
   if (!value) return null;
-  const d = new Date(value);
-  return Number.isNaN(d.getTime())
-    ? null
-    : d.toLocaleDateString(dateLocale(locale), { month: "short", year: "numeric" });
+  const d = toDate(value);
+  return d ? d.toLocaleDateString(dateLocale(locale), { month: "short", year: "numeric" }) : null;
 }
 
 function formatDate(value, locale) {
   if (!value) return null;
-  const d = new Date(value);
-  return Number.isNaN(d.getTime())
-    ? null
-    : d.toLocaleDateString(dateLocale(locale), { day: "numeric", month: "short", year: "numeric" });
+  return formatDay(value, locale);
 }

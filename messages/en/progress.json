@@ -5,11 +5,11 @@
       "hours": "{n}h",
       "hoursUnit": "h",
       "you": "You",
-      "allDepartments": "All Departments",
+      "allDepartments": "All departments",
       "goalBand": {
         "reached": "Goal Reached!",
-        "close": "Almost There",
-        "ontrack": "On Track",
+        "close": "Almost there",
+        "ontrack": "On track",
         "behind": "Behind"
       },
       "learningTypes": {
@@ -24,12 +24,12 @@
       "emphasis": "record",
       "summary": "Completions, scores and time spent across every course.",
       "status": {
-        "notStarted": "not started",
-        "inProgress": "in progress",
-        "completed": "completed",
-        "failed": "failed",
-        "cancelled": "cancelled",
-        "upcoming": "upcoming"
+        "notStarted": "Not started",
+        "inProgress": "In progress",
+        "completed": "Completed",
+        "failed": "Not passed",
+        "cancelled": "Cancelled",
+        "upcoming": "Upcoming"
       },
       "tabs": {
         "courses": "Courses",
@@ -49,7 +49,9 @@
         "certificates": "Certificates",
         "earned": "Earned",
         "allTimeHours": "All-time hours",
-        "acrossEvery": "Across every course"
+        "acrossEvery": "Across every course",
+        "plusSessions": "Plus {count, plural, one {# session} other {# sessions}}",
+        "coursesOnly": "Courses assigned to you"
       },
       "deadlines": {
         "title": "Deadlines & at-risk",
@@ -104,7 +106,8 @@
         "noCourses": "No courses assigned yet.",
         "noPaths": "No learning paths assigned yet. Your admin builds these from existing courses.",
         "noSessions": "No sessions booked yet.",
-        "completedExternally": "completed externally"
+        "completedExternally": "completed externally",
+        "fromPath": "from a learning path"
       }
     },
     "learningHours": {
@@ -184,7 +187,7 @@
     "leaderboard": {
       "tabs": {
         "rankings": "Rankings",
-        "points": "How Points Work",
+        "points": "How points work",
         "kudos": "Kudos"
       },
       "filterDept": "Filter by department",
@@ -215,7 +218,7 @@
         "body": "Points come from finishing lessons, passing assessments and completing learning paths. Recognition is worked out automatically."
       },
       "recognition": {
-        "title": "This Month's Recognition",
+        "title": "This month's recognition",
         "learnerOfMonth": "Learner of the Month",
         "quickLearner": "Quick Learner",
         "assessmentTopper": "Assessment Topper",
@@ -227,18 +230,25 @@
       },
       "points": "Points",
       "full": {
-        "title": "Full Rankings",
-        "allTimeSub": "All-time points",
+        "title": "Full rankings",
+        "allTimeSub": "Top 3 by points, then ranked by course completion",
         "monthSub": "This month's points",
         "allTime": "All-time",
-        "month": "This Month",
-        "rank": "RANK",
-        "learner": "LEARNER",
-        "department": "DEPARTMENT",
-        "badges": "BADGES",
-        "completion": "COMPLETION",
-        "pointsCol": "POINTS",
-        "none": "No learners found."
+        "month": "This month",
+        "rank": "Rank",
+        "learner": "Learner",
+        "department": "Department",
+        "badges": "Badges",
+        "completion": "Completion",
+        "pointsCol": "Points",
+        "none": "No learners found.",
+        "badgeCount": "{count, plural, one {# badge} other {# badges}}"
+      },
+      "page": {
+        "eyebrow": "My achievements",
+        "title": "Leaderboard",
+        "emphasis": "and recognition",
+        "summary": "Points come from finishing lessons, passing assessments and completing learning paths. Recognition is worked out automatically."
       }
     },
     "achievements": {
@@ -248,21 +258,27 @@
         "GOLD": "GOLD",
         "PLATINUM": "PLATINUM"
       },
-      "earned": "EARNED",
+      "earned": "Earned",
       "locked": "Locked",
-      "totalPoints": "Total Points",
+      "totalPoints": "Total points",
       "rankOf": "Rank of {total}",
       "leaderboardOff": "Leaderboard off",
       "hiddenFromRanking": "Hidden from ranking",
-      "badgesEarned": "Badges Earned",
-      "nextBadge": "Next Badge",
-      "collection": "Badge Collection",
-      "history": "Points History",
+      "badgesEarned": "Badges earned",
+      "nextBadge": "Next badge",
+      "collection": "Badge collection",
+      "history": "Points history",
       "noHistory": "No points history yet. Start learning to earn points!",
-      "activity": "ACTIVITY",
-      "detail": "DETAIL",
-      "date": "DATE",
-      "pointsCol": "POINTS"
+      "activity": "Activity",
+      "detail": "Detail",
+      "date": "Date",
+      "pointsCol": "Points",
+      "page": {
+        "eyebrow": "My achievements",
+        "title": "My",
+        "emphasis": "badges and points",
+        "summary": "Every badge you have earned, the next one in reach, and where your points came from."
+      }
     },
     "certificates": {
       "eyebrow": "My achievements",
@@ -271,8 +287,8 @@
       "summary": "Every course you have completed, verified and ready to share.",
       "slice": {
         "certified": "Certified",
-        "progress": "In Progress",
-        "retake": "Needs Retake"
+        "progress": "In progress",
+        "retake": "Needs retake"
       },
       "status": {
         "notStarted": "not started",
@@ -280,7 +296,7 @@
         "completed": "completed",
         "overdue": "overdue"
       },
-      "progressTitle": "Certification Progress",
+      "progressTitle": "Certification progress",
       "allAssigned": "All assigned courses",
       "noCourses": "No courses assigned yet.",
       "due": "Due: {date}",
@@ -301,23 +317,23 @@
       "emptyTitle": "No certificates yet",
       "emptyBody": "Complete an assigned course and pass the assessment to earn your first certificate.",
       "goToCourses": "Go to My Courses",
-      "summaryTitle": "Your Certification Summary",
+      "summaryTitle": "Your certification summary",
       "stat": {
-        "earned": "Certificates Earned",
+        "earned": "Certificates earned",
         "issuedValid": "Issued and valid",
-        "rate": "Certification Rate",
+        "rate": "Certification rate",
         "ofCourses": "{earned} of {total} courses",
-        "avgScore": "Avg Score",
+        "avgScore": "Avg score",
         "acrossEarned": "Across earned certificates",
-        "inProgress": "In Progress",
+        "inProgress": "In progress",
         "pending": "Pending certificate",
-        "needsRetake": "Needs Retake",
+        "needsRetake": "Needs retake",
         "belowPass": "Below pass mark",
         "allPassed": "All passed"
       },
-      "earnedHeading": "Earned Certificates",
-      "pendingHeading": "Pending Certificates",
-      "retakeHeading": "Needs Retake",
+      "earnedHeading": "Earned certificates",
+      "pendingHeading": "Pending certificates",
+      "retakeHeading": "Needs retake",
       "progressLabel": "Progress",
       "continue": "Continue",
       "startCourse": "Start course",
@@ -327,7 +343,10 @@
       "retake": "Retake",
       "addToLinkedIn": "Add to LinkedIn",
       "shareOnLinkedIn": "Share on LinkedIn",
-      "linkedInHint": "Adds it to Licenses and certifications on your LinkedIn profile, with this certificate's ID and verification link."
+      "linkedInHint": "Adds it to Licenses and certifications on your LinkedIn profile, with this certificate's ID and verification link.",
+      "view": "View certificate",
+      "copyText": "Copy text to share",
+      "copied": "Copied"
     },
     "external": {
       "loadFailed": "Could not load your submissions",

@@ -94,7 +94,9 @@ export function TopNav({ showLanguage = true }) {
         <SidebarTrigger className="shrink-0 bg-transparent hover:bg-transparent lg:hidden" />
         <Text
           as="p"
-          className="truncate font-mono text-[11px] font-medium uppercase tracking-wide text-muted-foreground sm:text-xs"
+          // Hidden on a phone (audit MO1): it truncated to "WEDNESDAY, 2 DEC..."
+          // and crowded the menu, bell and avatar the bar is really for.
+          className="hidden truncate font-mono text-[11px] font-medium uppercase tracking-wide text-muted-foreground sm:block sm:text-xs"
         >
           {today}
         </Text>

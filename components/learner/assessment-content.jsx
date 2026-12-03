@@ -21,10 +21,12 @@ import {
   RotateCcw,
   Send,
   Clock,
+  ArrowRight,
 } from "lucide-react";
 import Text from "@/components/ui/text";
 import Box from "@/components/ui/box";
 import { useAuth } from "@/hooks/use-auth";
+import { cn } from "@/lib/utils";
 import {
   fetchAssessment,
   submitAssessmentAttempt,
@@ -370,9 +372,14 @@ export function AssessmentContent({ courseId, assessmentId, preview = false }) {
   const [error, setError] = useState(null);
   const [optionMap, setOptionMap] = useState({});
   const [attempts, setAttempts] = useState([]);
+  // The attempt begins only on "Start attempt" (learner audit: "Retake" used
+  // to drop straight into attempt #4 with all questions open). Nothing is
+  // recorded until submit, so this gate is the page's, not the API's.
+  const [started, setStarted] = useState(false);
 
   const loadData = () => {
     if (!user) return;
+    setStarted(false);
     setData(null);
     setResult(null);
     setAnswers({});
@@ -453,68 +460,107 @@ export function AssessmentContent({ courseId, assessmentId, preview = false }) {
 
   const { assessment, questions, attempt_count } = data;
   const answered = questions.filter((q) => isAnswered(q, answers[q.id])).length;
+  const best = attempts.length ? Math.max(...attempts.map((a) => Number(a.percentage) || 0)) : null;
+  // `is_passed` arrives as 1/0 from SQL and true/false from a fresh submit.
+  const didPass = (a) => a.is_passed === true || Number(a.is_passed) === 1;
+  const passedBefore = attempts.some(didPass);
+  const nextAttempt = (attempt_count ?? attempts.length) + 1;
 
-  return (
-    <Box className="space-y-5">
-      {/* ── Back ── sticky so it stays reachable instead of scrolling away
-          under the top bar on a long assessment. */}
-      <Box className="sticky top-0 z-30 -mx-4 -mt-4 mb-1 flex border-b border-line/60 glass px-4 py-2 sm:-mx-5 sm:px-5 lg:-mx-6 lg:px-6">
-        <Button variant="ghost" size="sm" onClick={() => router.push(courseBasePath(courseId, preview))} className="w-fit">
+  /* ── Start screen ── what this attempt is, before it starts. */
+  if (!started) {
+    const facts = [
+      { label: t("start.questions"), value: questions.length },
+      { label: t("start.toPass"), value: `${assessment.passing_score}%` },
+      { label: t("start.attempts"), value: attempts.length },
+      { label: t("start.best"), value: best === null ? "\u2013" : `${best}%` },
+    ];
+    return (
+      <Box className="mx-auto max-w-2xl space-y-4">
+        <Button variant="ghost" size="sm" onClick={() => router.push(courseBasePath(courseId, preview))} className="w-fit -ms-1">
           <ArrowLeft className="h-4 w-4 me-1.5 rtl:-scale-x-100" />
           {t("backToCourse")}
         </Button>
-      </Box>
-
-      {/* ── Assessment Header ── */}
-      <Card className="gap-0">
-        <Box className="h-1.5 bg-navy" />
-        <CardContent className="p-5">
-          <Box className="flex items-start justify-between gap-4 flex-wrap">
+        <Card className="gap-0 overflow-hidden p-0">
+          <Box className="h-1.5 bg-accent-blue" />
+          <Box className="p-6">
             <Box className="flex items-start gap-3">
-              <Box className="w-11 h-11 rounded-xl bg-paper-cream flex items-center justify-center shrink-0">
-                <ClipboardList className="h-5 w-5 text-navy" />
+              <Box className="tile-accent flex h-11 w-11 shrink-0 items-center justify-center rounded-xl">
+                <ClipboardList className="h-5 w-5" />
               </Box>
-              <Box>
-                <Text as="h1" className="text-lg font-bold">{assessment.title}</Text>
-                {assessment.description && (
-                  <Text as="p" className="text-sm text-muted-foreground mt-0.5">{assessment.description}</Text>
+              <Box className="min-w-0">
+                <Text as="h1" className="text-xl font-semibold leading-snug text-ink">{assessment.title}</Text>
+                {assessment.description && assessment.description.trim() !== assessment.title.trim() && (
+                  <Text as="p" className="mt-1 text-sm text-text-2">{assessment.description}</Text>
                 )}
-                <Box className="flex items-center gap-3 mt-1.5 flex-wrap">
-                  <Text as="span" className="text-xs text-muted-foreground">{t("questionCount", { count: questions.length })}</Text>
-                  <Text as="span" className="text-xs text-muted-foreground">{t("passShort", { score: assessment.passing_score })}</Text>
-                  {attempt_count > 0 && (
-                    <Badge variant="secondary" className="text-[10px] bg-paper-cream text-ink/70">
-                      {t("attemptNumber", { n: attempt_count + 1 })}
-                    </Badge>
-                  )}
+              </Box>
+            </Box>
+
+            <Box as="dl" className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {facts.map((f) => (
+                <Box key={f.label} className="rounded-lg border border-line bg-surface-2 p-3">
+                  <Text as="dd" className="text-lg font-bold tabular-nums text-ink">{f.value}</Text>
+                  <Text as="dt" className="text-[12px] text-text-2">{f.label}</Text>
+                </Box>
+              ))}
+            </Box>
+
+            <Text as="p" className="mt-4 text-sm text-text-2">
+              {passedBefore ? t("start.alreadyPassed") : attempts.length ? t("start.tryAgain", { score: assessment.passing_score }) : t("start.firstTime")}
+            </Text>
+
+            {attempts.length > 0 && (
+              <Box className="mt-4">
+                <Text as="p" className="mb-2 text-[12px] font-semibold text-text-2">{t("previousAttempts")}</Text>
+                <Box as="ul" className="flex flex-wrap gap-2">
+                  {attempts.map((att, i) => (
+                    <Box as="li" key={att.id} className={cn("chip text-[11px] font-semibold", didPass(att) ? "chip-complete" : "chip-error")}>
+                      #{attempts.length - i} · {att.percentage}%
+                    </Box>
+                  ))}
                 </Box>
               </Box>
-            </Box>
-            <Box className="text-end shrink-0">
-              <Text as="p" className="text-2xl font-bold text-navy">{answered}/{questions.length}</Text>
-              <Text as="span" className="text-xs text-muted-foreground">{t("answered")}</Text>
-            </Box>
-          </Box>
-        </CardContent>
-      </Card>
+            )}
 
-      {/* ── Previous attempts ── */}
-      {attempts.length > 0 && (
-        <Card className="p-4">
-          <Text as="p" className="text-sm font-semibold mb-2">{t("previousAttempts")}</Text>
-          <Box className="flex items-center gap-2 flex-wrap">
-            {attempts.map((att, i) => (
-              <Box key={att.id} className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-muted/50 text-xs">
-                <Clock className="h-3 w-3 text-muted-foreground" />
-                <Text as="span">#{attempts.length - i}</Text>
-                <Badge className={`text-[10px] ${att.is_passed ? "bg-paper-cream text-navy" : "bg-error/10 text-error"}`}>
-                  {att.percentage}%
-                </Badge>
-              </Box>
-            ))}
+            <Box className="mt-6 flex flex-wrap gap-2">
+              <Button onClick={() => { setStarted(true); window.scrollTo?.({ top: 0 }); }} className="min-h-11 bg-accent-blue px-5 text-white hover:brightness-110">
+                {t("start.cta", { n: nextAttempt })}
+                <ArrowRight className="ms-1.5 h-4 w-4 rtl:-scale-x-100" />
+              </Button>
+              <Button variant="outline" className="min-h-11" onClick={() => router.push(courseBasePath(courseId, preview))}>
+                {t("backToCourse")}
+              </Button>
+            </Box>
           </Box>
         </Card>
-      )}
+      </Box>
+    );
+  }
+
+  return (
+    <Box className="space-y-5">
+      {/* ── Progress bar ── sticky "n of N answered" for the whole attempt,
+          in place of the old header card, so a long test always says how far
+          along it is. */}
+      <Box className="sticky top-0 z-30 -mx-4 -mt-4 mb-1 border-b border-line/60 glass px-4 py-2 sm:-mx-5 sm:px-5 lg:-mx-6 lg:px-6">
+        <Box className="flex items-center gap-3">
+          <Button variant="ghost" size="sm" onClick={() => router.push(courseBasePath(courseId, preview))} className="w-fit shrink-0 px-2" aria-label={t("backToCourse")}>
+            <ArrowLeft className="h-4 w-4 rtl:-scale-x-100" />
+          </Button>
+          <Box className="min-w-0 flex-1">
+            <Box className="flex items-baseline justify-between gap-2">
+              <Text as="h1" className="truncate text-[14px] font-semibold text-ink">
+                {assessment.title} <Text as="span" className="text-[12px] font-normal text-text-3">· {t("attemptNumber", { n: nextAttempt })} · {t("passShort", { score: assessment.passing_score })}</Text>
+              </Text>
+              <Text as="span" className="shrink-0 text-[12px] font-semibold tabular-nums text-ink">
+                {t("answeredProgress", { answered, total: questions.length })}
+              </Text>
+            </Box>
+            <Box className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-surface-3" role="progressbar" aria-valuenow={answered} aria-valuemin={0} aria-valuemax={questions.length}>
+              <Box className="h-full rounded-full bg-accent-blue transition-all" style={{ width: `${questions.length ? (answered / questions.length) * 100 : 0}%` }} />
+            </Box>
+          </Box>
+        </Box>
+      </Box>
 
       {/* ── Questions ── */}
       <Box className="space-y-4">

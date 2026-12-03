@@ -1,6 +1,6 @@
 "use client";
 
-import { useAppFormatter } from "@/lib/use-app-formatter";
+import { useDates } from "@/lib/use-dates";
 import { apiClient } from "@/lib/api-client";
 import { useEffect, useState, useMemo } from "react";
 import Link from "next/link";
@@ -25,50 +25,99 @@ import { CourseCard as SpotlightCourseCard } from "@/components/shared/course-ca
 import { CourseRewardStrip } from "@/components/learner/course-reward";
 import { BRAND } from "@/lib/brand";
 import { categoryColor, categoryTint } from "@/lib/course-taxonomy";
+import { courseState, byUrgency, minutesLabel } from "@/lib/course-state";
 import { useTranslations } from "next-intl";
 
-/* ── Course card (grid, vertical) ── */
+/* ── Course card (grid, vertical) ──
+   Everything on the card comes from the API row and `courseState`, the one
+   state mapping shared with the course page and Home (lib/course-state.js). */
 function CourseCard({ c }) {
   const t = useTranslations("courses.myCourses");
-  const isComplete = c.status === "completed";
+  const tState = useTranslations("courses.state");
+  const dates = useDates();
+  const { state, chip, days } = courseState(c);
+  const href = `/my-courses/${c.course.public_id ?? c.course.id}`;
   const reward = c.reward;
-  // Overall points — gained if finished, otherwise what is on the table. No
-  // badge line here (the card shows only points and progress).
+  const isComplete = state === "completed";
+
+  const flag = c.isMandatory
+    ? c.category === "Compliance" ? t("flag.compliance") : t("flag.required")
+    : null;
+
+  const statusLabel = {
+    overdue: tState("overdue", { days: Math.abs(days ?? 0) }),
+    failed: tState("failed"),
+    "due-soon": days === 0 ? tState("dueToday") : tState("dueIn", { days }),
+    "in-progress": tState("inProgress"),
+    "not-started": tState("notStarted"),
+    completed: tState("completed"),
+  }[state];
+
+  const dueDate = c.dueDate
+    ? dates.day(c.dueDate)
+    : null;
+  const due = !isComplete && dueDate ? tState("due", { date: dueDate }) : null;
+  const timeLeft =
+    !isComplete && state !== "failed" && c.remainingMinutes > 0
+      ? tState("left", { time: minutesLabel(c.remainingMinutes, tState) })
+      : null;
+
+  const note =
+    state === "failed" || (state === "overdue" && c.status === "failed")
+      ? c.bestScore !== null
+        ? tState("scoreNeeded", { score: c.bestScore, pass: c.passingScore })
+        : tState("assessmentDue")
+      : null;
+
   const points =
     reward && reward.totalPoints > 0
       ? isComplete
         ? t("pointsEarned", { points: reward.earnedPoints })
-        : t("pointsToEarn", { points: reward.totalPoints })
+        : tState("pointsUpTo", { points: reward.totalPoints })
       : null;
-  const flag = c.isMandatory
-    ? c.category === "Compliance"
-      ? t("flag.compliance")
-      : t("flag.required")
-    : null;
 
-  // Above the title: modules count + status. The category/mandatory marker is
-  // NOT repeated here — it already shows as the top-right flag.
-  const modules = c.modulesCount ?? 0;
-  const statusLabel = isComplete
-    ? t("status.completed")
-    : c.status === "assigned"
-      ? t("status.notStarted")
-      : t("status.inProgress");
-  const eyebrow = t("modulesStatus", { count: modules, status: statusLabel });
+  // One action, named for the state (audit: CTA wording by state).
+  let primary;
+  let secondary = null;
+  if (isComplete) {
+    primary = c.certificateId
+      ? { label: tState("cta.certificate"), href: `/certifications?certificate=${c.certificatePublicId ?? c.certificateId}`, icon: "certificate" }
+      : { label: tState("cta.review"), href };
+    if (c.certificateId) secondary = { label: tState("cta.review"), href };
+  } else if (c.status === "failed") {
+    primary = { label: tState("cta.retake"), href: `${href}#assessments` };
+  } else if (c.status === "assigned") {
+    primary = { label: tState("cta.start"), href };
+  } else {
+    primary = { label: tState("cta.resume"), href };
+  }
 
   return (
     <SpotlightCourseCard
-      href={`/my-courses/${c.course.public_id ?? c.course.id}`}
+      href={href}
       title={c.course.name}
-      category={c.category || "General"}
-      eyebrow={eyebrow}
+      category={c.category}
+      seed={c.course.public_id ?? c.course.id}
       contentType={c.contentType}
       thumbnailUrl={c.course.thumbnail_url}
-      progress={c.session ? null : c.status === "assigned" ? 0 : c.progressPct}
-      points={points}
+      status={{ label: statusLabel, className: chip }}
       flag={flag}
+      due={due}
+      dueAlert={state === "overdue"}
+      timeLeft={timeLeft}
+      note={note}
+      progress={c.session || isComplete || c.status === "assigned" ? null : c.progressPct}
+      points={points}
+      primary={primary}
+      secondary={secondary}
     />
   );
+}
+
+/** `dueDate` is a plain YYYY-MM-DD: build it from its parts (§10.3.1.15). */
+function parseDay(value) {
+  const [y, m, d] = String(value).slice(0, 10).split("-").map(Number);
+  return new Date(y, m - 1, d);
 }
 
 /* The "Learning Journey" view that used to sit here is GONE, and it was
@@ -123,7 +172,7 @@ const STATUS_TABS = [
 
 /* ── Main component ── */
 export function MyCoursesContent() {
-  const format = useAppFormatter();
+  const dates = useDates();
   const t = useTranslations("courses.myCourses");
   const { user } = useAuth();
   const [data, setData]           = useState(null);
@@ -145,7 +194,7 @@ export function MyCoursesContent() {
       if (statusFilter !== "all" && c.status !== statusFilter) return false;
       if (q && !c.course.name.toLowerCase().includes(q) && !(c.category || "").toLowerCase().includes(q)) return false;
       return true;
-    });
+    }).sort((a, b) => byUrgency(a, b));
   }, [data, statusFilter, search]);
 
   if (error) return (
@@ -179,31 +228,29 @@ export function MyCoursesContent() {
     { icon: CheckCircle2,  iconBg: "bg-accent-tint", iconColor: "text-accent-blue", circleBg: "bg-accent-tint", value: ov.completed,     label: t("overview.completed"),       sub: t("overview.completionRate", { pct: ov.totalAssigned > 0 ? Math.round(ov.completed / ov.totalAssigned * 100) : 0 }) },
     { icon: Award,         iconBg: "bg-accent-tint",  iconColor: "text-accent-blue",  circleBg: "bg-accent-tint",  value: ov.avgScore !== null ? `${ov.avgScore}%` : "—", label: t("overview.avgScore"), sub: t("overview.acrossAssessments") },
     { icon: AlertTriangle, iconBg: "bg-error/10",     iconColor: "text-error",     circleBg: "bg-error/10",     value: ov.failed,        label: t("overview.failed"),          sub: t("overview.needRetake")                               },
-    { icon: Calendar,      iconBg: "bg-accent-tint",    iconColor: "text-accent-blue",    circleBg: "bg-accent-tint",    value: ov.nextDeadline ? (ov.nextDeadline.date ? format.dateTime(new Date(ov.nextDeadline.date), { day: "numeric", month: "short" }) : ov.nextDeadline.short) : "—", label: t("overview.nextDeadline"), sub: ov.nextDeadline ? ov.nextDeadline.courseName : t("overview.noDeadlines") },
+    { icon: Calendar,      iconBg: "bg-accent-tint",    iconColor: "text-accent-blue",    circleBg: "bg-accent-tint",    value: ov.nextDeadline ? (ov.nextDeadline.date ? dates.dayShort(ov.nextDeadline.date) : ov.nextDeadline.short) : "—", label: t("overview.nextDeadline"), sub: ov.nextDeadline ? ov.nextDeadline.courseName : t("overview.noDeadlines") },
   ];
 
   return (
     <Box className="space-y-5">
 
       <>
-          {/* ── Overview ── */}
-          <Box>
-            <Text as="p" className="text-[10px] font-bold tracking-[0.18em] uppercase text-muted-foreground mb-3">
-              {t("overview.heading")}
-            </Text>
-            <Box className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-              {overviewCards.map((c) => (
-                <Card key={c.label} className="gap-0 relative overflow-hidden p-4">
-                  <Box className={cn("w-9 h-9 rounded-lg flex items-center justify-center mb-2", c.iconBg)}>
-                    <c.icon className={cn("h-4 w-4", c.iconColor)} />
-                  </Box>
-                  <Text as="h2" className="text-3xl font-extrabold leading-none tracking-tight">{c.value}</Text>
-                  <Text as="p" className="text-xs text-muted-foreground mt-0.5">{c.label}</Text>
-                  <Text as="p" className="text-[10px] text-muted-foreground/70 mt-0.5 leading-tight line-clamp-1">{c.sub}</Text>
-                  <Box className={cn("absolute -end-4 -top-4 w-16 h-16 rounded-full opacity-30", c.circleBg)} />
-                </Card>
-              ))}
-            </Box>
+          {/* ── Overview ──
+              One slim strip, not six tall tiles: the audit measured the first
+              card starting below the fold at 1366x768 and on a phone. The
+              figures are the same API overview; only the weight changed. */}
+          <Box as="section" aria-label={t("overview.heading")} className="glass flex flex-wrap items-stretch divide-x divide-line overflow-hidden rounded-2xl rtl:divide-x-reverse">
+            {overviewCards.map((c) => (
+              <Box key={c.label} className="flex min-w-[9.5rem] flex-1 items-center gap-3 px-4 py-3">
+                <Box className={cn("flex h-8 w-8 shrink-0 items-center justify-center rounded-lg", c.iconBg)}>
+                  <c.icon aria-hidden className={cn("h-4 w-4", c.iconColor)} />
+                </Box>
+                <Box className="min-w-0">
+                  <Text as="p" className="text-lg font-bold leading-none tabular-nums text-ink">{c.value}</Text>
+                  <Text as="p" className="mt-1 truncate text-[11.5px] text-text-2" title={c.sub}>{c.label}</Text>
+                </Box>
+              </Box>
+            ))}
           </Box>
 
           {/* ── Search + Filters ── */}
@@ -293,7 +340,7 @@ export function MyCoursesContent() {
               <Text as="p" className="text-xs text-muted-foreground/70 mt-1">{t("emptyHint")}</Text>
             </Card>
           ) : (
-            <Box className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-8">
+            <Box className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 min-[1300px]:grid-cols-4">
               {filtered.map((c) => <CourseCard key={c.enrollmentId} c={c} />)}
             </Box>
           )}

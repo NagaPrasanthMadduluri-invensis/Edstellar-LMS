@@ -24,12 +24,12 @@
       "emphasis": "de aprendizaje",
       "summary": "Cursos completados, puntuaciones y tiempo dedicado en cada curso.",
       "status": {
-        "notStarted": "sin empezar",
-        "inProgress": "en curso",
-        "completed": "completado",
-        "failed": "no superado",
-        "cancelled": "cancelado",
-        "upcoming": "próximo"
+        "notStarted": "Sin empezar",
+        "inProgress": "En curso",
+        "completed": "Completado",
+        "failed": "No superado",
+        "cancelled": "Cancelado",
+        "upcoming": "Próximo"
       },
       "tabs": {
         "courses": "Cursos",
@@ -49,7 +49,9 @@
         "certificates": "Certificados",
         "earned": "Obtenidos",
         "allTimeHours": "Horas totales",
-        "acrossEvery": "En todos los cursos"
+        "acrossEvery": "En todos los cursos",
+        "plusSessions": "Más {count, plural, one {# sesión} other {# sesiones}}",
+        "coursesOnly": "Cursos asignados a ti"
       },
       "deadlines": {
         "title": "Fechas límite y en riesgo",
@@ -104,7 +106,8 @@
         "noCourses": "Aún no tienes cursos asignados.",
         "noPaths": "Aún no tienes rutas de aprendizaje asignadas. Tu administrador las crea a partir de cursos existentes.",
         "noSessions": "Aún no tienes sesiones reservadas.",
-        "completedExternally": "completado externamente"
+        "completedExternally": "completado externamente",
+        "fromPath": "de una ruta de aprendizaje"
       }
     },
     "learningHours": {
@@ -228,17 +231,24 @@
       "points": "Puntos",
       "full": {
         "title": "Clasificación completa",
-        "allTimeSub": "Puntos totales",
+        "allTimeSub": "Los 3 primeros por puntos; después, por cursos completados",
         "monthSub": "Puntos de este mes",
         "allTime": "Total",
         "month": "Este mes",
-        "rank": "POSICIÓN",
-        "learner": "PARTICIPANTE",
-        "department": "DEPARTAMENTO",
-        "badges": "INSIGNIAS",
-        "completion": "FINALIZACIÓN",
-        "pointsCol": "PUNTOS",
-        "none": "No se encontraron participantes."
+        "rank": "Posición",
+        "learner": "Participante",
+        "department": "Departamento",
+        "badges": "Insignias",
+        "completion": "Finalización",
+        "pointsCol": "Puntos",
+        "none": "No se encontraron participantes.",
+        "badgeCount": "{count, plural, one {# insignia} other {# insignias}}"
+      },
+      "page": {
+        "eyebrow": "Mis logros",
+        "title": "Clasificación",
+        "emphasis": "y reconocimiento",
+        "summary": "Los puntos se obtienen al terminar lecciones, aprobar evaluaciones y completar rutas de aprendizaje. El reconocimiento se calcula automáticamente."
       }
     },
     "achievements": {
@@ -248,7 +258,7 @@
         "GOLD": "ORO",
         "PLATINUM": "PLATINO"
       },
-      "earned": "OBTENIDA",
+      "earned": "Obtenida",
       "locked": "Bloqueada",
       "totalPoints": "Puntos totales",
       "rankOf": "Posición de {total}",
@@ -259,10 +269,16 @@
       "collection": "Colección de insignias",
       "history": "Historial de puntos",
       "noHistory": "Aún no hay historial de puntos. ¡Empieza a aprender para ganar puntos!",
-      "activity": "ACTIVIDAD",
-      "detail": "DETALLE",
-      "date": "FECHA",
-      "pointsCol": "PUNTOS"
+      "activity": "Actividad",
+      "detail": "Detalle",
+      "date": "Fecha",
+      "pointsCol": "Puntos",
+      "page": {
+        "eyebrow": "Mis logros",
+        "title": "Mis",
+        "emphasis": "insignias y puntos",
+        "summary": "Cada insignia que has ganado, la siguiente a tu alcance y de dónde vienen tus puntos."
+      }
     },
     "certificates": {
       "eyebrow": "Mis logros",
@@ -327,7 +343,10 @@
       "retake": "Repetir",
       "addToLinkedIn": "Añadir a LinkedIn",
       "shareOnLinkedIn": "Compartir en LinkedIn",
-      "linkedInHint": "Lo añade a Licencias y certificaciones en tu perfil de LinkedIn, con el ID del certificado y el enlace de verificación."
+      "linkedInHint": "Lo añade a Licencias y certificaciones en tu perfil de LinkedIn, con el ID del certificado y el enlace de verificación.",
+      "view": "Ver certificado",
+      "copyText": "Copiar texto para compartir",
+      "copied": "Copiado"
     },
     "external": {
       "loadFailed": "No se pudieron cargar tus envíos",

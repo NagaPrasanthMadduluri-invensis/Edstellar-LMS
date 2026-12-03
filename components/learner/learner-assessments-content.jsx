@@ -1,6 +1,7 @@
 "use client";
 
 import { apiClient } from "@/lib/api-client";
+import { formatDay } from "@/lib/dates";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
@@ -25,12 +26,7 @@ import Box from "@/components/ui/box";
 import { useAuth } from "@/hooks/use-auth";
 
 function formatDate(iso, locale) {
-  if (!iso) return "";
-  return new Date(iso).toLocaleDateString(locale, {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
+  return formatDay(iso, locale) ?? "";
 }
 
 function AssessmentsSkeleton() {

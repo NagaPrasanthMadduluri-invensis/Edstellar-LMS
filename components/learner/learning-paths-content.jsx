@@ -13,6 +13,7 @@ import {
 import Text from "@/components/ui/text";
 import Box from "@/components/ui/box";
 import { cn } from "@/lib/utils";
+import { formatDay } from "@/lib/dates";
 import { useAuth } from "@/hooks/use-auth";
 import { useLocale, useTranslations } from "next-intl";
 import { BRAND, LEARNING_TYPES } from "@/lib/brand";
@@ -90,12 +91,7 @@ function minutesLabel(mins, tc) {
 
 /** Postgres timestamps are not ISO (TASTE §10.3.1.15) — take the day part. */
 function day(stamp, locale) {
-  const d = String(stamp ?? "").slice(0, 10);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return null;
-  const [y, m, dd] = d.split("-").map(Number);
-  return new Date(y, m - 1, dd).toLocaleDateString(locale, {
-    day: "numeric", month: "short", year: "numeric",
-  });
+  return formatDay(stamp, locale);
 }
 
 function skillList(skills) {
@@ -174,6 +170,7 @@ function PathArt({ path, height }) {
           a navy hero, and the dark scrim would make the picture a slab. */}
       <CourseArt
         thumbnailUrl={path.thumbnail_url}
+        seed={path.public_id ?? path.id}
         alt={path.title}
         scrim="light"
         sizes="(max-width: 1024px) 100vw, 50vw"
@@ -498,7 +495,7 @@ function PathDetail({ path, onBack }) {
       </Card>
 
       <Box>
-        <Text as="h3" className="mb-3 font-mono text-[11px] font-semibold uppercase tracking-widest text-text-3">
+        <Text as="h3" className="mb-3 text-[15px] font-semibold leading-snug text-ink">
           {t("detail.sequence")}
         </Text>
         {path.courses.map((step, i) => (

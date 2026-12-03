@@ -80,6 +80,8 @@ test('a full open session queues the next learner, the admin promotes them, and 
   // Sessions live on the catalogue's second tab.
   await p2.getByRole('tab', { name: /Live sessions/ }).click();
   await p2.getByPlaceholder('Search sessions, trainers…').fill(title);
+  // A booked session is hidden under the default "Not yet joined"; show all.
+  await p2.getByRole('group', { name: 'Show' }).getByRole('button', { name: 'All' }).click();
   await expect(openCard(p2).getByRole('button', { name: /Booked, see My Sessions/ })).toBeVisible();
   await openCard(p2).getByRole('button', { name: 'Give up my place' }).click();
   await expect(p2.getByText(`You have given up your place on "${title}".`)).toBeVisible();

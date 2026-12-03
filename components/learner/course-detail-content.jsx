@@ -1,6 +1,6 @@
 "use client";
 
-import { useAppFormatter } from "@/lib/use-app-formatter";
+import { useDates } from "@/lib/use-dates";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -27,7 +27,8 @@ import { useAuth } from "@/hooks/use-auth";
 import { fetchCourseDetail, fetchCourseReviews, fetchCatalogue } from "@/services/api/learner/learner-api";
 import { CourseArt } from "@/components/shared/course-art";
 import { categoryKey } from "@/lib/course-taxonomy";
-import { CourseRewardHeroLine } from "@/components/learner/course-reward";
+import { CoursePointsPanel } from "@/components/learner/course-points-panel";
+import { courseState, minutesLabel } from "@/lib/course-state";
 import { CourseFeedbackCard } from "@/components/learner/course-feedback-card";
 import { apiClient } from "@/lib/api-client";
 import {
@@ -56,6 +57,17 @@ const LESSON_TYPE = {
   quiz:    { icon: ClipboardList,  labelKey: "quiz",     filled: false },
 };
 
+/* State chips on the navy hero: the 12% tints go muddy on navy (§10.3), so
+   these are solid enough to read there. */
+const HERO_CHIP = {
+  overdue: "bg-danger text-white",
+  failed: "bg-warning text-white",
+  "due-soon": "bg-warning text-white",
+  "in-progress": "bg-accent-soft text-navy",
+  "not-started": "bg-white/15 text-paper",
+  completed: "bg-success text-white",
+};
+
 function lessonTypeOf(contentType) {
   return LESSON_TYPE[(contentType || "").toLowerCase()] ?? LESSON_TYPE.video;
 }
@@ -79,7 +91,8 @@ function DetailSkeleton() {
 export function CourseDetailContent({ courseId, preview = false }) {
   const t = useTranslations("courses.courseDetail");
   const tc = useTranslations("courses");
-  const format = useAppFormatter();
+  const tState = useTranslations("courses.state");
+  const dates = useDates();
   const { user } = useAuth();
   const router = useRouter();
   const [data, setData] = useState(null);
@@ -127,7 +140,7 @@ export function CourseDetailContent({ courseId, preview = false }) {
 
   if (!data) return <DetailSkeleton />;
 
-  const { course, enrollment, modules = [], assessments = [], assessmentsUnlocked = false, reward = null, skills: skillTags = [] } = data;
+  const { course, enrollment, modules = [], assessments = [], assessmentsUnlocked = false, pathLock = null, reward = null, skills: skillTags = [] } = data;
   const totalLessons     = modules.reduce((s, m) => s + (m.total_count || 0), 0);
   const completedLessons = modules.reduce((s, m) => s + (m.completed_count || 0), 0);
   const progress         = enrollment?.progress_percentage ?? 0;
@@ -195,6 +208,70 @@ export function CourseDetailContent({ courseId, preview = false }) {
     })),
   ].slice(0, 5);
 
+  /* ── The hero's state, due date and action (lib/course-state.js) ──
+     The same mapping the My Courses card uses, from the same API fields, so
+     the card and this page cannot disagree about a course. */
+  const mandatory = Boolean(Number(course.is_mandatory)) || course.category === "Compliance";
+  const pendingAssessment = assessments.find((a) => !a.has_passed) ?? null;
+  const failed = isComplete && assessmentsUnlocked && pendingAssessment && (pendingAssessment.attempt_count ?? 0) > 0;
+  const apiStatus = failed ? "failed" : isComplete ? "completed" : progress > 0 ? "in-progress" : "assigned";
+  const state = courseState({ status: apiStatus, dueDate: enrollment?.due_date });
+  const stateLabel = {
+    overdue: tState("overdue", { days: Math.abs(state.days ?? 0) }),
+    failed: tState("failed"),
+    "due-soon": state.days === 0 ? tState("dueToday") : tState("dueIn", { days: state.days }),
+    "in-progress": tState("inProgress"),
+    "not-started": tState("notStarted"),
+    completed: tState("completed"),
+  }[state.state];
+  const dayFmt = (iso) => dates.day(iso) ?? "";
+  const dueLabel = enrollment?.due_date && state.state !== "completed" ? tState("due", { date: dayFmt(enrollment.due_date) }) : null;
+  const timeLeft =
+    !isComplete && enrollment?.remaining_minutes > 0
+      ? tState("left", { time: minutesLabel(enrollment.remaining_minutes, tState) })
+      : null;
+
+  const lessonIndex = nextLesson ? allLessons.findIndex((l) => l.id === nextLesson.id) + 1 : 0;
+  let primary = null;
+  let secondary = null;
+  let nextLine = null;
+  if (!preview && pathLock) {
+    // A learning-path step whose earlier course is unfinished. Point at the
+    // course that unlocks it rather than offering a Start that would 403.
+    primary = {
+      label: t("hero.pathLock.goTo", { course: pathLock.courseName }),
+      href: pathLock.coursePublicId ? `/my-courses/${pathLock.coursePublicId}` : "/learning-paths",
+    };
+    nextLine = t("hero.pathLock.line", { course: pathLock.courseName, path: pathLock.pathTitle });
+  } else if (!preview && isComplete && enrollment?.certificate_public_id && !failed) {
+    primary = { label: tState("cta.certificate"), href: `/certifications?certificate=${enrollment.certificate_public_id}`, icon: "certificate" };
+    if (nextLesson) secondary = { label: tState("cta.review"), href: lessonPath(courseId, allLessons[0].public_id ?? allLessons[0].id, preview) };
+  } else if (!preview && pendingAssessment && assessmentsUnlocked && isComplete) {
+    primary = {
+      label: (pendingAssessment.attempt_count ?? 0) > 0 ? tState("cta.retake") : t("hero.takeAssessment"),
+      href: assessmentPath(courseId, pendingAssessment.public_id ?? pendingAssessment.id, preview),
+    };
+    nextLine = pendingAssessment.passing_score != null ? t("hero.passMark", { pct: pendingAssessment.passing_score }) : null;
+  } else if (nextLesson) {
+    const started = progress > 0;
+    primary = {
+      label: isComplete
+        ? tState("cta.review")
+        : started
+          ? t("hero.resumeLesson", { title: nextLesson.title })
+          : t("hero.startLesson", { title: nextLesson.title }),
+      href: lessonPath(courseId, nextLesson.public_id ?? nextLesson.id, preview),
+    };
+    if (!isComplete) {
+      nextLine = t("hero.nextLine", {
+        n: lessonIndex,
+        total: totalLessons,
+        type: tc(`card.type.${{ scorm: "elearning" }[lessonTypeOf(nextLesson.content_type).labelKey] ?? lessonTypeOf(nextLesson.content_type).labelKey}`),
+        min: nextLesson.duration_minutes || 0,
+      });
+    }
+  }
+
   return (
     <Box className="space-y-5">
       {/* ── Back ── */}
@@ -203,34 +280,85 @@ export function CourseDetailContent({ courseId, preview = false }) {
         {backLabel}
       </Button>
 
-      {/* ── Course hero (edX-style gradient band) ── */}
-      <Box className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-navy-deep via-navy to-navy-soft px-6 py-7 text-paper sm:px-9 sm:py-9">
-        <Box className="flex flex-wrap items-center gap-2.5 font-mono text-[10px] uppercase tracking-[0.18em] text-accent-soft">
-          {course.is_mandatory && (
-            <Text as="span" className="rounded bg-accent-blue px-2 py-0.5 font-extrabold text-white">
-              {course.category === "Compliance" ? t("hero.compliance") : t("hero.required")}
+      {/* ── Course hero (rebuilt 2026-12-03, learner design audit) ──
+          Compact: title, facts and the due date on the left; progress, time
+          left and THE action, naming the next lesson, on the right. The audit
+          measured the old banner at 43% of a 1366x768 screen with the button
+          cut by the fold, and 2,738px down on a phone. The description is no
+          longer repeated here; "About this course" below carries it. */}
+      <Box className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-navy-deep via-navy to-navy-soft p-5 text-paper sm:p-6">
+        <Box className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-center">
+          <Box className="min-w-0">
+            <Box className="flex flex-wrap items-center gap-2 text-[12px] text-accent-soft">
+              {mandatory && (
+                <Text as="span" className="rounded bg-accent-blue px-2 py-0.5 text-[11px] font-bold text-white">
+                  {course.category === "Compliance" ? t("hero.compliance") : t("hero.required")}
+                </Text>
+              )}
+              {!(mandatory && course.category === "Compliance") && (
+                <Text as="span" className="text-[length:inherit] text-inherit">{categoryName(course.category || "General")}</Text>
+              )}
+            </Box>
+            <Text as="h1" className="mt-2 max-w-3xl text-2xl font-semibold leading-tight text-paper sm:text-[28px]">
+              {course.name}
             </Text>
-          )}
-          <Text as="span" className="text-[length:inherit] text-inherit">{categoryName(course.category || "General")}</Text>
+            <Box className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-[12.5px] text-paper/85">
+              <Text as="span" className="text-[length:inherit] text-inherit">{t.rich("hero.modules", { count: modules.length, b: (c) => <b className="text-paper">{c}</b> })}</Text>
+              <Text as="span" className="text-[length:inherit] text-inherit">{t.rich("hero.lessons", { count: totalLessons, b: (c) => <b className="text-paper">{c}</b> })}</Text>
+              {assessments.length > 0 && (
+                <Text as="span" className="text-[length:inherit] text-inherit">{t.rich("hero.assessments", { count: assessments.length, b: (c) => <b className="text-paper">{c}</b> })}</Text>
+              )}
+              {durationLabel && <Text as="span" className="text-[length:inherit] text-inherit">{t.rich("hero.total", { duration: durationLabel, b: (c) => <b className="text-paper">{c}</b> })}</Text>}
+            </Box>
+            {!preview && (
+              <Box className="mt-3 flex flex-wrap items-center gap-2 text-[12.5px]">
+                <Text as="span" className={cn("rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold", HERO_CHIP[state.state])}>
+                  {stateLabel}
+                </Text>
+                {dueLabel && <Text as="span" className="text-paper/85">{dueLabel}</Text>}
+              </Box>
+            )}
+          </Box>
+
+          {/* The action panel: on a phone it sits directly under the title. */}
+          <Box className="rounded-xl bg-white/[0.07] p-4 ring-1 ring-white/10">
+            {!preview && (
+              <>
+                <Box className="mb-1.5 flex justify-between gap-2 text-[12px] text-paper/85">
+                  <Text as="span" className="text-[length:inherit] text-inherit">{t("hero.percentDone", { pct: progress })}</Text>
+                  {timeLeft && <Text as="span" className="text-[length:inherit] text-inherit">{timeLeft}</Text>}
+                </Box>
+                <Box className="mb-3 h-1.5 overflow-hidden rounded-full bg-white/20" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} aria-label={t("side.progress")}>
+                  <Box className="h-full rounded-full bg-accent-soft" style={{ width: `${progress}%` }} />
+                </Box>
+              </>
+            )}
+            {primary && (
+              <Link
+                href={primary.href}
+                className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg bg-accent-blue px-4 text-[14px] font-semibold text-white transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft focus-visible:ring-offset-2 focus-visible:ring-offset-navy"
+              >
+                {primary.icon === "certificate" && <Award aria-hidden className="h-4 w-4 shrink-0" />}
+                <Text as="span" className="truncate text-[length:inherit] text-inherit">{primary.label}</Text>
+                {primary.icon !== "certificate" && <ChevronRight aria-hidden className="h-4 w-4 shrink-0 rtl:-scale-x-100" />}
+              </Link>
+            )}
+            {secondary && (
+              <Link
+                href={secondary.href}
+                className="mt-2 flex min-h-10 w-full items-center justify-center rounded-lg px-4 text-[13px] font-semibold text-paper ring-1 ring-white/25 transition hover:bg-white/10"
+              >
+                {secondary.label}
+              </Link>
+            )}
+            {nextLine && (
+              <Text as="p" className="mt-2 flex items-start justify-center gap-1.5 text-center text-[11.5px] text-paper/75">
+                {pathLock && <Lock aria-hidden className="mt-0.5 h-3.5 w-3.5 shrink-0" />}
+                {nextLine}
+              </Text>
+            )}
+          </Box>
         </Box>
-        <Text as="h1" className="mt-3 max-w-3xl text-2xl font-semibold leading-tight text-paper sm:text-[30px]">
-          {course.name}
-        </Text>
-        {course.description && (
-          <Text as="p" className="mt-3 max-w-2xl text-sm leading-relaxed text-paper/85">
-            {course.description}
-          </Text>
-        )}
-        <Box className="mt-4 flex flex-wrap gap-x-5 gap-y-2 font-mono text-[12px] tracking-[0.02em] text-paper/85">
-          <Text as="span" className="text-[length:inherit] text-inherit">{t.rich("hero.modules", { count: modules.length, b: (c) => <b className="text-paper">{c}</b> })}</Text>
-          <Text as="span" className="text-[length:inherit] text-inherit">{t.rich("hero.lessons", { count: totalLessons, b: (c) => <b className="text-paper">{c}</b> })}</Text>
-          {assessments.length > 0 && (
-            <Text as="span" className="text-[length:inherit] text-inherit">{t.rich("hero.assessments", { count: assessments.length, b: (c) => <b className="text-paper">{c}</b> })}</Text>
-          )}
-          {durationLabel && <Text as="span" className="text-[length:inherit] text-inherit">{t.rich("hero.total", { duration: durationLabel, b: (c) => <b className="text-paper">{c}</b> })}</Text>}
-          <Text as="span" className="text-[length:inherit] uppercase text-accent-soft">{isComplete ? t("hero.completed") : progress > 0 ? t("hero.inProgress") : t("hero.notStarted")}</Text>
-        </Box>
-        <CourseRewardHeroLine reward={reward} isComplete={isComplete} isSession={course.session_id != null} />
       </Box>
 
       {/* ── Two-column edX layout: main sections + sticky side card ── */}
@@ -238,7 +366,7 @@ export function CourseDetailContent({ courseId, preview = false }) {
         <Box className="min-w-0 space-y-6">
           {skillTags.length > 0 && (
             <Box>
-              <Text as="h2" className="mb-3 font-mono text-[12.5px] font-semibold uppercase tracking-[0.08em] text-ink">
+              <Text as="h2" className="mb-3 text-[15px] font-semibold leading-snug text-ink">
                 {skillTags.every((s) => s.earned) ? t("skills.gained") : t("skills.willGain")}
               </Text>
               <Box className="flex flex-wrap gap-2">
@@ -273,7 +401,7 @@ export function CourseDetailContent({ courseId, preview = false }) {
       {/* ── Course Content ── */}
       {modules.length > 0 && (
         <Box>
-          <Text as="h2" className="font-mono text-[11px] uppercase tracking-[0.18em] text-ink/55 mb-3">
+          <Text as="h2" className="mb-3 text-[15px] font-semibold leading-snug text-ink">
             {t("content.heading")}
           </Text>
           <Accordion type="multiple" defaultValue={[`m-${modules[0]?.id}`]} className="space-y-2.5">
@@ -363,7 +491,7 @@ export function CourseDetailContent({ courseId, preview = false }) {
                     <Box className="border-t divide-y divide-border/40">
                       {module.lessons.map((lesson, lIdx) => {
                         const done    = lesson.progress_status === "completed";
-                        const locked  = lesson.is_locked;
+                        const locked  = lesson.is_locked || Boolean(pathLock);
                         const isScorm = lesson.content_type === "scorm";
                         const type    = lessonTypeOf(lesson.content_type);
                         const TypeIcon = type.icon;
@@ -501,7 +629,7 @@ export function CourseDetailContent({ courseId, preview = false }) {
 
       {/* ── Assessments ── */}
       {assessments.length > 0 && (
-        <Box>
+        <Box id="assessments" className="scroll-mt-20">
           <Box className="flex items-center gap-2 mb-3">
             <Text as="h2" className="text-base font-semibold">{t("assessments.heading")}</Text>
             {!assessmentsUnlocked && (
@@ -606,7 +734,7 @@ export function CourseDetailContent({ courseId, preview = false }) {
       {/* ── About this course ── */}
       {course.description && (
         <Box>
-          <Text as="h2" className="mb-3 font-mono text-[12.5px] font-semibold uppercase tracking-[0.08em] text-ink">
+          <Text as="h2" className="mb-3 text-[15px] font-semibold leading-snug text-ink">
             {t("about")}
           </Text>
           <Text as="p" className="text-sm leading-relaxed text-text-2">{course.description}</Text>
@@ -618,7 +746,7 @@ export function CourseDetailContent({ courseId, preview = false }) {
           actually ships one; the heading never renders empty. ── */}
       {(course.instructor_name ?? course.instructor) && (
         <Box>
-          <Text as="h2" className="mb-3 font-mono text-[12.5px] font-semibold uppercase tracking-[0.08em] text-ink">
+          <Text as="h2" className="mb-3 text-[15px] font-semibold leading-snug text-ink">
             {t("instructor")}
           </Text>
           <Box className="flex items-start gap-3.5">
@@ -649,7 +777,7 @@ export function CourseDetailContent({ courseId, preview = false }) {
           rated review exists, rather than an empty panel. ── */}
       {!preview && reviews && reviews.count > 0 && (
         <Box>
-          <Text as="h2" className="mb-3 font-mono text-[12.5px] font-semibold uppercase tracking-[0.08em] text-ink">
+          <Text as="h2" className="mb-3 text-[15px] font-semibold leading-snug text-ink">
             {t("reviews.heading")}
           </Text>
 
@@ -710,9 +838,7 @@ export function CourseDetailContent({ courseId, preview = false }) {
                       </Box>
                       {r.date && (
                         <Text as="span" className="shrink-0 text-xs text-text-3">
-                          {format.dateTime(new Date(r.date), {
-                            day: "numeric", month: "short", year: "numeric",
-                          })}
+                          {dates.day(r.date)}
                         </Text>
                       )}
                     </Box>
@@ -741,6 +867,8 @@ export function CourseDetailContent({ courseId, preview = false }) {
               <CourseArt
                 thumbnailUrl={course.thumbnail_url}
                 contentType={firstContentType}
+                category={course.category}
+                seed={course.public_id ?? course.id}
                 alt={course.name}
                 scrim="light"
                 sizes="340px"
@@ -748,28 +876,14 @@ export function CourseDetailContent({ courseId, preview = false }) {
               />
             </Box>
             <Box className="p-4">
-              {progress > 0 && (
-                <Box className="mb-3">
-                  <Box className="mb-1 flex justify-between text-[11px] text-text-3">
-                    <Text as="span">{t("side.progress")}</Text>
-                    <Text as="span" className="font-bold text-accent-blue">{progress}%</Text>
-                  </Box>
-                  <Box className="h-1.5 overflow-hidden rounded-full bg-surface-3">
-                    <Box className="h-full rounded-full bg-accent-blue" style={{ width: `${progress}%` }} />
-                  </Box>
-                </Box>
+              {!preview && (
+                <CoursePointsPanel
+                  reward={reward}
+                  earlyBy={reward?.earlyPoints > 0 && enrollment?.early_by ? dayFmt(enrollment.early_by) : null}
+                  isSession={course.session_id != null}
+                  className="mb-1 border-0 p-0"
+                />
               )}
-              {nextLesson && (
-                <Link href={lessonPath(courseId, nextLesson.public_id ?? nextLesson.id, preview)} className="block">
-                  <Button className="w-full gap-1.5 bg-navy text-paper hover:bg-navy-soft">
-                    {isComplete ? t("side.review") : progress > 0 ? t("side.continue") : t("side.start")}
-                    <ChevronRight className="h-4 w-4 rtl:-scale-x-100" />
-                  </Button>
-                </Link>
-              )}
-              <Text as="p" className="mt-2 text-center text-[11px] text-text-3">
-                {isComplete ? t("side.completedMsg") : t("side.selfPaced")}
-              </Text>
               <Box as="ul" className="mt-4 flex flex-col gap-2.5 border-t border-line pt-4">
                 {durationLabel && <Include icon={Clock}>{t("side.contentDuration", { duration: durationLabel })}</Include>}
                 <Include icon={Package}>
@@ -787,7 +901,7 @@ export function CourseDetailContent({ courseId, preview = false }) {
               when nothing is open to join. ── */}
           {!preview && recommended.length > 0 && (
             <Card className="p-4">
-              <Text as="h2" className="mb-3 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-ink/70">
+              <Text as="h2" className="mb-3 text-[15px] font-semibold leading-snug text-ink">
                 {t("recommended.heading")}
               </Text>
               <Box className="space-y-1">
@@ -801,6 +915,8 @@ export function CourseDetailContent({ courseId, preview = false }) {
                       <CourseArt
                         thumbnailUrl={item.thumbnailUrl}
                         contentType={item.contentType}
+                        category={item.category}
+                        seed={item.key}
                         alt={item.title}
                         scrim="light"
                         sizes="56px"

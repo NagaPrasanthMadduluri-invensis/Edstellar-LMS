@@ -50,8 +50,10 @@ export function CoachLauncher({ open, ready, refocus = false }) {
   }, []);
   return (
     <Box
-      className={`pointer-events-none fixed end-4 z-50 transition-[top] duration-300 sm:end-6 ${
-        tucked ? "top-[max(0.75rem,env(safe-area-inset-top))]" : "top-[calc(3.75rem+env(safe-area-inset-top))]"
+      // Phone: docked bottom-end, clear of the greeting it used to cover
+      // (audit MO1). Tablet and up: top-right, the owner's placement.
+      className={`pointer-events-none fixed bottom-[max(1rem,env(safe-area-inset-bottom))] end-4 z-50 transition-[top] duration-300 sm:bottom-auto sm:end-6 ${
+        tucked ? "sm:top-[max(0.75rem,env(safe-area-inset-top))]" : "sm:top-[calc(3.75rem+env(safe-area-inset-top))]"
       }`}
     >
       <button

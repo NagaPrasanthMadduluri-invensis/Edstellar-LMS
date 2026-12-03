@@ -30,16 +30,17 @@ export function DashboardQuickActions({ variant = "rail" }) {
   const unread = useUnreadMessages();
 
   // On a phone the right-hand column stacks below everything, so the actions
-  // ride near the top instead, as one horizontally scrolling row of chips.
+  // ride near the top instead, as chips that WRAP (audit MO1: a scrolling row
+  // ran off the screen with no sign there was more). 44px tall to tap.
   if (variant === "chips") {
     return (
-      <Box as="nav" aria-label={t("title")} className="-mx-1 overflow-x-auto px-1 pb-1">
-        <Box as="ul" className="flex w-max gap-2">
+      <Box as="nav" aria-label={t("title")}>
+        <Box as="ul" className="flex flex-wrap gap-2">
           {ACTIONS.map((a) => (
             <Box as="li" key={a.href}>
               <Link
                 href={a.href}
-                className="flex min-h-9 items-center gap-2 rounded-full bg-white/70 px-3.5 py-2 text-xs font-semibold text-ink backdrop-blur transition-colors hover:bg-accent-tint"
+                className="flex min-h-11 items-center gap-2 rounded-full bg-white/70 px-3.5 py-2 text-xs font-semibold text-ink backdrop-blur transition-colors hover:bg-accent-tint"
               >
                 <a.icon className="h-3.5 w-3.5 shrink-0 text-accent-blue" />
                 <Text as="span" className="text-inherit">{t(a.key)}</Text>
@@ -60,7 +61,7 @@ export function DashboardQuickActions({ variant = "rail" }) {
     // Right column: five small icon tiles in one row (bento, 2026-12-01),
     // each a 44px target with its label under it, so the block stays short.
     <Box as="nav" aria-labelledby="home-quick" className="home-rise rounded-[20px] border border-white/70 bg-white/75 p-3 shadow-[0_6px_20px_-14px_rgba(30,45,64,0.4)] backdrop-blur" style={{ "--i": 1 }}>
-      <Text as="h2" id="home-quick" className="px-1 pb-2 font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-text-3">
+      <Text as="h2" id="home-quick" className="px-1 pb-2 text-[15px] font-semibold leading-snug text-ink">
         {t("title")}
       </Text>
       <Box as="ul" className="grid grid-cols-5 gap-1.5">

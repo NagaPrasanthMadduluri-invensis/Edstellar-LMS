@@ -3,7 +3,8 @@
 import { apiClient, SERVER_URL } from "@/lib/api-client";
 import { useEffect, useState, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { formatDay, formatTimeRange } from "@/lib/dates";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -57,13 +58,6 @@ const SESSION_STATE = {
   },
 };
 
-function formatSessionTime(t) {
-  if (!t) return "";
-  const [h, m] = t.split(":").map(Number);
-  if (Number.isNaN(h)) return "";
-  return `${h % 12 || 12}:${String(m || 0).padStart(2, "0")} ${h >= 12 ? "PM" : "AM"}`;
-}
-
 /**
  * A live or in-person session has nothing to play and nothing the learner can
  * mark done, so this replaces the player entirely: where and when the sitting
@@ -72,20 +66,16 @@ function formatSessionTime(t) {
  */
 function SessionLessonView({ session }) {
   const t = useTranslations("lessons.player");
+  const locale = useLocale();
   const state = SESSION_STATE[session.status] ?? SESSION_STATE.upcoming;
   const isVirtual = session.type === "Virtual";
-  const timeRange = [
-    formatSessionTime(session.start_time),
-    formatSessionTime(session.end_time),
-  ]
-    .filter(Boolean)
-    .join(" – ");
+  const timeRange = formatTimeRange(session.start_time, session.end_time, locale) ?? "";
 
   const rows = [
     {
       icon: <CalendarDays className="h-4 w-4 shrink-0 text-accent-soft" />,
       label: t("rowWhen"),
-      value: [session.date_label, timeRange].filter(Boolean).join(" · "),
+      value: [formatDay(session.date, locale) ?? session.date_label, timeRange].filter(Boolean).join(" · "),
     },
     {
       icon: isVirtual
@@ -231,7 +221,7 @@ function DocumentLessonView({ lesson, media }) {
 
   if (looksPdf) {
     return (
-      <Card className="overflow-hidden h-[80dvh] p-0">
+      <Card className="overflow-hidden h-[calc(100dvh-9.5rem)] min-h-[420px] p-0">
         {/*
           `#toolbar=0` hides the built-in viewer's download and print
           buttons in Chrome and Edge.
@@ -514,9 +504,18 @@ function ScormLessonView({ lesson, courseId, nextLessonId, progressStatus, onSta
   // ── Inline player ── the whole SCORM runtime, mounted in the lesson rather
   // than a popup window. It owns its own tracking, saving and resume, so a
   // learner who exits mid-way is put back where they left off on next launch.
+  // Focus mode (audit LP6): while a package runs it owns the screen. The
+  // lesson card, the outline and the LMS chrome were stacked above an 82vh
+  // frame whose bottom (the package's own buttons) fell below the fold.
+  // The player's own slim bar carries the title and Exit.
   if (playing) {
     return (
-      <Card className="h-[82dvh] overflow-hidden p-0">
+      <Box
+        role="dialog"
+        aria-modal="true"
+        aria-label={lesson.title}
+        className="fixed inset-0 z-[60] flex flex-col bg-background pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
+      >
         <ScormPlayerClient
           packageId={playerId}
           courseId={courseId}
@@ -530,7 +529,7 @@ function ScormLessonView({ lesson, courseId, nextLessonId, progressStatus, onSta
               : router.push(courseBasePath(courseId, preview))
           }
         />
-      </Card>
+      </Box>
     );
   }
 
@@ -856,15 +855,23 @@ export function LessonContent({ courseId, lessonId, preview = false }) {
    * uploaded picture.
    */
   const isDocument =
-    ["document", "pdf", "ppt", "doc", "xls", "image", "word"].includes(lesson.content_type) &&
+    // `link` too: a link-only lesson is a URL to open, which this view
+    // already handles; it used to fall through to "No video content".
+    ["document", "pdf", "ppt", "doc", "xls", "image", "word", "link"].includes(lesson.content_type) &&
     (lesson.has_document || Boolean(lesson.content_url));
   // An uploaded R2 video wins over content_url — the admin form presents the
   // upload first and says as much.
   const isHosted = !isScorm && !isSession && !isDocument && Boolean(lesson.has_video);
   const isYT = !isScorm && !isSession && !isDocument && !isHosted && isYouTubeUrl(lesson.content_url);
   const isLocal = !isScorm && !isSession && !isDocument && !isHosted && isVideoFile(lesson.content_url);
+  // Audit LP3: a lesson with NOTHING in it (a seeded row with no file, link
+  // or video) can't be marked done. Counting an empty lesson as complete
+  // undermined both the content and the completion. The server already
+  // refuses to SAVE such a lesson, so only legacy rows reach this.
+  const isEmpty = !isScorm && !isSession && !isDocument && !isHosted && !isYT && !isLocal;
+  const docLikeType = ["document", "pdf", "ppt", "doc", "xls", "image", "word", "link"].includes(lesson.content_type);
   const canMarkComplete =
-    !isSession && (preview || isScorm || isDocument || ((!isYT && !isLocal && !isHosted) || videoEnded));
+    !isSession && !(isEmpty && !preview) && (preview || isScorm || isDocument || videoEnded || (!isYT && !isLocal && !isHosted));
 
   // When there is a next lesson, the button saves AND moves on, and names where
   // it goes — a friendlier end to a lesson than a bare "Mark complete".
@@ -895,7 +902,7 @@ export function LessonContent({ courseId, lessonId, preview = false }) {
   const lessonTypeLabel = isSession
     ? t("typeLiveSession")
     : isScorm
-    ? "SCORM"
+    ? t("typeElearning")
     : isDocument
     ? t("document")
     : t("typeVideoLesson");
@@ -918,7 +925,7 @@ export function LessonContent({ courseId, lessonId, preview = false }) {
 
   const isVideoType = isHosted || isYT || isLocal;
   const nextTypeLabel = data.next_lesson
-    ? ({ scorm: "SCORM", session: t("typeSession"), document: t("document"), pdf: t("document"), ppt: t("document"), doc: t("document"), word: t("document"), xls: t("document"), image: t("document"), quiz: t("typeQuiz") }[data.next_lesson.content_type] || t("typeVideo"))
+    ? ({ scorm: t("typeElearning"), session: t("typeSession"), document: t("document"), pdf: t("document"), ppt: t("document"), doc: t("document"), word: t("document"), xls: t("document"), image: t("document"), quiz: t("typeQuiz") }[data.next_lesson.content_type] || t("typeVideo"))
     : "";
 
   // The end card shown over a finished video instead of a frozen last frame:
@@ -1000,62 +1007,49 @@ export function LessonContent({ courseId, lessonId, preview = false }) {
 
   return (
     <Box className="space-y-4">
-      {/* Just the Back-to-Course button — no full-width strip. Sticky so it is
-          always reachable, but z-10 keeps it BELOW the hover sidebar (z-30):
-          when the sidebar expands it covers this button rather than the button
-          floating on top of the nav. */}
-      <Box className="sticky top-2 z-10 mb-1 w-fit">
+      {/* One slim bar (learner design audit): back, course, module and
+          "Lesson n of N" on one line, the state and the completion action on
+          the right. It replaces a 150px title card that said "Completed"
+          twice and pushed the player's controls below the fold. Sticky, and
+          z-10 keeps it under the hover sidebar (z-30). */}
+      <Box className="sticky top-2 z-10 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-line bg-surface/95 px-3 py-2 shadow-sm backdrop-blur">
         <Button
-          variant="outline"
+          variant="ghost"
           size="sm"
-          className="shrink-0 gap-1.5 bg-background shadow-sm"
+          className="shrink-0 gap-1.5 px-2"
           onClick={() => router.push(courseBasePath(courseId, preview))}
+          aria-label={t("backToCourseCap")}
         >
           <ArrowLeft className="h-4 w-4 rtl:-scale-x-100" />
-          {t("backToCourseCap")}
+          <Text as="span" className="hidden text-[length:inherit] text-inherit sm:inline">{t("backToCourseCap")}</Text>
         </Button>
+        <Box className="min-w-0 flex-1">
+          <Text as="p" className="truncate text-[12px] text-text-3">
+            {[data.course?.name, lesson.module?.title, data.position && data.total ? t("lessonOf", { n: data.position, total: data.total }) : null].filter(Boolean).join(" · ")}
+          </Text>
+          <Text as="h1" className="flex items-center gap-2 truncate text-[15px] font-semibold leading-snug text-ink">
+            {lessonTypeIcon}
+            <Text as="span" className="truncate text-[length:inherit] text-inherit">{lesson.title}</Text>
+          </Text>
+        </Box>
+        <Box className="flex shrink-0 items-center gap-2">
+          {lesson.duration_minutes ? (
+            <Text as="span" className="hidden items-center gap-1 text-xs text-text-3 md:inline-flex">
+              <Clock className="h-3.5 w-3.5" />{t("minutes", { count: lesson.duration_minutes })}
+            </Text>
+          ) : null}
+          {status === "completed" ? (
+            <Text as="span" className="chip chip-complete text-[11px] font-semibold">{t("stateCompleted")}</Text>
+          ) : (
+            <Text as="span" className="chip chip-idle text-[11px] font-semibold">{lessonTypeLabel}</Text>
+          )}
+          {!isScorm && !isSession && status !== "completed" && canMarkComplete && <MarkCompleteButton />}
+        </Box>
       </Box>
 
       {/* Content + the collapsible playlist sidebar. */}
-      <Box className="grid gap-4 lg:grid-cols-[320px_minmax(0,1fr)] lg:items-start">
+      <Box className="grid gap-4 lg:grid-cols-[300px_minmax(0,1fr)] lg:items-start">
         <Box className="min-w-0 space-y-4 lg:order-2">
-      {/* Lesson Header */}
-      <Card className="overflow-hidden">
-        <CardContent className="p-5">
-          <Box className="flex items-start justify-between gap-4 flex-wrap">
-            <Box className="flex-1 min-w-0">
-              <Box className="flex items-center gap-2 mb-2">
-                {lessonTypeIcon}
-                <Badge
-                  className={`text-[10px] font-semibold px-2 py-0.5 ${status === "completed" ? "bg-paper-cream text-navy border-navy/20" : isScorm ? "bg-paper-cream text-navy border-navy/20" : "bg-paper-cream text-ink/70 border-border"}`}
-                >
-                  {status === "completed" ? t("stateCompleted") : lessonTypeLabel}
-                </Badge>
-              </Box>
-              <Text as="h1" className="text-lg font-bold leading-snug">{lesson.title}</Text>
-              {lesson.description && (
-                <Text as="p" className="text-sm text-muted-foreground mt-1.5 leading-relaxed">{lesson.description}</Text>
-              )}
-              {lesson.duration_minutes && (
-                <Box className="flex items-center gap-1 mt-2">
-                  <Clock className="h-3.5 w-3.5 text-muted-foreground" />
-                  <Text as="span" className="text-xs text-muted-foreground">{t("minutes", { count: lesson.duration_minutes })}</Text>
-                </Box>
-              )}
-            </Box>
-
-            {!isScorm && !isSession && (
-              status === "completed" ? (
-                <Button size="sm" disabled className="shrink-0 bg-navy text-white opacity-70">
-                  <CheckCircle2 className="h-4 w-4 me-1.5" />{t("stateCompleted")}
-                </Button>
-              ) : canMarkComplete ? (
-                <MarkCompleteButton />
-              ) : null
-            )}
-          </Box>
-        </CardContent>
-      </Card>
 
       {/* Session, SCORM or video content */}
       {isSession ? (
@@ -1072,7 +1066,7 @@ export function LessonContent({ courseId, lessonId, preview = false }) {
           preview={preview}
         />
       ) : isHosted ? (
-        <Card className="relative overflow-hidden aspect-video sm:aspect-auto sm:h-[80dvh]">
+        <Card className="relative w-full overflow-hidden p-0 aspect-video max-h-[calc(100dvh-9.5rem)]">
           {media === undefined ? (
             <Box className="h-full w-full bg-navy flex items-center justify-center">
               <Text as="p" className="text-sm text-paper/60 font-mono">{t("preparingVideo")}</Text>
@@ -1101,7 +1095,7 @@ export function LessonContent({ courseId, lessonId, preview = false }) {
           {videoEnded && videoEndCard}
         </Card>
       ) : lesson.content_url ? (
-        <Card className="relative overflow-hidden aspect-video sm:aspect-auto sm:h-[80dvh]">
+        <Card className="relative w-full overflow-hidden p-0 aspect-video max-h-[calc(100dvh-9.5rem)]">
           {isYT ? (
             <YoutubePlayer
               key={`${lessonId}-${playNonce}`}
@@ -1140,9 +1134,50 @@ export function LessonContent({ courseId, lessonId, preview = false }) {
         </Card>
       ) : (
         <Card className="p-10 text-center">
-          <PlayCircle className="h-12 w-12 mx-auto text-muted-foreground/30 mb-3" />
-          <Text as="p" className="text-sm text-muted-foreground">{t("noVideo")}</Text>
+          {docLikeType
+            ? <FileText aria-hidden className="h-12 w-12 mx-auto text-muted-foreground/30 mb-3" />
+            : <PlayCircle aria-hidden className="h-12 w-12 mx-auto text-muted-foreground/30 mb-3" />}
+          <Text as="p" className="text-sm font-semibold text-ink">{t(docLikeType ? "emptyReading" : "noVideo")}</Text>
+          <Text as="p" className="mt-1 text-[13px] text-muted-foreground">{t("emptyHint")}</Text>
         </Card>
+      )}
+
+      {/* Previous / Next under the content (audit: there was no way to move
+          between lessons except the sidebar). Next never bypasses the gate:
+          when the next lesson is locked it is disabled and SAYS why. */}
+      {(data.prev_lesson || data.next_lesson) && (
+        <Box as="nav" aria-label={t("lessonNav")} className="flex flex-wrap items-center justify-between gap-2">
+          {data.prev_lesson ? (
+            <Button variant="outline" size="sm" className="min-h-10 max-w-full gap-1.5" onClick={() => goToLesson(data.prev_lesson.id)}>
+              <ArrowLeft className="h-4 w-4 shrink-0 rtl:-scale-x-100" />
+              <Text as="span" className="truncate text-[length:inherit] text-inherit">{t("previous")}</Text>
+            </Button>
+          ) : <Box />}
+          {data.next_lesson && (
+            nextReachable ? (
+              <Button size="sm" className="min-h-10 max-w-full gap-1.5 bg-accent-blue text-white hover:brightness-110" onClick={() => goToLesson(data.next_lesson.id)}>
+                <Text as="span" className="truncate text-[length:inherit] text-inherit">
+                  {t("nextNamed", { title: data.next_lesson.title, min: data.next_lesson.duration_minutes || 0 })}
+                </Text>
+                <ArrowRight className="h-4 w-4 shrink-0 rtl:-scale-x-100" />
+              </Button>
+            ) : (
+              <Box className="flex items-center gap-2 text-end">
+                <Text as="span" className="text-xs text-text-3">{t("nextLockedWhy")}</Text>
+                <Button size="sm" disabled className="min-h-10 gap-1.5" aria-disabled="true">
+                  <Lock className="h-4 w-4" />{t("nextLesson")}
+                </Button>
+              </Box>
+            )
+          )}
+        </Box>
+      )}
+
+      {lesson.description && (
+        <Box className="rounded-xl border border-line bg-surface p-4">
+          <Text as="h2" className="mb-1 text-[13px] font-semibold text-ink">{t("aboutLesson")}</Text>
+          <Text as="p" className="text-sm leading-relaxed text-text-2">{lesson.description}</Text>
+        </Box>
       )}
 
       {/* Autoplay-next toggle — only for video lessons, where "ends" is a thing. */}
@@ -1226,7 +1261,7 @@ export function LessonContent({ courseId, lessonId, preview = false }) {
             padlocks for locked, one-click jump. Sticky on wide screens. */}
         {data.playlist?.length ? (
           <Box className="lg:order-1 lg:sticky lg:top-16">
-            <LessonPlaylist playlist={data.playlist} courseId={courseId} preview={preview} />
+            <LessonPlaylist playlist={data.playlist} courseId={courseId} courseName={data.course?.name} preview={preview} />
           </Box>
         ) : null}
       </Box>

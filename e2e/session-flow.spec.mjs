@@ -54,7 +54,9 @@ test('a self-enrol virtual session runs from booking to attendance, completion a
 
   await page.goto('/my-sessions');
   await expect(page.getByRole('heading', { name: title })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Join →' })).toHaveAttribute('href', 'https://meet.example.test/workshop');
+  // Tomorrow's sitting: Join is not offered yet, and the card says when it opens.
+  await expect(page.getByRole('link', { name: 'Join →' })).toHaveCount(0);
+  await expect(page.getByText(/Join opens/)).toBeVisible();
 
   // ── Trainer: My Sessions -> the session -> mark the learner present ──
   const trainer = await pageAs(browser, A.trainer);
@@ -92,7 +94,7 @@ test('a self-enrol virtual session runs from booking to attendance, completion a
   // ── Learner: the session training's Course page reads Completed ──
   await page.goto(`/my-courses/${training.public_id}`);
   await expect(page.getByRole('heading', { name: training.name })).toBeVisible();
-  await expect(page.getByText('You have completed this course')).toBeVisible();
+  await expect(page.getByText('Completed', { exact: true }).first()).toBeVisible();
 
   // ── Learner: told in the bell, and the certificate is in Certificates ──
   await expectInBell(page, `Session completed: ${title}`);

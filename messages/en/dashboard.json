@@ -54,14 +54,14 @@
         "thisMonth": "+{points} this month"
       },
       "stats": {
-        "totalAssigned": "Total Assigned",
+        "totalAssigned": "Total assigned",
         "yetToStart": "{count} yet to start",
         "allInProgress": "All in progress",
-        "inProgress": "In Progress",
+        "inProgress": "In progress",
         "activeCourses": "Active courses",
         "completed": "Completed",
         "completion": "{pct}% completion",
-        "hoursThisMonth": "Hours This Month",
+        "hoursThisMonth": "Hours this month",
         "toGoal": "{hours}h to goal",
         "goalReached": "Goal reached"
       },
@@ -69,7 +69,7 @@
         "title": "Continue learning",
         "subtitle": "Pick up where you left off",
         "empty": "No course in progress yet.",
-        "browse": "Browse Courses",
+        "browse": "Browse courses",
         "start": "Start",
         "continue": "Continue",
         "required": "Required",
@@ -83,7 +83,7 @@
         "viewAll": "View all"
       },
       "journey": {
-        "title": "Learning Journey",
+        "title": "Learning journey",
         "viewFull": "View full",
         "subtitle": "Your assigned curriculum",
         "completeOf": "{completed} of {total} courses complete",
@@ -91,12 +91,12 @@
         "current": "Current"
       },
       "hoursGoal": {
-        "title": "Hours Goal",
+        "title": "Hours goal",
         "details": "Details",
         "goal": "/ {goal}h goal"
       },
       "recent": {
-        "title": "Recent Activity",
+        "title": "Recent activity",
         "empty": "No activity yet. Start a course!"
       },
       "current": {
@@ -168,7 +168,7 @@
       "rank": "Rank #{rank}"
     },
     "recommended": {
-      "title": "Recommended Courses",
+      "title": "Recommended courses",
       "subtitle": "Open to everyone at your organization: add one and it moves straight into My Courses.",
       "explore": "Explore more courses",
       "course": "Course",
@@ -177,13 +177,16 @@
       "add": "Add"
     },
     "upcomingSessions": {
-      "title": "Upcoming Sessions",
+      "title": "Upcoming sessions",
       "subtitle": "Live training you are booked on",
       "empty": "Nothing scheduled right now.",
       "browse": "Browse open sessions",
       "now": "Now",
       "dateTbc": "Date to be confirmed",
-      "viewAll": "View all"
+      "viewAll": "View all",
+      "liveNow": "Live now",
+      "joinFrom": "Join from {time}",
+      "join": "Join"
     },
     "skills": {
       "title": "My skills",
@@ -391,6 +394,23 @@
       "data": "The numbers behind it",
       "dataNote": "Your real figures, drawn from your record. Not written by AI.",
       "writingDeep": "Writing your deep report in two careful passes. This takes a minute or two…"
+    },
+    "doNow": {
+      "title": "Do now",
+      "summary": "{count, plural, one {# course due this week} other {# courses due this week}}",
+      "summaryOverdue": "{overdue} overdue",
+      "total": "about {time} in all",
+      "all": "See all {count}",
+      "overdueSince": "Overdue since {date}",
+      "dueToday": "Due today",
+      "dueIn": "Due {date}, {days, plural, one {in # day} other {in # days}}",
+      "left": "{time} left",
+      "done": "{pct}% done",
+      "resume": "Resume",
+      "start": "Start",
+      "clearTitle": "Nothing due this week",
+      "clearBody": "No course is overdue or due in the next {days} days.",
+      "andSoon": "{count} more due this week"
     }
   }
 }

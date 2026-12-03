@@ -184,13 +184,13 @@ export function AchievementsContent() {
         {/* 3 stats */}
         <Box className="flex flex-wrap items-center gap-y-3 basis-full sm:flex-1 sm:basis-auto">
           <Box className="pe-6">
-            <Text as="h2" className="text-3xl font-extrabold text-white leading-none">{summary.points}</Text>
+            <Text as="p" className="text-3xl font-extrabold text-white leading-none">{summary.points}</Text>
             <Text as="p" className="text-[10px] font-bold tracking-widest uppercase text-white/70 mt-1">{t("totalPoints")}</Text>
           </Box>
           <Box className="w-px h-10 bg-white/20 me-6" />
           <Box className="pe-6">
             {/* No public rank when the board is off or the learner opted out (0064). */}
-            <Text as="h2" className="text-3xl font-extrabold text-white leading-none">
+            <Text as="p" className="text-3xl font-extrabold text-white leading-none">
               {summary.rank == null ? "—" : `#${summary.rank}`}
             </Text>
             <Text as="p" className="text-[10px] font-bold tracking-widest uppercase text-white/70 mt-1">
@@ -203,7 +203,7 @@ export function AchievementsContent() {
           </Box>
           <Box className="w-px h-10 bg-white/20 me-6" />
           <Box>
-            <Text as="h2" className="text-3xl font-extrabold text-white leading-none">{summary.earnedCount}</Text>
+            <Text as="p" className="text-3xl font-extrabold text-white leading-none">{summary.earnedCount}</Text>
             <Text as="p" className="text-[10px] font-bold tracking-widest uppercase text-white/70 mt-1">{t("badgesEarned")}</Text>
           </Box>
         </Box>
@@ -227,7 +227,7 @@ export function AchievementsContent() {
 
       {/* ── Badge Collection ── */}
       <Box>
-        <Text as="p" className="text-[10px] font-bold tracking-[0.18em] uppercase text-muted-foreground mb-4">
+        <Text as="h2" className="mb-4 text-[15px] font-semibold leading-snug text-ink">
           {t("collection")}
         </Text>
         <Box className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
@@ -239,7 +239,7 @@ export function AchievementsContent() {
 
       {/* ── Points History ── */}
       <Box>
-        <Text as="p" className="text-[10px] font-bold tracking-[0.18em] uppercase text-muted-foreground mb-4">
+        <Text as="h2" className="mb-4 text-[15px] font-semibold leading-snug text-ink">
           {t("history")}
         </Text>
         <Card>

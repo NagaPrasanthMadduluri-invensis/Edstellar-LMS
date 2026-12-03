@@ -15,6 +15,7 @@ import {
 import Text from "@/components/ui/text";
 import Box from "@/components/ui/box";
 import { cn } from "@/lib/utils";
+import { formatDay } from "@/lib/dates";
 import { useAuth } from "@/hooks/use-auth";
 import { LEARNING_TYPES } from "@/lib/brand";
 import { sessionTypeLabel } from "@/lib/session-types";
@@ -37,7 +38,9 @@ const STATUS_CFG = {
   "not started": { labelKey: "notStarted", cls: "chip-idle" },
   "in progress": { labelKey: "inProgress", cls: "chip-progress" },
   completed:     { labelKey: "completed",  cls: "chip-complete" },
-  failed:        { labelKey: "failed",     cls: "chip-error" },
+  // Lessons done, assessment not passed: the ochre chip My Courses uses
+  // (lib/course-state.js), not red, because it can still be retaken.
+  failed:        { labelKey: "failed",     cls: "chip-warning" },
   cancelled:     { labelKey: "cancelled",  cls: "chip-error" },
   upcoming:      { labelKey: "upcoming",   cls: "chip-idle" },
   complete:      { labelKey: "completed",  cls: "chip-complete" },
@@ -49,9 +52,9 @@ function StatusChip({ status }) {
   const t = useTranslations("progress.myProgress");
   const cfg = STATUS_CFG[status] || STATUS_CFG["not started"];
   return (
-    <Text as="span" className={cn("inline-block px-2 py-0.5 text-[11px] font-medium", cfg.cls)}>
+    <Box as="span" className={cn("chip", cfg.cls)}>
       {t(`status.${cfg.labelKey}`)}
-    </Text>
+    </Box>
   );
 }
 
@@ -199,7 +202,7 @@ export function MyProgressContent() {
 
       {/* ── KPI stat-cards ─────────────────────────────────────────── */}
       <Box className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-        <KpiStatCard icon={Layers} tone="accent" value={summary.assigned} label={t("kpi.assigned")} sub={t("kpi.direct", { count: counts.courses })} />
+        <KpiStatCard icon={Layers} tone="accent" value={summary.assigned} label={t("kpi.assigned")} sub={summary.sessions ? t("kpi.plusSessions", { count: summary.sessions }) : t("kpi.coursesOnly")} />
         <KpiStatCard icon={CheckCircle2} tone="success" value={summary.completed} label={t("kpi.completed")} sub={t("kpi.pctOfAssigned", { pct: summary.completionRate })} />
         <KpiStatCard icon={TrendingUp} tone="success" value={`${summary.completionRate}%`} label={t("kpi.completionRate")} sub={t("kpi.ofAssigned")} />
         <KpiStatCard icon={Award} tone="warning" value={summary.avgScore !== null ? `${summary.avgScore}%` : "—"} label={t("kpi.avgScore")} sub={summary.bestScore !== null ? t("kpi.best", { score: summary.bestScore }) : t("kpi.noScores")} />
@@ -378,10 +381,11 @@ export function MyProgressContent() {
                     <td className="max-w-[22rem] py-2.5 ps-4 pe-3 font-medium">
                       {c.name}
                       {c.completedExternally && <Text as="span" className="ms-2 text-[10px] text-text-3">{t("history.completedExternally")}</Text>}
+                      {c.kind === "path" && <Text as="span" className="ms-2 text-[10px] text-text-3">{t("history.fromPath")}</Text>}
                     </td>
                     <td className="px-3 py-2.5"><StatusChip status={c.status} /></td>
                     <td className="w-40 px-3 py-2.5">
-                      <MiniBar value={c.progress} tone={c.status === "failed" ? "bg-danger" : c.status === "completed" ? "bg-success" : "bg-accent-blue"} />
+                      <MiniBar value={c.progress} tone={c.status === "failed" ? "bg-warning" : c.status === "completed" ? "bg-success" : "bg-accent-blue"} />
                     </td>
                     <td className="px-3 py-2.5">
                       {c.score === null ? <Dash /> : <Text as="span" className={cn("font-bold", c.hasPassed === false ? "text-danger" : "text-success")}>{c.score}%</Text>}
@@ -464,8 +468,5 @@ function HoursTile({ value, label, tone, delta }) {
 }
 
 function isoDay(stamp, locale) {
-  const day = String(stamp ?? "").slice(0, 10);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return null;
-  const [y, m, d] = day.split("-").map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString(locale === "en" ? "en-IN" : locale, { day: "numeric", month: "short", year: "numeric" });
+  return formatDay(stamp, locale);
 }

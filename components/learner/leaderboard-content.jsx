@@ -7,7 +7,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Trophy, Zap, Target, Star, Info, Sparkles, EyeOff } from "lucide-react";
+import { Trophy, Zap, Target, Star, Info, Sparkles, EyeOff, Medal, Award } from "lucide-react";
 import { fetchKudosLeaderboard } from "@/services/api/learner/community-api";
 import { rankAllTime } from "@/lib/leaderboard";
 import Text from "@/components/ui/text";
@@ -38,9 +38,10 @@ function PersonAvatar({ avatarUrl, initials, color, name, size = "md" }) {
 }
 
 function MedalBadge({ rank }) {
-  if (rank === 1) return <Text as="span" className="text-xl leading-none">🥇</Text>;
-  if (rank === 2) return <Text as="span" className="text-xl leading-none">🥈</Text>;
-  if (rank === 3) return <Text as="span" className="text-xl leading-none">🥉</Text>;
+  // Lucide medals in palette hues (gold = warning, silver = grey, bronze =
+  // rust), never emoji (design-status-and-surfaces §10.3.1.6).
+  const medal = { 1: "text-warning", 2: "text-text-3", 3: "text-rust" }[rank];
+  if (medal) return <Medal aria-label={`#${rank}`} className={cn("h-5 w-5", medal)} />;
   return <Text as="span" className="text-xs font-bold text-muted-foreground w-5 text-center">{rank}</Text>;
 }
 
@@ -63,9 +64,9 @@ const PODIUM_CFG = {
 };
 
 const RECOGNITION_CFG = {
-  learnerOfMonth:   { icon: "🌟", border: "border-s-amber-400",  iconBg: "bg-paper-cream", tag: "text-ink/70" },
-  quickLearner:     { icon: "⚡", border: "border-s-purple-400", iconBg: "bg-paper-cream",tag: "text-navy" },
-  assessmentTopper: { icon: "🎯", border: "border-s-red-400",    iconBg: "bg-error/10",   tag: "text-error"   },
+  learnerOfMonth:   { icon: Star, border: "border-s-amber-400",  iconBg: "bg-paper-cream", tag: "text-ink/70" },
+  quickLearner:     { icon: Zap, border: "border-s-purple-400", iconBg: "bg-paper-cream",tag: "text-navy" },
+  assessmentTopper: { icon: Target, border: "border-s-red-400",    iconBg: "bg-error/10",   tag: "text-error"   },
 };
 
 /* ── Skeleton ── */
@@ -389,20 +390,9 @@ export function LeaderboardContent() {
       <>
       <PrivacyStrip privacy={data.privacy} />
 
-      {/* ── Hero banner ── */}
-      <Box className="rounded-xl bg-navy px-6 py-5 flex items-center gap-4">
-        <Trophy className="h-10 w-10 text-paper shrink-0" />
-        <Box>
-          <Text as="h1" className="text-xl font-extrabold text-white">{t("hero.title")}</Text>
-          <Text as="p" className="text-sm text-white/80 mt-0.5">
-            {t("hero.body")}
-          </Text>
-        </Box>
-      </Box>
-
       {/* ── This Month's Recognition ── */}
       <Box>
-        <Text as="p" className="text-[10px] font-bold tracking-[0.18em] uppercase text-muted-foreground mb-3">
+        <Text as="h2" className="mb-3 text-[15px] font-semibold leading-snug text-ink">
           {t("recognition.title")}
         </Text>
         <Box className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -412,7 +402,7 @@ export function LeaderboardContent() {
             return (
               <Card key={key} className={cn("gap-0 p-4 border-s-4", cfg.border)}>
                 <Box className="flex items-center gap-1.5 mb-2">
-                  <Text as="span" className="text-sm">{cfg.icon}</Text>
+                  <cfg.icon aria-hidden className="h-4 w-4 text-ink" />
                   <Text as="p" className={cn("text-[10px] font-bold tracking-widest uppercase", cfg.tag)}>
                     {t(`recognition.${key}`)}
                   </Text>
@@ -463,7 +453,7 @@ export function LeaderboardContent() {
               <Box className={cn("w-full rounded-xl border-2 flex flex-col items-center py-4 px-3", cfg.border, cfg.bg, cfg.height)}>
                 <Text as="h2" className={cn("text-2xl font-extrabold leading-none", cfg.pointsColor)}>{p.allTimePoints}</Text>
                 <Text as="p" className="text-[10px] font-bold tracking-widest uppercase text-muted-foreground mt-1">{t("points")}</Text>
-                <Text as="p" className="text-sm mt-2">{p.badges > 0 ? `${p.badges} 🏅` : "0 🏅"}</Text>
+                <Text as="p" className="mt-2 inline-flex items-center gap-1 text-sm" aria-label={t("full.badgeCount", { count: p.badges })}><Award aria-hidden className="h-4 w-4 text-warning" />{p.badges}</Text>
               </Box>
             </Box>
           );
@@ -535,7 +525,7 @@ export function LeaderboardContent() {
                   </td>
                   <td className="py-3 px-3 text-sm text-muted-foreground">{l.dept}</td>
                   <td className="py-3 px-3 text-sm">
-                    {l.badges > 0 ? `${l.badges} 🏅` : <Text as="span" className="text-muted-foreground/40">—</Text>}
+                    {l.badges > 0 ? <Text as="span" className="inline-flex items-center gap-1 text-[length:inherit] text-inherit" aria-label={t("full.badgeCount", { count: l.badges })}><Award aria-hidden className="h-3.5 w-3.5 text-warning" />{l.badges}</Text> : <Text as="span" className="text-muted-foreground/40">—</Text>}
                   </td>
                   <td className="py-3 px-3 text-sm font-medium">{l.completionPct ?? 0}%</td>
                   <td className="py-3 ps-3 pe-5">

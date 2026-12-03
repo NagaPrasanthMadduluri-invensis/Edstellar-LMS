@@ -29,21 +29,21 @@
       "unitHours": "{n}h",
       "unitMinutes": "{n}m",
       "unitSeconds": "{n}s",
-      "launchCourse": "Launch Course",
-      "resumeCourse": "Resume Course",
-      "yourResults": "Your Results",
+      "launchCourse": "Start lesson",
+      "resumeCourse": "Resume lesson",
+      "yourResults": "Your results",
       "passed": "Passed",
       "failed": "Failed",
-      "inProgressCap": "In Progress",
+      "inProgressCap": "In progress",
       "timeSpent": "Time: {time}",
       "refresh": "Refresh",
       "courseCompleted": "Course completed.",
       "readyToStart": "Ready to start?",
       "opensHerePreview": "The course opens right here. Nothing is saved in preview.",
-      "opensHere": "The course opens right here. Your place is saved if you exit partway.",
+      "opensHere": "The lesson opens full screen. Your place is saved if you exit partway.",
       "launchCoursePreview": "Launch course",
       "reviewCourse": "Review course",
-      "nextLessonCap": "Next Lesson",
+      "nextLessonCap": "Next lesson",
       "nextLesson": "Next lesson",
       "backToCourse": "Back to course",
       "backToCourseCap": "Back to Course",
@@ -52,7 +52,7 @@
       "saveMoveNext": "Save & move to next lesson",
       "saveFinish": "Save & finish course",
       "typeLiveSession": "Live session",
-      "typeVideoLesson": "Video Lesson",
+      "typeVideoLesson": "Video lesson",
       "typeVideo": "Video",
       "typeSession": "Session",
       "typeQuiz": "Quiz",
@@ -82,7 +82,16 @@
       "finishedReadingSave": "Finished reading? Save this lesson to finish the course.",
       "finishedWatchingSave": "Finished watching? Save this lesson to finish the course.",
       "watchToUnlock": "Watch the full video to unlock completion.",
-      "markComplete": "Mark Complete"
+      "markComplete": "Mark complete",
+      "lessonOf": "Lesson {n} of {total}",
+      "lessonNav": "Lesson navigation",
+      "previous": "Previous",
+      "nextNamed": "Next: {title} ({min} min)",
+      "nextLockedWhy": "Finish this lesson to unlock the next",
+      "aboutLesson": "About this lesson",
+      "typeElearning": "E-learning",
+      "emptyReading": "This reading has not been added yet.",
+      "emptyHint": "Its content is still being prepared, so it can't be marked done. Move on and come back later."
     },
     "playlist": {
       "typeSession": "Session",
@@ -93,7 +102,8 @@
       "courseContent": "Course content",
       "progressCount": "{done} of {total} complete",
       "minutes": "{count} min",
-      "lockedHint": "Finish the previous lesson to unlock this."
+      "lockedHint": "Finish the previous lesson to unlock this.",
+      "typeElearning": "E-learning"
     },
     "youtube": {
       "seek": "Seek",
@@ -103,7 +113,7 @@
       "unmute": "Unmute",
       "volume": "Volume",
       "settings": "Settings",
-      "playbackSpeed": "Playback Speed",
+      "playbackSpeed": "Playback speed",
       "normal": "Normal"
     },
     "assessment": {
@@ -118,12 +128,12 @@
       "keepTrying": "Keep Trying!",
       "passedMessage": "You passed the assessment successfully.",
       "failedMessage": "You need {score}% to pass. Keep learning and try again.",
-      "yourScore": "Your Score",
+      "yourScore": "Your score",
       "correct": "Correct",
-      "passMark": "Pass Mark",
+      "passMark": "Pass mark",
       "backToCourse": "Back to Course",
-      "retake": "Retake Assessment",
-      "answerReview": "Answer Review",
+      "retake": "Retake assessment",
+      "answerReview": "Answer review",
       "questionNumber": "Q{n}.",
       "yourAnswerCorrect": "Your answer ✓",
       "yourAnswer": "Your answer",
@@ -134,10 +144,20 @@
       "passShort": "Pass: {score}%",
       "attemptNumber": "Attempt #{n}",
       "answered": "Answered",
-      "previousAttempts": "Previous Attempts",
+      "previousAttempts": "Previous attempts",
       "answeredProgress": "{answered} of {total} questions answered",
       "submitting": "Submitting...",
-      "submit": "Submit Assessment"
+      "submit": "Submit assessment",
+      "start": {
+        "questions": "Questions",
+        "toPass": "To pass",
+        "attempts": "Attempts so far",
+        "best": "Your best",
+        "alreadyPassed": "You have already passed. Your best result is kept, so another attempt cannot lower it.",
+        "tryAgain": "You need {score}% to pass. Answer every question, then submit; your result shows straight away.",
+        "firstTime": "Answer every question, then submit. Your result and the correct answers show straight away.",
+        "cta": "Start attempt {n}"
+      }
     },
     "assessments": {
       "passShort": "Pass: {score}%",
@@ -149,27 +169,27 @@
       "retake": "Retake",
       "start": "Start",
       "locked": "Locked",
-      "attemptHistory": "Attempt History",
+      "attemptHistory": "Attempt history",
       "scoreCorrect": "{score}/{total} correct",
       "emptyTitle": "No assessments available",
       "emptyHint": "Complete your course lessons to unlock assessments.",
       "statTotal": "Total",
       "statPassed": "Passed",
       "statFailed": "Failed",
-      "statNotAttempted": "Not Attempted"
+      "statNotAttempted": "Not attempted"
     },
     "scormLibrary": {
       "emptyTitle": "No SCORM courses assigned",
       "emptyHint": "Your admin will assign SCORM packages to you. Check back later.",
       "assigned": "Assigned",
       "completed": "Completed",
-      "inProgress": "In Progress",
+      "inProgress": "In progress",
       "score": "score",
       "status": {
         "completed": "Completed",
-        "inProgress": "In Progress",
+        "inProgress": "In progress",
         "failed": "Failed",
-        "notStarted": "Not Started"
+        "notStarted": "Not started"
       },
       "action": {
         "notStarted": "Launch",
@@ -180,15 +200,15 @@
     },
     "scormPlayer": {
       "status": {
-        "notStarted": "Not Started",
-        "inProgress": "In Progress",
+        "notStarted": "Not started",
+        "inProgress": "In progress",
         "completed": "Completed",
         "passed": "Passed",
         "failed": "Failed"
       },
       "loading": "Loading SCORM content…",
       "loadFailed": "Failed to load SCORM package",
-      "goBack": "Go Back",
+      "goBack": "Go back",
       "saved": "Saved",
       "saveFailed": "Save failed",
       "exitFullscreen": "Exit fullscreen",
@@ -196,7 +216,7 @@
       "fullscreen": "Fullscreen",
       "exit": "Exit",
       "courseCompleted": "Course completed",
-      "nextLesson": "Next Lesson"
+      "nextLesson": "Next lesson"
     },
     "assessmentsPage": {
       "eyebrow": "My learning",

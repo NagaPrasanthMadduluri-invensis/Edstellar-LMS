@@ -102,7 +102,11 @@
       "attendanceRate": "Taxa de presença",
       "hoursNote": "As sessões de que você participa contam para suas <link>horas de aprendizagem</link> e seus pontos no ranking, assim como os cursos. Só o seu instrutor pode marcar sua presença.",
       "upcomingHeading": "Próximas sessões",
-      "pastHeading": "Sessões anteriores"
+      "pastHeading": "Sessões anteriores",
+      "ended": "Encerrada",
+      "liveNow": "Ao vivo",
+      "joinFrom": "A entrada abre às {time}",
+      "joinLater": "A entrada abre 10 minutos antes do início"
     },
     "calendar": {
       "calendar": "Calendário",
