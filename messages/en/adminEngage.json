@@ -330,7 +330,11 @@
       "noFeedback": "No feedback yet",
       "noFeedbackBody": "Learners are asked once they open a course that has a form. Nothing here holds a course back, giving feedback is never part of finishing one.",
       "namedAdmin": "named, because an admin is the only person who sees these",
-      "allCourses": "All courses"
+      "allCourses": "All courses",
+      "sessionsRated": "{count, plural, one {# session rated} other {# sessions rated}}",
+      "sortSessions": "Sort sessions",
+      "sortRecent": "Newest first",
+      "sortLowest": "Lowest rated first"
     }
   }
 }

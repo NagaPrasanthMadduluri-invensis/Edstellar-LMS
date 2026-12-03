@@ -37,12 +37,12 @@
       "inProgressCap": "In progress",
       "timeSpent": "Time: {time}",
       "refresh": "Refresh",
-      "courseCompleted": "Course completed.",
+      "courseCompleted": "Lesson completed.",
       "readyToStart": "Ready to start?",
       "opensHerePreview": "The course opens right here. Nothing is saved in preview.",
       "opensHere": "The lesson opens full screen. Your place is saved if you exit partway.",
       "launchCoursePreview": "Launch course",
-      "reviewCourse": "Review course",
+      "reviewCourse": "Replay lesson",
       "nextLessonCap": "Next lesson",
       "nextLesson": "Next lesson",
       "backToCourse": "Back to course",
@@ -95,7 +95,7 @@
     },
     "playlist": {
       "typeSession": "Session",
-      "typeDoc": "Doc",
+      "typeDoc": "Document",
       "typeQuiz": "Quiz",
       "typeVideo": "Video",
       "moduleFallback": "Lessons",
@@ -103,7 +103,8 @@
       "progressCount": "{done} of {total} complete",
       "minutes": "{count} min",
       "lockedHint": "Finish the previous lesson to unlock this.",
-      "typeElearning": "E-learning"
+      "typeElearning": "E-learning",
+      "unlocksAfter": "Unlocks after “{title}”"
     },
     "youtube": {
       "seek": "Seek",
@@ -157,7 +158,9 @@
         "tryAgain": "You need {score}% to pass. Answer every question, then submit; your result shows straight away.",
         "firstTime": "Answer every question, then submit. Your result and the correct answers show straight away.",
         "cta": "Start attempt {n}"
-      }
+      },
+      "resultPassed": "Passed",
+      "resultNotPassed": "Not passed"
     },
     "assessments": {
       "passShort": "Pass: {score}%",
@@ -176,7 +179,9 @@
       "statTotal": "Total",
       "statPassed": "Passed",
       "statFailed": "Failed",
-      "statNotAttempted": "Not attempted"
+      "statNotAttempted": "Not attempted",
+      "resultPassed": "Passed",
+      "resultNotPassed": "Not passed"
     },
     "scormLibrary": {
       "emptyTitle": "No SCORM courses assigned",

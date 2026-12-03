@@ -3,7 +3,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowLeft, ArrowDown, Send, MessageCircle, Search, Paperclip, FileText, X } from "lucide-react";
+import { ArrowLeft, ArrowDown, Send, MessageCircle, Search, Paperclip, FileText, X, SquarePen } from "lucide-react";
+import {
+  Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle,
+} from "@/components/ui/dialog";
+import { searchPeople } from "@/services/api/learner/community-api";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -496,6 +500,8 @@ export function MessagesContent() {
     return () => clearInterval(t);
   }, [user, activeId, loadConversations]);
 
+  const [composing, setComposing] = useState(false);
+
   const select = (id) => {
     setActiveId(id);
     setPending([]); // in-flight bubbles belong to the thread they were sent in
@@ -571,6 +577,12 @@ export function MessagesContent() {
         summary={t("summary")}
       />
 
+      <NewMessageDialog
+        open={composing}
+        onOpenChange={setComposing}
+        onPick={(id) => { setComposing(false); select(id); }}
+      />
+
       {error && (
         <Card className="p-4">
           <Text as="p" className="text-sm text-danger">{error}</Text>
@@ -598,8 +610,18 @@ export function MessagesContent() {
               </Box>
             ) : (
               <>
+                {/* Start a conversation from here (audit ME1): the page used
+                    to send the learner back to the dashboard's "Say hi". */}
+                <Box className="sticky top-0 z-10 space-y-2 border-b border-line bg-surface p-2.5">
+                  <Button
+                    size="sm"
+                    onClick={() => setComposing(true)}
+                    className="w-full cursor-pointer gap-1.5 text-xs font-semibold"
+                  >
+                    <SquarePen className="size-3.5" />
+                    {t("newMessage")}
+                  </Button>
                 {conversations.length > 0 && (
-                  <Box className="sticky top-0 z-10 border-b border-line bg-surface p-2.5">
                     <Box className="relative">
                       <Search className="pointer-events-none absolute start-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-text-3" />
                       <input
@@ -610,8 +632,8 @@ export function MessagesContent() {
                         className="w-full rounded-lg border border-line bg-surface-2 py-1.5 ps-8 pe-2.5 text-xs text-ink outline-none focus:border-accent-blue"
                       />
                     </Box>
-                  </Box>
                 )}
+                </Box>
                 <ConversationList
                   items={conversations.filter((c) =>
                     c.name.toLowerCase().includes(query.trim().toLowerCase()),
@@ -638,5 +660,74 @@ export function MessagesContent() {
         </Box>
       </Card>
     </Box>
+  );
+}
+
+/**
+ * "New message": search a colleague by name and open the thread with them
+ * (audit ME1). It reuses the community people search, the same one the kudos
+ * picker reads, and lands on `?with=<id>`, which opens an empty thread when
+ * there is no history yet, so the first message is sent from the usual
+ * composer.
+ */
+function NewMessageDialog({ open, onOpenChange, onPick }) {
+  const t = useTranslations("community.messages");
+  const [q, setQ] = useState("");
+  const [results, setResults] = useState(null);
+
+  useEffect(() => {
+    if (!open) { setQ(""); setResults(null); return undefined; }
+    let live = true;
+    const id = setTimeout(() => {
+      searchPeople({ q: q.trim() || undefined })
+        .then((d) => live && setResults(d.people || []))
+        .catch(() => live && setResults([]));
+    }, 180);
+    return () => { live = false; clearTimeout(id); };
+  }, [q, open]);
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>{t("newMessage")}</DialogTitle>
+          <DialogDescription>{t("newMessageHint")}</DialogDescription>
+        </DialogHeader>
+        <Box className="relative">
+          <Search className="pointer-events-none absolute start-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-text-3" />
+          <input
+            autoFocus
+            type="text"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder={t("findPerson")}
+            aria-label={t("findPerson")}
+            className="w-full rounded-lg border border-line bg-surface-2 py-2 ps-8 pe-2.5 text-sm text-ink outline-none focus:border-accent-blue"
+          />
+        </Box>
+        <Box className="max-h-64 overflow-y-auto rounded-md border border-line">
+          {results === null ? (
+            <Box className="space-y-2 p-2"><Skeleton className="h-10 w-full" /><Skeleton className="h-10 w-full" /></Box>
+          ) : results.length === 0 ? (
+            <Text as="p" className="p-3 text-center text-xs text-text-3">{t("noPeople")}</Text>
+          ) : (
+            results.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => onPick(p.id)}
+                className="flex w-full cursor-pointer items-center gap-3 border-b border-line p-2.5 text-start last:border-0 hover:bg-surface-2"
+              >
+                <UserAvatar src={p.avatar} name={p.name} className="size-8" />
+                <Box className="min-w-0">
+                  <Text as="p" className="truncate text-sm font-semibold text-ink">{p.name}</Text>
+                  {p.department && <Text as="p" className="truncate text-xs text-text-3">{p.department}</Text>}
+                </Box>
+              </button>
+            ))
+          )}
+        </Box>
+      </DialogContent>
+    </Dialog>
   );
 }

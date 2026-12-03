@@ -78,3 +78,17 @@ test('an unknown address gets the same neutral answer and no email is queued', a
   const rows = await db('SELECT 1 FROM email_outbox WHERE to_email = $1', [email]);
   expect(rows).toHaveLength(0);
 });
+
+test('the sign-in card carries the Edstellar logo and a show-password toggle (audit SI1)', async ({ page }) => {
+  await page.goto('/login');
+  await expect(page.getByRole('img', { name: 'Edstellar' })).toBeVisible();
+  await expect(page.locator('#email')).toHaveAttribute('autocomplete', 'username');
+  const pw = page.locator('#password');
+  await expect(pw).toHaveAttribute('autocomplete', 'current-password');
+  await pw.fill('not-a-real-one');
+  await expect(pw).toHaveAttribute('type', 'password');
+  await page.getByRole('button', { name: 'Show password' }).click();
+  await expect(pw).toHaveAttribute('type', 'text');
+  await page.getByRole('button', { name: 'Hide password' }).click();
+  await expect(pw).toHaveAttribute('type', 'password');
+});

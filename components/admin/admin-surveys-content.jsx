@@ -7,6 +7,7 @@ import {
   AlignLeft,
   ArrowDown,
   ArrowUp,
+  ChevronDown,
   CircleDot,
   Lock,
   MessageSquare,
@@ -743,36 +744,38 @@ function ResponsesView() {
   );
 }
 
+/**
+ * Session feedback, one row per session (owner, 2026-12-03): the session,
+ * its trainer and date, its OVERALL rating and the three averages behind it.
+ * Opening a row loads that session's responses, each learner named with
+ * their three ratings and comment, so an admin reads a session's verdict
+ * first and the people behind it on demand. Lowest-rated first is one click
+ * away on the sort; newest first is the default.
+ */
 function SessionResponsesTab() {
   const t = useTranslations("adminEngage.surveys");
-  const locale = useLocale();
   const [data, setData] = useState(null);
-  const [sessionId, setSessionId] = useState("all");
   const [error, setError] = useState(null);
+  const [open, setOpen] = useState(null);
+  const [sort, setSort] = useState("recent");
 
   useEffect(() => {
     let cancelled = false;
-    (async () => {
-      setData(null);
-      try {
-        const res = await fetchSessionFeedbackResponses({
-          sessionId: sessionId === "all" ? undefined : Number(sessionId),
-        });
-        if (!cancelled) { setData(res); setError(null); }
-      } catch (err) {
+    fetchSessionFeedbackResponses({ limit: 1 })
+      .then((res) => { if (!cancelled) { setData(res); setError(null); } })
+      .catch((err) => {
         if (!cancelled) {
           setError(err instanceof ApiError ? err.message : t("err.loadSession"));
           setData({ responses: [], total: 0, sessions: [], summary: null });
         }
-      }
-    })();
+      });
     return () => { cancelled = true; };
-  }, [sessionId]);
+  }, []);
 
   if (!data) {
     return (
       <Box className="space-y-2">
-        {Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-24 w-full" />)}
+        {Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-16 w-full" />)}
       </Box>
     );
   }
@@ -783,7 +786,7 @@ function SessionResponsesTab() {
       </Box>
     );
   }
-  if (data.total === 0 && sessionId === "all") {
+  if (data.total === 0) {
     return (
       <Box className="border border-dashed border-line-strong bg-surface px-4 py-10 text-center">
         <MessageSquare className="mx-auto size-8 text-text-3" />
@@ -795,85 +798,120 @@ function SessionResponsesTab() {
     );
   }
 
-  const s = data.summary;
-  const tile = (label, value) => (
-    <Box className="border border-line bg-surface px-3 py-2">
-      <Text as="p" className="text-[10.5px] uppercase tracking-wide text-text-3">{label}</Text>
-      <Text as="p" className="text-[16px] font-bold text-ink">{value === null || value === undefined ? "—" : `${value} / 5`}</Text>
-    </Box>
-  );
+  const sessions = [...(data.sessions ?? [])];
+  if (sort === "lowest") sessions.sort((a, b) => (a.overall ?? 6) - (b.overall ?? 6));
 
   return (
     <Box className="space-y-3" data-testid="session-feedback-responses">
       <Box className="flex flex-wrap items-center justify-between gap-2">
         <Text as="p" className="text-[13px] text-text-2">
+          {t("sessionsRated", { count: sessions.length })}
+          {" · "}
           {t("responses", { count: data.total })}
           {" · "}
-          <Text as="span" className="text-text-3">
-            {t("namedSession")}
-          </Text>
+          <Text as="span" className="text-text-3">{t("namedSession")}</Text>
         </Text>
-        {data.sessions?.length > 0 && (
-          <Select value={sessionId} onValueChange={setSessionId}>
-            <SelectTrigger className="h-8 w-[260px] text-[12px]" aria-label={t("filterBySession")}>
-              <SelectValue>
-                {sessionId === "all"
-                  ? t("allSessions")
-                  : (data.sessions.find((x) => String(x.id) === sessionId)?.title ?? t("allSessions"))}
-              </SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{t("allSessions")}</SelectItem>
-              {data.sessions.map((x) => (
-                <SelectItem key={x.id} value={String(x.id)}>
-                  {x.title} ({x.responses})
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        )}
+        <Select value={sort} onValueChange={setSort}>
+          <SelectTrigger className="h-8 w-[190px] text-[12px]" aria-label={t("sortSessions")}>
+            <SelectValue>{sort === "lowest" ? t("sortLowest") : t("sortRecent")}</SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="recent">{t("sortRecent")}</SelectItem>
+            <SelectItem value="lowest">{t("sortLowest")}</SelectItem>
+          </SelectContent>
+        </Select>
       </Box>
 
-      {s && s.count > 0 && (
-        <Box className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {tile(t("rate.content"), s.content)}
-          {tile(t("rate.trainer"), s.trainer)}
-          {tile(t("rate.delivery"), s.delivery)}
-          {tile(t("rate.overall"), s.overall)}
+      <Box as="ul" className="space-y-2">
+        {sessions.map((x) => (
+          <SessionFeedbackRow
+            key={x.id}
+            session={x}
+            open={open === x.id}
+            onToggle={() => setOpen((o) => (o === x.id ? null : x.id))}
+          />
+        ))}
+      </Box>
+    </Box>
+  );
+}
+
+function SessionFeedbackRow({ session: x, open, onToggle }) {
+  const t = useTranslations("adminEngage.surveys");
+  const locale = useLocale();
+  const [rows, setRows] = useState(null);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    if (!open || rows) return;
+    fetchSessionFeedbackResponses({ sessionId: x.id, limit: 100 })
+      .then((res) => setRows(res.responses ?? []))
+      .catch((err) => setError(err instanceof ApiError ? err.message : t("err.loadSession")));
+  }, [open, rows, x.id]);
+
+  const panelId = `session-feedback-${x.id}`;
+  return (
+    <Box as="li" className="border border-line bg-surface">
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={open}
+        aria-controls={panelId}
+        className="flex w-full cursor-pointer flex-wrap items-center gap-x-4 gap-y-2 px-3 py-2.5 text-start hover:bg-surface-2/60"
+      >
+        <Box className="min-w-0 flex-1">
+          <Text as="p" className="truncate text-[13.5px] font-bold text-ink">{x.title}</Text>
+          <Text as="p" className="truncate text-[11.5px] text-text-2">
+            {[x.date ? formatDate(x.date, locale) : null, x.trainer].filter(Boolean).join(" · ")}
+          </Text>
+        </Box>
+        <Box className="flex items-center gap-4">
+          <Box className="text-end">
+            <Text as="p" className="text-[10.5px] uppercase tracking-wide text-text-3">{t("rate.overall")}</Text>
+            <Text as="p" className="text-[15px] font-bold text-ink">{x.overall == null ? "\u2014" : `${x.overall} / 5`}</Text>
+          </Box>
+          <Text as="span" className="hidden text-[11.5px] text-text-2 md:inline">
+            {t("rate.content")} {x.content ?? "\u2014"} · {t("rate.trainer")} {x.trainer_rating ?? "\u2014"} · {t("rate.delivery")} {x.delivery ?? "\u2014"}
+          </Text>
+          <Text as="span" className="chip chip-idle text-[11px]">{t("responses", { count: x.responses })}</Text>
+          <ChevronDown aria-hidden className={cn("size-4 text-text-3 transition-transform", open && "rotate-180")} />
+        </Box>
+      </button>
+
+      {open && (
+        <Box id={panelId} className="border-t border-line">
+          {error ? (
+            <Text as="p" className="px-3 py-2 text-[13px] text-danger">{error}</Text>
+          ) : !rows ? (
+            <Box className="space-y-2 p-3"><Skeleton className="h-14 w-full" /><Skeleton className="h-14 w-full" /></Box>
+          ) : (
+            rows.map((r) => (
+              <Box key={r.id} className="border-b border-line px-3 py-2.5 last:border-0">
+                <Box className="flex flex-wrap items-center justify-between gap-2">
+                  <Text as="p" className="truncate text-[13px] font-bold text-ink">
+                    {r.learner_name}
+                    <Text as="span" className="ml-2 font-normal text-text-3">{r.department || "\u2014"}</Text>
+                  </Text>
+                  <Text as="p" className="font-mono text-[10px] uppercase tracking-[0.12em] text-text-3">
+                    {formatDate(r.submitted_at, locale)}
+                  </Text>
+                </Box>
+                <Box className="mt-1.5 grid gap-2 sm:grid-cols-3">
+                  {[[t("rate.content"), r.ratings.content], [t("rate.trainer"), r.ratings.trainer], [t("rate.delivery"), r.ratings.delivery]].map(([label, v]) => (
+                    <Box key={label}>
+                      <Text as="p" className="text-[12px] text-text-2">{label}</Text>
+                      <RatingValue value={v} />
+                    </Box>
+                  ))}
+                </Box>
+                <Text as="p" className={cn("mt-1.5 text-[13px]", r.comment ? "text-ink" : "text-text-3")}>
+                  {r.comment || t("noComment")}
+                </Text>
+              </Box>
+            ))
+          )}
         </Box>
       )}
-
-      {data.responses.map((r) => (
-        <Box key={r.id} className="border border-line bg-surface">
-          <Box className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface-2 px-3 py-2">
-            <Box className="min-w-0">
-              <Text as="p" className="truncate text-[13px] font-bold text-ink">
-                {r.learner_name}
-                <Text as="span" className="ml-2 font-normal text-text-3">{r.department || "—"}</Text>
-              </Text>
-              <Text as="p" className="truncate text-[11px] text-text-2">
-                {r.session_title}{r.trainer ? ` · ${r.trainer}` : ""}
-              </Text>
-            </Box>
-            <Text as="p" className="font-mono text-[10px] uppercase tracking-[0.12em] text-text-3">
-              {formatDate(r.submitted_at, locale)}
-            </Text>
-          </Box>
-          <Box className="grid gap-2 px-3 py-2 sm:grid-cols-3">
-            {[[t("rate.content"), r.ratings.content], [t("rate.trainer"), r.ratings.trainer], [t("rate.delivery"), r.ratings.delivery]].map(([label, v]) => (
-              <Box key={label}>
-                <Text as="p" className="text-[12px] text-text-2">{label}</Text>
-                <RatingValue value={v} />
-              </Box>
-            ))}
-          </Box>
-          <Box className="border-t border-line px-3 py-2">
-            <Text as="p" className={cn("text-[13px]", r.comment ? "text-ink" : "text-text-3")}>
-              {r.comment || t("noComment")}
-            </Text>
-          </Box>
-        </Box>
-      ))}
     </Box>
   );
 }

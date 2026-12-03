@@ -17,7 +17,7 @@ import { FeedbackDialog } from "@/components/learner/course-feedback-card";
 import { SessionFeedbackDialog } from "@/components/learner/session-feedback-dialog";
 import { fetchCourseFeedbackForm } from "@/services/api/surveys-api";
 import { fetchLearnerFeedbackSessions } from "@/services/api/feedback-api";
-import { sessionTypeLabel } from "@/lib/session-types";
+import { sessionFormatLabel } from "@/lib/session-types";
 import { useSessionFormat } from "@/lib/use-session-format";
 
 /**
@@ -117,7 +117,7 @@ function GoButton({ children, onClick }) {
 
 export function SurveysContent() {
   const t = useTranslations("sessions.surveys");
-  const tTypes = useTranslations("sessions.types");
+  const tFormat = useTranslations("courses.card.type");
   const { shortDate: day } = useSessionFormat();
   const { user } = useAuth();
   const [courses, setCourses] = useState(null);
@@ -234,8 +234,8 @@ export function SurveysContent() {
               kind="session"
               title={s.title}
               meta={day(s.date)
-                ? t("sessionPendingDated", { type: sessionTypeLabel(s.session_type, tTypes), trainer: s.trainer_name, date: day(s.date) })
-                : t("sessionPending", { type: sessionTypeLabel(s.session_type, tTypes), trainer: s.trainer_name })}
+                ? t("sessionPendingDated", { type: sessionFormatLabel(s.session_type, tFormat), trainer: s.trainer_name, date: day(s.date) })
+                : t("sessionPending", { type: sessionFormatLabel(s.session_type, tFormat), trainer: s.trainer_name })}
               action={<GoButton onClick={() => setRatingSession(s)}>{t("respond")}</GoButton>}
             />
           ))}
@@ -251,21 +251,25 @@ export function SurveysContent() {
               key={`c${c.course_id}`}
               kind="course"
               title={c.course_name}
-              meta={day(c.answered_at)
+              meta={c.template_id == null
+                ? t("courseSentClosed", { date: day(c.answered_at) || "" })
+                : day(c.answered_at)
                 ? t("courseMetaSent", { template: c.template_name, count: c.question_count, date: day(c.answered_at) })
                 : t("courseMeta", { template: c.template_name, count: c.question_count })}
               action={
                 <Box className="flex items-center gap-2">
                   <SubmittedMark />
                   {/* Revising is allowed — the API upserts (§10.24) — so the
-                      way back in is offered rather than left to be guessed. */}
-                  <Button
+                      way back in is offered rather than left to be guessed.
+                      Not when the course no longer asks for feedback: the
+                      answer stays here as a record, with nothing to reopen. */}
+                  {c.template_id != null && <Button
                     size="sm" variant="outline"
                     className="h-8 cursor-pointer px-3 text-xs"
                     onClick={() => openCourse(c.course_id)}
                   >
                     {t("change")}
-                  </Button>
+                  </Button>}
                 </Box>
               }
             />
@@ -276,8 +280,8 @@ export function SurveysContent() {
               kind="session"
               title={s.title}
               meta={day(s.feedback?.submitted_at)
-                ? t("sessionDoneSent", { type: sessionTypeLabel(s.session_type, tTypes), trainer: s.trainer_name, date: day(s.feedback.submitted_at) })
-                : t("sessionDone", { type: sessionTypeLabel(s.session_type, tTypes), trainer: s.trainer_name })}
+                ? t("sessionDoneSent", { type: sessionFormatLabel(s.session_type, tFormat), trainer: s.trainer_name, date: day(s.feedback.submitted_at) })
+                : t("sessionDone", { type: sessionFormatLabel(s.session_type, tFormat), trainer: s.trainer_name })}
               action={
                 <Box className="flex items-center gap-2">
                   <SubmittedMark />

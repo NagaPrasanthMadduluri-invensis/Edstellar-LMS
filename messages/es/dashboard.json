@@ -70,8 +70,8 @@
         "subtitle": "Retoma donde lo dejaste",
         "empty": "Aún no tienes ningún curso en curso.",
         "browse": "Ver cursos",
-        "start": "Empezar",
-        "continue": "Continuar",
+        "start": "Empezar a aprender",
+        "continue": "Reanudar el curso",
         "required": "Obligatorio",
         "compliance": "Cumplimiento"
       },
@@ -124,7 +124,14 @@
       "messages": "Mensajes",
       "feedback": "Dar opinión",
       "certificates": "Certificados",
-      "title": "Accesos rápidos"
+      "title": "Accesos rápidos",
+      "short": {
+        "browse": "Catálogo",
+        "sessions": "Sesiones",
+        "messages": "Mensajes",
+        "feedback": "Opinión",
+        "certificates": "Certificados"
+      }
     },
     "glance": {
       "title": "De un vistazo",
@@ -140,7 +147,10 @@
       "streakOn": "Sigue así",
       "streakOff": "Estudia hoy para empezar una",
       "pointsMonth": "Puntos este mes",
-      "pointsSub": "Por tu actividad"
+      "pointsSub": "Por tu actividad",
+      "rankOf": "de {count} participantes",
+      "rankNone": "Sin posición",
+      "badgesSub": "Conseguidas hasta ahora"
     },
     "community": {
       "title": "Comunidad de aprendizaje",
@@ -169,12 +179,13 @@
     },
     "recommended": {
       "title": "Cursos recomendados",
-      "subtitle": "Abiertos a todas las personas de tu organización: añade uno y pasa directamente a Mis cursos.",
+      "subtitle": "Abiertos a toda tu organización y aún no están en tu aprendizaje.",
       "explore": "Explorar más cursos",
       "course": "Curso",
       "lessons": "{count, plural, one {# lección} other {# lecciones}}",
       "alreadyYours": "Ya es tuyo",
-      "add": "Añadir"
+      "add": "Ver en el catálogo",
+      "builds": "Desarrolla {skills}"
     },
     "upcomingSessions": {
       "title": "Próximas sesiones",
@@ -361,8 +372,13 @@
       "empty": "Aún no hay actividad registrada en este periodo.",
       "engagementHours": "Horas de interacción",
       "learningHours": "Horas de aprendizaje",
-      "efficiencyLearner": "El <b>{pct}%</b> de tu tiempo de interacción se dedicó a aprender.",
-      "efficiencyAdmin": "El <b>{pct}%</b> del tiempo de interacción de tu organización se dedicó a aprender."
+      "efficiencyLearner": "El <b>{pct}%</b> de tu tiempo activo se dedicó a aprender.",
+      "efficiencyAdmin": "El <b>{pct}%</b> del tiempo de interacción de tu organización se dedicó a aprender.",
+      "titleLearner": "Tiempo dedicado a aprender",
+      "descriptionLearner": "En horas. El tiempo activo es todo el tiempo que estuviste activo en la plataforma; el tiempo de aprendizaje es la parte que hizo avanzar un curso.",
+      "activeTime": "Tiempo activo",
+      "learningTime": "Tiempo de aprendizaje",
+      "axisHours": "horas"
     },
     "aiPage": {
       "eyebrow": "AI",
@@ -393,7 +409,10 @@
       "skillPlan": "Tu plan de habilidades",
       "data": "Las cifras detrás",
       "dataNote": "Tus cifras reales, tomadas de tu historial. No escritas por IA.",
-      "writingDeep": "Escribiendo tu informe a fondo en dos pasadas cuidadosas. Tarda uno o dos minutos…"
+      "writingDeep": "Escribiendo tu informe a fondo en dos pasadas cuidadosas. Tarda uno o dos minutos…",
+      "basisChanged": "Escrito con {then}. Ahora {now}: vuelve a generarlo para tener un informe actualizado.",
+      "basisPoints": "{points, plural, one {# punto} other {# puntos}}",
+      "basisRank": "puesto {rank}"
     },
     "doNow": {
       "title": "Para hacer ahora",
@@ -406,11 +425,17 @@
       "dueIn": "Vence el {date}, {days, plural, one {en # día} other {en # días}}",
       "left": "Quedan {time}",
       "done": "{pct}% hecho",
-      "resume": "Continuar",
-      "start": "Empezar",
+      "resume": "Reanudar el curso",
+      "start": "Empezar a aprender",
       "clearTitle": "Nada vence esta semana",
       "clearBody": "Ningún curso está vencido ni vence en los próximos {days} días.",
       "andSoon": "{count} más vencen esta semana"
+    },
+    "celebration": {
+      "eyebrow": "Logro desbloqueado",
+      "more": "{count, plural, one {+# logro más} other {+# logros más}}",
+      "moreBody": "Todos están en tus notificaciones.",
+      "announce": "Logro desbloqueado: {title}. Añadido a tus logros."
     }
   }
 }

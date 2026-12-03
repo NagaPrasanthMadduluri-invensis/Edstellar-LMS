@@ -206,7 +206,7 @@
       "attachmentAlt": "مرفق",
       "fileDefault": "ملف",
       "emptyTitle": "رسائلك",
-      "emptyBody": "اختر محادثة، أو ألقِ التحية من لوحتك على شخص تتعلم معه.",
+      "emptyBody": "اختر محادثة، أو ابدأ واحدة جديدة من «رسالة جديدة».",
       "backToConversations": "العودة إلى المحادثات",
       "noMessagesYet": "لا توجد رسائل بعد. ألقِ التحية على {name} أدناه.",
       "notDelivered": "لم تُسلَّم ·",
@@ -220,7 +220,11 @@
       "placeholder": "راسل {name}…",
       "send": "إرسال",
       "composerHint": "Enter للإرسال · Shift + Enter لسطر جديد · ملف PDF أو صورة حتى 15 ميغابايت",
-      "search": "البحث في المحادثات"
+      "search": "البحث في المحادثات",
+      "newMessage": "رسالة جديدة",
+      "newMessageHint": "ابحث عن زميل بالاسم لبدء محادثة.",
+      "findPerson": "البحث عن الأشخاص بالاسم",
+      "noPeople": "لا يوجد أحد بهذا الاسم."
     }
   }
 }

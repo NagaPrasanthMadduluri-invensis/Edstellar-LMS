@@ -8,7 +8,7 @@ import { AlertTriangle, BellRing, CheckCircle2, Clock, X } from "lucide-react";
 import Box from "@/components/ui/box";
 import Text from "@/components/ui/text";
 import { cn } from "@/lib/utils";
-import { onPopup, playChime, POPUP_MAX_VISIBLE } from "@/lib/popup-notifications";
+import { CELEBRATION_TYPES, onPopup, playChime, POPUP_MAX_VISIBLE } from "@/lib/popup-notifications";
 
 /**
  * The popup layer (owner request, 2026-12-02): important notifications slide
@@ -92,6 +92,9 @@ export function NotificationPopups() {
 
   useEffect(() => onPopup((p) => {
     if (!p?.title) return;
+    // On Learner Home an achievement is CELEBRATED instead (its own card,
+    // flight and sound, achievement-celebration.jsx), so no plain popup.
+    if (p.type && CELEBRATION_TYPES.has(p.type) && window.location.pathname === "/dashboard") return;
     counter.current += 1;
     const key = p.id ? `n${p.id}` : `p${counter.current}`;
     setQueue((q) => (q.some((x) => x.key === key) ? q : [...q, { ...p, key }]));

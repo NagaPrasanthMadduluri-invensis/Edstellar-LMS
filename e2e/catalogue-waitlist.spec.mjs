@@ -96,7 +96,7 @@ test('a full open session queues the next learner, the admin promotes them, and 
 /*
  * The catalogue's two tabs (2026-12-01): an e-learning course open to
  * self-enrolment is listed under Courses, never under Live sessions, and
- * "Enrol now" puts it in My Courses; the admin's roster marks them
+ * "Start learning" puts it in My Courses and opens it; the admin's roster marks them
  * Self-enrolled.
  */
 test('the Courses tab lists an open e-learning course, and joining it adds it to My Courses', async ({ browser }) => {
@@ -114,6 +114,8 @@ test('the Courses tab lists an open e-learning course, and joining it adds it to
     .filter({ has: page.getByRole('button') })
     .last();
   await expect(card).toBeVisible();
+  // The learner count says what it counts (audit CT3).
+  await expect(card.getByText('No one enrolled yet')).toBeVisible();
 
   // Not on the Live sessions tab.
   await page.getByRole('tab', { name: /Live sessions/ }).click();
@@ -121,8 +123,11 @@ test('the Courses tab lists an open e-learning course, and joining it adds it to
   await expect(page.getByRole('heading', { name: course.name })).toHaveCount(0);
 
   await page.getByRole('tab', { name: /Courses/ }).click();
-  await card.getByRole('button', { name: 'Enrol now' }).click();
-  await expect(page.getByText(`"${course.name}" is in My Courses.`)).toBeVisible();
+  // An e-learning course is STARTED, not booked: the button enrols the
+  // learner and opens the course (a session says "Book my place" instead).
+  await expect(card.getByRole('button', { name: 'Enrol now' })).toHaveCount(0);
+  await card.getByRole('button', { name: 'Start learning' }).click();
+  await expect(page).toHaveURL(new RegExp(`/my-courses/${course.publicId}$`));
   await dbUntil('SELECT 1 FROM user_course_assignments WHERE user_id = $1 AND course_id = $2', [learner.id, course.id], (r) => r.length === 1);
 
   // L&D sees it: the course roster marks the learner Self-enrolled.

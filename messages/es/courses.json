@@ -28,7 +28,10 @@
         "session": "Sesión",
         "quiz": "Cuestionario",
         "document": "Documento",
-        "course": "Curso"
+        "course": "Curso",
+        "inPerson": "Sesión presencial",
+        "virtual": "Sesión virtual",
+        "webinar": "Seminario web"
       },
       "progressLabel": "{pct}% completado"
     },
@@ -154,9 +157,9 @@
       },
       "side": {
         "progress": "Tu progreso",
-        "review": "Revisar el curso",
-        "continue": "Continuar aprendiendo",
-        "start": "Empezar el curso",
+        "review": "Volver al curso",
+        "continue": "Reanudar el curso",
+        "start": "Empezar a aprender",
         "completedMsg": "Has completado este curso",
         "selfPaced": "A tu ritmo · aprende cuando quieras",
         "contentDuration": "{duration} de contenido",
@@ -211,7 +214,9 @@
         "readyToStart": "Listos para empezar",
         "liveSessions": "Sesiones en vivo",
         "keepDateFree": "Reserva una fecha",
-        "noneScheduled": "Ninguna programada"
+        "noneScheduled": "Ninguna programada",
+        "openSessions": "Sesiones abiertas",
+        "noneOpen": "Ninguna abierta para reservar"
       },
       "searchPlaceholder": "Buscar cursos, etiquetas…",
       "allCategories": "Todas las categorías",
@@ -226,9 +231,12 @@
         "label": "Curso",
         "mandatory": "Obligatorio",
         "lessons": "{count, plural, one {# lección} other {# lecciones}}",
-        "alreadyYours": "Ya es tuyo, ábrelo",
-        "adding": "Inscribiendo…",
-        "add": "Inscribirme ahora"
+        "alreadyYours": "Abrir el curso",
+        "adding": "Empezando…",
+        "add": "Empezar a aprender",
+        "builds": "Desarrolla {skills}",
+        "enrolled": "{count, plural, =0 {Nadie inscrito aún} one {# colega inscrito} other {# colegas inscritos}}",
+        "ratingTitle": "Valorado con {average} de 5 por {count} participantes"
       },
       "session": {
         "batchesOpen": "{count, plural, one {# grupo abierto} other {# grupos abiertos}}",
@@ -444,23 +452,30 @@
       "assessmentDue": "Supera la evaluación para completar",
       "pointsUpTo": "Hasta {points} pts",
       "cta": {
-        "start": "Empezar curso",
-        "resume": "Continuar",
+        "start": "Empezar a aprender",
+        "resume": "Reanudar el curso",
         "retake": "Repetir evaluación",
-        "review": "Repasar curso",
-        "certificate": "Ver certificado"
-      }
+        "review": "Volver al curso",
+        "certificate": "Ver certificado",
+        "takeAssessment": "Hacer la evaluación"
+      },
+      "assessmentToTake": "Evaluación pendiente",
+      "completedOn": "Completado el {date}",
+      "scored": "Puntuación: {score}%",
+      "wasDue": "Vencía el {date}",
+      "earlyBonus": "+{points} si terminas antes del {date} ({days, plural, =0 {último día} one {queda # día} other {quedan # días}})"
     },
     "points": {
       "heading": "Puntos de este curso",
       "complete": "Completar el curso",
       "attend": "Asistir a la sesión",
       "early": "Terminar antes de tiempo",
-      "earlyBy": "Terminar antes del {date} (anticipado)",
+      "earlyBy": "Terminar antes del {date} (anticipado) · {days, plural, =0 {último día} one {queda # día} other {quedan # días}}",
       "assessment": "{count, plural, one {Superar la evaluación (más nota, más puntos)} other {Superar cada evaluación (más nota, más puntos)}}",
       "range": "de +{min} a +{max}",
       "earnedSoFar": "Obtenidos hasta ahora",
-      "ofUpTo": "{earned} de hasta {max}"
+      "ofUpTo": "{earned} de hasta {max}",
+      "earlyEarned": "Terminado antes de tiempo"
     }
   }
 }

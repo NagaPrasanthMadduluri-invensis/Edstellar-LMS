@@ -189,21 +189,21 @@ function AssessmentCard({ assessment }) {
                 <Text as="span" className="text-xs font-medium w-5 text-muted-foreground shrink-0">
                   #{attempts.length - i}
                 </Text>
-                {att.is_passed ? (
-                  <CheckCircle2 className="h-3.5 w-3.5 text-navy shrink-0" />
+                {Number(att.is_passed) === 1 || att.is_passed === true ? (
+                  <CheckCircle2 className="h-3.5 w-3.5 text-success shrink-0" />
                 ) : (
                   <XCircle className="h-3.5 w-3.5 text-error shrink-0" />
                 )}
-                <Badge
-                  variant="secondary"
-                  className={`text-[10px] ${
-                    att.is_passed
-                      ? "bg-paper-cream text-navy"
-                      : "bg-error/10 text-error"
+                {/* Green and "Passed" for a pass, red and "Not passed" for a
+                    fail (audit AS2): a 90% pass used the navy of nothing. */}
+                <Text
+                  as="span"
+                  className={`chip text-[10px] font-semibold ${
+                    Number(att.is_passed) === 1 || att.is_passed === true ? "chip-complete" : "chip-error"
                   }`}
                 >
-                  {att.percentage}%
-                </Badge>
+                  {att.percentage}% · {Number(att.is_passed) === 1 || att.is_passed === true ? t("resultPassed") : t("resultNotPassed")}
+                </Text>
                 <Text as="span" className="text-[11px] text-muted-foreground">
                   {t("scoreCorrect", { score: att.score, total: att.total_questions })}
                 </Text>

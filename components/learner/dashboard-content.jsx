@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { courseState } from "@/lib/course-state";
 import { useLocale, useTranslations } from "next-intl";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -24,11 +25,11 @@ import { DashboardRecommended } from "@/components/learner/dashboard-recommended
 import { DashboardCohortPeers } from "@/components/learner/dashboard-cohort-peers";
 import { DashboardQuickActions } from "@/components/learner/dashboard-quick-actions";
 import { DashboardAchievements } from "@/components/learner/dashboard-achievements";
+import { AchievementCelebration } from "@/components/learner/achievement-celebration";
 import { DashboardInProgress } from "@/components/learner/dashboard-in-progress";
 import { DashboardDoNow } from "@/components/learner/dashboard-do-now";
 import { DashboardMonth } from "@/components/learner/dashboard-month";
 import { DashboardAiInsights } from "@/components/learner/dashboard-ai-insights";
-import { EngagementVsLearning } from "@/components/shared/engagement-vs-learning";
 import { DashboardCommunity } from "@/components/learner/dashboard-community";
 
 /**
@@ -157,6 +158,10 @@ function RailBlock({ title, href, linkLabel, children }) {
 export function DashboardContent() {
   const t = useTranslations("dashboard.home");
   const tu = useTranslations("dashboard.units");
+  const tState = useTranslations("courses.state");
+  // Lessons done, assessment untried (lib/course-state.js): not done yet,
+  // so it never reads as a bare "100%" (audit X2).
+  const assessmentDue = (c) => courseState({ status: c.status, progress: c.progress_percentage }).assessmentDue;
   const locale = useLocale();
   const { user } = useAuth();
   const [data, setData] = useState(null);
@@ -252,7 +257,9 @@ export function DashboardContent() {
           (learner audit 2026-12-02). ── */}
       <DashboardDoNow courses={enrolled_courses} />
 
-      {/* ── Achievements, at the top. ── */}
+      {/* ── Achievements, at the top. A new achievement is celebrated by
+          flying here (achievement-celebration.jsx). ── */}
+      <AchievementCelebration />
       <DashboardAchievements
         points={points}
         pointsThisMonth={points_this_month}
@@ -308,6 +315,7 @@ export function DashboardContent() {
                         <Box className="min-w-0">
                           <Text as="p" className="line-clamp-2 text-[12.5px] font-medium leading-snug text-ink">{c.name}</Text>
                           {isCurrent && <Text as="span" className="mt-0.5 block text-[10.5px] font-bold text-accent-blue">{t("journey.current")}</Text>}
+                          {!isCurrent && assessmentDue(c) && <Text as="span" className="mt-0.5 block text-[10.5px] font-bold text-accent-blue">{tState("assessmentToTake")}</Text>}
                         </Box>
                       </Link>
                     </Box>
@@ -317,8 +325,8 @@ export function DashboardContent() {
             </Box>
           )}
 
-          {/* Engagement hours vs learning hours, over time (§10.55). */}
-          <EngagementVsLearning scope="learner" />
+          {/* The active-time vs learning-time chart moved to My Progress
+              (audit D8): Home answers "what next", not "how did I spend it". */}
 
           {/* Learning with you + the cohort podium; nothing when empty. */}
           <DashboardCohortPeers cohort={cohort_leaderboard} peers={learning_with_you} />
@@ -359,7 +367,9 @@ export function DashboardContent() {
                         <Text as="p" className="text-[11px] text-text-2">
                           {days == null ? "" : relDays(days, locale)}
                           {due ? ` · ${due.day} ${due.month}` : ""}
-                          {typeof d.progress_percentage === "number" ? ` · ${d.progress_percentage}%` : ""}
+                          {assessmentDue(d)
+                            ? ` · ${tState("assessmentToTake")}`
+                            : typeof d.progress_percentage === "number" ? ` · ${d.progress_percentage}%` : ""}
                         </Text>
                       </Link>
                     </Box>

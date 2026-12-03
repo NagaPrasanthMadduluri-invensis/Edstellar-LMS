@@ -330,7 +330,11 @@
       "noFeedback": "Aucun avis pour l'instant",
       "noFeedbackBody": "Les apprenants sont sollicités dès qu'ils ouvrent un cours qui a un formulaire. Rien ici ne bloque un cours : donner son avis ne fait jamais partie de la fin d'un cours.",
       "namedAdmin": "nominatif, car un administrateur est la seule personne à les voir",
-      "allCourses": "Tous les cours"
+      "allCourses": "Tous les cours",
+      "sessionsRated": "{count, plural, one {# session notée} other {# sessions notées}}",
+      "sortSessions": "Trier les sessions",
+      "sortRecent": "Plus récentes d’abord",
+      "sortLowest": "Moins bien notées d’abord"
     }
   }
 }

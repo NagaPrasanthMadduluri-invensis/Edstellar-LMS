@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Play, Package, FileText, Users, ClipboardList, ArrowRight, Award, Sparkles, CalendarClock, Clock } from "lucide-react";
+import { MonitorPlay, MapPin, Video, Radio, ArrowRight, Award, Sparkles, CalendarClock, Clock, ShieldCheck } from "lucide-react";
 
 import Box from "@/components/ui/box";
 import Text from "@/components/ui/text";
@@ -26,19 +26,45 @@ import { useTranslations } from "next-intl";
  * buttons can be links of their own without nesting one link in another.
  */
 
-const TYPE = {
-  video:   { labelKey: "video",    Icon: Play },
-  scorm:   { labelKey: "elearning", Icon: Package },
-  session: { labelKey: "session",  Icon: Users },
-  quiz:    { labelKey: "quiz",     Icon: ClipboardList },
-  document:{ labelKey: "document", Icon: FileText },
-  pdf:     { labelKey: "document", Icon: FileText },
-  doc:     { labelKey: "document", Icon: FileText },
-  ppt:     { labelKey: "document", Icon: FileText },
-  xls:     { labelKey: "document", Icon: FileText },
-  image:   { labelKey: "document", Icon: FileText },
+/*
+ * The type tag says what KIND of learning this is, in the learner's words
+ * (owner, 2026-12-03). Every course is "E-learning", whatever its lessons
+ * are made of: a video, a PDF or a SCORM package is how it was AUTHORED,
+ * and a tag reading "Document" on one card and "Course" on the next only
+ * raised the question of what the difference was. A session says how it
+ * is delivered, because that is what a learner has to plan around.
+ */
+const SESSION_TYPE = {
+  ilt:     { labelKey: "inPerson", Icon: MapPin },
+  virtual: { labelKey: "virtual",  Icon: Video },
+  webinar: { labelKey: "webinar",  Icon: Radio },
 };
-const typeInfo = (t) => TYPE[(t || "").toLowerCase()] || { labelKey: "course", Icon: Play };
+const ELEARNING = { labelKey: "elearning", Icon: MonitorPlay };
+function typeInfo(contentType, sessionType) {
+  if ((contentType || "").toLowerCase() !== "session") return ELEARNING;
+  return SESSION_TYPE[(sessionType || "").toLowerCase()] || SESSION_TYPE.ilt;
+}
+
+/**
+ * The Compliance / Required ribbon (§10.3.1.3): navy with a shield, never
+ * red. Red on a card means overdue or not passed, and a red ribbon on every
+ * mandatory course made a card that was merely required look like one in
+ * trouble. Shared so Home and the catalogue draw the same ribbon.
+ */
+export function ImportanceFlag({ children, className }) {
+  return (
+    <Text
+      as="span"
+      className={cn(
+        "inline-flex items-center gap-1 rounded-md bg-navy px-2 py-1 text-[11px] font-bold text-white",
+        className,
+      )}
+    >
+      <ShieldCheck aria-hidden className="h-3 w-3" />
+      {children}
+    </Text>
+  );
+}
 
 /** The cover a course shows anywhere: its upload, else its category photo.
  *  Shared so Home's course rows match the cards. */
@@ -52,12 +78,12 @@ export function courseCoverFor({ thumbnailUrl, category, seed } = {}) {
  * @param {string}  p.title
  * @param {string}  [p.category]
  * @param {string|number} [p.seed]  Stable per course; picks the fallback photo
- * @param {string}  [p.contentType]
+ * @param {string}  [p.contentType]   "session" for a session; anything else is E-learning
+ * @param {string}  [p.sessionType]   ILT / Virtual / Webinar, for a session
  * @param {string}  [p.thumbnailUrl]
  * @param {{label: string, className: string}} [p.status]  The state chip
  * @param {string}  [p.flag]        Required / Compliance
- * @param {string}  [p.due]         "Due 22 Dec 2026"
- * @param {boolean} [p.dueAlert]    Paint the due line in the danger ink
+ * @param {string}  [p.due]         "Due 22 Dec 2026", or "Was due 22 Nov 2026" when overdue
  * @param {string}  [p.timeLeft]    "25 min left"
  * @param {string}  [p.note]        One extra fact, e.g. "Scored 25%, 70% needed"
  * @param {number}  [p.progress]    0..100, omitted when it would say nothing
@@ -71,11 +97,11 @@ export function CourseCard({
   category,
   seed,
   contentType,
+  sessionType,
   thumbnailUrl,
   status = null,
   flag = null,
   due = null,
-  dueAlert = false,
   timeLeft = null,
   note = null,
   progress = null,
@@ -86,7 +112,7 @@ export function CourseCard({
   className,
 }) {
   const t = useTranslations("courses");
-  const { labelKey, Icon } = typeInfo(contentType);
+  const { labelKey, Icon } = typeInfo(contentType, sessionType);
   const catKey = categoryKey(category);
   const rawCategoryLabel = category ? (catKey ? t(`categories.${catKey}`) : category) : null;
   // The Compliance flag already names the category; saying it twice is noise.
@@ -102,7 +128,9 @@ export function CourseCard({
       )}
     >
       {/* Photo: decorative, so it carries no text a learner must read. */}
-      <Box className="relative h-36 overflow-hidden">
+      {/* 112px: the photo is decoration, so it gives height back to the
+          facts below it (owner, 2026-12-03, was 144px). */}
+      <Box className="relative h-28 overflow-hidden">
         <CoverImage
           thumbnailUrl={thumbnailUrl}
           category={category}
@@ -121,11 +149,7 @@ export function CourseCard({
             <Icon aria-hidden className="h-3 w-3" />
             {t(`card.type.${labelKey}`)}
           </Text>
-          {flag && (
-            <Text as="span" className="rounded-md bg-danger px-2 py-1 text-[11px] font-bold text-white">
-              {flag}
-            </Text>
-          )}
+          {flag && <ImportanceFlag>{flag}</ImportanceFlag>}
         </Box>
       </Box>
 
@@ -153,7 +177,9 @@ export function CourseCard({
         {(due || timeLeft) && (
           <Box className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] text-text-2">
             {due && (
-              <Text as="span" className={cn("inline-flex items-center gap-1", dueAlert && "font-semibold text-danger")}>
+              // Overdue is said ONCE, by the red chip above; the date stays
+              // grey (owner, 2026-12-03).
+              <Text as="span" className="inline-flex items-center gap-1">
                 <CalendarClock aria-hidden className="h-3.5 w-3.5" />
                 {due}
               </Text>

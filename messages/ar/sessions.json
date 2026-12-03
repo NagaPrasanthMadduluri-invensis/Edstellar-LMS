@@ -177,7 +177,8 @@
       "sessionDoneSent": "{type} · {trainer} · أُرسلت في {date}",
       "rateCourse": "قيّم الدورة",
       "respond": "أجب",
-      "change": "تغيير"
+      "change": "تغيير",
+      "courseSentClosed": "أُرسل في {date} · لم تعد هذه الدورة تطلب ملاحظات"
     },
     "team": {
       "status": {

@@ -28,7 +28,7 @@ import { fetchCourseDetail, fetchCourseReviews, fetchCatalogue } from "@/service
 import { CourseArt } from "@/components/shared/course-art";
 import { categoryKey } from "@/lib/course-taxonomy";
 import { CoursePointsPanel } from "@/components/learner/course-points-panel";
-import { courseState, minutesLabel } from "@/lib/course-state";
+import { courseState, minutesLabel, earlyBonus } from "@/lib/course-state";
 import { CourseFeedbackCard } from "@/components/learner/course-feedback-card";
 import { apiClient } from "@/lib/api-client";
 import {
@@ -214,12 +214,16 @@ export function CourseDetailContent({ courseId, preview = false }) {
   const mandatory = Boolean(Number(course.is_mandatory)) || course.category === "Compliance";
   const pendingAssessment = assessments.find((a) => !a.has_passed) ?? null;
   const failed = isComplete && assessmentsUnlocked && pendingAssessment && (pendingAssessment.attempt_count ?? 0) > 0;
-  const apiStatus = failed ? "failed" : isComplete ? "completed" : progress > 0 ? "in-progress" : "assigned";
-  const state = courseState({ status: apiStatus, dueDate: enrollment?.due_date });
+  // Lessons done with an assessment still untried is not complete: the same
+  // rule as the server's course-status.ts (completion waits for the pass).
+  const untried = isComplete && pendingAssessment && !failed;
+  const apiStatus = failed ? "failed" : isComplete && !untried ? "completed" : progress > 0 ? "in-progress" : "assigned";
+  const state = courseState({ status: apiStatus, dueDate: enrollment?.due_date, progress });
   const stateLabel = {
     overdue: tState("overdue", { days: Math.abs(state.days ?? 0) }),
     failed: tState("failed"),
     "due-soon": state.days === 0 ? tState("dueToday") : tState("dueIn", { days: state.days }),
+    "assessment-due": tState("assessmentToTake"),
     "in-progress": tState("inProgress"),
     "not-started": tState("notStarted"),
     completed: tState("completed"),
@@ -879,7 +883,11 @@ export function CourseDetailContent({ courseId, preview = false }) {
               {!preview && (
                 <CoursePointsPanel
                   reward={reward}
-                  earlyBy={reward?.earlyPoints > 0 && enrollment?.early_by ? dayFmt(enrollment.early_by) : null}
+                  early={(() => {
+                    const e = earlyBonus({ reward, earlyBy: enrollment?.early_by, complete: state.state === "completed" });
+                    return e ? { date: dayFmt(e.date), days: e.days } : null;
+                  })()}
+                  earned={state.state === "completed"}
                   isSession={course.session_id != null}
                   className="mb-1 border-0 p-0"
                 />

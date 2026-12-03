@@ -2,20 +2,23 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowRight,
   BookOpen,
+  MonitorPlay,
   CalendarDays,
   CheckCircle2,
   Clock,
   Hourglass,
   Layers,
   MapPin,
-  Plus,
   PlusCircle,
   Search,
   Users,
   Video,
+  Sparkles,
+  Star,
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -23,7 +26,8 @@ import { formatDay, formatTimeRange } from "@/lib/dates";
 import { ApiError } from "@/lib/api-client";
 import { categoryColor, categoryKey, categoryTint } from "@/lib/course-taxonomy";
 import { useLocale, useTranslations } from "next-intl";
-import { sessionTypeLabel } from "@/lib/session-types";
+import { sessionFormatLabel } from "@/lib/session-types";
+import { ImportanceFlag } from "@/components/shared/course-card";
 import { useSessionFormat } from "@/lib/use-session-format";
 import {
   isBookable, isMyBatch, scheduleOf, sittingsOf,
@@ -102,6 +106,7 @@ function useCategoryName() {
 
 export function CourseCatalogueContent() {
   const t = useTranslations("courses.catalogue");
+  const router = useRouter();
   const categoryName = useCategoryName();
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
@@ -112,7 +117,7 @@ export function CourseCatalogueContent() {
     if (new URLSearchParams(window.location.search).get("tab") === "sessions") setTab("sessions");
   }, []);
   const [format, setFormat] = useState("all");
-  const tTypes = useTranslations("sessions.types");
+  const tFormat = useTranslations("courses.card.type");
   const [category, setCategory] = useState("all");
   // Audit CT1: the catalogue opens on what the learner can still join.
   // "All" brings the joined ones back, marked as already theirs.
@@ -147,11 +152,13 @@ export function CourseCatalogueContent() {
       const res = await fn();
       setNote(said(res));
       await load();
+      return true;
     } catch (err) {
       setError(err instanceof ApiError ? err.message : t("errors.failed"));
     } finally {
       setBusyId(null);
     }
+    return false;
   }
 
   const courses = data?.courses ?? [];
@@ -222,7 +229,7 @@ export function CourseCatalogueContent() {
         <KpiStatCard icon={Layers} tone="accent" value={total} label={t("kpi.openToJoin")} sub={t("kpi.categories", { count: categories.length })} />
         <KpiStatCard icon={CheckCircle2} tone="success" value={joinedCourses + joinedSessions} label={t("kpi.alreadyJoined")} sub={total ? t("kpi.pctOfCatalogue", { pct: Math.round(((joinedCourses + joinedSessions) / total) * 100) }) : "—"} />
         <KpiStatCard icon={PlusCircle} tone="warning" value={available} label={t("kpi.availableToJoin")} sub={t("kpi.readyToStart")} />
-        <KpiStatCard icon={CalendarDays} tone="rust" value={sessions.length} label={t("kpi.liveSessions")} sub={sessions.length ? t("kpi.keepDateFree") : t("kpi.noneScheduled")} />
+        <KpiStatCard icon={CalendarDays} tone="rust" value={sessions.length} label={t("kpi.openSessions")} sub={sessions.length ? t("kpi.keepDateFree") : t("kpi.noneOpen")} />
       </Box>
 
       <Tabs value={tab} onValueChange={setTab} className="gap-4">
@@ -264,11 +271,11 @@ export function CourseCatalogueContent() {
           ) : (
             <Select value={format} onValueChange={setFormat}>
               <SelectTrigger className="h-9 w-[170px] text-[13px]">
-                <SelectValue>{format === "all" ? t("allFormats") : sessionTypeLabel(format, tTypes)}</SelectValue>
+                <SelectValue>{format === "all" ? t("allFormats") : sessionFormatLabel(format, tFormat)}</SelectValue>
               </SelectTrigger>
               <SelectContent>
                 {SESSION_FORMATS.map((f) => (
-                  <SelectItem key={f} value={f}>{f === "all" ? t("allFormats") : sessionTypeLabel(f, tTypes)}</SelectItem>
+                  <SelectItem key={f} value={f}>{f === "all" ? t("allFormats") : sessionFormatLabel(f, tFormat)}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -301,7 +308,14 @@ export function CourseCatalogueContent() {
                   key={`c${c.id}`}
                   course={c}
                   busy={busyId === `c${c.id}`}
-                  onEnrol={() => act(`c${c.id}`, () => enrolInCourse(c.id), () => t("notes.courseAdded", { name: c.name }))}
+                  // "Start learning" means it: an e-learning course has no seat
+                  // and no date, so joining it and starting it are one act and
+                  // the learner lands in the course (owner, 2026-12-03). A
+                  // session is BOOKED instead, and stays on this page.
+                  onEnrol={async () => {
+                    const ok = await act(`c${c.id}`, () => enrolInCourse(c.id), () => t("notes.courseAdded", { name: c.name }));
+                    if (ok) router.push(`/my-courses/${c.public_id ?? c.id}`);
+                  }}
                 />
               ))}
             </Box>
@@ -404,13 +418,17 @@ function CourseCard({ course, busy, onEnrol }) {
         <CourseArt thumbnailUrl={course.thumbnail_url} contentType="MIXED" category={course.category} seed={course.public_id ?? course.id} alt="" className="h-full w-full" />
         <Box className="h-[3px] w-full absolute top-0 start-0 z-10" style={{ backgroundColor: colour }} />
         <Box className="absolute start-2 top-2.5 z-10 flex items-center gap-1 rounded-md bg-white/85 px-1.5 py-0.5 backdrop-blur-sm">
-          <BookOpen className="size-3 text-accent-blue" />
-          <Text as="span" className="font-mono text-[9.5px] font-bold uppercase tracking-wide text-navy">{t("course.label")}</Text>
+          {/* Every course is "E-learning", whatever it is built from (owner,
+              2026-12-03); a session card names its format instead. */}
+          <MonitorPlay aria-hidden className="size-3 text-accent-blue" />
+          <Text as="span" className="font-mono text-[9.5px] font-bold uppercase tracking-wide text-navy">{tc("card.type.elearning")}</Text>
         </Box>
         {course.is_mandatory && (
-          <Box className="absolute end-2 top-2.5 z-10 rounded-md bg-danger/90 px-1.5 py-0.5">
-            <Text as="span" className="text-[9.5px] font-bold text-white">{t("course.mandatory")}</Text>
-          </Box>
+          // Navy with a shield, the ribbon My Courses and Home draw: red is
+          // kept for overdue and not passed (§10.3.1.3).
+          <ImportanceFlag className="absolute end-2 top-2.5 z-10 px-1.5 py-0.5 text-[9.5px]">
+            {course.category === "Compliance" ? tc("myCourses.flag.compliance") : tc("myCourses.flag.required")}
+          </ImportanceFlag>
         )}
       </Box>
 
@@ -424,6 +442,18 @@ function CourseCard({ course, busy, onEnrol }) {
         <Text as="p" className="mt-1.5 line-clamp-2 min-h-[2.5rem] text-[12px] leading-relaxed text-text-2">
           {course.description || ""}
         </Text>
+        {/* Why take it, from its own skill tags (audit CT3, the Home
+            "Recommended" line). Reserved height keeps the grid aligned. */}
+        <Text as="p" className="mt-1 flex min-h-[1.1rem] items-center gap-1 truncate text-[11.5px] font-medium text-text-2">
+          {Array.isArray(course.skills) && course.skills.length > 0 && (
+            <>
+              <Sparkles aria-hidden className="size-3.5 shrink-0 text-warning" />
+              <Text as="span" className="truncate text-[length:inherit] text-inherit">
+                {t("course.builds", { skills: course.skills.slice(0, 2).join(", ") })}
+              </Text>
+            </>
+          )}
+        </Text>
 
         <Box className="mt-auto flex items-center gap-3 border-t border-line pt-2.5 text-[11px] text-text-2">
           <Text as="span" className="flex items-center gap-1">
@@ -436,9 +466,23 @@ function CourseCard({ course, busy, onEnrol }) {
               {formatMinutes(course.duration_minutes, tc)}
             </Text>
           )}
+          {/* Its learners' rating, from three ratings up (the API sends null
+              below that, so one 2-star review never brands a course). */}
+          {course.rating && (
+            <Text
+              as="span"
+              className="flex items-center gap-1 font-semibold text-ink"
+              title={t("course.ratingTitle", { average: course.rating.average, count: course.rating.count })}
+            >
+              <Star aria-hidden className="size-3.5 fill-warning text-warning" />
+              {course.rating.average.toFixed(1)}
+              <Text as="span" className="font-normal text-text-3 text-[length:inherit]">({course.rating.count})</Text>
+            </Text>
+          )}
+          {/* A bare "8" beside a people icon did not say what it counted. */}
           <Text as="span" className="ms-auto flex items-center gap-1 text-text-3">
-            <Users className="size-3.5" />
-            {course.enrolled_count}
+            <Users aria-hidden className="size-3.5" />
+            {t("course.enrolled", { count: Number(course.enrolled_count) || 0 })}
           </Text>
         </Box>
       </Box>
@@ -454,8 +498,8 @@ function CourseCard({ course, busy, onEnrol }) {
           </Link>
         ) : (
           <Button size="sm" className="w-full cursor-pointer text-xs" disabled={busy} onClick={() => onEnrol()}>
-            <Plus className="me-1.5 size-3.5" />
             {busy ? t("course.adding") : t("course.add")}
+            <ArrowRight className="ms-1.5 size-3.5 rtl:-scale-x-100" />
           </Button>
         )}
       </Box>
@@ -467,7 +511,7 @@ function CourseCard({ course, busy, onEnrol }) {
 
 function SessionCard({ session, busy, onEnrol, onLeave }) {
   const t = useTranslations("courses.catalogue");
-  const tTypes = useTranslations("sessions.types");
+  const tFormat = useTranslations("courses.card.type");
   const sessionDatesText = useSessionDatesText();
   const locale = useLocale();
   const tone = SESSION_TONE[session.session_type] ?? SESSION_TONE.ILT;
@@ -492,7 +536,7 @@ function SessionCard({ session, busy, onEnrol, onLeave }) {
         <Box className="absolute start-2 top-2.5 z-10 flex items-center gap-1 rounded-md bg-white/85 px-1.5 py-0.5 backdrop-blur-sm">
           <ToneIcon className={cn("size-3", tone.text)} />
           <Text as="span" className="font-mono text-[9.5px] font-bold uppercase tracking-wide text-navy">
-            {sessionTypeLabel(session.session_type, tTypes)}
+            {sessionFormatLabel(session.session_type, tFormat)}
           </Text>
         </Box>
       </Box>

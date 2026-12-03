@@ -19,7 +19,7 @@ import {
 import Text from "@/components/ui/text";
 import Box from "@/components/ui/box";
 import { cn } from "@/lib/utils";
-import { sessionTypeLabel } from "@/lib/session-types";
+import { sessionFormatLabel } from "@/lib/session-types";
 import { useSessionFormat } from "@/lib/use-session-format";
 import { SittingEntry } from "@/components/shared/sitting-entry";
 import { DateChangeChip, SessionDateList } from "@/components/shared/session-dates";
@@ -69,7 +69,7 @@ export function LearnerTrainingCalendar() {
   const tFmt = useTranslations("sessions.format");
   const tStatus = useTranslations("sessions.status");
   const tAtt = useTranslations("sessions.attendance");
-  const tTypes = useTranslations("sessions.types");
+  const tFormat = useTranslations("courses.card.type");
   const { dateRange, timeRange, seats: seatsOf, monthLabel, weekdays } = useSessionFormat();
   const statusLabel = (st) => tStatus(STATUS_CFG[st] ? (st === "in_progress" ? "inProgress" : st) : "upcoming");
   const { user } = useAuth();
@@ -219,7 +219,7 @@ export function LearnerTrainingCalendar() {
             {Object.entries(SESSION_TYPES).map(([key, cfg]) => (
               <Box key={key} className="flex items-center gap-1.5">
                 <Box className={`w-3 h-3 rounded-sm ${cfg.dot}`} />
-                <Text as="span" className="text-xs font-medium text-muted-foreground">{tTypes(key)}</Text>
+                <Text as="span" className="text-xs font-medium text-muted-foreground">{sessionFormatLabel(key, tFormat)}</Text>
               </Box>
             ))}
           </Box>
@@ -344,7 +344,7 @@ export function LearnerTrainingCalendar() {
                   <Box className="flex-1 min-w-0 space-y-1.5">
                     <Box className="flex items-center gap-2 flex-wrap">
                       <Badge className={`text-[11px] font-medium border-0 ${typeCfg.chip.replace("border-s-2 ", "")}`}>
-                        {sessionTypeLabel(s.session_type in SESSION_TYPES ? s.session_type : "ILT", tTypes)}
+                        {sessionFormatLabel(s.session_type in SESSION_TYPES ? s.session_type : "ILT", tFormat)}
                       </Badge>
                       <Badge className={`text-[11px] font-medium ${statusCfg.cls}`}>{statusLabel(displayOf(s))}</Badge>
                       {attCfg && <Badge className={`text-[11px] font-medium ${attCfg.cls}`}>{tAtt(s.attendance_status)}</Badge>}
@@ -409,7 +409,7 @@ export function LearnerTrainingCalendar() {
               </DialogHeader>
               <Box className="space-y-3 pt-1">
                 <Box className="flex items-center gap-2 flex-wrap">
-                  <Badge className={`text-xs border-0 ${typeCfg.chip.replace("border-s-2 ", "")}`}>{sessionTypeLabel(sess.session_type in SESSION_TYPES ? sess.session_type : "ILT", tTypes)}</Badge>
+                  <Badge className={`text-xs border-0 ${typeCfg.chip.replace("border-s-2 ", "")}`}>{sessionFormatLabel(sess.session_type in SESSION_TYPES ? sess.session_type : "ILT", tFormat)}</Badge>
                   <Badge className={`text-xs ${statusCfg.cls}`}>{statusLabel(displayOf(sess))}</Badge>
                   {sitting.batch_id != null && (
                     <Badge className="text-xs bg-paper-warm text-ink border-border">{sitting.name}</Badge>

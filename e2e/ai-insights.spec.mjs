@@ -99,3 +99,26 @@ test('admin sees the AI briefing and Learning Intelligence figures', async ({ br
   );
   expect(rows.length).toBe(1);
 });
+
+test('a report written from older figures says so beside the live ones (audit AI1)', async ({ browser }) => {
+  const f = fx();
+  const learner = await as(browser, f.A.learner);
+  await learner.goto('/ai-insights');
+  await expect(learner.getByRole('heading', { name: 'Your 30-day plan' })).toBeVisible({ timeout: 30_000 });
+  // Freshly written: its figures are today's, so nothing to say.
+  await expect(learner.getByTestId('ai-report-basis')).toHaveCount(0);
+  const [stored] = await db(
+    "SELECT payload FROM ai_insights WHERE organization_id = $1 AND subject_type = 'learner' AND subject_id = $2 AND kind = 'learning_report'",
+    [f.A.id, f.A.learner.id],
+  );
+  expect(stored.payload.basis).toBeTruthy();
+  // The learner has moved on since it was written.
+  await db(
+    "UPDATE ai_insights SET payload = jsonb_set(payload::jsonb, '{basis}', $3::jsonb) WHERE organization_id = $1 AND subject_type = 'learner' AND subject_id = $2 AND kind = 'learning_report'",
+    [f.A.id, f.A.learner.id, JSON.stringify({ points: 1, rankLabel: '#99 of 99' })],
+  );
+  await learner.reload();
+  const note = learner.getByTestId('ai-report-basis');
+  await expect(note).toBeVisible({ timeout: 30_000 });
+  await expect(note).toContainText('Written from 1 point, rank #99 of 99. Now');
+});

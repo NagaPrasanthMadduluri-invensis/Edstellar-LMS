@@ -513,8 +513,10 @@ export function AssessmentContent({ courseId, assessmentId, preview = false }) {
                 <Text as="p" className="mb-2 text-[12px] font-semibold text-text-2">{t("previousAttempts")}</Text>
                 <Box as="ul" className="flex flex-wrap gap-2">
                   {attempts.map((att, i) => (
+                    // The result in words as well as colour (audit AS2): a
+                    // pass must never read like the fails beside it.
                     <Box as="li" key={att.id} className={cn("chip text-[11px] font-semibold", didPass(att) ? "chip-complete" : "chip-error")}>
-                      #{attempts.length - i} · {att.percentage}%
+                      #{attempts.length - i} · {att.percentage}% · {didPass(att) ? t("resultPassed") : t("resultNotPassed")}
                     </Box>
                   ))}
                 </Box>

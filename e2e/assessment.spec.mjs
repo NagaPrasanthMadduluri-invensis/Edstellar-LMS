@@ -65,6 +65,14 @@ test('admin builds a live assessment; the learner fails, then passes, and earns 
   await page.getByRole('link', { name: /Lesson 1/ }).first().click();
   await page.getByRole('button', { name: 'Save & finish course' }).first().click();
   await expect(page).toHaveURL(new RegExp(`/my-courses/${course.publicId}$`));
+  // Lessons done, assessment untried: not "Completed", not "In progress at
+  // 100%", but "Assessment to take" (course page and My Courses alike).
+  await expect(page.getByText('Assessment to take').first()).toBeVisible();
+  await page.goto('/my-courses');
+  const card = page.locator('a, article, li, div').filter({ has: page.getByText(course.name, { exact: true }) }).filter({ has: page.getByRole('link', { name: 'Take assessment' }) }).last();
+  await expect(card.getByText('Assessment to take')).toBeVisible();
+  await card.getByRole('link', { name: 'Take assessment' }).click();
+  await expect(page).toHaveURL(new RegExp(`/my-courses/${course.publicId}#assessments$`));
 
   // ── First attempt: wrong answer ──
   await page.getByRole('link', { name: 'Start' }).click();
@@ -83,7 +91,8 @@ test('admin builds a live assessment; the learner fails, then passes, and earns 
   await page.getByRole('button', { name: 'Retake assessment' }).first().click();
   // Retake returns to the start screen, showing the earlier attempt; the next attempt starts on click.
   await expect(page.getByText(question)).toHaveCount(0);
-  await expect(page.getByText('#1 · 0%')).toBeVisible();
+  // The result in words as well as colour (audit AS2).
+  await expect(page.getByText('#1 · 0% · Not passed')).toBeVisible();
   await page.getByRole('button', { name: 'Start attempt 2' }).click();
   await page.getByRole('radio', { name: 'Paris' }).click();
   await page.getByRole('button', { name: 'Submit assessment' }).click();

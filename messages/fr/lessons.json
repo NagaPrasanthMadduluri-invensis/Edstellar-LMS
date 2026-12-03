@@ -37,12 +37,12 @@
       "inProgressCap": "En cours",
       "timeSpent": "Durée : {time}",
       "refresh": "Actualiser",
-      "courseCompleted": "Cours terminé.",
+      "courseCompleted": "Leçon terminée.",
       "readyToStart": "Prêt à commencer ?",
       "opensHerePreview": "Le cours s'ouvre ici même. Rien n'est enregistré en aperçu.",
       "opensHere": "La leçon s'ouvre en plein écran. Votre progression est enregistrée si vous quittez en cours de route.",
       "launchCoursePreview": "Lancer le cours",
-      "reviewCourse": "Revoir le cours",
+      "reviewCourse": "Rejouer la leçon",
       "nextLessonCap": "Leçon suivante",
       "nextLesson": "Leçon suivante",
       "backToCourse": "Retour au cours",
@@ -95,7 +95,7 @@
     },
     "playlist": {
       "typeSession": "Session",
-      "typeDoc": "Doc",
+      "typeDoc": "Document",
       "typeQuiz": "Quiz",
       "typeVideo": "Vidéo",
       "moduleFallback": "Leçons",
@@ -103,7 +103,8 @@
       "progressCount": "{done} sur {total} terminées",
       "minutes": "{count} min",
       "lockedHint": "Terminez la leçon précédente pour débloquer celle-ci.",
-      "typeElearning": "E-learning"
+      "typeElearning": "E-learning",
+      "unlocksAfter": "Se débloque après « {title} »"
     },
     "youtube": {
       "seek": "Position de lecture",
@@ -157,7 +158,9 @@
         "tryAgain": "Il vous faut {score} % pour réussir. Répondez à toutes les questions puis envoyez : le résultat s'affiche aussitôt.",
         "firstTime": "Répondez à toutes les questions puis envoyez. Votre résultat et les bonnes réponses s'affichent aussitôt.",
         "cta": "Commencer la tentative {n}"
-      }
+      },
+      "resultPassed": "Réussi",
+      "resultNotPassed": "Non réussi"
     },
     "assessments": {
       "passShort": "Réussite : {score} %",
@@ -176,7 +179,9 @@
       "statTotal": "Total",
       "statPassed": "Réussies",
       "statFailed": "Échouées",
-      "statNotAttempted": "Non tentées"
+      "statNotAttempted": "Non tentées",
+      "resultPassed": "Réussi",
+      "resultNotPassed": "Non réussi"
     },
     "scormLibrary": {
       "emptyTitle": "Aucun cours SCORM assigné",

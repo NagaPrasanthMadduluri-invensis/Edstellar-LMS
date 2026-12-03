@@ -28,7 +28,10 @@
         "session": "جلسة",
         "quiz": "اختبار قصير",
         "document": "مستند",
-        "course": "دورة"
+        "course": "دورة",
+        "inPerson": "جلسة حضورية",
+        "virtual": "جلسة افتراضية",
+        "webinar": "ندوة عبر الإنترنت"
       },
       "progressLabel": "مكتمل بنسبة {pct}%"
     },
@@ -154,9 +157,9 @@
       },
       "side": {
         "progress": "تقدمك",
-        "review": "مراجعة الدورة",
-        "continue": "متابعة التعلم",
-        "start": "ابدأ الدورة",
+        "review": "العودة إلى الدورة",
+        "continue": "متابعة الدورة",
+        "start": "ابدأ التعلم",
         "completedMsg": "لقد أكملت هذه الدورة",
         "selfPaced": "بوتيرتك الخاصة · تعلّم في أي وقت",
         "contentDuration": "{duration} من المحتوى",
@@ -211,7 +214,9 @@
         "readyToStart": "جاهز للبدء",
         "liveSessions": "الجلسات المباشرة",
         "keepDateFree": "احجز موعدًا",
-        "noneScheduled": "لا توجد جلسات مجدولة"
+        "noneScheduled": "لا توجد جلسات مجدولة",
+        "openSessions": "جلسات مفتوحة",
+        "noneOpen": "لا توجد جلسات مفتوحة للحجز"
       },
       "searchPlaceholder": "ابحث عن الدورات والوسوم…",
       "allCategories": "جميع الفئات",
@@ -226,9 +231,12 @@
         "label": "دورة",
         "mandatory": "إلزامي",
         "lessons": "{count, plural, zero {لا دروس} one {درس واحد} two {درسان} few {# دروس} many {# درسًا} other {# درس}}",
-        "alreadyYours": "أصبحت لك بالفعل، افتحها",
-        "adding": "جارٍ التسجيل…",
-        "add": "سجّل الآن"
+        "alreadyYours": "فتح الدورة",
+        "adding": "جارٍ البدء…",
+        "add": "ابدأ التعلم",
+        "builds": "ينمّي {skills}",
+        "enrolled": "{count, plural, =0 {لا أحد مسجل بعد} one {زميل واحد مسجل} two {زميلان مسجلان} few {# زملاء مسجلون} many {# زميلًا مسجلًا} other {# زميل مسجل}}",
+        "ratingTitle": "تقييم {average} من 5 من {count} متعلمين"
       },
       "session": {
         "batchesOpen": "{count, plural, zero {لا دفعات مفتوحة} one {دفعة واحدة مفتوحة} two {دفعتان مفتوحتان} few {# دفعات مفتوحة} many {# دفعة مفتوحة} other {# دفعة مفتوحة}}",
@@ -444,23 +452,30 @@
       "assessmentDue": "اجتز التقييم لإكمال الدورة",
       "pointsUpTo": "حتى {points} نقطة",
       "cta": {
-        "start": "ابدأ الدورة",
-        "resume": "متابعة",
+        "start": "ابدأ التعلم",
+        "resume": "متابعة الدورة",
         "retake": "إعادة التقييم",
-        "review": "مراجعة الدورة",
-        "certificate": "عرض الشهادة"
-      }
+        "review": "العودة إلى الدورة",
+        "certificate": "عرض الشهادة",
+        "takeAssessment": "ابدأ التقييم"
+      },
+      "assessmentToTake": "تقييم بانتظارك",
+      "completedOn": "اكتمل في {date}",
+      "scored": "النتيجة: {score}%",
+      "wasDue": "كان مستحقًا في {date}",
+      "earlyBonus": "+{points} عند الإنهاء قبل {date} ({days, plural, =0 {اليوم الأخير} one {يتبقى يوم واحد} two {يتبقى يومان} few {يتبقى # أيام} many {يتبقى # يومًا} other {يتبقى # يوم}})"
     },
     "points": {
       "heading": "نقاط هذه الدورة",
       "complete": "إكمال الدورة",
       "attend": "حضور الجلسة",
       "early": "الإنهاء مبكرًا",
-      "earlyBy": "الإنهاء قبل {date} (مبكرًا)",
+      "earlyBy": "الإنهاء قبل {date} (مبكرًا) · {days, plural, =0 {اليوم الأخير} one {يتبقى يوم واحد} two {يتبقى يومان} few {يتبقى # أيام} many {يتبقى # يومًا} other {يتبقى # يوم}}",
       "assessment": "{count, plural, one {اجتياز التقييم (الدرجة الأعلى تمنح نقاطًا أكثر)} other {اجتياز كل تقييم (الدرجة الأعلى تمنح نقاطًا أكثر)}}",
       "range": "من +{min} إلى +{max}",
       "earnedSoFar": "المكتسب حتى الآن",
-      "ofUpTo": "{earned} من أصل {max}"
+      "ofUpTo": "{earned} من أصل {max}",
+      "earlyEarned": "أُنهي مبكرًا"
     }
   }
 }

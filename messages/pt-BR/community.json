@@ -206,7 +206,7 @@
       "attachmentAlt": "Anexo",
       "fileDefault": "Arquivo",
       "emptyTitle": "Suas mensagens",
-      "emptyBody": "Escolha uma conversa ou diga olá, pelo seu painel, a alguém com quem você aprende.",
+      "emptyBody": "Escolha uma conversa ou inicie uma em Nova mensagem.",
       "backToConversations": "Voltar para as conversas",
       "noMessagesYet": "Ainda não há mensagens. Diga olá para {name} abaixo.",
       "notDelivered": "Não entregue ·",
@@ -220,7 +220,11 @@
       "placeholder": "Mensagem para {name}…",
       "send": "Enviar",
       "composerHint": "Enter para enviar · Shift + Enter para nova linha · PDF ou imagem de até 15 MB",
-      "search": "Pesquisar conversas"
+      "search": "Pesquisar conversas",
+      "newMessage": "Nova mensagem",
+      "newMessageHint": "Procure um colega pelo nome para iniciar uma conversa.",
+      "findPerson": "Buscar pessoas pelo nome",
+      "noPeople": "Ninguém corresponde a esse nome."
     }
   }
 }

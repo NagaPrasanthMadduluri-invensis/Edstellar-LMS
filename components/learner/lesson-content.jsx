@@ -617,8 +617,11 @@ function ScormLessonView({ lesson, courseId, nextLessonId, progressStatus, onSta
           */}
           {isCompleted || preview ? (
             <Box className="flex items-center gap-2 shrink-0 flex-wrap">
+              {/* "Replay lesson", not "Review course" (owner, 2026-12-03): it
+                  reopens THIS package, and "course" here read as the course
+                  page that "Revisit course" opens. */}
               <Button variant="outline" onClick={openPlayer}>
-                <PlayCircle className="h-4 w-4 me-1.5" />
+                {preview ? <PlayCircle className="h-4 w-4 me-1.5" /> : <RotateCcw className="h-4 w-4 me-1.5" />}
                 {preview ? t("launchCoursePreview") : t("reviewCourse")}
               </Button>
               {nextLessonId ? (
@@ -1012,25 +1015,41 @@ export function LessonContent({ courseId, lessonId, preview = false }) {
           the right. It replaces a 150px title card that said "Completed"
           twice and pushed the player's controls below the fold. Sticky, and
           z-10 keeps it under the hover sidebar (z-30). */}
-      <Box className="sticky top-2 z-10 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-line bg-surface/95 px-3 py-2 shadow-sm backdrop-blur">
+      <Box className="sticky top-2 z-10 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-line bg-surface/95 px-3 py-2.5 shadow-sm backdrop-blur">
+        {/* A real button, outlined, so it reads as the way out (owner,
+            2026-12-03: the ghost link was hard to see). A rule separates it
+            from the title block. */}
         <Button
-          variant="ghost"
+          variant="outline"
           size="sm"
-          className="shrink-0 gap-1.5 px-2"
+          className="h-9 shrink-0 gap-1.5 rounded-lg border-line-strong bg-surface px-3 font-semibold text-ink hover:bg-surface-2"
           onClick={() => router.push(courseBasePath(courseId, preview))}
           aria-label={t("backToCourseCap")}
         >
           <ArrowLeft className="h-4 w-4 rtl:-scale-x-100" />
           <Text as="span" className="hidden text-[length:inherit] text-inherit sm:inline">{t("backToCourseCap")}</Text>
         </Button>
+        <Box aria-hidden className="hidden h-8 w-px shrink-0 bg-line sm:block" />
+        {/* Where you are, then what this is: the course and module as a quiet
+            breadcrumb, the lesson title as the heading, and the position as
+            its own pill so it no longer runs into the names. */}
         <Box className="min-w-0 flex-1">
-          <Text as="p" className="truncate text-[12px] text-text-3">
-            {[data.course?.name, lesson.module?.title, data.position && data.total ? t("lessonOf", { n: data.position, total: data.total }) : null].filter(Boolean).join(" · ")}
-          </Text>
-          <Text as="h1" className="flex items-center gap-2 truncate text-[15px] font-semibold leading-snug text-ink">
-            {lessonTypeIcon}
-            <Text as="span" className="truncate text-[length:inherit] text-inherit">{lesson.title}</Text>
-          </Text>
+          <Box className="flex min-w-0 items-center gap-1 text-[11.5px] leading-tight text-text-3">
+            {data.course?.name && <Text as="span" className="truncate text-[length:inherit] text-inherit">{data.course.name}</Text>}
+            {data.course?.name && lesson.module?.title && <ChevronRight aria-hidden className="h-3 w-3 shrink-0 rtl:-scale-x-100" />}
+            {lesson.module?.title && <Text as="span" className="truncate text-[length:inherit] text-inherit">{lesson.module.title}</Text>}
+          </Box>
+          <Box className="mt-0.5 flex min-w-0 items-center gap-2">
+            <Text as="h1" className="flex min-w-0 items-center gap-2 text-[16px] font-semibold leading-snug text-ink">
+              {lessonTypeIcon}
+              <Text as="span" className="truncate text-[length:inherit] text-inherit">{lesson.title}</Text>
+            </Text>
+            {data.position && data.total ? (
+              <Text as="span" className="shrink-0 rounded-full bg-surface-3 px-2 py-0.5 font-mono text-[10.5px] font-semibold tabular-nums text-text-2">
+                {t("lessonOf", { n: data.position, total: data.total })}
+              </Text>
+            ) : null}
+          </Box>
         </Box>
         <Box className="flex shrink-0 items-center gap-2">
           {lesson.duration_minutes ? (
@@ -1202,21 +1221,14 @@ export function LessonContent({ courseId, lessonId, preview = false }) {
         </Card>
       )}
 
-      {/* Footer action card — only where the learner can complete the lesson */}
-      {!isScorm && !isSession && (
+      {/* Footer action card — only while the learner can still complete the
+          lesson. Once it is done the header chip is the ONE "Completed"
+          (audit LP4: a chip, a sentence and a disabled button said it three
+          times); Previous / Next carry on from there. */}
+      {!isScorm && !isSession && status !== "completed" && (
         <Card className="p-4">
           <Box className="flex items-center justify-between gap-4 flex-wrap">
-            {status === "completed" ? (
-              <>
-                <Box className="flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-navy shrink-0" />
-                  <Text as="p" className="text-sm text-muted-foreground">{t("alreadyComplete")}</Text>
-                </Box>
-                <Button size="sm" disabled className="shrink-0 bg-navy text-white opacity-70">
-                  <CheckCircle2 className="h-4 w-4 me-1.5" />{t("stateCompleted")}
-                </Button>
-              </>
-            ) : canMarkComplete ? (
+            {canMarkComplete ? (
               <>
                 <Text as="p" className="text-sm text-muted-foreground">
                   {hasNextLesson && nextLessonTitle ? (
@@ -1260,7 +1272,7 @@ export function LessonContent({ courseId, lessonId, preview = false }) {
         {/* Collapsible lesson playlist — current highlighted, ticks for done,
             padlocks for locked, one-click jump. Sticky on wide screens. */}
         {data.playlist?.length ? (
-          <Box className="lg:order-1 lg:sticky lg:top-16">
+          <Box className="lg:order-1 lg:sticky lg:top-[5.25rem]">
             <LessonPlaylist playlist={data.playlist} courseId={courseId} courseName={data.course?.name} preview={preview} />
           </Box>
         ) : null}

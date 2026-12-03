@@ -20,7 +20,7 @@ import { SessionFeedbackDialog } from "@/components/learner/session-feedback-dia
 import { fetchLearnerFeedbackSessions } from "@/services/api/feedback-api";
 import { apiClient } from "@/lib/api-client";
 import { useAuth } from "@/hooks/use-auth";
-import { sessionTypeLabel } from "@/lib/session-types";
+import { sessionFormatLabel } from "@/lib/session-types";
 import { useSessionFormat } from "@/lib/use-session-format";
 import { cn } from "@/lib/utils";
 import { isMyBatch, scheduleOf, sittingsOf } from "@/lib/sittings";
@@ -91,7 +91,7 @@ function SessionCard({ session: s, mode, eligible, onGiveFeedback }) {
   const tAtt = useTranslations("sessions.attendance");
   const tFmt = useTranslations("sessions.format");
   const tDates = useTranslations("sessions.dates");
-  const tTypes = useTranslations("sessions.types");
+  const tFormat = useTranslations("courses.card.type");
   const { dateRange, dayDate, timeRange, duration } = useSessionFormat();
   const locale = useLocale();
   const att = ATTENDANCE[s.attendance_status] ?? null;
@@ -146,7 +146,7 @@ function SessionCard({ session: s, mode, eligible, onGiveFeedback }) {
       <Box className="flex flex-1 flex-col p-3.5">
         <Box className="mb-2 flex flex-wrap items-center gap-1.5">
           <Text as="span" className="border border-line bg-surface-2 px-1.5 py-0.5 text-[10px] font-semibold text-text-2">
-            {sessionTypeLabel(s.session_type, tTypes)}
+            {sessionFormatLabel(s.session_type, tFormat)}
           </Text>
           {/* Only once a trainer has marked it. An unmarked past session says
               nothing rather than implying absence. */}

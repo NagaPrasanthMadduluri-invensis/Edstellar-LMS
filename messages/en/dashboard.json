@@ -70,8 +70,8 @@
         "subtitle": "Pick up where you left off",
         "empty": "No course in progress yet.",
         "browse": "Browse courses",
-        "start": "Start",
-        "continue": "Continue",
+        "start": "Start learning",
+        "continue": "Resume course",
         "required": "Required",
         "compliance": "Compliance"
       },
@@ -124,7 +124,14 @@
       "messages": "Messages",
       "feedback": "Give feedback",
       "certificates": "Certificates",
-      "title": "Quick actions"
+      "title": "Quick actions",
+      "short": {
+        "browse": "Catalogue",
+        "sessions": "Sessions",
+        "messages": "Messages",
+        "feedback": "Feedback",
+        "certificates": "Certificates"
+      }
     },
     "glance": {
       "title": "At a glance",
@@ -140,7 +147,10 @@
       "streakOn": "Keep it going",
       "streakOff": "Study today to start one",
       "pointsMonth": "Points this month",
-      "pointsSub": "From your activity"
+      "pointsSub": "From your activity",
+      "rankOf": "of {count} learners",
+      "rankNone": "Not ranked",
+      "badgesSub": "Earned so far"
     },
     "community": {
       "title": "Learning community",
@@ -169,12 +179,13 @@
     },
     "recommended": {
       "title": "Recommended courses",
-      "subtitle": "Open to everyone at your organization: add one and it moves straight into My Courses.",
+      "subtitle": "Open to everyone at your organization, and not in your learning yet.",
       "explore": "Explore more courses",
       "course": "Course",
       "lessons": "{count, plural, one {# lesson} other {# lessons}}",
       "alreadyYours": "Already yours",
-      "add": "Add"
+      "add": "View in catalogue",
+      "builds": "Builds {skills}"
     },
     "upcomingSessions": {
       "title": "Upcoming sessions",
@@ -361,8 +372,13 @@
       "empty": "No activity recorded yet for this period.",
       "engagementHours": "Engagement hours",
       "learningHours": "Learning hours",
-      "efficiencyLearner": "<b>{pct}%</b> of your engaged time went to learning.",
-      "efficiencyAdmin": "<b>{pct}%</b> of your organisation's engaged time went to learning."
+      "efficiencyLearner": "<b>{pct}%</b> of your active time went to learning.",
+      "efficiencyAdmin": "<b>{pct}%</b> of your organisation's engaged time went to learning.",
+      "titleLearner": "Time spent learning",
+      "descriptionLearner": "In hours. Active time is all the time you were active on the platform; learning time is the part that moved a course forward.",
+      "activeTime": "Active time",
+      "learningTime": "Learning time",
+      "axisHours": "hours"
     },
     "aiPage": {
       "eyebrow": "AI",
@@ -393,7 +409,10 @@
       "skillPlan": "Your skill plan",
       "data": "The numbers behind it",
       "dataNote": "Your real figures, drawn from your record. Not written by AI.",
-      "writingDeep": "Writing your deep report in two careful passes. This takes a minute or two…"
+      "writingDeep": "Writing your deep report in two careful passes. This takes a minute or two…",
+      "basisChanged": "Written from {then}. Now {now}: regenerate for an up-to-date report.",
+      "basisPoints": "{points, plural, one {# point} other {# points}}",
+      "basisRank": "rank {rank}"
     },
     "doNow": {
       "title": "Do now",
@@ -406,11 +425,17 @@
       "dueIn": "Due {date}, {days, plural, one {in # day} other {in # days}}",
       "left": "{time} left",
       "done": "{pct}% done",
-      "resume": "Resume",
-      "start": "Start",
+      "resume": "Resume course",
+      "start": "Start learning",
       "clearTitle": "Nothing due this week",
       "clearBody": "No course is overdue or due in the next {days} days.",
       "andSoon": "{count} more due this week"
+    },
+    "celebration": {
+      "eyebrow": "Achievement unlocked",
+      "more": "{count, plural, one {+# more achievement} other {+# more achievements}}",
+      "moreBody": "Every one is in your bell.",
+      "announce": "Achievement unlocked: {title}. Added to your achievements."
     }
   }
 }

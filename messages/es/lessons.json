@@ -37,12 +37,12 @@
       "inProgressCap": "En curso",
       "timeSpent": "Tiempo: {time}",
       "refresh": "Actualizar",
-      "courseCompleted": "Curso completado.",
+      "courseCompleted": "Lección completada.",
       "readyToStart": "¿Listo para empezar?",
       "opensHerePreview": "El curso se abre aquí mismo. En la vista previa no se guarda nada.",
       "opensHere": "La lección se abre a pantalla completa. Tu progreso se guarda si sales a mitad.",
       "launchCoursePreview": "Iniciar curso",
-      "reviewCourse": "Repasar curso",
+      "reviewCourse": "Repetir la lección",
       "nextLessonCap": "Siguiente lección",
       "nextLesson": "Siguiente lección",
       "backToCourse": "Volver al curso",
@@ -95,7 +95,7 @@
     },
     "playlist": {
       "typeSession": "Sesión",
-      "typeDoc": "Doc",
+      "typeDoc": "Documento",
       "typeQuiz": "Cuestionario",
       "typeVideo": "Vídeo",
       "moduleFallback": "Lecciones",
@@ -103,7 +103,8 @@
       "progressCount": "{done} de {total} completadas",
       "minutes": "{count} min",
       "lockedHint": "Termina la lección anterior para desbloquear esta.",
-      "typeElearning": "E-learning"
+      "typeElearning": "E-learning",
+      "unlocksAfter": "Se desbloquea después de «{title}»"
     },
     "youtube": {
       "seek": "Posición del vídeo",
@@ -157,7 +158,9 @@
         "tryAgain": "Necesitas {score}% para aprobar. Responde todas las preguntas y envía; verás el resultado al instante.",
         "firstTime": "Responde todas las preguntas y envía. Verás al instante tu resultado y las respuestas correctas.",
         "cta": "Empezar intento {n}"
-      }
+      },
+      "resultPassed": "Aprobado",
+      "resultNotPassed": "No aprobado"
     },
     "assessments": {
       "passShort": "Aprobado: {score}%",
@@ -176,7 +179,9 @@
       "statTotal": "Total",
       "statPassed": "Aprobadas",
       "statFailed": "Suspendidas",
-      "statNotAttempted": "Sin intentar"
+      "statNotAttempted": "Sin intentar",
+      "resultPassed": "Aprobado",
+      "resultNotPassed": "No aprobado"
     },
     "scormLibrary": {
       "emptyTitle": "No tienes cursos SCORM asignados",

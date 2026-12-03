@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { courseState } from "@/lib/course-state";
 import { useLocale, useTranslations } from "next-intl";
 import { PieChart, Pie, Cell, ResponsiveContainer } from "recharts";
 import {
@@ -132,6 +133,7 @@ function StatTile({ icon: Icon, label, value, sub, tone }) {
 
 function CertificationProgress({ counts, certRate, courses }) {
   const t = useTranslations("progress.certificates");
+  const tState = useTranslations("courses.state");
   const locale = useLocale();
   const data = SLICES.map((s) => ({ ...s, value: counts[s.key] }));
   const hasAny = data.some((d) => d.value > 0);
@@ -209,7 +211,11 @@ function CertificationProgress({ counts, certRate, courses }) {
                     <Icon className="h-4 w-4 shrink-0" style={{ color }} />
                     <Box className="min-w-0 flex-1">
                       <Text as="p" className="truncate text-xs font-semibold text-ink">{lc.course.name}</Text>
-                      <Text as="p" className="text-[11px] text-text-3">{t("due", { date: formatDate(lc.dueDate, locale) })}</Text>
+                      <Text as="p" className="text-[11px] text-text-3">
+                        {t("due", { date: formatDate(lc.dueDate, locale) })}
+                        {/* 100% with the assessment untried is not done (audit X2). */}
+                        {courseState({ status: lc.status, progress: lc.progressPct }).assessmentDue ? ` · ${tState("assessmentToTake")}` : ""}
+                      </Text>
                     </Box>
                     {lc.bestScore != null && (
                       <Text as="span" className="shrink-0 text-xs font-bold" style={{ color }}>

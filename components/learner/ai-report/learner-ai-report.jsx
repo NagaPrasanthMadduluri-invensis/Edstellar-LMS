@@ -121,6 +121,32 @@ function Block({ icon: Icon, title, tone = "violet", writing, children, classNam
   );
 }
 
+/**
+ * A report is a snapshot: it was written from the figures of the moment, and
+ * the page around it shows today's (audit AI1). When they no longer match,
+ * say so plainly rather than let "rank #6" sit above a live "#7" as if one of
+ * them were wrong. Silent when they match, or for a report written before the
+ * figures were kept.
+ */
+function BasisNote({ basis, live }) {
+  const t = useTranslations("dashboard.aiReport");
+  if (!basis || !live) return null;
+  const changed =
+    (basis.points ?? null) !== (live.points ?? null) ||
+    (basis.rankLabel ?? null) !== (live.rankLabel ?? null);
+  if (!changed) return null;
+  const figures = (f) =>
+    [
+      f.points != null ? t("basisPoints", { points: f.points }) : null,
+      f.rankLabel ? t("basisRank", { rank: f.rankLabel }) : null,
+    ].filter(Boolean).join(", ");
+  return (
+    <Text as="p" data-testid="ai-report-basis" className="rounded-xl bg-white/10 px-3 py-2 text-[12px] leading-relaxed text-white/80 ring-1 ring-white/15">
+      {t("basisChanged", { then: figures(basis), now: figures(live) })}
+    </Text>
+  );
+}
+
 function Writing() {
   const t = useTranslations("dashboard.aiReport");
   return (
@@ -229,6 +255,9 @@ export function LearnerAiReport() {
                 </Text>
               )}
             </Box>
+            {!busy.learning_report && (
+              <BasisNote basis={report?.basis} live={coach?.charts?.points} />
+            )}
             {busy.learning_report || (!report && enabled === null) ? (
               <Box role="status" className="space-y-3">
                 <Text as="p" className="text-[13px] font-medium text-violet-200">{t("writingDeep")}</Text>

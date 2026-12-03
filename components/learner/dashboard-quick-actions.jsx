@@ -69,6 +69,8 @@ export function DashboardQuickActions({ variant = "rail" }) {
           <Box as="li" key={a.href} className="min-w-0">
             <Link
               href={a.href}
+              aria-label={t(a.key)}
+              title={t(a.key)}
               className="group flex flex-col items-center gap-1.5 rounded-xl px-0.5 py-1.5 text-center transition-colors hover:bg-accent-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue"
             >
               <Box className="relative flex h-11 w-11 items-center justify-center rounded-xl bg-accent-tint text-accent-blue transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:bg-accent-blue group-hover:text-white">
@@ -79,7 +81,10 @@ export function DashboardQuickActions({ variant = "rail" }) {
                   </Text>
                 )}
               </Box>
-              <Text as="span" className="line-clamp-2 text-[11px] font-medium leading-tight text-ink">{t(a.key)}</Text>
+              {/* One short word under the tile (audit D7): "Browse catalogue"
+                  broke as "Browse cata-" in a fifth of the column. The full
+                  wording stays as the link's accessible name. */}
+              <Text as="span" className="w-full truncate text-[11px] font-medium leading-tight text-ink [hyphens:none]">{t(`short.${a.key}`)}</Text>
             </Link>
           </Box>
         ))}

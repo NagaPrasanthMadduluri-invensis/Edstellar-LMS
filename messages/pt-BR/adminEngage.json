@@ -330,7 +330,11 @@
       "noFeedback": "Nenhum feedback ainda",
       "noFeedbackBody": "Os colaboradores são consultados ao abrirem um curso que tem formulário. Nada aqui segura um curso: dar feedback nunca faz parte de concluí-lo.",
       "namedAdmin": "com nome, porque um administrador é a única pessoa que as vê",
-      "allCourses": "Todos os cursos"
+      "allCourses": "Todos os cursos",
+      "sessionsRated": "{count, plural, one {# sessão avaliada} other {# sessões avaliadas}}",
+      "sortSessions": "Ordenar sessões",
+      "sortRecent": "Mais recentes primeiro",
+      "sortLowest": "Menor avaliação primeiro"
     }
   }
 }

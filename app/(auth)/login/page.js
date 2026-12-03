@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { Suspense, useState } from "react";
+import Image from "next/image";
+import { Eye, EyeOff } from "lucide-react";
 import { PRODUCT_BY, PRODUCT_NAME } from "@/lib/brand";
 import { useSearchParams } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -74,6 +76,7 @@ function LoginForm() {
   const [useRecovery, setUseRecovery] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState({});
   const [loading, setLoading] = useState(false);
@@ -123,6 +126,16 @@ function LoginForm() {
   return (
     <Card className="w-full max-w-md">
       <CardHeader className="text-center">
+        {/* The maker's mark first (audit SI1): a text-only wordmark on a
+            blur read as a template. Edstellar's logo for now. */}
+        <Image
+          src="/brand/edstellar-logo.svg"
+          alt="Edstellar"
+          width={139}
+          height={50}
+          priority
+          className="mx-auto mb-2 h-10 w-auto"
+        />
         <CardTitle>
           <Text as="h1" className="text-2xl leading-none">{PRODUCT_NAME}</Text>
           <Text
@@ -209,6 +222,7 @@ function LoginForm() {
             <Input
               id="email"
               type="email"
+              autoComplete="username"
               placeholder={t("emailPlaceholder")}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -231,14 +245,29 @@ function LoginForm() {
                 {t("forgot")}
               </Link>
             </Box>
-            <Input
-              id="password"
-              type="password"
-              placeholder={t("passwordPlaceholder")}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
+            {/* A show-password toggle and the autocomplete hint password
+                managers look for (audit SI1). */}
+            <Box className="relative">
+              <Input
+                id="password"
+                type={showPassword ? "text" : "password"}
+                autoComplete="current-password"
+                placeholder={t("passwordPlaceholder")}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="pe-10"
+                required
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-label={showPassword ? t("hidePassword") : t("showPassword")}
+                aria-pressed={showPassword}
+                className="absolute inset-y-0 end-0 flex w-10 cursor-pointer items-center justify-center rounded-e-md text-text-3 hover:text-ink focus-visible:outline-2 focus-visible:outline-accent-blue"
+              >
+                {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+              </button>
+            </Box>
             {fieldErrors.password && (
               <Text as="p" className="text-xs text-error">{fieldErrors.password[0]}</Text>
             )}

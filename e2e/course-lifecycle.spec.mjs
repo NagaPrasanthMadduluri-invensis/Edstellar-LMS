@@ -91,6 +91,11 @@ test('admin builds, publishes and assigns a course; the learner completes it and
   await page.goto('/my-courses');
   const card = page.getByRole('link', { name: new RegExp(courseName) });
   await expect(card).toBeVisible();
+  // The type tag is "E-learning" whatever the lessons are, and the button
+  // names the action and its object (owner, 2026-12-03).
+  const newCard = page.getByRole('heading', { name: courseName }).locator('xpath=ancestor::article');
+  await expect(newCard).toContainText('E-learning');
+  await expect(newCard.getByRole('link', { name: 'Start learning' })).toBeVisible();
   await card.click();
   await expect(page).toHaveURL(new RegExp(`/my-courses/${course.public_id}$`));
   await expect(page.getByRole('heading', { name: courseName })).toBeVisible();
@@ -113,7 +118,12 @@ test('admin builds, publishes and assigns a course; the learner completes it and
   // The card's body (state chip, progress, action) sits beside its title link.
   const doneCard = page.getByRole('heading', { name: courseName }).locator('xpath=..');
   await expect(doneCard).toContainText('Completed');
+  // It says WHEN ("Completed 3 Dec 2026"), and offers to revisit, not to
+  // "review" (which read as rating it).
+  await expect(doneCard).toContainText(/Completed \d{1,2} [A-Z][a-z]{2} \d{4}/);
   await expect(doneCard).toContainText('View certificate');
+  await expect(doneCard.getByRole('link', { name: 'Revisit course' })).toBeVisible();
+  await expect(doneCard).not.toContainText('Review course');
 
   // The certificate was issued (best effort, so poll) and is on Certificates.
   const [cert] = await dbUntil(

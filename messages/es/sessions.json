@@ -177,7 +177,8 @@
       "sessionDoneSent": "{type} · {trainer} · enviada el {date}",
       "rateCourse": "Valorar curso",
       "respond": "Responder",
-      "change": "Cambiar"
+      "change": "Cambiar",
+      "courseSentClosed": "Enviado el {date} · este curso ya no pide opiniones"
     },
     "team": {
       "status": {

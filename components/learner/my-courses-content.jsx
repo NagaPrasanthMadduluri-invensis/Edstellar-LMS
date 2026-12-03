@@ -25,7 +25,7 @@ import { CourseCard as SpotlightCourseCard } from "@/components/shared/course-ca
 import { CourseRewardStrip } from "@/components/learner/course-reward";
 import { BRAND } from "@/lib/brand";
 import { categoryColor, categoryTint } from "@/lib/course-taxonomy";
-import { courseState, byUrgency, minutesLabel } from "@/lib/course-state";
+import { courseState, byUrgency, minutesLabel, earlyBonus } from "@/lib/course-state";
 import { useTranslations } from "next-intl";
 
 /* ── Course card (grid, vertical) ──
@@ -35,7 +35,7 @@ function CourseCard({ c }) {
   const t = useTranslations("courses.myCourses");
   const tState = useTranslations("courses.state");
   const dates = useDates();
-  const { state, chip, days } = courseState(c);
+  const { state, chip, days, assessmentDue } = courseState({ ...c, progress: c.progressPct });
   const href = `/my-courses/${c.course.public_id ?? c.course.id}`;
   const reward = c.reward;
   const isComplete = state === "completed";
@@ -48,6 +48,7 @@ function CourseCard({ c }) {
     overdue: tState("overdue", { days: Math.abs(days ?? 0) }),
     failed: tState("failed"),
     "due-soon": days === 0 ? tState("dueToday") : tState("dueIn", { days }),
+    "assessment-due": tState("assessmentToTake"),
     "in-progress": tState("inProgress"),
     "not-started": tState("notStarted"),
     completed: tState("completed"),
@@ -56,24 +57,43 @@ function CourseCard({ c }) {
   const dueDate = c.dueDate
     ? dates.day(c.dueDate)
     : null;
-  const due = !isComplete && dueDate ? tState("due", { date: dueDate }) : null;
+  // Overdue is said once, by the red chip; the date line stays plain
+  // grey and in the past tense (owner, 2026-12-03).
+  const due = !isComplete && dueDate
+    ? tState(state === "overdue" ? "wasDue" : "due", { date: dueDate })
+    : null;
   const timeLeft =
     !isComplete && state !== "failed" && c.remainingMinutes > 0
       ? tState("left", { time: minutesLabel(c.remainingMinutes, tState) })
       : null;
 
   const note =
-    state === "failed" || (state === "overdue" && c.status === "failed")
+    isComplete
+      ? // What was achieved, not only that it was (owner, 2026-12-03):
+        // "Completed 24 Nov 2026 · Scored 90%". The chip stays short.
+        [
+          c.completedAt ? tState("completedOn", { date: dates.day(c.completedAt) }) : null,
+          c.bestScore !== null && c.bestScore !== undefined ? tState("scored", { score: Math.round(c.bestScore) }) : null,
+        ].filter(Boolean).join(" · ") || null
+      : assessmentDue
+      ? tState("assessmentDue")
+      : state === "failed" || (state === "overdue" && c.status === "failed")
       ? c.bestScore !== null
         ? tState("scoreNeeded", { score: c.bestScore, pass: c.passingScore })
         : tState("assessmentDue")
       : null;
 
+  // The early bonus names its last day and the days left while it can still
+  // be won (audit CD12): a bonus with no deadline cannot change behaviour.
+  const early = earlyBonus({ reward, earlyBy: c.earlyBy, complete: isComplete || c.session });
   const points =
     reward && reward.totalPoints > 0
       ? isComplete
         ? t("pointsEarned", { points: reward.earnedPoints })
-        : tState("pointsUpTo", { points: reward.totalPoints })
+        : [
+            tState("pointsUpTo", { points: reward.totalPoints }),
+            early ? tState("earlyBonus", { points: early.points, date: dates.day(early.date), days: early.days }) : null,
+          ].filter(Boolean).join(" · ")
       : null;
 
   // One action, named for the state (audit: CTA wording by state).
@@ -86,6 +106,8 @@ function CourseCard({ c }) {
     if (c.certificateId) secondary = { label: tState("cta.review"), href };
   } else if (c.status === "failed") {
     primary = { label: tState("cta.retake"), href: `${href}#assessments` };
+  } else if (assessmentDue) {
+    primary = { label: tState("cta.takeAssessment"), href: `${href}#assessments` };
   } else if (c.status === "assigned") {
     primary = { label: tState("cta.start"), href };
   } else {
@@ -103,7 +125,6 @@ function CourseCard({ c }) {
       status={{ label: statusLabel, className: chip }}
       flag={flag}
       due={due}
-      dueAlert={state === "overdue"}
       timeLeft={timeLeft}
       note={note}
       progress={c.session || isComplete || c.status === "assigned" ? null : c.progressPct}

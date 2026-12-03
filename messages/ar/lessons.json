@@ -37,12 +37,12 @@
       "inProgressCap": "قيد التقدم",
       "timeSpent": "الوقت: {time}",
       "refresh": "تحديث",
-      "courseCompleted": "اكتملت الدورة.",
+      "courseCompleted": "اكتمل الدرس.",
       "readyToStart": "هل أنت مستعد للبدء؟",
       "opensHerePreview": "تُفتح الدورة هنا مباشرة. لا يُحفظ شيء في المعاينة.",
       "opensHere": "يفتح الدرس بملء الشاشة. يُحفظ موضعك إذا خرجت قبل الانتهاء.",
       "launchCoursePreview": "بدء الدورة",
-      "reviewCourse": "مراجعة الدورة",
+      "reviewCourse": "إعادة تشغيل الدرس",
       "nextLessonCap": "الدرس التالي",
       "nextLesson": "الدرس التالي",
       "backToCourse": "العودة إلى الدورة",
@@ -103,7 +103,8 @@
       "progressCount": "اكتمل {done} من {total}",
       "minutes": "{count} د",
       "lockedHint": "أكمل الدرس السابق لفتح هذا الدرس.",
-      "typeElearning": "تعلم إلكتروني"
+      "typeElearning": "تعلم إلكتروني",
+      "unlocksAfter": "يُفتح بعد «{title}»"
     },
     "youtube": {
       "seek": "موضع التشغيل",
@@ -157,7 +158,9 @@
         "tryAgain": "تحتاج إلى {score}% للنجاح. أجب عن جميع الأسئلة ثم أرسل، وستظهر نتيجتك فورًا.",
         "firstTime": "أجب عن جميع الأسئلة ثم أرسل. ستظهر نتيجتك والإجابات الصحيحة فورًا.",
         "cta": "ابدأ المحاولة {n}"
-      }
+      },
+      "resultPassed": "ناجح",
+      "resultNotPassed": "غير ناجح"
     },
     "assessments": {
       "passShort": "النجاح: {score}%",
@@ -176,7 +179,9 @@
       "statTotal": "الإجمالي",
       "statPassed": "ناجحة",
       "statFailed": "راسبة",
-      "statNotAttempted": "لم تُحاوَل"
+      "statNotAttempted": "لم تُحاوَل",
+      "resultPassed": "ناجح",
+      "resultNotPassed": "غير ناجح"
     },
     "scormLibrary": {
       "emptyTitle": "لا توجد دورات SCORM مُسندة",

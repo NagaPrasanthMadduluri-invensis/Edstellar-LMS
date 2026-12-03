@@ -195,3 +195,23 @@ test('"Say hi" from Home starts a message that arrives unread', async ({ browser
   await expect(recipient.getByText(text, { exact: true })).toBeVisible();
   await expect.poll(async () => (await db('SELECT read_at FROM direct_messages WHERE body = $1', [text]))[0].read_at).not.toBeNull();
 });
+
+// Audit ME1: a conversation can be started from Messages itself, not only
+// from the dashboard's "Say hi".
+test('New message finds a colleague by name and opens the thread to write the first message', async ({ browser }) => {
+  const { newLearner, pageAs } = await import('./helpers-1.mjs');
+  const me = await newLearner('A', 'Dm');
+  const peer = await newLearner('A', 'Peer');
+  const page = await pageAs(browser, me);
+  await page.goto('/messages');
+  await page.getByRole('button', { name: 'New message' }).click();
+  const dlg = page.getByRole('dialog', { name: 'New message' });
+  await dlg.getByPlaceholder('Search people by name').fill(peer.firstName);
+  await dlg.getByRole('button', { name: new RegExp(peer.firstName) }).click();
+  await expect(dlg).toHaveCount(0);
+  await expect(page).toHaveURL(new RegExp(`/messages\\?with=${peer.id}$`));
+  const text = uniq('First hello');
+  await page.getByRole('textbox', { name: /message/i }).last().fill(text);
+  await page.keyboard.press('Enter');
+  await expect(page.getByText(text)).toBeVisible();
+});

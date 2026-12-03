@@ -330,7 +330,11 @@
       "noFeedback": "Aún no hay opiniones",
       "noFeedbackBody": "A los participantes se les pregunta cuando abren un curso que tiene formulario. Nada de esto retiene un curso: dar opinión nunca forma parte de terminarlo.",
       "namedAdmin": "con nombre, porque un administrador es la única persona que las ve",
-      "allCourses": "Todos los cursos"
+      "allCourses": "Todos los cursos",
+      "sessionsRated": "{count, plural, one {# sesión valorada} other {# sesiones valoradas}}",
+      "sortSessions": "Ordenar sesiones",
+      "sortRecent": "Más recientes primero",
+      "sortLowest": "Peor valoradas primero"
     }
   }
 }

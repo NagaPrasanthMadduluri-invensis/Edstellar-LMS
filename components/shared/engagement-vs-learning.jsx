@@ -48,6 +48,13 @@ export function EngagementVsLearning({ scope = "learner" }) {
   // Two measures compared side by side: total engagement (which already includes
   // the learning time) against the learning hours within it.
   const chartData = series;
+  // The learner reads plain words (audit D8): "Time spent learning", with
+  // "Active time" and "Learning time"; the admin keeps the reporting terms.
+  // Learning time is the highlighted series; active time is the grey context.
+  const learner = scope !== "admin";
+  const names = learner
+    ? { title: t("titleLearner"), description: t("descriptionLearner"), engagement: t("activeTime"), learning: t("learningTime") }
+    : { title: t("title"), description: t("description"), engagement: t("engagementHours"), learning: t("learningHours") };
   const efficiency =
     totals.engagementHours > 0
       ? Math.min(100, Math.round((totals.learningHours / totals.engagementHours) * 100))
@@ -58,7 +65,7 @@ export function EngagementVsLearning({ scope = "learner" }) {
       <Box className="mb-1 flex flex-wrap items-center justify-between gap-2">
         <Box className="flex items-center gap-2">
           <Activity className="h-4 w-4 text-accent-blue" />
-          <Text as="h3" className="text-base font-semibold">{t("title")}</Text>
+          <Text as="h3" className="text-base font-semibold">{names.title}</Text>
         </Box>
         <Box className="flex gap-1">
           {GRANULARITIES.map((g) => (
@@ -78,7 +85,7 @@ export function EngagementVsLearning({ scope = "learner" }) {
         </Box>
       </Box>
       <Text as="p" className="mb-3 text-xs text-muted-foreground">
-        {t("description")}
+        {names.description}
       </Text>
 
       {!data ? (
@@ -96,20 +103,23 @@ export function EngagementVsLearning({ scope = "learner" }) {
               <BarChart data={chartData} barGap={4}>
                 <CartesianGrid vertical={false} stroke={HAIRLINE} />
                 <XAxis dataKey="label" tick={{ fontSize: 11, fill: BRAND.text2 }} tickLine={false} axisLine={{ stroke: HAIRLINE }} />
-                <YAxis tick={{ fontSize: 11, fill: BRAND.text2 }} tickLine={false} axisLine={false} width={28} />
+                <YAxis
+                  tick={{ fontSize: 11, fill: BRAND.text2 }} tickLine={false} axisLine={false} width={40}
+                  label={{ value: t("axisHours"), angle: -90, position: "insideLeft", offset: 10, style: { fontSize: 11, fill: BRAND.text3 } }}
+                />
                 <Tooltip
                   contentStyle={{ fontSize: 12, borderColor: HAIRLINE, borderRadius: 8 }}
                   formatter={(v, name) => [tu("hours", { hours: v }), name]}
                 />
                 <Legend wrapperStyle={{ fontSize: 11 }} />
-                <Bar dataKey="engagementHours" name={t("engagementHours")} fill={BRAND.navy} radius={[3, 3, 0, 0]} isAnimationActive={false} />
-                <Bar dataKey="learningHours" name={t("learningHours")} fill={BRAND.accent} radius={[3, 3, 0, 0]} isAnimationActive={false} />
+                <Bar dataKey="engagementHours" name={names.engagement} fill={learner ? HAIRLINE : BRAND.navy} radius={[3, 3, 0, 0]} isAnimationActive={false} />
+                <Bar dataKey="learningHours" name={names.learning} fill={BRAND.accent} radius={[3, 3, 0, 0]} isAnimationActive={false} />
               </BarChart>
             </ResponsiveContainer>
           </Box>
           <Box className="mt-3 flex flex-wrap gap-4 border-t border-line pt-3">
-            <Stat label={t("engagementHours")} value={tu("hours", { hours: totals.engagementHours })} color="text-navy" />
-            <Stat label={t("learningHours")} value={tu("hours", { hours: totals.learningHours })} color="text-accent-blue" />
+            <Stat label={names.engagement} value={tu("hours", { hours: totals.engagementHours })} color={learner ? "text-text-2" : "text-navy"} />
+            <Stat label={names.learning} value={tu("hours", { hours: totals.learningHours })} color="text-accent-blue" />
             {efficiency !== null && (
               <Text as="p" className="ms-auto self-center text-xs text-text-2">
                 {t.rich(scope === "admin" ? "efficiencyAdmin" : "efficiencyLearner", {

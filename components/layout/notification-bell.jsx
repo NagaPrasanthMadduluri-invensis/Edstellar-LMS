@@ -119,6 +119,7 @@ export function NotificationBell() {
     rememberPopped(user.id, fresh.map((n) => n.id));
     fresh.slice(0, POPUP_MAX_VISIBLE).forEach((n) => showPopup({
       id: n.id,
+      type: n.type,
       tone: POPUP_TONE[n.type],
       title: n.title,
       body: n.body,

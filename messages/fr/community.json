@@ -206,7 +206,7 @@
       "attachmentAlt": "Pièce jointe",
       "fileDefault": "Fichier",
       "emptyTitle": "Vos messages",
-      "emptyBody": "Choisissez une conversation, ou dites bonjour depuis votre tableau de bord à quelqu'un avec qui vous apprenez.",
+      "emptyBody": "Choisissez une conversation ou démarrez-en une avec Nouveau message.",
       "backToConversations": "Retour aux conversations",
       "noMessagesYet": "Aucun message pour le moment. Dites bonjour à {name} ci-dessous.",
       "notDelivered": "Non distribué ·",
@@ -220,7 +220,11 @@
       "placeholder": "Écrire à {name}…",
       "send": "Envoyer",
       "composerHint": "Entrée pour envoyer · Maj + Entrée pour un saut de ligne · PDF ou image jusqu'à 15 Mo",
-      "search": "Rechercher des conversations"
+      "search": "Rechercher des conversations",
+      "newMessage": "Nouveau message",
+      "newMessageHint": "Cherchez un collègue par son nom pour démarrer une conversation.",
+      "findPerson": "Rechercher par nom",
+      "noPeople": "Personne ne correspond à ce nom."
     }
   }
 }

@@ -28,7 +28,10 @@
         "session": "Session",
         "quiz": "Quiz",
         "document": "Document",
-        "course": "Course"
+        "course": "Course",
+        "inPerson": "In-person session",
+        "virtual": "Virtual session",
+        "webinar": "Webinar"
       },
       "progressLabel": "{pct}% complete"
     },
@@ -154,9 +157,9 @@
       },
       "side": {
         "progress": "Your progress",
-        "review": "Review course",
-        "continue": "Continue learning",
-        "start": "Start course",
+        "review": "Revisit course",
+        "continue": "Resume course",
+        "start": "Start learning",
         "completedMsg": "You have completed this course",
         "selfPaced": "Self-paced · learn anytime",
         "contentDuration": "{duration} of content",
@@ -211,7 +214,9 @@
         "readyToStart": "Ready to start",
         "liveSessions": "Live sessions",
         "keepDateFree": "Keep a date free",
-        "noneScheduled": "None scheduled"
+        "noneScheduled": "None scheduled",
+        "openSessions": "Open sessions",
+        "noneOpen": "None open to book"
       },
       "searchPlaceholder": "Search courses, tags…",
       "allCategories": "All categories",
@@ -226,9 +231,12 @@
         "label": "Course",
         "mandatory": "Mandatory",
         "lessons": "{count, plural, one {# lesson} other {# lessons}}",
-        "alreadyYours": "Already yours, open it",
-        "adding": "Enrolling…",
-        "add": "Enrol now"
+        "alreadyYours": "Open course",
+        "adding": "Starting…",
+        "add": "Start learning",
+        "builds": "Builds {skills}",
+        "enrolled": "{count, plural, =0 {No one enrolled yet} one {# colleague enrolled} other {# colleagues enrolled}}",
+        "ratingTitle": "Rated {average} out of 5 by {count} learners"
       },
       "session": {
         "batchesOpen": "{count, plural, one {# batch open} other {# batches open}}",
@@ -444,23 +452,30 @@
       "assessmentDue": "Pass the assessment to complete",
       "pointsUpTo": "Up to {points} pts",
       "cta": {
-        "start": "Start course",
-        "resume": "Resume",
+        "start": "Start learning",
+        "resume": "Resume course",
         "retake": "Retake assessment",
-        "review": "Review course",
-        "certificate": "View certificate"
-      }
+        "review": "Revisit course",
+        "certificate": "View certificate",
+        "takeAssessment": "Take assessment"
+      },
+      "assessmentToTake": "Assessment to take",
+      "completedOn": "Completed {date}",
+      "scored": "Scored {score}%",
+      "wasDue": "Was due {date}",
+      "earlyBonus": "+{points} if finished by {date} ({days, plural, =0 {last day} one {# day left} other {# days left}})"
     },
     "points": {
       "heading": "Points for this course",
       "complete": "Complete the course",
       "attend": "Attend the session",
       "early": "Finish early",
-      "earlyBy": "Finish by {date} (early)",
+      "earlyBy": "Finish by {date} (early) · {days, plural, =0 {last day} one {# day left} other {# days left}}",
       "assessment": "{count, plural, one {Pass the assessment (a higher score pays more)} other {Pass each assessment (a higher score pays more)}}",
       "range": "+{min} to +{max}",
       "earnedSoFar": "Earned so far",
-      "ofUpTo": "{earned} of up to {max}"
+      "ofUpTo": "{earned} of up to {max}",
+      "earlyEarned": "Finished early"
     }
   }
 }

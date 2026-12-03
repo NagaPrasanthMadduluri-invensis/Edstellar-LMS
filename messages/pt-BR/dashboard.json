@@ -70,8 +70,8 @@
         "subtitle": "Retome de onde parou",
         "empty": "Nenhum curso em andamento ainda.",
         "browse": "Ver cursos",
-        "start": "Iniciar",
-        "continue": "Continuar",
+        "start": "Começar a aprender",
+        "continue": "Retomar o curso",
         "required": "Obrigatório",
         "compliance": "Conformidade"
       },
@@ -124,7 +124,14 @@
       "messages": "Mensagens",
       "feedback": "Dar feedback",
       "certificates": "Certificados",
-      "title": "Ações rápidas"
+      "title": "Ações rápidas",
+      "short": {
+        "browse": "Catálogo",
+        "sessions": "Sessões",
+        "messages": "Mensagens",
+        "feedback": "Feedback",
+        "certificates": "Certificados"
+      }
     },
     "glance": {
       "title": "Resumo rápido",
@@ -140,7 +147,10 @@
       "streakOn": "Continue assim",
       "streakOff": "Estude hoje para começar uma",
       "pointsMonth": "Pontos neste mês",
-      "pointsSub": "Pela sua atividade"
+      "pointsSub": "Pela sua atividade",
+      "rankOf": "de {count} participantes",
+      "rankNone": "Sem posição",
+      "badgesSub": "Conquistadas até agora"
     },
     "community": {
       "title": "Comunidade de aprendizagem",
@@ -169,12 +179,13 @@
     },
     "recommended": {
       "title": "Cursos recomendados",
-      "subtitle": "Abertos a todos na sua organização: adicione um e ele vai direto para Meus cursos.",
+      "subtitle": "Abertos a toda a sua organização e ainda fora do seu aprendizado.",
       "explore": "Explorar mais cursos",
       "course": "Curso",
       "lessons": "{count, plural, one {# aula} other {# aulas}}",
       "alreadyYours": "Já é seu",
-      "add": "Adicionar"
+      "add": "Ver no catálogo",
+      "builds": "Desenvolve {skills}"
     },
     "upcomingSessions": {
       "title": "Próximas sessões",
@@ -361,8 +372,13 @@
       "empty": "Nenhuma atividade registrada neste período.",
       "engagementHours": "Horas de engajamento",
       "learningHours": "Horas de aprendizagem",
-      "efficiencyLearner": "<b>{pct}%</b> do seu tempo de engajamento foi dedicado ao aprendizado.",
-      "efficiencyAdmin": "<b>{pct}%</b> do tempo de engajamento da sua organização foi dedicado ao aprendizado."
+      "efficiencyLearner": "<b>{pct}%</b> do seu tempo ativo foi dedicado ao aprendizado.",
+      "efficiencyAdmin": "<b>{pct}%</b> do tempo de engajamento da sua organização foi dedicado ao aprendizado.",
+      "titleLearner": "Tempo dedicado a aprender",
+      "descriptionLearner": "Em horas. Tempo ativo é todo o tempo em que você esteve ativo na plataforma; tempo de aprendizado é a parte que fez um curso avançar.",
+      "activeTime": "Tempo ativo",
+      "learningTime": "Tempo de aprendizado",
+      "axisHours": "horas"
     },
     "aiPage": {
       "eyebrow": "IA",
@@ -393,7 +409,10 @@
       "skillPlan": "Seu plano de habilidades",
       "data": "Os números por trás",
       "dataNote": "Seus números reais, tirados do seu histórico. Não escritos por IA.",
-      "writingDeep": "Escrevendo seu relatório aprofundado em duas etapas cuidadosas. Leva um ou dois minutos…"
+      "writingDeep": "Escrevendo seu relatório aprofundado em duas etapas cuidadosas. Leva um ou dois minutos…",
+      "basisChanged": "Escrito com {then}. Agora {now}: gere de novo para ter um relatório atualizado.",
+      "basisPoints": "{points, plural, one {# ponto} other {# pontos}}",
+      "basisRank": "posição {rank}"
     },
     "doNow": {
       "title": "Fazer agora",
@@ -406,11 +425,17 @@
       "dueIn": "Vence em {date}, {days, plural, one {em # dia} other {em # dias}}",
       "left": "Faltam {time}",
       "done": "{pct}% concluído",
-      "resume": "Continuar",
-      "start": "Começar",
+      "resume": "Retomar o curso",
+      "start": "Começar a aprender",
       "clearTitle": "Nada vence nesta semana",
       "clearBody": "Nenhum curso está atrasado ou vence nos próximos {days} dias.",
       "andSoon": "mais {count} vencem nesta semana"
+    },
+    "celebration": {
+      "eyebrow": "Conquista desbloqueada",
+      "more": "{count, plural, one {+# conquista} other {+# conquistas}}",
+      "moreBody": "Todas estão nas suas notificações.",
+      "announce": "Conquista desbloqueada: {title}. Adicionada às suas conquistas."
     }
   }
 }

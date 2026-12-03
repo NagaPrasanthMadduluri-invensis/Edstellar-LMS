@@ -65,12 +65,13 @@ export function DashboardAchievements({
     {
       key: "rank", icon: Trophy, tone: "warning", href: "/leaderboard",
       value: rank == null ? "—" : `#${rank}`,
-      suffix: rank != null && rankOf ? `/ ${rankOf}` : null,
       label: rank != null ? t("rank") : boardOn ? t("hidden") : t("boardOff"),
+      sub: rank != null && rankOf ? tg("rankOf", { count: rankOf }) : tg("rankNone"),
     },
     {
       key: "badges", icon: Medal, tone: "rust", href: "/achievements",
       value: badges, label: t("badges"),
+      sub: tg("badgesSub"),
     },
     {
       key: "streak", icon: Flame, tone: "warning", href: null,
@@ -80,17 +81,19 @@ export function DashboardAchievements({
     {
       key: "certs", icon: Award, tone: "success", href: "/certifications",
       value: certCount, label: tg("certificates"),
-      sub: certificates?.latest?.name ? tg("latest", { name: certificates.latest.name }) : null,
+      sub: certificates?.latest?.name ? tg("latest", { name: certificates.latest.name }) : tg("certificatesEmpty"),
     },
     {
       key: "skills", icon: GraduationCap, tone: "navy", href: "/progress",
       value: skills === null ? "…" : skills.length, label: tg("skills"),
-      sub: newestSkill ? tg("latest", { name: newestSkill.skill }) : null,
+      sub: newestSkill ? tg("latest", { name: newestSkill.skill }) : tg("skillsEmpty"),
     },
   ];
 
   return (
-    <Box as="section" aria-labelledby="home-achievements" className="space-y-2.5">
+    // `data-achievements` is where a celebration lands and the gold frame
+    // shows (achievement-celebration.jsx).
+    <Box as="section" aria-labelledby="home-achievements" data-achievements className="space-y-2.5">
       <Box className="flex items-center justify-between gap-2 px-0.5">
         <Text as="h2" id="home-achievements" className="text-[15px] font-semibold leading-snug text-ink">
           {t("title")}
@@ -111,27 +114,27 @@ export function DashboardAchievements({
               )}
               style={{ "--i": i }}
             >
-              <Box className="flex items-center justify-between gap-2">
-                <Box className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-xl shadow-sm", tone.blob)}>
-                  <c.icon className="h-4 w-4" aria-hidden />
-                </Box>
-                <Text as="span" className="truncate text-[11.5px] font-semibold text-text-2">{c.label}</Text>
+              {/* Same order in every tile (audit D7): icon, label, value,
+                  one sub-line. The label sat top-right and the value
+                  bottom-left, and two tiles had no sub-line at all. */}
+              <Box className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-xl shadow-sm", tone.blob)}>
+                <c.icon className="h-4 w-4" aria-hidden />
               </Box>
               <Box className="min-w-0">
-                <Box className="flex items-baseline gap-1">
-                  <Text as="span" className="font-mono text-[26px] font-extrabold leading-none tracking-tight text-ink">{c.value}</Text>
-                  {c.suffix && <Text as="span" className="text-[11px] font-medium text-text-3">{c.suffix}</Text>}
-                </Box>
-                {c.sub && <Text as="span" className="mt-1 block truncate text-[11px] text-text-2">{c.sub}</Text>}
+                <Text as="span" className="block truncate text-[11.5px] font-semibold text-text-2">{c.label}</Text>
+                <Text as="span" className="mt-1 block font-mono text-[26px] font-extrabold leading-none tracking-tight text-ink">{c.value}</Text>
+                <Text as="span" className="mt-1.5 block truncate text-[11px] text-text-2">{c.sub}</Text>
               </Box>
             </Box>
           );
+          // `data-achievement-tile` is where that kind of achievement's
+          // celebration lands and the box it leaves gold for the day.
           return c.href ? (
-            <Link key={c.key} href={c.href} className="block rounded-[20px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue">
+            <Link key={c.key} href={c.href} data-achievement-tile={c.key} className="block rounded-[20px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue">
               {body}
             </Link>
           ) : (
-            <Box key={c.key}>{body}</Box>
+            <Box key={c.key} data-achievement-tile={c.key} className="rounded-[20px]">{body}</Box>
           );
         })}
       </Box>

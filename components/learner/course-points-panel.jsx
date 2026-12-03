@@ -22,10 +22,14 @@ import { cn } from "@/lib/utils";
  *
  * @param {object} reward   The API reward object (completionPoints, earlyPoints,
  *                          assessmentCount, perAssessmentMin/Max, earnedPoints, maxPoints)
- * @param {string} [earlyBy] Formatted last day of the early bonus
+ * @param {{date: string, days: number}} [early] The early bonus while it can
+ *                          still be won: its formatted last day and the days left
+ *                          (`earlyBonus()` in lib/course-state.js, audit CD12)
+ * @param {boolean} [earned] The course is complete, so a bonus still in the
+ *                          reward was earned ("Finished early")
  * @param {boolean} [isSession]
  */
-export function CoursePointsPanel({ reward, earlyBy = null, isSession = false, className }) {
+export function CoursePointsPanel({ reward, early = null, earned = false, isSession = false, className }) {
   const t = useTranslations("courses.points");
   if (!reward || reward.maxPoints <= 0) return null;
 
@@ -35,7 +39,11 @@ export function CoursePointsPanel({ reward, earlyBy = null, isSession = false, c
   if (reward.earlyPoints > 0) {
     rows.push({
       key: "early",
-      label: earlyBy ? t("earlyBy", { date: earlyBy }) : t("early"),
+      label: earned
+        ? t("earlyEarned")
+        : early
+          ? t("earlyBy", { date: early.date, days: early.days })
+          : t("early"),
       value: `+${reward.earlyPoints}`,
     });
   }

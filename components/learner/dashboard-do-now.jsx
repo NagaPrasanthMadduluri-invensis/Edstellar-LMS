@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { AlertTriangle, ArrowRight, CalendarClock, CheckCircle2, Clock } from "lucide-react";
 
 import Box from "@/components/ui/box";
 import Text from "@/components/ui/text";
 import { cn } from "@/lib/utils";
+import { courseCoverFor } from "@/components/shared/course-card";
 import { formatDayShort } from "@/lib/dates";
 import { courseState, byUrgency, minutesLabel, DUE_SOON_DAYS } from "@/lib/course-state";
 
@@ -39,7 +41,7 @@ export function DashboardDoNow({ courses = [] }) {
   const rows = courses
     .filter((c) => !c.session && c.status !== "completed")
     .map((c) => ({ ...c, dueDate: c.due_date }))
-    .map((c) => ({ ...c, st: courseState(c) }))
+    .map((c) => ({ ...c, st: courseState({ ...c, dueDate: c.dueDate ?? c.due_date, progress: c.progress_percentage }) }))
     .filter((c) => c.st.state === "overdue" || c.st.state === "due-soon")
     .sort(byUrgency);
 
@@ -98,9 +100,26 @@ export function DashboardDoNow({ courses = [] }) {
           const isOverdue = c.st.state === "overdue";
           const started = c.status === "in-progress";
           return (
-            <Box as="li" key={c.enrollment_id ?? c.course?.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2.5 sm:flex-nowrap">
+            <Box as="li" key={c.enrollment_id ?? c.course?.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3 sm:flex-nowrap">
+              {/* The course is the thing to act on, so it leads the row: its
+                  cover, then its name as a link in the row's strongest type
+                  (it read as plain text, no heavier than the meta under it). */}
+              <Link href={href} tabIndex={-1} aria-hidden className="relative hidden h-11 w-11 shrink-0 overflow-hidden rounded-lg sm:block">
+                <Image
+                  src={courseCoverFor({ thumbnailUrl: c.course?.thumbnail_url, category: c.category, seed: c.course?.public_id ?? c.course?.id })}
+                  alt=""
+                  fill
+                  sizes="44px"
+                  className="object-cover"
+                />
+              </Link>
               <Box className="min-w-0 flex-1">
-                <Text as="p" className="line-clamp-2 text-[13.5px] font-semibold leading-snug text-ink">{c.course?.name}</Text>
+                <Link
+                  href={href}
+                  className="line-clamp-2 rounded-sm text-[15px] font-semibold leading-snug text-ink underline-offset-2 hover:text-accent-blue hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue"
+                >
+                  {c.course?.name}
+                </Link>
                 <Box className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[12px] text-text-2">
                   <Text as="span" className={cn("inline-flex items-center gap-1 text-[length:inherit]", isOverdue ? "font-semibold text-danger" : "text-text-2")}>
                     <CalendarClock aria-hidden className="h-3.5 w-3.5" />
@@ -122,13 +141,13 @@ export function DashboardDoNow({ courses = [] }) {
                 </Box>
               </Box>
               <Link
-                href={href}
+                href={c.st.assessmentDue ? `${href}#assessments` : href}
                 className={cn(
                   "inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg px-3.5 text-[13px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue focus-visible:ring-offset-2",
                   isOverdue ? "bg-accent-blue text-white hover:brightness-110" : "border border-line bg-surface text-ink hover:bg-surface-2",
                 )}
               >
-                {started ? t("resume") : t("start")}
+                {c.st.assessmentDue ? tm("cta.takeAssessment") : started ? t("resume") : t("start")}
                 <ArrowRight aria-hidden className="h-3.5 w-3.5 rtl:-scale-x-100" />
               </Link>
             </Box>

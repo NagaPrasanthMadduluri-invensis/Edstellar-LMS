@@ -37,12 +37,12 @@
       "inProgressCap": "Em andamento",
       "timeSpent": "Tempo: {time}",
       "refresh": "Atualizar",
-      "courseCompleted": "Curso concluído.",
+      "courseCompleted": "Lição concluída.",
       "readyToStart": "Pronto para começar?",
       "opensHerePreview": "O curso abre aqui mesmo. Nada é salvo na pré-visualização.",
       "opensHere": "A lição abre em tela cheia. Seu progresso é salvo se você sair no meio.",
       "launchCoursePreview": "Iniciar curso",
-      "reviewCourse": "Revisar curso",
+      "reviewCourse": "Rever a lição",
       "nextLessonCap": "Próxima aula",
       "nextLesson": "Próxima aula",
       "backToCourse": "Voltar ao curso",
@@ -95,7 +95,7 @@
     },
     "playlist": {
       "typeSession": "Sessão",
-      "typeDoc": "Doc",
+      "typeDoc": "Documento",
       "typeQuiz": "Quiz",
       "typeVideo": "Vídeo",
       "moduleFallback": "Aulas",
@@ -103,7 +103,8 @@
       "progressCount": "{done} de {total} concluídas",
       "minutes": "{count} min",
       "lockedHint": "Conclua a aula anterior para liberar esta.",
-      "typeElearning": "E-learning"
+      "typeElearning": "E-learning",
+      "unlocksAfter": "Desbloqueia depois de “{title}”"
     },
     "youtube": {
       "seek": "Posição do vídeo",
@@ -157,7 +158,9 @@
         "tryAgain": "Você precisa de {score}% para ser aprovado. Responda todas as perguntas e envie; o resultado aparece na hora.",
         "firstTime": "Responda todas as perguntas e envie. Seu resultado e as respostas corretas aparecem na hora.",
         "cta": "Iniciar tentativa {n}"
-      }
+      },
+      "resultPassed": "Aprovado",
+      "resultNotPassed": "Não aprovado"
     },
     "assessments": {
       "passShort": "Aprovação: {score}%",
@@ -176,7 +179,9 @@
       "statTotal": "Total",
       "statPassed": "Aprovadas",
       "statFailed": "Reprovadas",
-      "statNotAttempted": "Não tentadas"
+      "statNotAttempted": "Não tentadas",
+      "resultPassed": "Aprovado",
+      "resultNotPassed": "Não aprovado"
     },
     "scormLibrary": {
       "emptyTitle": "Nenhum curso SCORM atribuído",

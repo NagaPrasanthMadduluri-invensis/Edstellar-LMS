@@ -70,8 +70,8 @@
         "subtitle": "Reprenez là où vous vous étiez arrêté",
         "empty": "Aucun cours en cours pour l'instant.",
         "browse": "Parcourir les cours",
-        "start": "Commencer",
-        "continue": "Continuer",
+        "start": "Commencer à apprendre",
+        "continue": "Reprendre le cours",
         "required": "Obligatoire",
         "compliance": "Conformité"
       },
@@ -124,7 +124,14 @@
       "messages": "Messages",
       "feedback": "Donner votre avis",
       "certificates": "Certificats",
-      "title": "Accès rapides"
+      "title": "Accès rapides",
+      "short": {
+        "browse": "Catalogue",
+        "sessions": "Sessions",
+        "messages": "Messages",
+        "feedback": "Avis",
+        "certificates": "Certificats"
+      }
     },
     "glance": {
       "title": "En un coup d'œil",
@@ -140,7 +147,10 @@
       "streakOn": "Continuez ainsi",
       "streakOff": "Étudiez aujourd'hui pour en commencer une",
       "pointsMonth": "Points ce mois-ci",
-      "pointsSub": "Grâce à votre activité"
+      "pointsSub": "Grâce à votre activité",
+      "rankOf": "sur {count} apprenants",
+      "rankNone": "Non classé",
+      "badgesSub": "Obtenus jusqu’ici"
     },
     "community": {
       "title": "Communauté d'apprentissage",
@@ -169,12 +179,13 @@
     },
     "recommended": {
       "title": "Cours recommandés",
-      "subtitle": "Ouverts à tous dans votre organisation : ajoutez-en un et il passe directement dans Mes cours.",
+      "subtitle": "Ouverts à toute votre organisation, et pas encore dans votre apprentissage.",
       "explore": "Explorer d'autres cours",
       "course": "Cours",
       "lessons": "{count, plural, one {# leçon} other {# leçons}}",
       "alreadyYours": "Déjà à vous",
-      "add": "Ajouter"
+      "add": "Voir dans le catalogue",
+      "builds": "Développe {skills}"
     },
     "upcomingSessions": {
       "title": "Prochaines sessions",
@@ -361,8 +372,13 @@
       "empty": "Aucune activité enregistrée pour cette période.",
       "engagementHours": "Heures d'engagement",
       "learningHours": "Heures d'apprentissage",
-      "efficiencyLearner": "<b>{pct} %</b> de votre temps d'engagement a été consacré à l'apprentissage.",
-      "efficiencyAdmin": "<b>{pct} %</b> du temps d'engagement de votre organisation a été consacré à l'apprentissage."
+      "efficiencyLearner": "<b>{pct} %</b> de votre temps actif a été consacré à l’apprentissage.",
+      "efficiencyAdmin": "<b>{pct} %</b> du temps d'engagement de votre organisation a été consacré à l'apprentissage.",
+      "titleLearner": "Temps consacré à apprendre",
+      "descriptionLearner": "En heures. Le temps actif est tout le temps passé actif sur la plateforme ; le temps d’apprentissage est la part qui a fait avancer un cours.",
+      "activeTime": "Temps actif",
+      "learningTime": "Temps d’apprentissage",
+      "axisHours": "heures"
     },
     "aiPage": {
       "eyebrow": "AI",
@@ -393,7 +409,10 @@
       "skillPlan": "Votre plan de compétences",
       "data": "Les chiffres derrière",
       "dataNote": "Vos vrais chiffres, issus de votre parcours. Non rédigés par l'IA.",
-      "writingDeep": "Rédaction de votre rapport approfondi en deux passes soignées. Cela prend une à deux minutes…"
+      "writingDeep": "Rédaction de votre rapport approfondi en deux passes soignées. Cela prend une à deux minutes…",
+      "basisChanged": "Rédigé à partir de {then}. Maintenant {now} : régénérez-le pour un rapport à jour.",
+      "basisPoints": "{points, plural, one {# point} other {# points}}",
+      "basisRank": "rang {rank}"
     },
     "doNow": {
       "title": "À faire maintenant",
@@ -406,11 +425,17 @@
       "dueIn": "À rendre le {date}, {days, plural, one {dans # jour} other {dans # jours}}",
       "left": "Reste {time}",
       "done": "{pct} % fait",
-      "resume": "Reprendre",
-      "start": "Commencer",
+      "resume": "Reprendre le cours",
+      "start": "Commencer à apprendre",
       "clearTitle": "Rien à rendre cette semaine",
       "clearBody": "Aucun cours n’est en retard ni à rendre dans les {days} prochains jours.",
       "andSoon": "{count} de plus à rendre cette semaine"
+    },
+    "celebration": {
+      "eyebrow": "Succès débloqué",
+      "more": "{count, plural, one {+# autre succès} other {+# autres succès}}",
+      "moreBody": "Ils sont tous dans vos notifications.",
+      "announce": "Succès débloqué : {title}. Ajouté à vos succès."
     }
   }
 }

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowRight, BookOpen, ChevronRight, Users } from "lucide-react";
+import { ArrowRight, BookOpen, ChevronRight, ShieldCheck, Users } from "lucide-react";
 
 import Box from "@/components/ui/box";
 import Text from "@/components/ui/text";
@@ -12,6 +12,8 @@ import { courseCoverFor } from "@/components/shared/course-card";
 import { categoryKey } from "@/lib/course-taxonomy";
 import { cn } from "@/lib/utils";
 import { formatDayShort } from "@/lib/dates";
+import { courseState } from "@/lib/course-state";
+import { sessionFormatLabel } from "@/lib/session-types";
 
 /**
  * Home: the courses the learner is in the middle of.
@@ -79,7 +81,14 @@ export function DashboardInProgress({ courses = [], featured = null, stats = {} 
     return d ? t("upcoming.due", { date: d }) : null;
   };
 
+  const tState = useTranslations("courses.state");
+  // Lessons done, assessment untried: say so instead of "Continue" at 100%
+  // (lib/course-state.js, the rule My Courses and the course page use).
+  const assessmentDueOf = (c) =>
+    !c.session && courseState({ status: c.status, progress: c.progress_percentage }).assessmentDue;
+
   const lead = featured ?? courses[0] ?? null;
+  const leadAssessmentDue = Boolean(lead) && assessmentDueOf(lead);
   const leadId = lead?.enrollment_id ?? lead?.course?.id;
   const rest = courses
     .filter((c) => (c.enrollment_id ?? c.course.id) !== leadId)
@@ -89,6 +98,8 @@ export function DashboardInProgress({ courses = [], featured = null, stats = {} 
     const k = categoryKey(c.category || "General");
     return k ? tc(`categories.${k}`) : c.category;
   };
+  // "In-person session" / "Virtual session" / "Webinar", as on the cards.
+  const formatOf = (c) => sessionFormatLabel(c.session?.type, (k) => tc(`card.type.${k}`));
   const flagOf = (c) =>
     c.is_mandatory ? (c.category === "Compliance" ? t("continue.compliance") : t("continue.required")) : null;
 
@@ -142,7 +153,12 @@ export function DashboardInProgress({ courses = [], featured = null, stats = {} 
                   <Text as="span" className="rounded-full bg-white/15 px-2 py-0.5 text-[10.5px] font-semibold text-white">{dueOf(lead)}</Text>
                 )}
                 {flagOf(lead) && (
-                  <Text as="span" className="rounded-full bg-danger px-2 py-0.5 text-[10.5px] font-bold text-white">{flagOf(lead)}</Text>
+                  // Importance is a shield, not red (§10.3.1.3): red means overdue.
+                  // White on this dark tile, where a navy pill would vanish.
+                  <Text as="span" className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[10.5px] font-bold text-navy">
+                    <ShieldCheck aria-hidden className="h-3 w-3" />
+                    {flagOf(lead)}
+                  </Text>
                 )}
               </Box>
               <Box className="flex items-center gap-4">
@@ -154,7 +170,7 @@ export function DashboardInProgress({ courses = [], featured = null, stats = {} 
                   {lead.session ? (
                     <Box className="mt-1 flex items-center gap-1.5 text-xs text-white/80">
                       <Users className="h-3.5 w-3.5" />
-                      <Text as="span" className="text-inherit">{tc("card.type.session")}</Text>
+                      <Text as="span" className="text-inherit">{formatOf(lead)}</Text>
                     </Box>
                   ) : (
                     <Text as="p" className="mt-1 text-[12.5px] text-white/80">
@@ -163,9 +179,11 @@ export function DashboardInProgress({ courses = [], featured = null, stats = {} 
                   )}
                 </Box>
               </Box>
-              <Link href={hrefOf(lead)} className="self-start">
+              <Link href={leadAssessmentDue ? `${hrefOf(lead)}#assessments` : hrefOf(lead)} className="self-start">
                 <Button className="gap-1.5 bg-white text-navy hover:bg-white/90">
-                  {(lead.progress_percentage ?? 0) > 0 ? t("continue.continue") : t("continue.start")}
+                  {leadAssessmentDue
+                    ? tState("cta.takeAssessment")
+                    : (lead.progress_percentage ?? 0) > 0 ? t("continue.continue") : t("continue.start")}
                   <ArrowRight className="h-4 w-4 rtl:-scale-x-100" />
                 </Button>
               </Link>
@@ -195,7 +213,9 @@ export function DashboardInProgress({ courses = [], featured = null, stats = {} 
                       <Box className="min-w-0 flex-1">
                         <Text as="p" className="truncate text-[13.5px] font-semibold text-ink">{c.course.name}</Text>
                         <Text as="p" className="mt-0.5 truncate text-[11px] text-text-3">
-                          {c.session ? tc("card.type.session") : dueOf(c) ?? catLabel(c)}
+                          {c.session
+                            ? formatOf(c)
+                            : assessmentDueOf(c) ? tState("assessmentToTake") : dueOf(c) ?? catLabel(c)}
                         </Text>
                       </Box>
                       {c.session ? (

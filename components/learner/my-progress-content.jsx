@@ -3,6 +3,8 @@
 import { apiClient } from "@/lib/api-client";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { courseState } from "@/lib/course-state";
+import { EngagementVsLearning } from "@/components/shared/engagement-vs-learning";
 import { useLocale, useTranslations } from "next-intl";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -18,7 +20,7 @@ import { cn } from "@/lib/utils";
 import { formatDay } from "@/lib/dates";
 import { useAuth } from "@/hooks/use-auth";
 import { LEARNING_TYPES } from "@/lib/brand";
-import { sessionTypeLabel } from "@/lib/session-types";
+import { sessionFormatLabel } from "@/lib/session-types";
 import { goalBandLabel } from "@/components/learner/learning-hours-content";
 import { KpiStatCard } from "@/components/shared/kpi-stat-card";
 import { MySkillsCard } from "@/components/learner/my-skills-card";
@@ -130,9 +132,10 @@ function EmptyRow({ colSpan, children }) {
    The page
 ──────────────────────────────────────────────────────────────────────── */
 export function MyProgressContent() {
-  const tTypes = useTranslations("sessions.types");
+  const tFormat = useTranslations("courses.card.type");
   const t = useTranslations("progress.myProgress");
   const tc = useTranslations("progress.common");
+  const tState = useTranslations("courses.state");
   const locale = useLocale();
   const { user } = useAuth();
   const [data, setData] = useState(null);
@@ -150,7 +153,9 @@ export function MyProgressContent() {
     if (!courseHistory) return [];
     const today = new Date(); today.setHours(0, 0, 0, 0);
     return courseHistory
-      .filter((c) => c.status !== "completed" && c.status !== "failed" && c.dueDate)
+      // Courses only: a missed SESSION is not an overdue course, and counting
+      // it made this panel say "2 overdue" beside Home's 1 (audit X1).
+      .filter((c) => c.kind !== "session" && c.status !== "completed" && c.status !== "failed" && c.dueDate)
       .map((c) => {
         const day = String(c.dueDate).slice(0, 10);
         const [y, m, d] = day.split("-").map(Number);
@@ -245,7 +250,9 @@ export function MyProgressContent() {
                       <Box className="min-w-0 flex-1">
                         <Text as="p" className="truncate text-[13px] font-semibold text-ink">{c.name}</Text>
                         <Text as="p" className="mt-0.5 text-[11px] text-text-3">
-                          {t("deadlines.statusProgress", { status: STATUS_CFG[c.status] ? t(`status.${STATUS_CFG[c.status].labelKey}`) : c.status, progress: c.progress })}
+                          {courseState({ status: c.status, progress: c.progress }).assessmentDue
+                            ? tState("assessmentToTake")
+                            : t("deadlines.statusProgress", { status: STATUS_CFG[c.status] ? t(`status.${STATUS_CFG[c.status].labelKey}`) : c.status, progress: c.progress })}
                         </Text>
                       </Box>
                       <Text as="span" className={cn("whitespace-nowrap text-[11px] font-bold", over ? "text-danger" : "text-warning")}>{label}</Text>
@@ -350,6 +357,10 @@ export function MyProgressContent() {
         </Box>
       </Card>
 
+      {/* ── Time spent learning: active time vs learning time (§10.55),
+             moved here from Home (audit D8). ───────────────────────────── */}
+      <EngagementVsLearning scope="learner" />
+
       {/* ── Learning History ───────────────────────────────────────── */}
       <Card className="gap-0 overflow-hidden p-0">
         <CardHead title={t("history.title")} sub={t("history.sub")} />
@@ -427,7 +438,7 @@ export function MyProgressContent() {
                 {counts.sessions === 0 ? <EmptyRow colSpan={6}>{t("history.noSessions")}</EmptyRow> : learningHistory.sessions.map((s) => (
                   <tr key={s.id} className="border-t border-line">
                     <td className="max-w-[20rem] py-2.5 ps-4 pe-3 font-medium">{s.name}</td>
-                    <td className="whitespace-nowrap px-3 py-2.5 text-text-2">{sessionTypeLabel(s.sessionType, tTypes)}</td>
+                    <td className="whitespace-nowrap px-3 py-2.5 text-text-2">{sessionFormatLabel(s.sessionType, tFormat)}</td>
                     <td className="px-3 py-2.5"><StatusChip status={s.status} /></td>
                     <td className="whitespace-nowrap px-3 py-2.5 text-text-2">{isoDay(s.sessionDate, locale) ?? <Dash />}</td>
                     <td className="max-w-[12rem] truncate px-3 py-2.5 text-text-2">{s.trainer || <Dash />}</td>

@@ -206,7 +206,7 @@
       "attachmentAlt": "Attachment",
       "fileDefault": "File",
       "emptyTitle": "Your messages",
-      "emptyBody": "Pick a conversation, or say hi to someone you are learning alongside from your dashboard.",
+      "emptyBody": "Pick a conversation, or start a new one with New message.",
       "backToConversations": "Back to conversations",
       "noMessagesYet": "No messages yet. Say hi to {name} below.",
       "notDelivered": "Not delivered ·",
@@ -220,7 +220,11 @@
       "placeholder": "Message {name}…",
       "send": "Send",
       "composerHint": "Enter to send · Shift + Enter for a new line · PDF or image up to 15 MB",
-      "search": "Search conversations"
+      "search": "Search conversations",
+      "newMessage": "New message",
+      "newMessageHint": "Find a colleague by name to start a conversation.",
+      "findPerson": "Search people by name",
+      "noPeople": "No one matches that name."
     }
   }
 }

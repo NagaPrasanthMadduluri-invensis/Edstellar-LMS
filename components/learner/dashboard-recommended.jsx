@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { ArrowRight, BookOpen, CheckCircle2, Clock, Plus } from "lucide-react";
+import { ArrowRight, BookOpen, Clock, Sparkles } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import Box from "@/components/ui/box";
@@ -26,13 +26,14 @@ import { fetchCatalogue } from "@/services/api/catalogue-api";
  * under a heading reading "Courses" is the heading lying about its contents,
  * and the learner already has a sessions panel higher up the page.
  *
- * Courses the learner ALREADY HAS are shown rather than filtered out, and
- * labelled "Already yours". Filtering them would be the more obvious choice
- * and it is wrong here: a tenant that has opened three courses to a learner
- * who holds two would see a "Recommended courses" heading over a single
- * card, or — when they hold all three — over nothing at all, with no way to
- * tell that from a failure. Showing the catalogue as it is, with the card
- * telling the truth about each row, is steadier.
+ * Only courses the learner does NOT have yet (audit D4, owner 2026-12-03).
+ * Showing their own courses as "Already yours" filled three of five cards
+ * with things that were not recommendations at all. When nothing is left the
+ * block renders nothing, like the other optional Home blocks (§10.3.1.34);
+ * "Explore more courses" lives on the catalogue page and in Quick actions.
+ *
+ * Each card says WHY in one line when the course has skill tags: "Builds
+ * Data analysis" (the API's own `skills`, never a guess).
  *
  * It reads `GET /api/learner/catalogue`, the same call the catalogue page
  * makes, so nothing here can offer a course that page would not.
@@ -51,7 +52,8 @@ export function DashboardRecommended({ limit = 6 }) {
     return () => { cancelled = true; };
   }, []);
 
-  if (!courses || courses.length === 0) return null;
+  const open = (courses ?? []).filter((c) => !c.is_enrolled);
+  if (open.length === 0) return null;
 
   return (
     <Box className="space-y-3">
@@ -70,7 +72,7 @@ export function DashboardRecommended({ limit = 6 }) {
       </Box>
 
       <Box className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {courses.slice(0, limit).map((c) => (
+        {open.slice(0, limit).map((c) => (
           <RecommendedCard key={c.id} course={c} />
         ))}
       </Box>
@@ -81,11 +83,13 @@ export function DashboardRecommended({ limit = 6 }) {
 function RecommendedCard({ course }) {
   const t = useTranslations("dashboard.recommended");
   const tu = useTranslations("dashboard.units");
+  const tType = useTranslations("courses.card.type");
   const colour = categoryColor(course.category);
-  // Already theirs → the course itself. Not yet → the catalogue, which is
-  // the only place the Add button lives. A card that landed somewhere with
-  // nothing to press would be the §10.3.1.2 failure one click along.
-  const href = course.is_enrolled ? `/my-courses/${course.public_id ?? course.id}` : "/catalogue";
+  // Every card here is a course the learner does not have yet, so it opens
+  // the catalogue, the only place "Start learning" lives. A card that landed
+  // somewhere with nothing to press would be the §10.3.1.2 failure.
+  const href = "/catalogue";
+  const skills = Array.isArray(course.skills) ? course.skills.slice(0, 2) : [];
 
   return (
     <Link href={href} className="block">
@@ -111,7 +115,7 @@ function RecommendedCard({ course }) {
               as="p"
               className="font-mono text-[10px] uppercase tracking-[0.14em] text-text-3"
             >
-              {t("course")}
+              {tType("elearning")}
             </Text>
             {course.category && (
               <Text
@@ -127,6 +131,12 @@ function RecommendedCard({ course }) {
           <Text as="h4" className="mt-1 line-clamp-2 min-h-[2.2rem] text-[13px] font-bold text-ink">
             {course.name}
           </Text>
+          {skills.length > 0 && (
+            <Text as="p" className="mt-1 flex items-center gap-1 truncate text-[11.5px] font-medium text-text-2">
+              <Sparkles aria-hidden className="size-3.5 shrink-0 text-warning" />
+              <Text as="span" className="truncate text-[length:inherit] text-inherit">{t("builds", { skills: skills.join(", ") })}</Text>
+            </Text>
+          )}
 
           <Box className="mt-auto flex items-center gap-3 border-t border-line pt-2 text-[11px] text-text-2">
             <Text as="span" className="flex items-center gap-1">
@@ -139,15 +149,9 @@ function RecommendedCard({ course }) {
                 {formatMinutes(course.duration_minutes, tu)}
               </Text>
             )}
-            {course.is_enrolled ? (
-              <Text as="span" className="ms-auto flex items-center gap-1 font-semibold text-success">
-                <CheckCircle2 className="size-3.5" /> {t("alreadyYours")}
-              </Text>
-            ) : (
-              <Text as="span" className="ms-auto flex items-center gap-1 font-semibold text-accent-blue">
-                <Plus className="size-3.5" /> {t("add")}
-              </Text>
-            )}
+            <Text as="span" className="ms-auto flex items-center gap-1 font-semibold text-accent-blue">
+              {t("add")} <ArrowRight className="size-3.5 rtl:-scale-x-100" />
+            </Text>
           </Box>
         </Box>
       </Box>

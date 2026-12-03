@@ -142,6 +142,12 @@ test('a self-enrol virtual session runs from booking to attendance, completion a
   await ad.getByRole('button', { name: 'Responses', exact: true }).click();
   await ad.getByRole('tab', { name: 'Session feedback' }).click();
   const list = ad.getByTestId('session-feedback-responses');
+  // One row per session with its overall rating; opening it shows each
+  // learner's ratings (owner, 2026-12-03).
+  const sessionRow = list.getByRole('button', { name: new RegExp(title) });
+  await expect(sessionRow).toContainText('Overall');
+  await expect(sessionRow).toHaveAttribute('aria-expanded', 'false');
+  await sessionRow.click();
   await expect(list).toContainText(comment);
   await expect(list).toContainText(learner.name);
   await expect(list).toContainText(title);

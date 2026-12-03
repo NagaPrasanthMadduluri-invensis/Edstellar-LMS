@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import {
@@ -28,6 +28,9 @@ const TYPE_LABEL_KEY = {
   word: "typeDoc",
   xls: "typeDoc",
   image: "typeDoc",
+  // A link lesson opens as a document (lesson-content.jsx `isDocument`);
+  // the playlist called it "Video" while the header said "Document".
+  link: "typeDoc",
   quiz: "typeQuiz",
 };
 const typeLabel = (type, t) =>
@@ -53,6 +56,14 @@ export function LessonPlaylist({ playlist = [], courseId, courseName = null, pre
       if (v !== null) setOpen(v === "1");
     } catch {}
   }, []);
+  // Bring the current lesson into view inside the list (not the page), so a
+  // learner on lesson 14 of 20 sees where they are without scrolling.
+  const listRef = useRef(null);
+  useEffect(() => {
+    const list = listRef.current;
+    const row = list?.querySelector('[aria-current="true"]');
+    if (list && row) list.scrollTop = Math.max(0, row.offsetTop - list.clientHeight / 3);
+  }, [open, playlist]);
   const toggle = () => {
     setOpen((o) => {
       const next = !o;
@@ -80,16 +91,24 @@ export function LessonPlaylist({ playlist = [], courseId, courseName = null, pre
   }
 
   return (
-    <Card className="overflow-hidden p-0" size="sm">
+    // On wide screens the panel is as tall as the window (less the top bar,
+    // the lesson bar and a margin, so its foot is on screen before scrolling
+    // too) and sticks beside the lesson, so it never stops short
+    // halfway down a long lesson (owner, 2026-12-03). Only its list scrolls;
+    // the course header stays in view. On a phone it sits above the lesson.
+    <Card className="flex flex-col gap-0 overflow-hidden p-0 lg:max-h-[calc(100dvh-10.5rem)]" size="sm">
       <button
         type="button"
         onClick={toggle}
         aria-expanded={open}
-        className="flex w-full items-center justify-between gap-2 border-b border-line/60 px-4 py-3 text-start transition-colors hover:bg-surface-2/60"
+        className="flex w-full shrink-0 items-start justify-between gap-2 border-b border-line/60 px-4 py-3 text-start transition-colors hover:bg-surface-2/60"
       >
-        <Box className="flex items-center gap-2 min-w-0">
-          <ListVideo className="h-4 w-4 shrink-0 text-navy" />
-          <Box className="min-w-0">
+        {/* Icon and chevron sit on the title's first line, not centred on the
+            whole block (title, count and bar), where they floated beside the
+            second line of a long course name. */}
+        <Box className="flex min-w-0 flex-1 items-start gap-2">
+          <ListVideo aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-navy" />
+          <Box className="min-w-0 flex-1">
             {/* The course is named, with its progress: "Course content" alone
                 left a learner unsure which course they were in. */}
             <Text as="p" className="line-clamp-2 text-sm font-semibold leading-snug">{courseName || t("courseContent")}</Text>
@@ -102,14 +121,14 @@ export function LessonPlaylist({ playlist = [], courseId, courseName = null, pre
           </Box>
         </Box>
         {open ? (
-          <ChevronUp className="h-4 w-4 shrink-0 text-text-3" />
+          <ChevronUp aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-text-3" />
         ) : (
-          <ChevronDown className="h-4 w-4 shrink-0 text-text-3" />
+          <ChevronDown aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-text-3" />
         )}
       </button>
 
       {open && (
-        <Box className="max-h-[70dvh] overflow-y-auto py-1">
+        <Box ref={listRef} className="relative max-h-[60dvh] min-h-0 flex-1 overflow-y-auto overscroll-contain py-1 lg:max-h-none">
           {groups.map((g, gi) => (
             <Box key={gi} className="py-1">
               <Text
@@ -119,7 +138,15 @@ export function LessonPlaylist({ playlist = [], courseId, courseName = null, pre
                 {g.title}
               </Text>
               {g.items.map((l, i) => (
-                <LessonRow key={`${gi}-${i}`} lesson={l} courseId={courseId} preview={preview} />
+                <LessonRow
+                  key={`${gi}-${i}`}
+                  lesson={l}
+                  // The lesson that unlocks this one: the one before it in
+                  // course order (lessons unlock in sequence).
+                  unlockAfter={l.status === "locked" ? playlist[playlist.indexOf(l) - 1]?.title ?? null : null}
+                  courseId={courseId}
+                  preview={preview}
+                />
               ))}
             </Box>
           ))}
@@ -129,7 +156,7 @@ export function LessonPlaylist({ playlist = [], courseId, courseName = null, pre
   );
 }
 
-function LessonRow({ lesson, courseId, preview }) {
+function LessonRow({ lesson, unlockAfter = null, courseId, preview }) {
   const t = useTranslations("lessons.playlist");
   const { status } = lesson;
   const locked = status === "locked";
@@ -170,6 +197,12 @@ function LessonRow({ lesson, courseId, preview }) {
           {typeLabel(lesson.content_type, t)}
           {lesson.duration_minutes ? ` · ${t("minutes", { count: lesson.duration_minutes })}` : ""}
         </Text>
+        {/* A padlock alone did not say how to open it (audit LP5). */}
+        {locked && (
+          <Text as="p" className="mt-0.5 truncate text-[10.5px] text-text-2">
+            {unlockAfter ? t("unlocksAfter", { title: unlockAfter }) : t("lockedHint")}
+          </Text>
+        )}
       </Box>
     </Box>
   );
@@ -180,7 +213,7 @@ function LessonRow({ lesson, courseId, preview }) {
     return (
       <Box
         aria-current={current ? "true" : undefined}
-        title={locked ? t("lockedHint") : undefined}
+        title={locked ? (unlockAfter ? t("unlocksAfter", { title: unlockAfter }) : t("lockedHint")) : undefined}
       >
         {inner}
       </Box>
