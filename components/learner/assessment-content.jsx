@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -57,6 +58,37 @@ function isAnswered(question, value) {
     default:
       return true;
   }
+}
+
+/** The optional picture on a question, shown above the answers. */
+function QuestionImage({ question, className }) {
+  if (!question.image_url) return null;
+  return (
+    <Box className={cn("relative h-[280px] w-full overflow-hidden border border-line bg-surface-2", className)}>
+      <Image
+        src={question.image_url}
+        alt=""
+        fill
+        sizes="(min-width: 768px) 640px, 100vw"
+        unoptimized
+        className="object-contain"
+      />
+    </Box>
+  );
+}
+
+/** The author's note on a question, shown only once the attempt is submitted. */
+function QuestionExplanation({ text, className }) {
+  const t = useTranslations("lessons.assessment");
+  if (!text) return null;
+  return (
+    <Box className={cn("border border-line bg-surface-2 px-3 py-2", className)}>
+      <Text as="p" className="text-[12.5px] leading-relaxed text-text-2">
+        <Text as="span" className="font-semibold text-ink">{t("why")} </Text>
+        {text}
+      </Text>
+    </Box>
+  );
 }
 
 /** The request body entry for one question (see AnswerDto on the server). */
@@ -291,6 +323,7 @@ function ResultView({ result, assessment, questions, optionMap, onRetake, course
                       }
                       <Text as="p" className="text-sm font-semibold">{t("questionNumber", { n: idx + 1 })} {question.question_text}</Text>
                     </Box>
+                    <QuestionImage question={question} className="mb-3 ms-7 w-auto" />
                     {question.options.length === 0 ? (
                       <Box className="ms-7">
                         <TextAnswerReview review={qr} />
@@ -319,6 +352,7 @@ function ResultView({ result, assessment, questions, optionMap, onRetake, course
                       })}
                     </Box>
                     )}
+                    <QuestionExplanation text={qr.explanation} className="mt-3 ms-7" />
                   </CardContent>
                 </Card>
               );
@@ -575,6 +609,7 @@ export function AssessmentContent({ courseId, assessmentId, preview = false }) {
                 </Box>
                 <Text as="p" className="text-sm font-semibold leading-relaxed">{q.question_text}</Text>
               </Box>
+              <QuestionImage question={q} className="mb-4" />
               <QuestionInput
                 question={q}
                 value={answers[q.id]}

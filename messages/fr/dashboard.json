@@ -39,11 +39,6 @@
         "more": "+{count} de plus",
         "review": "Consulter →"
       },
-      "badge": {
-        "earned": "Vous avez obtenu le badge {label} !",
-        "fallback": "Une nouvelle réussite, gardez le rythme.",
-        "view": "Voir les réussites"
-      },
       "achievements": {
         "title": "Réussites",
         "points": "Points",

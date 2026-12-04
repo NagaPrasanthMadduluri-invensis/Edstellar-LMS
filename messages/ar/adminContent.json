@@ -138,8 +138,19 @@
         "errMultiTwo": "يتطلب سؤال التحديد المتعدد خيارين صحيحين على الأقل. استخدم الاختيار من متعدد لإجابة واحدة.",
         "errOnlyOne": "يمكن أن يكون خيار واحد فقط صحيحًا لهذا النوع.",
         "errPairs": "أدخل الأزواج، زوجًا في كل سطر بصيغة `يسار = يمين`.",
-        "errAnswer": "أدخل الإجابة التي يُتوقع أن يكتبها المتعلم."
-      }
+        "errAnswer": "أدخل الإجابة التي يُتوقع أن يكتبها المتعلم.",
+        "explanation": "Explanation (shown after answering)",
+        "explanationPlaceholder": "Why is this the right answer? Learners see this after they submit.",
+        "optional": "(optional)",
+        "image": "Image",
+        "imageAlt": "Question image",
+        "imageAdd": "Add an image",
+        "imageReplace": "Replace",
+        "imageRemove": "Remove",
+        "imageUploading": "Uploading…",
+        "imageHint": "JPEG, PNG, WebP or GIF, up to {max}. Shown above the options."
+      },
+      "explanationShown": "Explanation (shown after answering)"
     },
     "paths": {
       "sorts": {

@@ -39,11 +39,6 @@
         "more": "+{count} a mais",
         "review": "Revisar →"
       },
-      "badge": {
-        "earned": "Você ganhou o selo {label}!",
-        "fallback": "Uma nova conquista, mantenha o ritmo.",
-        "view": "Ver conquistas"
-      },
       "achievements": {
         "title": "Conquistas",
         "points": "Pontos",

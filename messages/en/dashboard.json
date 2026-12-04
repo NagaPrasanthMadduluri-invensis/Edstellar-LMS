@@ -39,11 +39,6 @@
         "more": "+{count} more",
         "review": "Review →"
       },
-      "badge": {
-        "earned": "You earned the {label} badge!",
-        "fallback": "A fresh win, keep the momentum going.",
-        "view": "View achievements"
-      },
       "achievements": {
         "title": "Achievements",
         "points": "Points",

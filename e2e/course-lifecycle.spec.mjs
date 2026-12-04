@@ -52,10 +52,10 @@ test('admin builds, publishes and assigns a course; the learner completes it and
   await admin.getByRole('button', { name: 'Add lesson' }).click();
   const lesDialog = admin.getByRole('dialog');
   await lesDialog.getByPlaceholder('e.g. Introduction to phishing').fill(lessonTitle);
-  await choose(admin, lesDialog.getByRole('combobox').nth(0), 'External link');
+  await choose(admin, lesDialog.getByText('Content type').locator('xpath=..').getByRole('combobox'), 'External link');
   await lesDialog.getByPlaceholder('e.g. 10').fill('15');
   await lesDialog.getByPlaceholder('https://…').fill('https://example.test/field-guide');
-  await choose(admin, lesDialog.getByRole('combobox').nth(1), moduleTitle);
+  await choose(admin, lesDialog.getByText('Module', { exact: true }).locator('xpath=..').getByRole('combobox'), moduleTitle);
   await lesDialog.getByRole('button', { name: 'Add lesson' }).click();
   await expect(lesDialog).toBeHidden();
   await expect(admin.getByText(lessonTitle).first()).toBeVisible();

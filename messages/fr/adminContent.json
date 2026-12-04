@@ -138,8 +138,19 @@
         "errMultiTwo": "Une question à sélection multiple exige au moins deux options correctes. Utilisez Choix multiple pour une seule.",
         "errOnlyOne": "Une seule option peut être correcte pour ce type.",
         "errPairs": "Saisissez les paires, une par ligne, sous la forme `gauche = droite`.",
-        "errAnswer": "Saisissez la réponse que l'apprenant doit taper."
-      }
+        "errAnswer": "Saisissez la réponse que l'apprenant doit taper.",
+        "explanation": "Explanation (shown after answering)",
+        "explanationPlaceholder": "Why is this the right answer? Learners see this after they submit.",
+        "optional": "(optional)",
+        "image": "Image",
+        "imageAlt": "Question image",
+        "imageAdd": "Add an image",
+        "imageReplace": "Replace",
+        "imageRemove": "Remove",
+        "imageUploading": "Uploading…",
+        "imageHint": "JPEG, PNG, WebP or GIF, up to {max}. Shown above the options."
+      },
+      "explanationShown": "Explanation (shown after answering)"
     },
     "paths": {
       "sorts": {

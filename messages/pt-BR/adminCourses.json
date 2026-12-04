@@ -65,7 +65,9 @@
       "enrolled": "{count} inscritos",
       "previewAsLearner": "Visualizar como colaborador",
       "editCourse": "Editar curso",
-      "sessionLocked": "Este curso é gerado a partir de uma sessão ao vivo e se mantém sincronizado com ela. Não é possível editar seus módulos ou aulas aqui: altere a sessão em Sessões e presença."
+      "sessionLocked": "Este curso é gerado a partir de uma sessão ao vivo e se mantém sincronizado com ela. Não é possível editar seus módulos ou aulas aqui: altere a sessão em Sessões e presença.",
+      "noAssessment": "No assessment yet. Learners can complete this course without being checked.",
+      "addAssessment": "Add assessment"
     },
     "modulesTab": {
       "add": "Adicionar módulo",
@@ -145,7 +147,9 @@
       "errVideoUpload": "Não foi possível enviar o vídeo.",
       "errDocumentUpload": "Não foi possível enviar o documento.",
       "errNotXapi": "Este .zip é um pacote SCORM, não xAPI. Escolha Pacote SCORM como tipo de conteúdo ou envie um pacote Tin Can ou cmi5.",
-      "errNotScorm": "Este .zip é um pacote xAPI (Tin Can ou cmi5). Escolha Pacote xAPI como tipo de conteúdo."
+      "errNotScorm": "Este .zip é um pacote xAPI (Tin Can ou cmi5). Escolha Pacote xAPI como tipo de conteúdo.",
+      "sectionSupporting": "Supporting files",
+      "errNoIdResources": "The lesson was saved but its supporting files could not be attached. Open the lesson and add them again."
     },
     "outline": {
       "emptyTitle": "Ainda não há nada para estruturar",

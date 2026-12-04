@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { useTranslations } from "next-intl";
 import {
   CheckCircle2, ChevronDown, ChevronRight, ClipboardList, Circle,
-  Pencil, Plus, Trash2, X,
+  ImagePlus, Pencil, Plus, Trash2, X,
 } from "lucide-react";
 
 import Box from "@/components/ui/box";
@@ -29,6 +30,7 @@ import { usePermissions } from "@/hooks/use-permissions";
 import {
   addQuestion, createAssessment, deleteAssessment, deleteQuestion,
   fetchAssessmentDetail, fetchAssessments, updateAssessment, updateQuestion,
+  uploadQuestionImage, THUMBNAIL_ACCEPT, THUMBNAIL_MAX_BYTES, thumbnailError, formatBytes,
 } from "@/services/api/admin/admin-api";
 import {
   ASSESSMENT_LINK_TYPES, QUESTION_TYPES, isOptionBacked, questionTypeOf,
@@ -326,6 +328,14 @@ function QuestionRow({ question, index, canBuild = false, onEdit, onDelete }) {
           <Text as="p" className="text-[12.5px] font-semibold leading-snug text-ink">
             {question.question_text}
           </Text>
+          {question.image_url && (
+            <Box className="relative mt-2 h-20 w-32 overflow-hidden border border-line bg-surface-2">
+              <Image
+                src={question.image_url} alt=""
+                fill sizes="128px" unoptimized className="object-contain"
+              />
+            </Box>
+          )}
           <Text as="p" className="mt-0.5 text-[10.5px] text-text-3">
             {t("questionMeta", {
               type: type ? t(`questionTypes.${type.key}.label`) : question.question_type,
@@ -362,6 +372,16 @@ function QuestionRow({ question, index, canBuild = false, onEdit, onDelete }) {
               </Text>
               <Text as="p" className="font-mono text-[11.5px] text-success">
                 {question.correct_answer || "—"}
+              </Text>
+            </Box>
+          )}
+          {question.explanation && (
+            <Box className="mt-2 border border-line bg-surface-2 px-2 py-1">
+              <Text as="p" className="text-[10px] uppercase tracking-wide text-text-3">
+                {t("explanationShown")}
+              </Text>
+              <Text as="p" className="whitespace-pre-wrap text-[11.5px] text-text-2">
+                {question.explanation}
               </Text>
             </Box>
           )}
@@ -587,7 +607,7 @@ function AssessmentDialog({ open, onOpenChange, courseId, editing, modules, less
 ──────────────────────────────────────────────────────────────────────────── */
 
 const BLANK_OPTIONS = [
-  { option_text: "", is_correct: true },
+  { option_text: "", is_correct: false },
   { option_text: "", is_correct: false },
   { option_text: "", is_correct: false },
   { option_text: "", is_correct: false },
@@ -596,6 +616,7 @@ const BLANK_OPTIONS = [
 const EMPTY_QUESTION = {
   question_text: "", question_type: "mcq", marks: 1,
   correct_answer: "", options: BLANK_OPTIONS,
+  explanation: "", image_url: null,
 };
 
 function QuestionDialog({ open, onOpenChange, assessmentId, editing, onSaved }) {
@@ -604,16 +625,46 @@ function QuestionDialog({ open, onOpenChange, assessmentId, editing, onSaved }) 
   const [form, setForm] = useState(EMPTY_QUESTION);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
+  const [optionsError, setOptionsError] = useState(null);
+  const [failTick, setFailTick] = useState(0);
+  const optionsRef = useRef(null);
+  const imageRef = useRef(null);
+  const [imageBusy, setImageBusy] = useState(false);
+  const [imageError, setImageError] = useState(null);
+  const { can } = usePermissions();
+
+  async function pickImage(file) {
+    if (!file) return;
+    const reason = thumbnailError(file);
+    if (reason) { setImageError(reason); return; }
+    setImageError(null); setImageBusy(true);
+    try {
+      const res = await uploadQuestionImage({ file });
+      setForm((p) => ({ ...p, image_url: res?.url ?? null }));
+    } catch (e) { setImageError(e.message); } finally { setImageBusy(false); }
+  }
+
+  /** After the error renders, focus the group and bring the alert into view. */
+  useEffect(() => {
+    if (!optionsError) return;
+    optionsRef.current?.focus({ preventScroll: true });
+    document.getElementById("question-options-error")
+      ?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [optionsError, failTick]);
 
   useEffect(() => {
     if (!open) return;
     setError(null);
+    setOptionsError(null);
+    setImageError(null);
     setForm(editing
       ? {
           question_text: editing.question_text ?? "",
           question_type: editing.question_type ?? "mcq",
           marks: editing.marks ?? 1,
           correct_answer: editing.correct_answer ?? "",
+          explanation: editing.explanation ?? "",
+          image_url: editing.image_url ?? null,
           options: editing.options?.length
             ? editing.options.map((o) => ({
                 option_text: o.option_text,
@@ -631,16 +682,18 @@ function QuestionDialog({ open, onOpenChange, assessmentId, editing, onSaved }) 
    *  carry each other's data — True/False in particular owns its options. */
   function changeType(next) {
     const meta = questionTypeOf(next);
+    setOptionsError(null);
     setForm((p) => ({
       ...p,
       question_type: next,
       options: meta?.fixedOptions
-        ? meta.fixedOptions.map((t, i) => ({ option_text: t, is_correct: i === 0 }))
+        ? meta.fixedOptions.map((t) => ({ option_text: t, is_correct: false }))
         : p.options?.length ? p.options : BLANK_OPTIONS,
     }));
   }
 
   function setOption(i, patch) {
+    setOptionsError(null);
     setForm((p) => ({
       ...p,
       options: p.options.map((o, idx) => (idx === i ? { ...o, ...patch } : o)),
@@ -648,6 +701,7 @@ function QuestionDialog({ open, onOpenChange, assessmentId, editing, onSaved }) 
   }
 
   function markCorrect(i) {
+    setOptionsError(null);
     setForm((p) => ({
       ...p,
       options: p.options.map((o, idx) =>
@@ -657,22 +711,25 @@ function QuestionDialog({ open, onOpenChange, assessmentId, editing, onSaved }) 
     }));
   }
 
+  /** Option errors show at the Options block and take focus there. */
+  function failOptions(message) {
+    setError(null);
+    setOptionsError(message);
+    setFailTick((n) => n + 1);
+  }
+
   async function save() {
+    setOptionsError(null);
     if (!form.question_text.trim()) { setError(t("errText")); return; }
 
     let options;
     if (optionBacked) {
       options = form.options.filter((o) => o.option_text.trim());
-      if (options.length < 2) { setError(t("errTwoOptions")); return; }
+      if (options.length < 2) { failOptions(t("errTwoOptions")); return; }
       const correct = options.filter((o) => o.is_correct).length;
-      if (correct === 0) { setError(t("errMarkCorrect")); return; }
-      if (type?.multipleCorrect && correct < 2) {
-        setError(t("errMultiTwo"));
-        return;
-      }
-      if (!type?.multipleCorrect && correct > 1) {
-        setError(t("errOnlyOne")); return;
-      }
+      if (correct === 0) { failOptions(t("errMarkCorrect")); return; }
+      if (type?.multipleCorrect && correct < 2) { failOptions(t("errMultiTwo")); return; }
+      if (!type?.multipleCorrect && correct > 1) { failOptions(t("errOnlyOne")); return; }
     } else if (!form.correct_answer.trim()) {
       setError(form.question_type === "matching" ? t("errPairs") : t("errAnswer"));
       return;
@@ -684,6 +741,9 @@ function QuestionDialog({ open, onOpenChange, assessmentId, editing, onSaved }) 
         question_text: form.question_text.trim(),
         question_type: form.question_type,
         marks: Number(form.marks) || 1,
+        // Explicit nulls: an omitted field means "leave it alone", which would keep a removed image.
+        explanation: form.explanation.trim() || null,
+        image_url: form.image_url || null,
         ...(optionBacked
           ? { options: options.map((o) => ({ option_text: o.option_text.trim(), is_correct: o.is_correct })) }
           : { correct_answer: form.correct_answer.trim() }),
@@ -736,8 +796,69 @@ function QuestionDialog({ open, onOpenChange, assessmentId, editing, onSaved }) 
             />
           </Box>
 
+          {can("build_assessments") && (
+            <Box className="space-y-1.5">
+              <Label>
+                {t("image")}{" "}
+                <Text as="span" className="font-normal text-text-3">{t("optional")}</Text>
+              </Label>
+              <input
+                ref={imageRef} type="file" accept={THUMBNAIL_ACCEPT} className="hidden"
+                data-testid="question-image-input"
+                onChange={(e) => { pickImage(e.target.files?.[0]); e.target.value = ""; }}
+              />
+              {form.image_url ? (
+                <Box className="flex items-center gap-3 border border-line bg-surface-2 p-2">
+                  <Box className="relative h-16 w-28 shrink-0 overflow-hidden bg-surface">
+                    <Image
+                      src={form.image_url} alt={t("imageAlt")}
+                      fill sizes="112px" unoptimized className="object-contain"
+                    />
+                  </Box>
+                  <Box className="flex flex-wrap items-center gap-2">
+                    <Button
+                      type="button" size="sm" variant="outline" className="min-h-11"
+                      disabled={imageBusy} onClick={() => imageRef.current?.click()}
+                    >
+                      {imageBusy ? t("imageUploading") : t("imageReplace")}
+                    </Button>
+                    <Button
+                      type="button" size="sm" variant="ghost" className="min-h-11"
+                      disabled={imageBusy}
+                      onClick={() => setForm((p) => ({ ...p, image_url: null }))}
+                    >
+                      {t("imageRemove")}
+                    </Button>
+                  </Box>
+                </Box>
+              ) : (
+                <button
+                  type="button" disabled={imageBusy}
+                  onClick={() => imageRef.current?.click()}
+                  className="flex min-h-11 w-full cursor-pointer items-center gap-2 border border-dashed border-line bg-surface px-3 py-2 text-left text-[12.5px] text-text-2 transition-colors hover:border-line-strong hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  <ImagePlus className="size-4 shrink-0 text-text-3" />
+                  {imageBusy ? t("imageUploading") : t("imageAdd")}
+                </button>
+              )}
+              <Text as="p" className="text-[10.5px] text-text-3">
+                {t("imageHint", { max: formatBytes(THUMBNAIL_MAX_BYTES) })}
+              </Text>
+              {imageError && (
+                <Text as="p" role="alert" className="text-[11.5px] text-danger">{imageError}</Text>
+              )}
+            </Box>
+          )}
+
           {optionBacked ? (
-            <Box className="space-y-2">
+            <Box
+              ref={optionsRef}
+              tabIndex={-1}
+              role="group"
+              aria-label={t("options")}
+              aria-describedby={optionsError ? "question-options-error" : undefined}
+              className="space-y-2 outline-none"
+            >
               <Box className="flex items-center justify-between">
                 <Label>
                   {t("options")} <Text as="span" className="text-danger">*</Text>
@@ -761,7 +882,9 @@ function QuestionDialog({ open, onOpenChange, assessmentId, editing, onSaved }) 
                       type="button"
                       onClick={() => markCorrect(i)}
                       aria-label={opt.is_correct ? t("correctAnswer") : t("markCorrect")}
-                      className="shrink-0 cursor-pointer"
+                      title={opt.is_correct ? t("correctAnswer") : t("markCorrect")}
+                      aria-pressed={Boolean(opt.is_correct)}
+                      className="-mx-3.5 -my-2 grid size-11 shrink-0 cursor-pointer place-items-center"
                     >
                       {opt.is_correct
                         ? <CheckCircle2 className="size-4 text-success" />
@@ -781,9 +904,9 @@ function QuestionDialog({ open, onOpenChange, assessmentId, editing, onSaved }) 
                       <button
                         type="button"
                         aria-label={t("removeOption")}
-                        onClick={() => setForm((p) => ({
+                        onClick={() => { setOptionsError(null); setForm((p) => ({
                           ...p, options: p.options.filter((_, idx) => idx !== i),
-                        }))}
+                        })); }}
                         className="shrink-0 cursor-pointer text-text-3 hover:text-danger"
                       >
                         <X className="size-3.5" />
@@ -796,13 +919,22 @@ function QuestionDialog({ open, onOpenChange, assessmentId, editing, onSaved }) 
               {!type?.fixedOptions && form.options.length < 8 && (
                 <Button
                   variant="outline"
-                  onClick={() => setForm((p) => ({
+                  onClick={() => { setOptionsError(null); setForm((p) => ({
                     ...p, options: [...p.options, { option_text: "", is_correct: false }],
-                  }))}
+                  })); }}
                   className="h-7 w-full gap-1.5 rounded-none border-dashed text-[11.5px]"
                 >
                   <Plus className="size-3" />{t("addOption")}
                 </Button>
+              )}
+
+              {optionsError && (
+                <Text
+                  as="p" id="question-options-error" role="alert"
+                  className="text-[12.5px] text-danger"
+                >
+                  {optionsError}
+                </Text>
               )}
             </Box>
           ) : (
@@ -825,6 +957,22 @@ function QuestionDialog({ open, onOpenChange, assessmentId, editing, onSaved }) 
               </Text>
             </Box>
           )}
+
+          <Box className="space-y-1.5">
+            <Label htmlFor="question-explanation">
+              {t("explanation")}{" "}
+              <Text as="span" className="font-normal text-text-3">{t("optional")}</Text>
+            </Label>
+            <Textarea
+              id="question-explanation" rows={3} maxLength={1000}
+              value={form.explanation}
+              onChange={(e) => setForm((p) => ({ ...p, explanation: e.target.value }))}
+              placeholder={t("explanationPlaceholder")}
+            />
+            <Text as="p" className="text-right text-[10.5px] text-text-3">
+              {form.explanation.length}/1000
+            </Text>
+          </Box>
 
           {error && (
             <Box className="border border-danger/30 bg-danger/10 px-3 py-2">

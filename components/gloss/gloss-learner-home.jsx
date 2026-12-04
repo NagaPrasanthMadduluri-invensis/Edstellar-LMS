@@ -4,8 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useLocale } from "next-intl";
 import {
-  AlertTriangle, ArrowRight, Award, BookOpen, CalendarDays, Check, CheckCircle2,
-  ClipboardList, Flame, MapPin, Medal, Play, Sparkles, Trophy, Users, Video,
+  AlertTriangle, ArrowRight, Award, CalendarClock, CalendarDays, Check, CheckCircle2,
+  ClipboardList, Clock, Flame, GraduationCap, History, MapPin, Medal, Play, Route,
+  Sparkles, Trophy, Video,
 } from "lucide-react";
 
 import Box from "@/components/ui/box";
@@ -23,24 +24,26 @@ import { DashboardCommunity } from "@/components/learner/dashboard-community";
 import { DashboardPendingSurveys } from "@/components/learner/dashboard-pending-surveys";
 import { DashboardRecommended } from "@/components/learner/dashboard-recommended";
 import { DashboardAiInsights } from "@/components/learner/dashboard-ai-insights";
+import { Checklist, CountUp } from "@/components/gloss/gloss-parts";
+import {
+  AccentTile, BigNumber, Donut, GradientBar, PageHero, Ring, Section,
+} from "@/components/gloss/gloss-pro-parts";
+import "@/components/gloss/gloss-pro-home.css";
 
 /**
- * Learner Home in the Spectra Gloss finish: the /test preview (owner,
- * 2026-12-03). Same `GET /api/learner/dashboard` payload as the live Home, no
- * new figures; the guide's "Apply it by role" order:
+ * Learner Home in the Spectra Gloss Pro finish: the /test preview (owner,
+ * 2026-12-04, "Gloss, turned up"). Same `GET /api/learner/dashboard` and
+ * `GET /api/learner/sessions` payloads as before, no new figures; only the
+ * presentation changed. Each group has its own accent (attention amber,
+ * achievements gold, learning violet, journey blue, sessions green) and one
+ * dominant card; charts are the shared Pro parts (Ring, Donut, GradientBar).
  *
- *   FIRST TIME (nothing started yet): eyebrow + welcome, the "Start your first
- *   course" hero with the glass tiles, and a getting-started checklist whose
- *   steps tick themselves from real data, "Up next" on the first open one.
+ *   FIRST TIME (nothing started yet): spectrum hero with a progress ring and
+ *   the getting-started checklist, whose steps tick themselves from real data.
  *
- *   ESTABLISHED: greeting, the resume hero (course cover, lesson count, time
- *   left, one Continue action), "Needs your attention" (overdue, due this
- *   week, sessions this week, each linking to its list), achievements with
- *   count-up figures, then My assignments + Learning journey beside a rail of
- *   This month, Due soon, Sessions and Recent activity.
- *
- * Motion is the guide's: staggered fadeIn, countPop when a figure lands, bars
- * and rings that fill, the tick + ripple on a done step, hover lifts.
+ *   ESTABLISHED: greeting hero carrying the resume course, "Needs your
+ *   attention", achievements, My assignments (feature card + course mix +
+ *   this month), Learning journey, then sessions, due soon and recent activity.
  */
 
 /* ── helpers ─────────────────────────────────────────────────────────────── */
@@ -96,145 +99,70 @@ function minutesLabel(min) {
 /** Overdue / in progress / done / not started, in the guide's five chips. */
 function statusOf(c) {
   const days = daysUntil(c.due_date);
-  if (c.status === "completed") return { tone: "sg-b-success", label: "Completed", Icon: CheckCircle2 };
-  if (days != null && days < 0) return { tone: "sg-b-overdue", label: "Overdue", Icon: AlertTriangle };
+  if (c.status === "completed") return { tone: "sg-b-success", label: "Completed", Icon: CheckCircle2, accent: "green" };
+  if (days != null && days < 0) return { tone: "sg-b-overdue", label: "Overdue", Icon: AlertTriangle, accent: "orange" };
   if (courseState({ status: c.status, progress: c.progress_percentage }).assessmentDue) {
-    return { tone: "sg-b-progress", label: "Assessment to take", Icon: ClipboardList };
+    return { tone: "sg-b-progress", label: "Assessment to take", Icon: ClipboardList, accent: "blue" };
   }
-  if (c.status === "in-progress") return { tone: "sg-b-progress", label: "In progress", Icon: Play };
-  return { tone: "sg-b-idle", label: "Not started", Icon: null };
+  if (c.status === "in-progress") return { tone: "sg-b-progress", label: "In progress", Icon: Play, accent: "violet" };
+  return { tone: "sg-b-idle", label: "Not started", Icon: null, accent: "indigo" };
 }
 
-/* ── motion primitives ───────────────────────────────────────────────────── */
+/* ── group heading ───────────────────────────────────────────────────────── */
 
-function prefersReducedMotion() {
-  return typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-}
-
-/** Counts up to `value` once, then pops (guide: countPop). */
-function CountUp({ value, suffix = "", className }) {
-  const target = Number(value) || 0;
-  const [shown, setShown] = useState(0);
-  const [landed, setLanded] = useState(false);
-  useEffect(() => {
-    if (prefersReducedMotion() || target === 0) {
-      setShown(target);
-      setLanded(true);
-      return undefined;
-    }
-    let raf;
-    const start = performance.now();
-    const dur = 700;
-    const tick = (now) => {
-      const p = Math.min(1, (now - start) / dur);
-      const eased = 1 - Math.pow(1 - p, 3);
-      setShown(Math.round(target * eased));
-      if (p < 1) raf = requestAnimationFrame(tick);
-      else setLanded(true);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [target]);
+function GroupHead({ id, title, description, accent, icon, action, delay = 0 }) {
   return (
-    <Box as="span" className={cn("sg-num", landed && "sg-pop", className)}>
-      {shown.toLocaleString()}{suffix}
-    </Box>
-  );
-}
-
-/** Sets a width/offset after first paint, so CSS transitions play. */
-function useMounted(delay = 60) {
-  const [on, setOn] = useState(false);
-  useEffect(() => {
-    const t = setTimeout(() => setOn(true), delay);
-    return () => clearTimeout(t);
-  }, [delay]);
-  return on;
-}
-
-function Ring({ pct }) {
-  const on = useMounted(250);
-  const C = 2 * Math.PI * 15;
-  return (
-    <svg className="sg-ring" viewBox="0 0 36 36" aria-hidden>
-      <circle className="bg" cx="18" cy="18" r="15" />
-      <circle className="fg" cx="18" cy="18" r="15" strokeDasharray={C} strokeDashoffset={on ? C * (1 - pct / 100) : C} />
-    </svg>
-  );
-}
-
-function Bar({ pct, tone, label }) {
-  const on = useMounted(200);
-  return (
-    <Box className="track" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={label}>
-      <Box className={cn("fill", tone)} style={{ width: on ? `${pct}%` : 0 }} />
+    <Box className={cn("sgp-h-head sgp-in", `sgp-a-${accent}`)} style={{ "--i": delay }}>
+      <AccentTile icon={icon} accent={accent} size="sm" />
+      <Box className="min-w-0 grow">
+        <Text as="h2" id={id} className="sg-section-title">{title}</Text>
+        {description ? <Text as="p" className="sgp-meta mt-0.5">{description}</Text> : null}
+      </Box>
+      {action ? <Link href={action.href} className="sg-link">{action.label} <ArrowRight className="sg-icon" aria-hidden /></Link> : null}
     </Box>
   );
 }
 
 /* ── hero ────────────────────────────────────────────────────────────────── */
 
-function HeroArt() {
+function ResumeAside({ lead }) {
+  const pct = lead.progress_percentage ?? 0;
+  const done = lead.course?.completed_lessons ?? 0;
+  const total = lead.course?.total_lessons ?? 0;
   return (
-    <Box className="sg-hero-art" aria-hidden>
-      <svg className="sg-path" viewBox="0 0 300 190" preserveAspectRatio="none">
-        <path d="M52 118 C 90 100, 110 92, 150 78 S 220 50, 250 42" fill="none" stroke="rgb(233 213 255 / .55)" strokeWidth="2" strokeDasharray="2 7" strokeLinecap="round" />
-      </svg>
-      <Box className="sg-iso i1"><Box className="sg-iso-face" /><Box className="sg-iso-icon"><Users className="sg-icon" /></Box></Box>
-      <Box className="sg-iso i2"><Box className="sg-iso-face" /><Box className="sg-iso-icon"><BookOpen className="sg-icon" /></Box></Box>
-      <Box className="sg-iso i3">
-        <Box className="sg-iso-face" />
-        <Box className="sg-iso-icon"><Box className="sg-iso-check"><Check className="sg-icon" /></Box></Box>
-      </Box>
-      <Sparkles className="sg-spark s1" />
-      <Sparkles className="sg-spark s2" />
-      <Sparkles className="sg-spark s3" />
-    </Box>
-  );
-}
-
-function StartHero({ lead, assigned }) {
-  return (
-    <Box as="section" className="sg-hero sg-in" style={{ "--i": 1 }} aria-labelledby="sg-hero-t">
-      <Box className="sg-rim" aria-hidden />
-      <Box className="sg-sheen" aria-hidden />
-      <Box className="min-w-0">
-        <Text as="h2" id="sg-hero-t">Start your first course</Text>
-        <Text as="p">Begin with one course, a lesson at a time. Your progress saves as you go.</Text>
-        <Box className="mt-6">
-          <Link href={lead ? courseHref(lead) : "/catalogue"} className="sg-btn hero-cta">
-            {lead ? "Start learning" : "Browse courses"} <ArrowRight className="sg-icon sg-arrow" aria-hidden />
-          </Link>
+    <Box className="sgp-h-aside" aria-hidden>
+      <Box className="sgp-h-frame">
+        <Box className="sgp-h-cover-hero">
+          <CoverImage {...coverProps(lead)} alt="" fill priority sizes="(min-width: 1024px) 420px, 0px" className="object-cover" unoptimized />
+          {/* Same destination as "Continue learning"; the text button is the accessible one, so this is a pointer shortcut only. */}
+          <Link href={courseHref(lead)} className="sgp-h-play" tabIndex={-1} aria-hidden><Play className="sg-icon" fill="currentColor" /></Link>
         </Box>
-        <Text as="p" className="sg-hero-meta">
-          {assigned > 0
-            ? `${assigned} ${assigned === 1 ? "course is" : "courses are"} assigned to you. Pick up any of them from My Courses.`
-            : "Nothing is assigned yet. The catalogue has courses you can join yourself."}
-        </Text>
       </Box>
-      <HeroArt />
+      <Box className="sgp-h-chip sgp-a-violet">
+        <Ring value={pct} size={54} stroke={6} accent="violet" label={`${pct}% complete`} />
+        <Box>
+          <Box as="span" className="sgp-h-chip-t">{pct}% complete</Box>
+          <Box as="span" className="sgp-h-chip-s">{total ? `${done} of ${total} lessons` : "Keep going"}</Box>
+        </Box>
+      </Box>
     </Box>
   );
 }
 
-function ResumeHero({ lead, locale }) {
+function ResumeHero({ lead, locale, hello, firstName, sub }) {
   if (!lead) {
     return (
-      <Box as="section" className="sg-hero sg-in" style={{ "--i": 1 }} aria-labelledby="sg-hero-t">
-        <Box className="sg-rim" aria-hidden />
-        <Box className="sg-sheen" aria-hidden />
-        <Box className="min-w-0">
-          <Text as="p" className="sg-eyebrow">All caught up</Text>
-          <Text as="h2" id="sg-hero-t">Nothing open right now</Text>
-          <Text as="p">Every course assigned to you is finished. The catalogue has more when you are ready.</Text>
-          <Box className="mt-6">
-            <Link href="/catalogue" className="sg-btn hero-cta">
-              Browse the catalogue <ArrowRight className="sg-icon sg-arrow" aria-hidden />
-            </Link>
-          </Box>
-        </Box>
-        <HeroArt />
-      </Box>
+      <PageHero
+        eyebrow="All caught up"
+        title={`${hello},`}
+        emphasis={firstName}
+        summary="Every course assigned to you is finished. The catalogue has more when you are ready."
+        actions={(
+          <Link href="/catalogue" className="sg-btn hero-cta">
+            Browse the catalogue <ArrowRight className="sg-icon sg-arrow" aria-hidden />
+          </Link>
+        )}
+      />
     );
   }
   const pct = lead.progress_percentage ?? 0;
@@ -243,242 +171,221 @@ function ResumeHero({ lead, locale }) {
   const nextLesson = total ? Math.min(done + 1, total) : null;
   const due = lead.due_date ? formatDay(lead.due_date, locale) : null;
   const left = minutesLabel(lead.remaining_minutes);
+  const stats = [{ value: <CountUp value={pct} suffix="%" />, label: "complete" }];
+  if (total > 0) stats.push({ value: `${done}/${total}`, label: "lessons" });
+  if (due) stats.push({ value: due, label: "due date" });
   return (
-    <Box as="section" className="sg-hero sg-in" style={{ "--i": 1 }} aria-labelledby="sg-hero-t">
-      <Box className="sg-rim" aria-hidden />
-      <Box className="sg-sheen" aria-hidden />
-      <Box className="min-w-0">
-        <Text as="p" className="sg-eyebrow">{lead.status === "in-progress" ? "Continue where you left off" : "Up next for you"}</Text>
-        <Text as="h2" id="sg-hero-t" className="line-clamp-2">{lead.course?.name}</Text>
+    <PageHero
+      eyebrow="Welcome back"
+      title={`${hello},`}
+      emphasis={firstName}
+      summary={sub}
+      stats={stats}
+      aside={<ResumeAside lead={lead} />}
+      actions={(
+        <Link href={courseHref(lead)} className="sg-btn hero-cta">
+          {lead.status === "in-progress" ? "Continue learning" : "Start course"} <ArrowRight className="sg-icon sg-arrow" aria-hidden />
+        </Link>
+      )}
+    >
+      <Box className="sgp-h-resume">
+        <Text as="p" className="sgp-eyebrow">{lead.status === "in-progress" ? "Continue where you left off" : "Up next for you"}</Text>
+        <Text as="h3" className="sgp-h-resume-name line-clamp-2">{lead.course?.name}</Text>
         {!lead.session && (
-          <Text as="p">
+          <Text as="p" className="sgp-h-resume-meta">
             {nextLesson ? `Lesson ${nextLesson} of ${total}` : "Ready when you are"}
             {left ? ` · ${left}` : ""}
           </Text>
         )}
-        <Box className="sg-hero-stats">
-          <Box><Box as="b" className="sg-num"><CountUp value={pct} suffix="%" /></Box>complete</Box>
-          {total > 0 && <Box><Box as="b" className="sg-num">{done}/{total}</Box>lessons</Box>}
-          {due && <Box><Box as="b">{due}</Box>due date</Box>}
-        </Box>
-        <Link href={courseHref(lead)} className="sg-btn hero-cta">
-          {lead.status === "in-progress" ? "Continue learning" : "Start course"} <ArrowRight className="sg-icon sg-arrow" aria-hidden />
-        </Link>
       </Box>
-      <Box className="sg-resume-art" aria-hidden>
-        <Box className="sg-resume-frame">
-          <Box className="sg-cover">
-            <CoverImage {...coverProps(lead)} alt="" fill sizes="360px" className="object-cover" unoptimized />
-            <Box className="sg-play"><Play className="sg-icon" fill="currentColor" /></Box>
-          </Box>
-        </Box>
-        <Box className="sg-resume-chip">
-          <Ring pct={pct} />
-          <Box>
-            <Text as="span" className="block text-[12.5px] font-bold text-[#15132b]">{pct}% complete</Text>
-            <Text as="span" className="block text-[11.5px] text-[#524b64]">{total ? `${done} of ${total} lessons` : "Keep going"}</Text>
-          </Box>
-        </Box>
-      </Box>
-    </Box>
+    </PageHero>
   );
 }
 
-/* ── first-time checklist ────────────────────────────────────────────────── */
+/* ── attention ───────────────────────────────────────────────────────────── */
 
-function Checklist({ steps, onAction }) {
-  const done = steps.filter((s) => s.done).length;
-  const nextIdx = steps.findIndex((s) => !s.done);
-  const on = useMounted(300);
-  return (
-    <Box as="section" className="sg-panel sg-in" style={{ "--i": 2 }} aria-labelledby="sg-check-t">
-      <Box className="sg-panel-head">
-        <Text as="h2" id="sg-check-t" className="sg-section-title">Your getting-started checklist</Text>
-        <Text as="span" className="sg-badge sg-b-tint" aria-live="polite">{done} of {steps.length} complete</Text>
-      </Box>
-      <Box className="sg-steps-progress mt-4" aria-hidden><Box as="i" style={{ width: on ? `${(done / steps.length) * 100}%` : 0 }} /></Box>
-      <Box as="ol" className="sg-steps">
-        {steps.map((s, i) => {
-          const isNext = i === nextIdx;
-          return (
-            <Box as="li" key={s.key} className={cn("sg-step sg-in", s.done && "is-done", isNext && "next")} style={{ "--i": 3 + i }}>
-              {s.href ? (
-                <Link href={s.href} className="sg-step-link" aria-label={s.title} />
-              ) : (
-                <Box as="button" type="button" className="sg-step-link cursor-pointer bg-transparent" aria-label={s.title} onClick={() => onAction(s.key)} />
-              )}
-              <Box className="sg-step-num" aria-hidden>
-                {s.done
-                  ? <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
-                  : <Text as="span" className="text-[15px] font-extrabold text-[#4c1d95]">{i + 1}</Text>}
-              </Box>
-              <Box className="min-w-0">
-                <Text as="span" className="sg-step-title">{s.title}</Text>
-                <Text as="span" className="sg-step-desc">{s.desc}</Text>
-              </Box>
-              {s.done
-                ? <Text as="span" className="sg-badge sg-b-success"><CheckCircle2 className="sg-icon" aria-hidden />Done</Text>
-                : isNext
-                  ? <Text as="span" className="sg-badge sg-b-tint">Up next</Text>
-                  : <Box aria-hidden />}
-            </Box>
-          );
-        })}
-      </Box>
-    </Box>
-  );
-}
-
-/* ── established blocks ──────────────────────────────────────────────────── */
-
-function AttentionCard({ i, tone, chip, chipTone, count, unit, href, linkLabel, empty }) {
+function AttentionCard({ i, accent, span, chipTone, chip, count, unit, href, linkLabel, empty }) {
   const quiet = !count;
   return (
-    <Box className={cn("sg-attn sg-lift sg-in", quiet && "quiet")} style={{ "--i": i, "--_tone": quiet ? undefined : tone }}>
+    <Box className={cn("sgp-card edge sgp-lift sgp-in sgp-h-attn", `sgp-a-${accent}`, span, quiet && "quiet")} style={{ "--i": i }}>
       <Text as="span" className={cn("sg-badge self-start", quiet ? "sg-b-idle" : chipTone)}>{chip}</Text>
-      <Box className="mt-1 flex items-baseline gap-2">
-        <Box as="span" className="big"><CountUp value={count} /></Box>
-        <Text as="span" className="sg-meta">{unit}</Text>
+      <Box className="sgp-h-figure">
+        <BigNumber value={count} />
+        <Text as="span" className="sgp-meta">{unit}</Text>
       </Box>
-      {quiet && <Text as="span" className="sg-meta">{empty}</Text>}
-      <Link href={href} className="sg-link">{linkLabel} <ArrowRight className="sg-icon" aria-hidden /></Link>
+      {quiet ? <Text as="span" className="sgp-meta">{empty}</Text> : null}
+      <Link href={href} className="sg-link after:absolute after:inset-0 after:content-['']">{linkLabel} <ArrowRight className="sg-icon" aria-hidden /></Link>
     </Box>
   );
 }
 
-function StatTile({ i, Icon, label, value, suffix, sub, href }) {
+/* ── achievements ────────────────────────────────────────────────────────── */
+
+function StatTile({ i, Icon, accent, label, value, suffix, sub, href, feature, pips }) {
   const body = (
     <>
-      <Box className="sg-tile-icon" aria-hidden><Icon className="sg-icon" /></Box>
-      <Box as="span" className="val">{value == null ? "—" : <CountUp value={value} suffix={suffix} />}</Box>
-      <Text as="span" className="lbl">{label}</Text>
-      <Text as="span" className="sg-meta">{sub}</Text>
+      <AccentTile icon={Icon} accent={accent} size="md" />
+      <Box as="span" className="sgp-h-stat-lbl">{label}</Box>
+      {value == null ? <Box as="span" className="sgp-big">—</Box> : <BigNumber value={value} suffix={suffix} />}
+      {pips != null ? (
+        <Box as="span" className="sgp-h-pips" aria-hidden>
+          {Array.from({ length: 7 }, (_, n) => <Box as="i" key={n} className={n < Math.min(pips, 7) ? "on" : undefined} />)}
+        </Box>
+      ) : null}
+      <Text as="span" className="sgp-meta">{sub}</Text>
     </>
   );
+  const cls = cn("sgp-card sgp-lift sgp-in sgp-h-stat", `sgp-a-${accent}`, feature && "feature");
   return href ? (
-    <Link href={href} className="sg-tile sg-lift sg-in" style={{ "--i": i }}>{body}</Link>
+    <Link href={href} className={cls} style={{ "--i": i }}>{body}</Link>
   ) : (
-    <Box className="sg-tile sg-lift sg-in" style={{ "--i": i }}>{body}</Box>
+    <Box className={cls} style={{ "--i": i }}>{body}</Box>
   );
 }
 
-function Rail({ i, title, href, linkLabel, children }) {
-  return (
-    <Box as="section" className="sg-panel pad sg-in" style={{ "--i": i }}>
-      <Box className="mb-4 flex items-center justify-between gap-2">
-        <Text as="h2" className="sg-card-title">{title}</Text>
-        {href && <Link href={href} className="sg-link">{linkLabel} <ArrowRight className="sg-icon" aria-hidden /></Link>}
-      </Box>
-      {children}
-    </Box>
-  );
-}
+/* ── assignments ─────────────────────────────────────────────────────────── */
 
-function AssignmentRow({ c }) {
+function CourseCard({ c, feature, locale }) {
   const st = statusOf(c);
   const pct = c.progress_percentage ?? 0;
-  const fillTone = st.tone === "sg-b-success" ? "ok" : st.tone === "sg-b-overdue" ? "over" : undefined;
+  const done = c.course?.completed_lessons ?? 0;
+  const total = c.course?.total_lessons ?? 0;
+  const days = daysUntil(c.due_date);
   return (
-    <Box className="sg-row">
-      <Box className="sg-thumb">
-        <CoverImage {...coverProps(c)} alt="" fill sizes="96px" className="object-cover" unoptimized />
+    <Box className={cn("sgp-h-course sgp-card sgp-lift sgp-in", `sgp-a-${st.accent}`, feature && "feature")}>
+      <Box className="sgp-h-cover">
+        <CoverImage {...coverProps(c)} alt="" fill sizes={feature ? "420px" : "260px"} className="object-cover" unoptimized />
       </Box>
-      <Box className="min-w-0">
-        <Link href={courseHref(c)} className="block after:absolute after:inset-0 after:content-['']">
-          <Text as="span" className="block truncate text-[15px] font-semibold text-[#15132b]">{c.course?.name}</Text>
+      <Box className="sgp-h-course-body">
+        <Text as="span" className={cn("sg-badge self-start", st.tone)}>
+          {st.Icon && <st.Icon className="sg-icon" aria-hidden />}{st.label}
+        </Text>
+        <Link href={courseHref(c)} className="sgp-h-course-name after:absolute after:inset-0 after:content-['']">
+          <Box as="span" className="line-clamp-2">{c.course?.name}</Box>
         </Link>
         {c.session ? (
-          <Text as="span" className="sg-meta">Live session</Text>
+          <Box className="sgp-h-foot">
+            <Video className="sg-icon" aria-hidden />
+            <Text as="span" className="sgp-meta">Live session</Text>
+          </Box>
         ) : (
-          <Box className="sg-mini-prog mt-1.5 max-w-xs">
-            <Bar pct={pct} tone={fillTone} label={`${c.course?.name}: ${pct}%`} />
-            <Text as="span" className="sg-meta">{pct}% · {c.course?.completed_lessons ?? 0} of {c.course?.total_lessons ?? 0} lessons</Text>
+          <Box className="sgp-h-foot">
+            <Ring value={pct} size={feature ? 64 : 52} stroke={6} accent={st.accent} label={`${c.course?.name}: ${pct}%`} />
+            <Box className="min-w-0">
+              <Box as="span" className="sgp-h-foot-t">{done} of {total} lessons</Box>
+              {days != null && c.status !== "completed" ? (
+                <Text as="span" className="sgp-meta block">{days < 0 ? `Was due ${relDays(days, locale)}` : `Due ${relDays(days, locale)}`}</Text>
+              ) : null}
+            </Box>
           </Box>
         )}
       </Box>
-      <Text as="span" className={cn("sg-badge", st.tone)}>
-        {st.Icon && <st.Icon className="sg-icon" aria-hidden />}{st.label}
-      </Text>
     </Box>
+  );
+}
+
+function CourseMix({ stats }) {
+  const inProgress = stats.in_progress_courses ?? 0;
+  const toStart = stats.yet_to_start ?? 0;
+  const completed = stats.completed_courses ?? 0;
+  const total = inProgress + toStart + completed;
+  if (!total) return null;
+  return (
+    <Section title="Course mix" description="Where your courses stand" accent="violet" icon={GraduationCap} delay={6} className="sgp-h-mix">
+      <Donut
+        size={124} stroke={16} centerValue={total} centerLabel={total === 1 ? "course" : "courses"}
+        segments={[
+          { label: "In progress", value: inProgress, accent: "blue" },
+          { label: "To start", value: toStart, accent: "amber" },
+          { label: "Completed", value: completed, accent: "green" },
+        ]}
+      />
+    </Section>
   );
 }
 
 function ThisMonth({ hours, goal }) {
-  const on = useMounted(300);
   const pct = goal > 0 ? Math.min(100, Math.round((hours / goal) * 100)) : 0;
   return (
-    <Rail i={6} title="This month" href="/progress" linkLabel="My progress">
-      <Box className="flex items-baseline gap-1.5">
-        <Box as="span" className="text-[30px] font-extrabold leading-none tracking-tight text-[#15132b]">
-          <CountUp value={Math.round(hours * 10) / 10} />
+    <Section title="This month" accent="indigo" icon={Clock} action={{ href: "/progress", label: "My progress" }} delay={7} className="sgp-h-month">
+      <Box className="sgp-h-month-top">
+        <Ring value={pct} size={84} stroke={9} accent="indigo" label={`${pct}% of your monthly learning goal`} />
+        <Box>
+          <Box className="flex items-baseline gap-1.5">
+            <BigNumber value={Math.round(hours * 10) / 10} />
+            <Text as="span" className="sgp-meta">of {goal} h goal</Text>
+          </Box>
+          <Text as="p" className="sgp-meta mt-1">
+            {pct >= 100 ? "Goal reached this month." : `${Math.max(0, Math.round((goal - hours) * 10) / 10)} h to go.`}
+          </Text>
         </Box>
-        <Text as="span" className="sg-meta">of {goal} h goal</Text>
       </Box>
-      <Box className="sg-hours-track mt-3" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Learning hours this month">
-        <Box as="i" style={{ width: on ? `${pct}%` : 0 }} />
-      </Box>
-      <Text as="p" className="sg-meta mt-2">
-        {pct >= 100 ? "Goal reached this month." : `${Math.max(0, Math.round((goal - hours) * 10) / 10)} h to go.`}
-      </Text>
-    </Rail>
+      <GradientBar value={pct} accent="indigo" size="lg" label="Learning hours this month" className="mt-4" />
+    </Section>
   );
 }
 
-function DueSoon({ items, locale }) {
-  if (!items.length) return null;
+/* ── journey ─────────────────────────────────────────────────────────────── */
+
+function Journey({ journey }) {
+  if (!journey?.total) return null;
   return (
-    <Rail i={7} title="Due soon" href="/my-courses" linkLabel="View all">
-      <Box as="ol" className="sg-timeline">
-        {items.map((d) => {
-          const days = daysUntil(d.due_date);
-          const dot = days == null ? "#c8bfd8" : days <= 3 ? "#b7791f" : days <= 7 ? "#8b5cf6" : "#1a5e3a";
-          const dm = dayMonth(d.due_date, locale);
+    <Section
+      title="Learning journey" description={`${journey.completed} of ${journey.total} complete`}
+      accent="blue" icon={Route} action={{ href: "/my-courses", label: "View all" }} delay={8} className="sgp-h-journey-card"
+    >
+      <GradientBar value={journey.completed} max={journey.total} accent="blue" label="Learning journey progress" className="mb-4" />
+      <Box as="ol" className="sgp-h-journey">
+        {journey.courses.map((c, i) => {
+          const done = c.status === "completed";
+          const current = c.status === "in-progress" && journey.courses.slice(0, i).every((x) => x.status === "completed");
           return (
-            <Box as="li" key={d.course_id}>
-              <Box as="span" className="tdot" style={{ background: dot }} aria-hidden />
-              <Link href={`/my-courses/${d.course_public_id ?? d.course_id}`} className="block hover:text-[#6d28d9]">
-                <Text as="span" className="block truncate text-[13.5px] font-semibold text-[#15132b]">{d.name}</Text>
-                <Text as="span" className="sg-meta">
-                  {days == null ? "" : relDays(days, locale)}{dm ? ` · ${dm.day} ${dm.month}` : ""}
-                  {typeof d.progress_percentage === "number" ? ` · ${d.progress_percentage}%` : ""}
-                </Text>
+            <Box as="li" key={c.course_id}>
+              <Link href={`/my-courses/${c.course_public_id ?? c.course_id}`} className={cn(done && "done", current && "current", c.status === "assigned" && "idle")}>
+                <Box as="span" className="dotn">{done ? <Check className="size-3.5" aria-hidden /> : i + 1}</Box>
+                <Box className="min-w-0">
+                  <Box as="span" className="sgp-h-j-name line-clamp-2">{c.name}</Box>
+                  {current && <Box as="span" className="sgp-h-j-here">You are here</Box>}
+                </Box>
               </Link>
             </Box>
           );
         })}
       </Box>
-    </Rail>
+    </Section>
   );
 }
 
-function Sessions({ sessions, locale }) {
+/* ── schedule ────────────────────────────────────────────────────────────── */
+
+function Sessions({ sessions, locale, span }) {
   return (
-    <Rail i={8} title="Upcoming sessions" href="/my-sessions" linkLabel="My sessions">
+    <Section title="Upcoming sessions" accent="green" icon={CalendarDays} action={{ href: "/my-sessions", label: "My sessions" }} delay={9} className={span}>
       {sessions === null ? (
         <Box className="sg-skel h-14" />
       ) : sessions.length === 0 ? (
         <Box className="flex items-center gap-3">
-          <Box className="sg-date-tile grid h-12 place-items-center"><CalendarDays className="sg-icon" aria-hidden /></Box>
+          <Box className="sgp-h-date empty"><CalendarDays className="size-5" aria-hidden /></Box>
           <Box>
-            <Text as="span" className="sg-meta block">No sessions booked.</Text>
+            <Text as="span" className="sgp-meta block">No sessions booked.</Text>
             <Link href="/catalogue" className="sg-link">Find one <ArrowRight className="sg-icon" aria-hidden /></Link>
           </Box>
         </Box>
       ) : (
-        <Box as="ul" className="space-y-3">
+        <Box as="ul" className="sgp-h-list">
           {sessions.slice(0, 3).map((s) => {
             const dm = dayMonth(s.date, locale);
             const Icon = s.session_type === "ILT" ? MapPin : Video;
             return (
               <Box as="li" key={s.id}>
-                <Link href="/my-sessions" className="flex items-center gap-3 rounded-xl p-1 transition-colors hover:bg-white">
-                  <Box className="sg-date-tile">
+                <Link href="/my-sessions" className="sgp-h-item">
+                  <Box className="sgp-h-date">
                     <Box as="small">{dm?.month ?? "TBC"}</Box>
                     <Box as="b">{dm?.day ?? "–"}</Box>
                   </Box>
                   <Box className="min-w-0">
-                    <Text as="span" className="block truncate text-[13.5px] font-semibold text-[#15132b]">{s.title}</Text>
-                    <Text as="span" className="sg-meta inline-flex items-center gap-1">
+                    <Box as="span" className="sgp-h-item-t truncate">{s.title}</Box>
+                    <Text as="span" className="sgp-meta inline-flex items-center gap-1">
                       <Icon className="size-3.5" aria-hidden />
                       {(s.start_time || "").slice(0, 5)}{s.end_time ? `–${String(s.end_time).slice(0, 5)}` : ""}
                     </Text>
@@ -489,7 +396,41 @@ function Sessions({ sessions, locale }) {
           })}
         </Box>
       )}
-    </Rail>
+    </Section>
+  );
+}
+
+function DueSoon({ items, locale }) {
+  return (
+    <Section title="Due soon" accent="amber" icon={CalendarClock} action={{ href: "/my-courses", label: "View all" }} delay={10} className="span-5">
+      <Box as="ol" className="sgp-h-list">
+        {items.map((d) => {
+          const days = daysUntil(d.due_date);
+          const accent = days == null ? "indigo" : days <= 3 ? "orange" : days <= 7 ? "amber" : "green";
+          const dm = dayMonth(d.due_date, locale);
+          return (
+            <Box as="li" key={d.course_id}>
+              <Link href={`/my-courses/${d.course_public_id ?? d.course_id}`} className={cn("sgp-h-item", `sgp-a-${accent}`)}>
+                <Box className="sgp-h-date">
+                  <Box as="small">{dm?.month ?? "TBC"}</Box>
+                  <Box as="b">{dm?.day ?? "–"}</Box>
+                </Box>
+                <Box className="min-w-0 grow">
+                  <Box as="span" className="sgp-h-item-t truncate">{d.name}</Box>
+                  <Text as="span" className="sgp-meta block">
+                    {days == null ? "" : relDays(days, locale)}
+                    {typeof d.progress_percentage === "number" ? ` · ${d.progress_percentage}%` : ""}
+                  </Text>
+                  {typeof d.progress_percentage === "number" ? (
+                    <GradientBar value={d.progress_percentage} accent={accent} size="sm" label={`${d.name}: ${d.progress_percentage}%`} className="mt-1.5" />
+                  ) : null}
+                </Box>
+              </Link>
+            </Box>
+          );
+        })}
+      </Box>
+    </Section>
   );
 }
 
@@ -497,58 +438,26 @@ const ACTIVITY_ICON = { lesson: Play, assessment: CheckCircle2, assignment: Clip
 
 function Recent({ items }) {
   return (
-    <Rail i={9} title="Recent activity">
+    <Section title="Recent activity" accent="indigo" icon={History} delay={11} className="span-12">
       {items.length === 0 ? (
-        <Text as="p" className="sg-meta">Your lessons and results will show here.</Text>
+        <Text as="p" className="sgp-meta">Your lessons and results will show here.</Text>
       ) : (
-        <Box as="ol" className="space-y-3">
+        <Box as="ol" className="sgp-h-recent">
           {items.map((a, idx) => {
             const Icon = ACTIVITY_ICON[a.type] || ClipboardList;
             return (
-              <Box as="li" key={idx} className="flex items-start gap-3">
-                <Box className="grid size-7 shrink-0 place-items-center rounded-full bg-[#f0e7ff] text-[#6d28d9]"><Icon className="size-3.5" aria-hidden /></Box>
+              <Box as="li" key={idx} className="sgp-a-indigo">
+                <AccentTile icon={Icon} accent="indigo" size="sm" />
                 <Box className="min-w-0">
-                  <Text as="span" className="line-clamp-2 block text-[13px] font-medium leading-snug text-[#15132b]">{a.title}</Text>
-                  <Text as="span" className="sg-meta">{a.time_label}</Text>
+                  <Box as="span" className="sgp-h-item-t line-clamp-2">{a.title}</Box>
+                  <Text as="span" className="sgp-meta">{a.time_label}</Text>
                 </Box>
               </Box>
             );
           })}
         </Box>
       )}
-    </Rail>
-  );
-}
-
-function Journey({ journey }) {
-  if (!journey?.total) return null;
-  return (
-    <Box as="section" className="sg-panel pad sg-in" style={{ "--i": 6 }} aria-labelledby="sg-journey-t">
-      <Box className="sg-sub-h">
-        <Box>
-          <Text as="h2" id="sg-journey-t" className="sg-card-title">Learning journey</Text>
-          <Text as="span" className="sg-meta">{journey.completed} of {journey.total} complete</Text>
-        </Box>
-        <Link href="/my-courses" className="sg-link">View all <ArrowRight className="sg-icon" aria-hidden /></Link>
-      </Box>
-      <Box as="ol" className="sg-journey">
-        {journey.courses.map((c, i) => {
-          const done = c.status === "completed";
-          const current = c.status === "in-progress" && journey.courses.slice(0, i).every((x) => x.status === "completed");
-          return (
-            <Box as="li" key={c.course_id}>
-              <Link href={`/my-courses/${c.course_public_id ?? c.course_id}`} className={cn(done && "done", current && "current", c.status === "assigned" && "opacity-70")}>
-                <Box as="span" className="dotn">{done ? <Check className="size-3.5" aria-hidden /> : i + 1}</Box>
-                <Box className="min-w-0">
-                  <Text as="span" className="line-clamp-2 block text-[13px] font-semibold leading-snug text-[#15132b]">{c.name}</Text>
-                  {current && <Text as="span" className="block text-[11.5px] font-bold text-[#6d28d9]">You are here</Text>}
-                </Box>
-              </Link>
-            </Box>
-          );
-        })}
-      </Box>
-    </Box>
+    </Section>
   );
 }
 
@@ -556,10 +465,12 @@ function Journey({ journey }) {
 
 function HomeSkeleton() {
   return (
-    <Box className="sg-stack" aria-busy="true" aria-label="Loading your home">
-      <Box className="sg-skel h-16 w-2/3" />
-      <Box className="sg-skel h-56" />
-      <Box className="sg-grid-3"><Box className="sg-skel h-32" /><Box className="sg-skel h-32" /><Box className="sg-skel h-32" /></Box>
+    <Box className="sgp-page" aria-busy="true" aria-label="Loading your home">
+      <Box className="sg-skel h-64" />
+      <Box className="sgp-bento">
+        <Box className="sg-skel h-40 span-6" /><Box className="sg-skel h-40 span-3" /><Box className="sg-skel h-40 span-3" />
+      </Box>
+      <Box className="sgp-h-kpis"><Box className="sg-skel h-36" /><Box className="sg-skel h-36" /><Box className="sg-skel h-36" /></Box>
     </Box>
   );
 }
@@ -594,8 +505,8 @@ export function GlossLearnerHome() {
 
   if (error) {
     return (
-      <Box className="sg-panel pad sg-settle text-center">
-        <Text as="p" className="mb-3 text-[14px] text-[#9d292f]">{error}</Text>
+      <Box className="sgp-card sg-settle text-center">
+        <Text as="p" className="sgp-h-error mb-3">{error}</Text>
         <Box as="button" type="button" className="sg-btn secondary" onClick={() => window.location.reload()}>Try again</Box>
       </Box>
     );
@@ -640,13 +551,32 @@ export function GlossLearnerHome() {
         href: "/achievements",
       },
     ];
+    const lead = continue_learning ?? enrolled_courses[0] ?? null;
+    const assigned = stats.assigned_courses ?? enrolled_courses.length;
+    const stepsDone = steps.filter((s) => s.done).length;
     return (
-      <Box className="sg-stack">
-        <Box as="header" className="sg-in" style={{ "--i": 0 }}>
-          <Text as="p" className="sg-eyebrow">Getting started</Text>
-          <Text as="h2" className="sg-page-title mt-2">Welcome to your learning workspace, {firstName}</Text>
-        </Box>
-        <StartHero lead={continue_learning ?? enrolled_courses[0] ?? null} assigned={stats.assigned_courses ?? enrolled_courses.length} />
+      <Box className="sgp-page">
+        <PageHero
+          eyebrow="Getting started"
+          title="Welcome to your learning workspace,"
+          emphasis={firstName}
+          summary="Begin with one course, a lesson at a time. Your progress saves as you go."
+          aside={(
+            <Box className="sgp-h-start-aside">
+              <Ring value={(stepsDone / steps.length) * 100} size={168} stroke={14} accent="violet" tone="dark" label={`${stepsDone} of ${steps.length} getting-started steps complete`}>
+                <Box as="span" className="sgp-h-ring-mid"><Box as="b">{stepsDone}/{steps.length}</Box>steps done</Box>
+              </Ring>
+            </Box>
+          )}
+          actions={(
+            <Link href={lead ? courseHref(lead) : "/catalogue"} className="sg-btn hero-cta">
+              {lead ? "Start learning" : "Browse courses"} <ArrowRight className="sg-icon sg-arrow" aria-hidden />
+            </Link>
+          )}
+          sub={assigned > 0
+            ? `${assigned} ${assigned === 1 ? "course is" : "courses are"} assigned to you. Pick up any of them from My Courses.`
+            : "Nothing is assigned yet. The catalogue has courses you can join yourself."}
+        />
         <Checklist steps={steps} onAction={(k) => { if (k === "profile") setProfileOpen(true); }} />
         <MyProfileDialog open={profileOpen} onOpenChange={setProfileOpen} />
         <DashboardAiInsights variant="floating" />
@@ -676,34 +606,27 @@ export function GlossLearnerHome() {
     : (stats.yet_to_start ?? 0) > 0
       ? `${stats.yet_to_start} ${stats.yet_to_start === 1 ? "course is" : "courses are"} waiting for you.`
       : "Here is where your learning stands today.";
+  const hasDue = upcoming_deadlines.length > 0;
 
   return (
-    <Box className="sg-stack">
-      <Box as="header" className="sg-in" style={{ "--i": 0 }}>
-        <Text as="p" className="sg-eyebrow">Welcome back</Text>
-        <Text as="h2" className="sg-page-title mt-2">{hello}, {firstName}</Text>
-        <Text as="p" className="mt-1 text-[15px] text-[#524b64]">{sub}</Text>
-      </Box>
-
-      <ResumeHero lead={continue_learning} locale={locale} />
+    <Box className="sgp-page">
+      <ResumeHero lead={continue_learning} locale={locale} hello={hello} firstName={firstName} sub={sub} />
 
       <Box as="section" aria-labelledby="sg-attn-t">
-        <Box className="sg-sub-h sg-in" style={{ "--i": 2 }}>
-          <Text as="h2" id="sg-attn-t" className="sg-section-title">Needs your attention</Text>
-        </Box>
-        <Box className="sg-grid-3">
+        <GroupHead id="sg-attn-t" title="Needs your attention" accent="amber" icon={AlertTriangle} delay={2} />
+        <Box className="sgp-bento">
           <AttentionCard
-            i={3} tone="#b7791f" chipTone="sg-b-overdue" chip="Overdue"
+            i={3} accent="orange" span="span-6" chipTone="sg-b-overdue" chip="Overdue"
             count={overdue_items.length} unit={overdue_items.length === 1 ? "course" : "courses"}
             href="/my-courses" linkLabel="View overdue" empty="Nothing overdue. Nice work."
           />
           <AttentionCard
-            i={4} tone="#8b5cf6" chipTone="sg-b-tint" chip="Due this week"
+            i={4} accent="amber" span="span-3" chipTone="sg-b-tint" chip="Due this week"
             count={dueThisWeek.length} unit={dueThisWeek.length === 1 ? "course" : "courses"}
             href="/my-courses" linkLabel="Open My Courses" empty="No due dates in the next 7 days."
           />
           <AttentionCard
-            i={5} tone="#204e9f" chipTone="sg-b-progress" chip="Sessions this week"
+            i={5} accent="blue" span="span-3" chipTone="sg-b-progress" chip="Sessions this week"
             count={sessionsThisWeek.length} unit={sessionsThisWeek.length === 1 ? "session" : "sessions"}
             href="/my-sessions" linkLabel="Open the calendar" empty="No live sessions this week."
           />
@@ -711,58 +634,58 @@ export function GlossLearnerHome() {
       </Box>
 
       <Box as="section" aria-labelledby="sg-ach-t">
-        <Box className="sg-sub-h sg-in" style={{ "--i": 5 }}>
-          <Text as="h2" id="sg-ach-t" className="sg-section-title">Your achievements</Text>
-          <Link href="/achievements" className="sg-link">All achievements <ArrowRight className="sg-icon" aria-hidden /></Link>
-        </Box>
-        <Box className="sg-tiles">
-          <StatTile i={6} Icon={Sparkles} label="Points" value={points} sub={`${points_this_month.toLocaleString()} this month`} href="/leaderboard" />
-          <StatTile i={7} Icon={Trophy} label="Rank" value={rank} sub={rank != null ? `of ${rank_of} learners` : "Not ranked"} href="/leaderboard" />
-          <StatTile i={8} Icon={Medal} label="Badges" value={badges} sub="Earned so far" href="/achievements" />
-          <StatTile i={9} Icon={Flame} label="Streak" value={streak} suffix={streak === 1 ? " day" : " days"} sub="Days in a row" />
-          <StatTile i={10} Icon={Award} label="Certificates" value={certificates?.count ?? 0} sub="Ready to share" href="/certifications" />
+        <GroupHead id="sg-ach-t" title="Your achievements" accent="amber" icon={Trophy} action={{ href: "/achievements", label: "All achievements" }} delay={5} />
+        <Box className="sgp-h-kpis">
+          <StatTile i={6} Icon={Sparkles} accent="amber" feature label="Points" value={points} sub={`${points_this_month.toLocaleString()} this month`} href="/leaderboard" />
+          <StatTile i={7} Icon={Trophy} accent="orange" label="Rank" value={rank} sub={rank != null ? `of ${rank_of} learners` : "Not ranked"} href="/leaderboard" />
+          <StatTile i={8} Icon={Medal} accent="violet" label="Badges" value={badges} sub="Earned so far" href="/achievements" />
+          <StatTile i={9} Icon={Flame} accent="red" label="Streak" value={streak} suffix={streak === 1 ? " day" : " days"} sub="Days in a row" pips={streak} />
+          <StatTile i={10} Icon={Award} accent="green" label="Certificates" value={certificates?.count ?? 0} sub="Ready to share" href="/certifications" />
         </Box>
       </Box>
 
-      <Box className="sg-grid-2">
-        <Box className="sg-stack min-w-0">
-          <Box as="section" className="sg-panel pad sg-in" style={{ "--i": 5 }} aria-labelledby="sg-assign-t">
-            <Box className="sg-sub-h">
-              <Box>
-                <Text as="h2" id="sg-assign-t" className="sg-card-title">My assignments</Text>
-                <Text as="span" className="sg-meta">
-                  {stats.in_progress_courses ?? 0} in progress · {stats.yet_to_start ?? 0} to start · {stats.completed_courses ?? 0} completed
-                </Text>
-              </Box>
-              <Link href="/my-courses" className="sg-link">My Courses <ArrowRight className="sg-icon" aria-hidden /></Link>
-            </Box>
+      <Box as="section" aria-labelledby="sg-assign-t">
+        <GroupHead
+          id="sg-assign-t" title="My assignments" accent="violet" icon={GraduationCap} delay={5}
+          description={`${stats.in_progress_courses ?? 0} in progress · ${stats.yet_to_start ?? 0} to start · ${stats.completed_courses ?? 0} completed`}
+          action={{ href: "/my-courses", label: "My Courses" }}
+        />
+        <Box className="sgp-bento">
+          <Box className="span-8 min-w-0">
             {assignments.length === 0 ? (
-              <Box className="flex items-center gap-3 py-2">
-                <CheckCircle2 className="sg-icon text-[#1a5e3a]" aria-hidden />
-                <Text as="span" className="sg-meta">Everything assigned to you is complete.</Text>
+              <Box className="sgp-card sgp-in sgp-a-green flex items-center gap-3">
+                <CheckCircle2 className="sg-icon sgp-h-ok" aria-hidden />
+                <Text as="span" className="sgp-meta">Everything assigned to you is complete.</Text>
               </Box>
             ) : (
-              assignments.map((c) => <AssignmentRow key={c.enrollment_id ?? c.course?.id} c={c} />)
+              <Box className="sgp-h-courses">
+                {assignments.map((c, idx) => (
+                  <CourseCard key={c.enrollment_id ?? c.course?.id} c={c} feature={idx === 0} locale={locale} />
+                ))}
+              </Box>
             )}
           </Box>
-
-          <Journey journey={journey} />
-
-          {/* The rest of the live Home, unchanged components in the preview. */}
-          <Box className="sg-reuse sg-in space-y-6" style={{ "--i": 7 }}>
-            <DashboardCohortPeers cohort={data.cohort_leaderboard} peers={data.learning_with_you ?? []} />
-            <DashboardCommunity />
-            <DashboardPendingSurveys />
-            <DashboardRecommended />
+          <Box className="span-4 sgp-h-aside-col">
+            <CourseMix stats={stats} />
+            <ThisMonth hours={stats.hours_this_month ?? 0} goal={stats.hours_goal ?? 10} />
           </Box>
         </Box>
+      </Box>
 
-        <Box as="aside" className="sg-stack min-w-0" aria-label="At a glance">
-          <ThisMonth hours={stats.hours_this_month ?? 0} goal={stats.hours_goal ?? 10} />
-          <DueSoon items={upcoming_deadlines} locale={locale} />
-          <Sessions sessions={sessions} locale={locale} />
-          <Recent items={recent_activity} />
-        </Box>
+      <Journey journey={journey} />
+
+      <Box className="sgp-bento">
+        <Sessions sessions={sessions} locale={locale} span={hasDue ? "span-7" : "span-12"} />
+        {hasDue ? <DueSoon items={upcoming_deadlines} locale={locale} /> : null}
+        <Recent items={recent_activity} />
+      </Box>
+
+      {/* The rest of the live Home, unchanged components in the preview. */}
+      <Box className="sg-reuse sg-in space-y-6" style={{ "--i": 12 }}>
+        <DashboardCohortPeers cohort={data.cohort_leaderboard} peers={data.learning_with_you ?? []} />
+        <DashboardCommunity />
+        <DashboardPendingSurveys />
+        <DashboardRecommended />
       </Box>
 
       <DashboardAiInsights variant="floating" />

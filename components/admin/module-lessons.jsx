@@ -458,13 +458,20 @@ export function ModuleLessons({ moduleId }) {
 
       // Resources hang off the lesson id, so they are written after the row —
       // the same reason the video is.
-      if (lessonId) {
-        await syncResources(lessonId, editingLesson?.resources ?? []);
-      } else if (form.resources.some((r) => !r.id)) {
-        throw new Error(t("errNoIdResources"));
+      // The lesson row now owns its package: the rollback below must never delete it.
+      uploadedPackageId = null;
+      // A resource failure means "lesson saved, files not attached": close and
+      // say so, rather than leaving the dialog open for a duplicate save.
+      let notice = null;
+      try {
+        if (lessonId) await syncResources(lessonId, editingLesson?.resources ?? []);
+        else if (form.resources.some((r) => !r.id)) notice = t("errNoIdResources");
+      } catch {
+        notice = t("errNoIdResources");
       }
 
       setDialogOpen(false);
+      if (notice) setError(notice);
       await loadLessons();
     } catch (e) {
       setUploadingScorm(false);

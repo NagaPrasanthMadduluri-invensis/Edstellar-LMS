@@ -9,7 +9,6 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   CheckCircle2, Play, ClipboardList, ChevronRight,
-  AlertTriangle, PartyPopper,
 } from "lucide-react";
 import Text from "@/components/ui/text";
 import Box from "@/components/ui/box";
@@ -38,7 +37,8 @@ import { DashboardCommunity } from "@/components/learner/dashboard-community";
  * style "Bento Box Grid", charts "Performance vs Target" and "Waffle").
  *
  *   1. an open greeting header (no box, no photo banner);
- *   2. the attention strip (overdue, a fresh badge), only when there is one;
+ *   2. no attention strip: overdue work and a new badge arrive as top-centre
+ *      popups (2026-12-04), so nothing static sits above Do now;
  *   3. Achievements: six small bento tiles, each its own palette colour;
  *   4. two columns of bento tiles. Main: "Continue learning" as the page's one
  *      big tile (themed gradient, course cover, progress ring, Continue), the
@@ -188,7 +188,7 @@ export function DashboardContent() {
     rank = null, rank_of = 0, badges = 0,
     continue_learning, journey = { courses: [], completed: 0, total: 0 },
     upcoming_deadlines = [], recent_activity = [],
-    latest_badge = null, overdue_items = [],
+    overdue_items = [],
     cohort_leaderboard = null, learning_with_you = [],
     streak = 0, certificates = null, points_this_month = 0,
   } = data;
@@ -231,27 +231,10 @@ export function DashboardContent() {
         <DashboardQuickActions variant="chips" />
       </Box>
 
-      {/* Overdue work is no longer a static strip: the SAME message comes as a
-          red popup at the top centre, once per browser session (owner,
-          2026-12-02). The new-badge strip stays here. */}
+      {/* No static strip here: overdue work comes as a red popup at the top
+          centre, once per browser session (owner, 2026-12-02), and a new badge
+          as a green popup (owner, 2026-12-04). */}
       {overdue_items.length > 0 && <OverduePopup items={overdue_items} />}
-
-      {latest_badge && (
-        <Box className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {latest_badge && (
-            <Box className="flex items-center gap-3 rounded-xl border border-warning/35 bg-warning/10 px-4 py-3">
-              <PartyPopper className="h-5 w-5 shrink-0 text-warning" />
-              <Box className="min-w-0 flex-1">
-                <Text as="p" className="text-sm font-bold text-ink">{t("badge.earned", { label: latest_badge.label })}</Text>
-                <Text as="p" className="truncate text-xs text-text-2">{latest_badge.description || t("badge.fallback")}</Text>
-              </Box>
-              <Link href="/achievements" className="shrink-0">
-                <Button size="sm" className="bg-navy text-paper hover:bg-navy-soft">{t("badge.view")}</Button>
-              </Link>
-            </Box>
-          )}
-        </Box>
-      )}
 
       {/* ── Do now: overdue and due-this-week work, before anything else
           (learner audit 2026-12-02). ── */}

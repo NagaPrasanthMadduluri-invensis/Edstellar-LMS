@@ -11,21 +11,23 @@ import Text from "@/components/ui/text";
 import { AuthProvider } from "@/providers/auth-provider";
 import { useAuth } from "@/hooks/use-auth";
 import { useUnreadMessages } from "@/hooks/use-unread-messages";
-import { learnerNav } from "@/lib/nav-config";
+import { adminNav, learnerNav } from "@/lib/nav-config";
 import { itemAllowed } from "@/lib/permissions";
 import { useNavLabel } from "@/lib/nav-i18n";
 import { PRODUCT_NAME } from "@/lib/brand";
 import { NotificationBell } from "@/components/layout/notification-bell";
+import { SupportSessionBanner } from "@/components/layout/support-session-banner";
 import { LanguageMenu } from "@/components/layout/language-menu";
 import { MyProfileDialog } from "@/components/shared/my-profile-dialog";
 import { EngagementTracker } from "@/components/shared/engagement-tracker";
 import { cn } from "@/lib/utils";
 
 /**
- * The Spectra Gloss shell for the /test preview (style guide §4 sidebar, §5
- * top bar; owner's mockup 2026-12-03). Reads the same `learnerNav` and the
- * same permission filter as the real learner sidebar, so the menu is the one
- * a learner already has; only the finish differs.
+ * The Spectra Gloss shell for the /test and /admintest previews (style guide §4
+ * sidebar, §5 top bar; owner's mockup 2026-12-03). One shell, two portals: the
+ * layout passes a `portal` ("learner" or "admin"), which picks the nav, the
+ * permission filter, the "Home" row and the title. Both read the same nav
+ * config and `itemAllowed` filter as the real sidebars; only the finish differs.
  *
  * Motion: the lit active row is one element that SLIDES to the row under the
  * pointer or keyboard focus and back to the current page on leave; sections
@@ -35,24 +37,69 @@ import { cn } from "@/lib/utils";
  */
 
 /** The Spectra diamond's colours, for the strip under the brand (mockup). */
-const SPECTRUM = ["#8b5cf6", "#4f46e5", "#2563eb", "#16a34a", "#f59e0b", "#f97316", "#ef4444"];
+const SPECTRUM = ["#7c3aed", "#4f46e5", "#2563eb", "#059669", "#d97706", "#ea580c", "#dc2626"];
 
-/** On /test the "Home" row is the page being previewed. */
-const HOME_HREF = "/test";
+/**
+ * Per portal: the nav it renders, which row is "Home" (the real route it
+ * stands in for) and where that row points in the preview, the top-bar title
+ * and the role pill. Plain data, so a Server Component layout passes only a
+ * string across the client boundary.
+ */
+const PORTALS = {
+  learner: {
+    sections: learnerNav.sections,
+    homeReal: "/dashboard",
+    homePreview: "/test",
+    title: "Home",
+    // Real route -> its preview route (rows that point at a preview page), and the
+    // top-bar title per preview route.
+    previews: { "/dashboard": "/test", "/my-courses": "/testcourses" },
+    titles: { "/test": "Home", "/testcourses": "My courses" },
+    roleLabel: (user) =>
+      (user?.permissions ?? []).includes("view_team_learning") ? "Manager" : (user?.roleLabel || "Learner"),
+  },
+  admin: {
+    sections: adminNav.sections,
+    homeReal: "/admin/dashboard",
+    homePreview: "/admintest",
+    title: "Admin Dashboard",
+    previews: { "/admin/dashboard": "/admintest" },
+    titles: {
+      "/admintest": "Admin Dashboard",
+      "/onboarding/add-learners": "Add learners",
+      "/onboarding/preview-course": "Preview a course",
+      "/onboarding/review-assign": "Review and assign",
+      "/onboarding/track-completion": "Track completion",
+    },
+    // Other preview routes that keep the Dashboard row lit (the /onboarding step pages).
+    alsoActive: { "/admin/dashboard": "/onboarding/" },
+    roleLabel: (user) => (user?.role === "admin" ? "Organization Admin" : (user?.roleLabel || "Admin")),
+  },
+};
 
-function isActive(pathname, href) {
-  if (href === "/dashboard") return pathname === HOME_HREF;
+/** Where a nav row points: its preview page when it has one, else its real route. */
+const previewHref = (portal, href) => portal.previews?.[href] ?? href;
+
+/** The top-bar title for this page (falls back to the portal's own). */
+const titleFor = (portal, pathname) => portal.titles?.[pathname] ?? portal.title;
+
+function isActive(pathname, href, portal) {
+  const target = previewHref(portal, href);
+  if (target !== href) {
+    const also = portal.alsoActive?.[href];
+    return pathname === target || pathname.startsWith(`${target}/`) || (also ? pathname.startsWith(also) : false);
+  }
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-function NavRow({ item, sub, pathname, unread, onPoint, onNavigate }) {
+function NavRow({ item, sub, portal, pathname, unread, onPoint, onNavigate }) {
   const Icon = item.icon;
-  const active = isActive(pathname, item.href);
+  const active = isActive(pathname, item.href, portal);
   const badge = item.badge === "messages" && unread > 0 ? unread : null;
   return (
     <Box as="li">
       <Link
-        href={item.href === "/dashboard" ? HOME_HREF : item.href}
+        href={previewHref(portal, item.href)}
         className={cn("sg-nav-row", sub && "sub")}
         aria-current={active ? "page" : undefined}
         data-active={active ? "true" : undefined}
@@ -68,7 +115,7 @@ function NavRow({ item, sub, pathname, unread, onPoint, onNavigate }) {
   );
 }
 
-function GlossSidebar({ open, onNavigate }) {
+function GlossSidebar({ open, onNavigate, portal }) {
   const pathname = usePathname();
   const { user, logout } = useAuth();
   const unread = useUnreadMessages();
@@ -78,7 +125,7 @@ function GlossSidebar({ open, onNavigate }) {
   const [closed, setClosed] = useState({});
 
   const allowed = (it) => itemAllowed(user, it);
-  const sections = learnerNav.sections;
+  const sections = portal.sections;
 
   /** Move the single glow onto `el` (or the current page's row). */
   const placeGlow = useCallback((el) => {
@@ -140,7 +187,7 @@ function GlossSidebar({ open, onNavigate }) {
                 <NavRow
                   key={section.link.href}
                   item={{ ...section.link, title: label(section.link.title) }}
-                  pathname={pathname}
+                  portal={portal} pathname={pathname}
                   unread={unread}
                   onPoint={point}
                   onNavigate={onNavigate}
@@ -151,7 +198,7 @@ function GlossSidebar({ open, onNavigate }) {
             if (!items.length) return null;
             if (!section.label) {
               return items.map((it) => (
-                <NavRow key={it.href} item={{ ...it, title: label(it.title) }} pathname={pathname} unread={unread} onPoint={point} onNavigate={onNavigate} />
+                <NavRow key={it.href} item={{ ...it, title: label(it.title) }} portal={portal} pathname={pathname} unread={unread} onPoint={point} onNavigate={onNavigate} />
               ));
             }
             const isOpen = !closed[si];
@@ -170,9 +217,9 @@ function GlossSidebar({ open, onNavigate }) {
                   <ChevronDown className="sg-icon" aria-hidden />
                 </Box>
                 <Box id={id} className="sg-nav-panel" data-open={isOpen ? "true" : "false"}>
-                  <Box as="ul" className="sg-nav" inert={isOpen ? undefined : ""}>
+                  <Box as="ul" className="sg-nav" inert={!isOpen}>
                     {items.map((it) => (
-                      <NavRow key={it.href} sub item={{ ...it, title: label(it.title) }} pathname={pathname} unread={unread} onPoint={point} onNavigate={onNavigate} />
+                      <NavRow key={it.href} sub item={{ ...it, title: label(it.title) }} portal={portal} pathname={pathname} unread={unread} onPoint={point} onNavigate={onNavigate} />
                     ))}
                   </Box>
                 </Box>
@@ -192,10 +239,11 @@ function GlossSidebar({ open, onNavigate }) {
   );
 }
 
-function GlossTopBar({ scrolled, onMenu, menuOpen }) {
+function GlossTopBar({ scrolled, onMenu, menuOpen, portal }) {
   const { user } = useAuth();
+  const pathname = usePathname();
   const [profileOpen, setProfileOpen] = useState(false);
-  const role = (user?.permissions ?? []).includes("view_team_learning") ? "Manager" : (user?.roleLabel || "Learner");
+  const role = portal.roleLabel(user);
   return (
     <Box as="header" className={cn("sg-topbar", scrolled && "scrolled")}>
       <Box
@@ -208,9 +256,9 @@ function GlossTopBar({ scrolled, onMenu, menuOpen }) {
       >
         {menuOpen ? <X className="sg-icon" /> : <Menu className="sg-icon" />}
       </Box>
-      <Text as="h1" className="sg-topbar-title">Home</Text>
+      <Text as="h1" className="sg-topbar-title">{titleFor(portal, pathname)}</Text>
       <Box className="sg-topbar-actions">
-        <Box className="sg-pill-control hidden sm:inline-flex"><LanguageMenu /></Box>
+        {!user?.impersonation && <Box className="sg-pill-control sg-lang"><LanguageMenu /></Box>}
         <Box className="sg-bell-wrap nudge"><NotificationBell /></Box>
         <Text as="span" className="sg-role-pill">{role}</Text>
         <Box
@@ -231,7 +279,8 @@ function GlossTopBar({ scrolled, onMenu, menuOpen }) {
   );
 }
 
-export function GlossShell({ user, children }) {
+export function GlossShell({ user, portal: portalKey = "learner", children }) {
+  const portal = PORTALS[portalKey] ?? PORTALS.learner;
   const mainRef = useRef(null);
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -255,11 +304,15 @@ export function GlossShell({ user, children }) {
     <AuthProvider initialUser={user}>
       <EngagementTracker />
       <Box className="sg-shell" data-spectra-finish="gloss">
-        <GlossSidebar open={menuOpen} onNavigate={() => setMenuOpen(false)} />
+        <GlossSidebar portal={portal} open={menuOpen} onNavigate={() => setMenuOpen(false)} />
         {menuOpen && <Box className="sg-scrim lg:hidden" aria-hidden onClick={() => setMenuOpen(false)} />}
         <Box ref={mainRef} className="sg-main">
           <Box className="sg-canvas-glow" aria-hidden />
-          <GlossTopBar scrolled={scrolled} menuOpen={menuOpen} onMenu={() => setMenuOpen((o) => !o)} />
+          {/* One sticky wrapper: a support session's banner and the top bar stay together, so the menu button is never covered. */}
+          <Box className="sg-sticky-head">
+            <SupportSessionBanner session={user?.impersonation} />
+            <GlossTopBar portal={portal} scrolled={scrolled} menuOpen={menuOpen} onMenu={() => setMenuOpen((o) => !o)} />
+          </Box>
           <Box as="main" className="sg-content">{children}</Box>
         </Box>
       </Box>
