@@ -39,11 +39,6 @@
         "more": "+{count} más",
         "review": "Revisar →"
       },
-      "badge": {
-        "earned": "¡Has conseguido la insignia {label}!",
-        "fallback": "Un nuevo logro, mantén el ritmo.",
-        "view": "Ver logros"
-      },
       "achievements": {
         "title": "Logros",
         "points": "Puntos",

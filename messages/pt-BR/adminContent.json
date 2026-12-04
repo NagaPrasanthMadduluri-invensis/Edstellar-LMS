@@ -138,8 +138,19 @@
         "errMultiTwo": "Uma pergunta de seleção múltipla precisa de pelo menos duas opções corretas. Use Múltipla escolha para uma só.",
         "errOnlyOne": "Apenas uma opção pode ser correta neste tipo.",
         "errPairs": "Digite os pares, um por linha, no formato `esquerda = direita`.",
-        "errAnswer": "Digite a resposta que o colaborador deve digitar."
-      }
+        "errAnswer": "Digite a resposta que o colaborador deve digitar.",
+        "explanation": "Explanation (shown after answering)",
+        "explanationPlaceholder": "Why is this the right answer? Learners see this after they submit.",
+        "optional": "(optional)",
+        "image": "Image",
+        "imageAlt": "Question image",
+        "imageAdd": "Add an image",
+        "imageReplace": "Replace",
+        "imageRemove": "Remove",
+        "imageUploading": "Uploading…",
+        "imageHint": "JPEG, PNG, WebP or GIF, up to {max}. Shown above the options."
+      },
+      "explanationShown": "Explanation (shown after answering)"
     },
     "paths": {
       "sorts": {

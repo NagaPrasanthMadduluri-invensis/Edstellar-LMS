@@ -40,9 +40,9 @@ import {
   scormSizeError, setLessonModule, updateLesson, updateModule,
   uploadScormPackage,
   presignDocument, presignNewVideo, readVideoDuration,
-  uploadToR2,
+  uploadToR2, createLessonResource, deleteLessonResource, fetchLessonResources,
 } from "@/services/api/admin/admin-api";
-import { documentMimeFor, formatBytes } from "@/components/admin/lesson-resources-fields";
+import { LessonResourcesFields, documentMimeFor, formatBytes } from "@/components/admin/lesson-resources-fields";
 import {
   CONTENT_TYPE_ICON, LESSON_CONTENT_TYPES, contentTypeOf,
   durationRequiredFor,
@@ -229,6 +229,29 @@ export function CourseManager({ courseId }) {
           )}
         </Box>
       </Box>
+
+      {assessments.length === 0 && (
+        <Box
+          role="note"
+          data-testid="no-assessment-notice"
+          className="flex flex-wrap items-center gap-3 border border-warning/30 bg-warning/10 px-4 py-3"
+        >
+          <AlertTriangle className="size-4 shrink-0 text-warning" />
+          <Text as="p" className="min-w-0 flex-1 text-[12.5px] leading-relaxed text-ink">
+            {t("noAssessment")}
+          </Text>
+          {canManage && (
+            <Button
+              size="sm"
+              variant="outline"
+              className="min-h-11 cursor-pointer"
+              onClick={() => setTab("assessments")}
+            >
+              {t("addAssessment")}
+            </Button>
+          )}
+        </Box>
+      )}
 
       {isSessionTraining && (
         <Box className="flex items-start gap-2.5 border border-line bg-surface-2 px-4 py-3">
@@ -687,6 +710,7 @@ function LessonsTab({ courseId, modules, lessons, locked, canManage, onChanged }
         modules={modules}
         editing={editing}
         onSaved={onChanged}
+        onNotice={setErr}
       />
 
       <AlertDialog open={!!confirm} onOpenChange={(o) => { if (!o) setConfirm(null); }}>
@@ -723,6 +747,8 @@ function LessonsTab({ courseId, modules, lessons, locked, canManage, onChanged }
 const EMPTY_LESSON = {
   title: "", description: "", content_type: "video", content_url: "",
   duration_minutes: "", module_id: "none", is_preview: false, is_active: true,
+  /** Supporting files: rows with an id exist already, the rest are written after the lesson. */
+  resources: [],
   /** The chosen .zip, before it has been sent anywhere. */
   scorm_file: null,
   /** Set once the zip is uploaded, or carried in when editing. */
@@ -742,7 +768,7 @@ const EMPTY_LESSON = {
   document_size_bytes: null,
 };
 
-function LessonDialog({ open, onOpenChange, courseId, modules, editing, onSaved }) {
+function LessonDialog({ open, onOpenChange, courseId, modules, editing, onSaved, onNotice }) {
   const t = useTranslations("adminCourses.lessonDialog");
   const tc = useTranslations("adminCourses.common");
   const [form, setForm] = useState(EMPTY_LESSON);
@@ -763,6 +789,7 @@ function LessonDialog({ open, onOpenChange, courseId, modules, editing, onSaved 
           module_id: editing.module_id ? String(editing.module_id) : "none",
           is_preview: Boolean(editing.is_preview),
           is_active: editing.is_active !== false,
+          resources: [],
           scorm_file: null,
           scorm_package_id: editing.scorm_package_id ?? null,
           package_kind: isXapiStandard(editing.package_standard) ? "xapi" : "scorm",
@@ -776,8 +803,54 @@ function LessonDialog({ open, onOpenChange, courseId, modules, editing, onSaved 
           document_mime: editing.document_mime ?? "",
           document_size_bytes: editing.document_size_bytes ?? null,
         }
-      : EMPTY_LESSON);
+      // A new lesson lands in the last module, where new content usually goes;
+      // "Not placed" is the default only when the course has no modules.
+      : { ...EMPTY_LESSON, module_id: modules.length ? String(modules[modules.length - 1].id) : "none" });
+    // `modules` is read once per open; refetches while the dialog is open must not reset the form.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, editing]);
+
+  // Edit mode: the course list carries only a count, so load the lesson's files.
+  const [originalResources, setOriginalResources] = useState([]);
+  useEffect(() => {
+    setOriginalResources([]);
+    if (!open || !editing?.id) return;
+    let live = true;
+    fetchLessonResources({ lessonId: editing.id })
+      .then((r) => {
+        if (!live) return;
+        const rows = r.resources ?? [];
+        setOriginalResources(rows);
+        // Keep anything the admin staged before the fetch landed.
+        setForm((f) => ({ ...f, resources: [...rows, ...f.resources.filter((r) => !r.id)] }));
+      })
+      .catch((e) => { if (live) setError(e.message); });
+    return () => { live = false; };
+  }, [open, editing]);
+
+  /** Writes the staged supporting files once the lesson row exists (same flow as module-lessons). */
+  async function syncResources(lessonId, original) {
+    const kept = new Set(form.resources.filter((r) => r.id).map((r) => r.id));
+    await Promise.all(
+      original.filter((r) => r.id && !kept.has(r.id))
+        .map((r) => deleteLessonResource({ resourceId: r.id })),
+    );
+    // Sequential: sort_order is assigned per insert from the current maximum.
+    for (const resource of form.resources.filter((r) => !r.id)) {
+      await createLessonResource({
+        lessonId,
+        data: {
+          title: resource.title,
+          source: resource.source,
+          file_key: resource.file_key ?? null,
+          file_name: resource.file_name ?? null,
+          mime_type: resource.mime_type ?? null,
+          url: resource.url ?? null,
+          resource_type: resource.resource_type,
+        },
+      });
+    }
+  }
 
   const type = contentTypeOf(form.content_type);
   // The translated name of the chosen type, or "file" before one is known.
@@ -1055,19 +1128,34 @@ function LessonDialog({ open, onOpenChange, courseId, modules, editing, onSaved 
         is_preview: form.is_preview,
         is_active: form.is_active,
       };
+      let lessonId = editing?.id ?? null;
       if (editing) {
         await updateLesson({ lessonId: editing.id, data });
       } else {
-        await createCourseLesson({
+        const created = await createCourseLesson({
           courseId,
           data: {
             ...data,
             ...(form.module_id !== "none" ? { module_id: Number(form.module_id) } : {}),
           },
         });
+        lessonId = created?.lesson?.id ?? created?.id ?? null;
+      }
+      // The lesson row now owns its package: the rollback below must never delete it.
+      uploadedNow = null;
+
+      // A failure here is "lesson saved, files not attached", not a failed save:
+      // closing the dialog avoids a second Save creating a duplicate lesson.
+      let notice = null;
+      try {
+        if (lessonId) await syncResources(lessonId, originalResources);
+        else if (form.resources.some((r) => !r.id)) notice = t("errNoIdResources");
+      } catch {
+        notice = t("errNoIdResources");
       }
 
       onOpenChange(false);
+      if (notice) onNotice?.(notice);
       await onSaved();
     } catch (e) {
       /**
@@ -1105,6 +1193,34 @@ function LessonDialog({ open, onOpenChange, courseId, modules, editing, onSaved 
             />
             <Text as="p" className="text-right text-[10.5px] text-text-3">{form.title.length}/100</Text>
           </Box>
+          {!editing && (
+            <Box className="space-y-1.5">
+              <Label>{tc("moduleLabel")}</Label>
+              <Select
+                value={form.module_id}
+                onValueChange={(v) => setForm((p) => ({ ...p, module_id: v }))}
+              >
+                <SelectTrigger>
+                  <SelectValue>
+                    {form.module_id === "none"
+                      ? tc("notPlaced")
+                      : (modules.find((m) => String(m.id) === form.module_id)?.title ?? "")}
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">{tc("notPlaced")}</SelectItem>
+                  {modules.map((m) => (
+                    <SelectItem key={m.id} value={String(m.id)}>{m.title}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {form.module_id === "none" && (
+                <Text as="p" className="text-[10.5px] text-text-3">
+                  {t("stagedHint")}
+                </Text>
+              )}
+            </Box>
+          )}
           <DescriptionField
             value={form.description}
             onChange={(v) => setForm((p) => ({ ...p, description: v }))}
@@ -1317,35 +1433,12 @@ function LessonDialog({ open, onOpenChange, courseId, modules, editing, onSaved 
           </Box>
 
 
-          {!editing && (
-            <>
-              <SectionLabel>{t("sectionPlacement")}</SectionLabel>
-              <Box className="space-y-1.5">
-                <Label>{tc("moduleLabel")}</Label>
-                <Select
-                  value={form.module_id}
-                  onValueChange={(v) => setForm((p) => ({ ...p, module_id: v }))}
-                >
-                  <SelectTrigger>
-                    <SelectValue>
-                      {form.module_id === "none"
-                        ? tc("notPlaced")
-                        : (modules.find((m) => String(m.id) === form.module_id)?.title ?? "")}
-                    </SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="none">{tc("notPlaced")}</SelectItem>
-                    {modules.map((m) => (
-                      <SelectItem key={m.id} value={String(m.id)}>{m.title}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <Text as="p" className="text-[10.5px] text-text-3">
-                  {t("stagedHint")}
-                </Text>
-              </Box>
-            </>
-          )}
+          <SectionLabel>{t("sectionSupporting")}</SectionLabel>
+          <LessonResourcesFields
+            resources={form.resources}
+            disabled={saving}
+            onChange={(resources) => setForm((f) => ({ ...f, resources }))}
+          />
 
           <SectionLabel>{t("sectionSettings")}</SectionLabel>
           <Box className="grid gap-3 sm:grid-cols-2">

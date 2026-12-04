@@ -160,7 +160,8 @@
         "cta": "Iniciar tentativa {n}"
       },
       "resultPassed": "Aprovado",
-      "resultNotPassed": "Não aprovado"
+      "resultNotPassed": "Não aprovado",
+      "why": "Why:"
     },
     "assessments": {
       "passShort": "Aprovação: {score}%",

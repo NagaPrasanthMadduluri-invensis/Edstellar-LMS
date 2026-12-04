@@ -65,7 +65,9 @@
       "enrolled": "{count} مسجّل",
       "previewAsLearner": "معاينة كمتعلم",
       "editCourse": "تعديل الدورة",
-      "sessionLocked": "هذه الدورة مُنشأة من جلسة مباشرة وتبقى متزامنة معها. لا يمكن تعديل وحداتها أو دروسها هنا: عدّل الجلسة بدلًا من ذلك في الجلسات والحضور."
+      "sessionLocked": "هذه الدورة مُنشأة من جلسة مباشرة وتبقى متزامنة معها. لا يمكن تعديل وحداتها أو دروسها هنا: عدّل الجلسة بدلًا من ذلك في الجلسات والحضور.",
+      "noAssessment": "No assessment yet. Learners can complete this course without being checked.",
+      "addAssessment": "Add assessment"
     },
     "modulesTab": {
       "add": "إضافة وحدة",
@@ -145,7 +147,9 @@
       "errVideoUpload": "تعذّر رفع الفيديو.",
       "errDocumentUpload": "تعذّر رفع المستند.",
       "errNotXapi": "ملف .zip هذا حزمة SCORM وليس xAPI. اختر حزمة SCORM كنوع المحتوى، أو ارفع حزمة Tin Can أو cmi5.",
-      "errNotScorm": "ملف .zip هذا حزمة xAPI (Tin Can أو cmi5). اختر حزمة xAPI كنوع المحتوى."
+      "errNotScorm": "ملف .zip هذا حزمة xAPI (Tin Can أو cmi5). اختر حزمة xAPI كنوع المحتوى.",
+      "sectionSupporting": "Supporting files",
+      "errNoIdResources": "The lesson was saved but its supporting files could not be attached. Open the lesson and add them again."
     },
     "outline": {
       "emptyTitle": "لا شيء لعرضه في المخطط بعد",

@@ -160,7 +160,8 @@
         "cta": "ابدأ المحاولة {n}"
       },
       "resultPassed": "ناجح",
-      "resultNotPassed": "غير ناجح"
+      "resultNotPassed": "غير ناجح",
+      "why": "Why:"
     },
     "assessments": {
       "passShort": "النجاح: {score}%",

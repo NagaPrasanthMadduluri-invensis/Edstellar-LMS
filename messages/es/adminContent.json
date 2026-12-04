@@ -138,8 +138,19 @@
         "errMultiTwo": "Una pregunta de selección múltiple necesita al menos dos opciones correctas. Usa Opción múltiple si solo hay una.",
         "errOnlyOne": "Solo una opción puede ser correcta en este tipo.",
         "errPairs": "Escribe los pares, uno por línea, como `izquierda = derecha`.",
-        "errAnswer": "Escribe la respuesta que debe teclear el participante."
-      }
+        "errAnswer": "Escribe la respuesta que debe teclear el participante.",
+        "explanation": "Explanation (shown after answering)",
+        "explanationPlaceholder": "Why is this the right answer? Learners see this after they submit.",
+        "optional": "(optional)",
+        "image": "Image",
+        "imageAlt": "Question image",
+        "imageAdd": "Add an image",
+        "imageReplace": "Replace",
+        "imageRemove": "Remove",
+        "imageUploading": "Uploading…",
+        "imageHint": "JPEG, PNG, WebP or GIF, up to {max}. Shown above the options."
+      },
+      "explanationShown": "Explanation (shown after answering)"
     },
     "paths": {
       "sorts": {

@@ -1,0 +1,90 @@
+/* ==========================================================================
+   Gloss Pro, onboarding step pages (/onboarding/<step>). Preview only.
+   Loaded with onboarding-step-frame.jsx, after gloss.css and gloss-pro.css.
+   Only --sgp-* tokens and sgp-a-* accents: no hue is introduced here.
+   ========================================================================== */
+
+/* ── Stepper ─────────────────────────────────────────────────────────────── */
+[data-spectra-finish="gloss"] .sgo-stepper { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+[data-spectra-finish="gloss"] .sgo-stepper a {
+  display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 14px; border-radius: 16px; color: var(--sgp-ink);
+  background: var(--sgp-glass); border: 1px solid var(--sgp-glass-edge); box-shadow: var(--sgp-shadow-1);
+  font: 700 14px/18px var(--sgp-font-body); transition: transform var(--sgp-t) var(--sgp-ease), box-shadow var(--sgp-t) var(--sgp-ease);
+}
+[data-spectra-finish="gloss"] .sgo-stepper a:hover { transform: translateY(-2px); box-shadow: var(--sgp-shadow-1), 0 10px 24px rgb(124 58 237 / .2); }
+[data-spectra-finish="gloss"] .sgo-stepper a:focus-visible { outline: 3px solid var(--sgp-violet); outline-offset: 3px; }
+[data-spectra-finish="gloss"] .sgo-stepper .n {
+  flex: none; display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
+  background: #f0eaf8; color: var(--sgp-violet-ink); font: 800 14px/1 var(--sgp-font-display);
+}
+[data-spectra-finish="gloss"] .sgo-stepper a[aria-current="step"] { background: linear-gradient(135deg, var(--sgp-violet), var(--sgp-indigo)); color: #fff; box-shadow: 0 8px 22px rgb(124 58 237 / .4); border-color: transparent; }
+[data-spectra-finish="gloss"] .sgo-stepper a[aria-current="step"] .n { background: rgb(255 255 255 / .22); color: #fff; }
+@media (max-width: 760px) {
+  [data-spectra-finish="gloss"] .sgo-stepper { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ── Frame bar: back / next / real page ──────────────────────────────────── */
+.sgo-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.sgo-bar .sg-link, .sgo-real { min-height: 44px; }
+.sgo-bar-end { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.sgo-note { margin: 0; font-size: 13px; line-height: 20px; color: var(--sgp-muted); }
+
+/* ── Cards and lists ─────────────────────────────────────────────────────── */
+.sgo-grid { display: grid; gap: 20px; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+@media (max-width: 900px) { .sgo-grid { grid-template-columns: minmax(0, 1fr); } }
+.sgo-fields { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; }
+@media (max-width: 520px) { .sgo-fields { grid-template-columns: minmax(0, 1fr); } }
+.sgo-field { display: grid; gap: 6px; min-width: 0; }
+.sgo-field > label, .sgo-field > .lbl { font: 700 13px/18px var(--sgp-font-body); color: var(--sgp-ink); }
+.sgo-field input:disabled, .sgo-field select:disabled {
+  min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--sgp-edge); background: #f7f3fc; color: var(--sgp-muted);
+  font: 500 14px/20px var(--sgp-font-body); cursor: not-allowed; width: 100%;
+}
+.sgo-people { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.sgo-people li { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.sgo-ava { flex: none; display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: #ebe0ff; color: var(--sgp-violet-deep); font: 800 13px/1 var(--sgp-font-display); }
+.sgo-person { min-width: 0; }
+.sgo-person b { display: block; font: 700 14.5px/20px var(--sgp-font-body); overflow-wrap: anywhere; }
+.sgo-person span { display: block; font-size: 13px; line-height: 18px; color: var(--sgp-muted); overflow-wrap: anywhere; }
+.sgo-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.sgo-chips li { padding: 6px 12px; border-radius: 99px; background: #f0eaf8; color: var(--sgp-violet-ink); font: 700 13px/1 var(--sgp-font-body); }
+.sgo-msg { padding: 18px; border-radius: 16px; border: 1px dashed var(--sgp-edge); color: var(--sgp-muted); font-size: 14.5px; line-height: 22px; background: rgb(255 255 255 / .6); }
+.sgo-msg a { font-weight: 700; color: var(--sgp-violet-ink); text-decoration: underline; text-underline-offset: 3px; display: inline-flex; align-items: center; min-height: 44px; }
+.sgo-seatbar { display: grid; gap: 8px; }
+.sgo-seatbar-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+
+/* ── Course picker and outline ───────────────────────────────────────────── */
+.sgo-picker { display: grid; gap: 10px; list-style: none; margin: 0; padding: 0; }
+.sgo-pick {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 8px; border-radius: 16px; text-align: start; cursor: pointer;
+  background: var(--sgp-glass); border: 1.5px solid var(--sgp-edge); font: 600 14px/20px var(--sgp-font-body); color: var(--sgp-ink);
+  transition: border-color var(--sgp-t) var(--sgp-ease), box-shadow var(--sgp-t) var(--sgp-ease);
+}
+.sgo-pick:hover { border-color: var(--sgp-violet-soft); box-shadow: 0 6px 18px rgb(124 58 237 / .16); }
+.sgo-pick:focus-visible { outline: 3px solid var(--sgp-violet); outline-offset: 2px; }
+.sgo-pick[aria-pressed="true"] { border-color: var(--sgp-violet); box-shadow: 0 0 0 3px rgb(124 58 237 / .18); background: #fff; }
+.sgo-pick .thumb { position: relative; flex: none; width: 72px; height: 48px; border-radius: 10px; overflow: hidden; background: #ebe0ff; }
+.sgo-pick .meta { display: block; font-weight: 500; font-size: 12.5px; color: var(--sgp-muted); }
+.sgo-cover { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 18px; overflow: hidden; background: #ebe0ff; box-shadow: var(--sgp-shadow-1); }
+.sgo-course { display: grid; gap: 22px; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; }
+@media (max-width: 900px) { .sgo-course { grid-template-columns: minmax(0, 1fr); } }
+.sgo-facts { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
+.sgo-facts li { padding: 6px 12px; border-radius: 99px; background: #f0eaf8; color: var(--sgp-violet-ink); font: 700 13px/1 var(--sgp-font-body); }
+.sgo-outline { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; counter-reset: sgo-mod; }
+.sgo-mod { padding: 14px 16px; border-radius: 16px; background: rgb(255 255 255 / .7); border: 1px solid var(--sgp-edge); }
+.sgo-mod > b { display: block; font: 800 15.5px/22px var(--sgp-font-display); }
+.sgo-lessons { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
+.sgo-lessons li { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; line-height: 20px; padding: 6px 0; border-top: 1px solid #f0eaf8; }
+.sgo-lessons li:first-child { border-top: 0; }
+.sgo-lessons .min { flex: none; color: var(--sgp-muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+
+/* ── Track completion ────────────────────────────────────────────────────── */
+.sgo-kpis { display: grid; gap: 16px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 900px) { .sgo-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.sgo-kpi { display: grid; gap: 4px; padding: 18px 20px; }
+.sgo-kpi .sgp-big { display: block; color: var(--sgp-ink); }
+.sgo-kpi .lbl { font: 800 14px/20px var(--sgp-font-body); color: var(--accent-ink); }
+.sgo-remind { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.sgo-remind li { display: flex; align-items: center; gap: 12px; justify-content: space-between; flex-wrap: wrap; padding-top: 12px; border-top: 1px solid #f0eaf8; }
+.sgo-remind li:first-child { border-top: 0; padding-top: 0; }
+.sgo-skel { border-radius: 20px; min-height: 140px; }

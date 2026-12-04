@@ -1,0 +1,130 @@
+/* ==========================================================================
+   Gloss Pro, Admin Dashboard (/admintest). Preview only.
+   Loaded with gloss-admin-dashboard.jsx, after gloss.css and gloss-pro.css.
+   Only --sgp-* tokens and sgp-a-* accents: no hue is introduced here.
+   ========================================================================== */
+
+/* ── Section headings between bento blocks ───────────────────────────────── */
+[data-spectra-finish="gloss"] .sgpa-sec-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+[data-spectra-finish="gloss"] .sgpa-sec-head .sgpa-sec-title { display: flex; align-items: center; gap: 12px; margin: 0; }
+[data-spectra-finish="gloss"] .sgpa-sec-head .sgpa-sec-title::before {
+  content: ""; width: 5px; height: 26px; border-radius: 4px; flex: none;
+  background: var(--accent-grad, var(--sgp-spectrum-line)); box-shadow: 0 0 12px var(--accent-glow, transparent);
+}
+
+/* ── Hero: the completion ring on the right ──────────────────────────────── */
+.sgpa-hero-ring { display: grid; place-items: center; gap: 14px; justify-self: center; padding: 26px 30px; border-radius: 26px;
+  background: rgb(255 255 255 / .1); border: 1px solid rgb(255 255 255 / .28); backdrop-filter: blur(8px); box-shadow: inset 0 1px 0 rgb(255 255 255 / .3); }
+.sgpa-hero-ring .big { display: grid; place-items: center; line-height: 1; }
+.sgpa-hero-ring .big b { font: 800 40px/1 var(--sgp-font-display); letter-spacing: -.04em; color: #fff; }
+.sgpa-hero-ring .big span { font-size: 12px; color: #eee7ff; margin-top: 4px; }
+.sgpa-hero-ring .cap { font-size: 13px; color: #eee7ff; text-align: center; max-width: 22ch; margin: 0; }
+
+/* ── Needs your attention ────────────────────────────────────────────────── */
+.sgpa-attn { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.sgpa-attn::after {
+  content: ""; position: absolute; inset-inline-end: -40px; top: -40px; width: 150px; height: 150px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, var(--accent-glow), transparent 70%); opacity: .55;
+}
+.sgpa-attn-top { display: flex; align-items: center; gap: 12px; position: relative; z-index: 1; }
+.sgpa-attn-label { font: 800 14px/20px var(--sgp-font-body); color: var(--accent-ink); letter-spacing: .01em; margin: 0; }
+.sgpa-attn-value { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; position: relative; z-index: 1; }
+.sgpa-attn-value .sgp-big { color: var(--sgp-ink); }
+.sgpa-attn.hero-card .sgp-big { font-size: clamp(52px, 5vw, 76px); }
+.sgpa-attn-unit { font: 600 15px/20px var(--sgp-font-body); color: var(--sgp-muted); }
+.sgpa-attn-note { margin: 0; font-size: 14px; line-height: 20px; color: var(--sgp-muted); position: relative; z-index: 1; }
+.sgpa-attn .sg-link { margin-top: auto; align-self: flex-start; position: relative; z-index: 1; }
+.sgpa-attn .sgp-bar { position: relative; z-index: 1; }
+.sgpa-quiet-ok { display: inline-flex; align-items: center; gap: 8px; color: var(--accent-ink); font-weight: 700; font-size: 14px; position: relative; z-index: 1; }
+.sgpa-quiet-ok svg { width: 18px; height: 18px; flex: none; }
+
+/* ── Key figures ─────────────────────────────────────────────────────────── */
+.sgpa-kpis { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); }
+@media (min-width: 1280px) { .sgpa-kpis { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .sgpa-kpis { gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); } .sgpa-kpis > .wide { grid-column: span 2; } }
+.sgpa-kpi { display: flex; flex-direction: column; gap: 4px; min-width: 0; color: inherit; text-decoration: none; padding: 18px 20px; }
+.sgpa-kpi.edge::before { inset-inline: 18px; }
+.sgpa-kpi-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.sgpa-kpi .sgp-big { display: block; font-size: clamp(30px, 2.6vw, 40px); color: var(--sgp-ink); }
+.sgpa-kpi-label { display: block; font: 800 14px/20px var(--sgp-font-body); color: var(--accent-ink); margin-top: 6px; }
+.sgpa-kpi .sgp-meta { display: block; }
+.sgpa-kpi-top .sgp-ring .mid { font-size: 12px; }
+a.sgpa-kpi:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+/* ── Bars (department roll-up, overdue share) ────────────────────────────── */
+.sgpa-rows { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.sgpa-rows.scroll { max-height: 380px; overflow-y: auto; padding-inline-end: 6px; }
+.sgpa-row { display: grid; grid-template-columns: minmax(96px, 180px) minmax(0, 1fr) auto; gap: 14px; align-items: center; }
+.sgpa-row-name { font: 600 14px/20px var(--sgp-font-body); color: var(--sgp-ink); overflow-wrap: anywhere; }
+.sgpa-row-val { font-size: 13.5px; color: var(--sgp-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sgpa-row-val b { color: var(--accent-ink); font-weight: 800; margin-inline-end: 4px; }
+@media (max-width: 640px) {
+  .sgpa-row { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; }
+  .sgpa-row .sgp-bar { grid-column: 1 / -1; grid-row: 2; }
+}
+.sgpa-split-note { margin: 16px 0 0; }
+.sgpa-overdue-row { margin-top: 18px; padding-top: 16px; border-top: 1px dashed var(--sgp-edge); }
+
+/* ── Reused components inside a card ─────────────────────────────────────── */
+.sgpa-reuse { min-width: 0; }
+.sgpa-reuse > * { border: 0 !important; box-shadow: none !important; background: transparent !important; backdrop-filter: none !important; padding: 0 !important; border-radius: 0 !important; }
+.sgpa-ai > * { padding: 18px 20px !important; border-radius: 18px !important; }
+.sgpa-ai.sgp-card {
+  background:
+    radial-gradient(60% 90% at 100% 0%, rgb(167 139 250 / .28), transparent 70%),
+    radial-gradient(50% 80% at 0% 100%, rgb(79 70 229 / .14), transparent 70%),
+    linear-gradient(180deg, #fbf8ff, #efe8fe);
+  border-color: color-mix(in srgb, var(--sgp-violet) 35%, #fff);
+  box-shadow: var(--sgp-shadow-1), var(--sgp-inner-hi), 0 0 36px rgb(124 58 237 / .2);
+}
+
+/* ── Recent activity: a timeline ─────────────────────────────────────────── */
+.sgpa-timeline { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.sgpa-timeline > li { position: relative; display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 14px; align-items: start; padding-bottom: 18px; }
+.sgpa-timeline > li:last-child { padding-bottom: 0; }
+.sgpa-timeline > li:not(:last-child)::before {
+  content: ""; position: absolute; inset-inline-start: 16px; top: 38px; bottom: 2px; width: 2px; border-radius: 2px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 45%, #fff), color-mix(in srgb, var(--accent) 6%, #fff));
+}
+.sgpa-timeline .tl-title { display: block; font: 700 14px/20px var(--sgp-font-body); color: var(--sgp-ink); overflow-wrap: anywhere; }
+.sgpa-timeline .tl-meta { display: block; font-size: 13px; line-height: 18px; color: var(--sgp-muted); overflow-wrap: anywhere; }
+.sgpa-chip { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 99px; font: 800 12px/1 var(--sgp-font-body);
+  color: var(--accent-ink); background: var(--accent-tint); text-transform: capitalize; white-space: nowrap; }
+@media (max-width: 480px) { .sgpa-timeline > li { grid-template-columns: 34px minmax(0, 1fr); } .sgpa-timeline .sgpa-chip { grid-column: 2; justify-self: start; } }
+
+/* ── First login: the checklist turned up ────────────────────────────────── */
+.sgpa-check .sg-panel { border-radius: 24px; box-shadow: var(--sgp-shadow-1), var(--sgp-inner-hi), 0 0 0 1px color-mix(in srgb, var(--sgp-violet) 14%, transparent); }
+.sgpa-check .sg-steps-progress { height: 10px; background: color-mix(in srgb, var(--sgp-violet) 13%, #fff); box-shadow: inset 0 1px 2px rgb(35 23 66 / .08); }
+.sgpa-check .sg-steps-progress i { background: var(--sgp-spectrum-line); box-shadow: 0 0 12px rgb(124 58 237 / .4); }
+.sgpa-check .sg-step { transition: background-color var(--sgp-t) var(--sgp-ease); }
+.sgpa-check .sg-step-title { font-family: var(--sgp-font-display); font-weight: 800; font-size: 18px; letter-spacing: -.01em; }
+.sgpa-check .sg-step.next { background: linear-gradient(90deg, rgb(124 58 237 / .09), transparent 70%); }
+.sgpa-check .sg-step-num { box-shadow: 0 0 0 4px rgb(124 58 237 / .08); }
+@media (max-width: 640px) { .sgpa-check .sg-step { padding: 18px 16px; gap: 12px; } .sgpa-check .sg-steps-progress { margin-inline: 16px; } }
+.sgpa-hero-art-wrap { min-width: 0; }
+
+/* ── Loading skeleton ────────────────────────────────────────────────────── */
+.sgpa-skel { border-radius: 20px; }
+
+@media (prefers-reduced-motion: reduce) { .sgpa-attn::after { display: none; } }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .sgpa-hero-ring { background: transparent; backdrop-filter: none; border-color: #fff; }
+  .sgpa-ai > * { padding: 18px 20px !important; border-radius: 18px !important; }
+.sgpa-ai.sgp-card { background: #fff; box-shadow: none; }
+  .sgpa-attn::after { display: none; }
+}
+
+.sgp-bento.sgpa-pair { align-items: start; }
+.sgpa-kpi-top { min-height: 52px; }
+
+/* Learning hours tile: four labelled figures with a bar each (this week, month, quarter, year) */
+.sgpa-hours { list-style: none; margin: 10px 0 0; padding: 10px 0 0; border-top: 1px dashed var(--sgp-edge); display: grid; gap: 6px; }
+.sgpa-hours > li { display: grid; grid-template-columns: minmax(0, 5.5rem) minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.sgpa-hours-name { font-size: 12px; line-height: 16px; color: var(--sgp-muted); }
+.sgpa-hours-val { font: 800 12px/16px var(--sgp-font-body); color: var(--accent-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Engagement and activity stack full width; the timeline runs in two columns when there is room, so neither card leaves an empty well */
+@media (min-width: 1180px) {
+  .sgpa-activity .sgpa-timeline { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; }
+  .sgpa-activity .sgpa-timeline > li:nth-last-child(-n + 2)::before { display: none; }
+}

@@ -137,7 +137,7 @@
 /* Expand: grid rows 0fr → 1fr (guide §13 "expand"). */
 .sg-nav-panel { display: grid; grid-template-rows: 1fr; transition: grid-template-rows var(--sg-time-base) var(--sg-ease); }
 .sg-nav-panel[data-open="false"] { grid-template-rows: 0fr; }
-.sg-nav-panel > ul { overflow: hidden; min-height: 0; }
+.sg-nav-panel > * { overflow: hidden; min-height: 0; }
 .sg-nav-rule { height: 1px; background: var(--sg-nav-rule); margin: 10px 8px; }
 .sg-nav-badge { margin-inline-start: auto; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 99px; display: inline-grid; place-items: center;
   background: #a78bfa; color: #1c1745; font: 700 11px/1 var(--sg-font-sans); }
@@ -180,6 +180,10 @@
 .sg-avatar:hover { transform: translateY(-1px); }
 .sg-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .sg-menu-btn { display: none; width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--sg-border); background: #fff; place-items: center; cursor: pointer; color: var(--sg-text); }
+/* Phone top bar: the language pill and role pill give way so the title keeps its room. */
+@media (max-width: 639px) {
+  .sg-topbar-actions .sg-lang, .sg-topbar-actions .sg-role-pill { display: none; }
+}
 /* The bell (guide §24): a nudge on load when there is something new. */
 .sg-bell-wrap.nudge svg { animation: sgBellSwing 640ms cubic-bezier(.36,.07,.19,.97) 600ms 1; transform-origin: 50% 10%; }
 
@@ -447,7 +451,10 @@
 
 /* The live Home's own cards, reused in the preview: Gloss type and panel. */
 .sg-reuse h2, .sg-reuse h3, .sg-reuse [class*="font-display"], .sg-reuse [class*="font-serif"] { font-family: var(--sg-font-sans) !important; font-weight: 700; letter-spacing: -.005em; }
+/* The reused card sits inside a .sg-panel: drop its own card chrome so it reads as one panel. */
 .sg-reuse > * { border-radius: var(--sg-radius-feature); }
+.sg-panel.sg-reuse > * { border: 0 !important; box-shadow: none !important; background: transparent !important; backdrop-filter: none !important; }
+.sg-panel.sg-reuse.flat > * { padding: 0 !important; }
 
 /* Wide screens: fill the width instead of leaving an empty band (owner, 2026-12-03). */
 @media (min-width: 1600px) {
@@ -461,4 +468,40 @@
   [data-spectra-finish="gloss"] { font-size: 15px; }
   .sg-tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; }
   .sg-grid-3 { gap: 20px; }
+}
+
+/* ── Admin dashboard (/admintest): Gloss bars (guide §15), legend, feed ───── */
+[data-spectra-finish="gloss"] .sg-bars { display: grid; gap: 14px; }
+[data-spectra-finish="gloss"] .sg-bar-row { display: grid; grid-template-columns: minmax(84px, 140px) minmax(0, 1fr) minmax(64px, auto); gap: 12px; align-items: center; font-size: 13px; }
+[data-spectra-finish="gloss"] .sg-bar-row .name { font-weight: 600; color: var(--sg-text); overflow-wrap: anywhere; }
+[data-spectra-finish="gloss"] .sg-bar-row .val { text-align: end; font-variant-numeric: tabular-nums; color: var(--sg-muted); }
+[data-spectra-finish="gloss"] .sg-bar-row .val b { color: var(--sg-text); font-weight: 700; }
+[data-spectra-finish="gloss"] .bar-track { height: 22px; border-radius: 6px; background: #f3f0f8; overflow: hidden; }
+[data-spectra-finish="gloss"] .bar-fill { height: 100%; border-radius: 6px; width: 0; transition: width 500ms var(--sg-ease); }
+[data-spectra-finish="gloss"] .pat-done { background: var(--sg-status-success); }
+[data-spectra-finish="gloss"] .pat-prog { background: repeating-linear-gradient(135deg, var(--sg-status-progress) 0 6px, #3f6fc4 6px 10px); }
+[data-spectra-finish="gloss"] .pat-over { background: repeating-linear-gradient(90deg, #8a5c00 0 3px, #c48a10 3px 7px); }
+[data-spectra-finish="gloss"] .pat-idle { background: #b7b2c4; }
+[data-spectra-finish="gloss"] .pat-fail { background: repeating-linear-gradient(45deg, var(--sg-status-error) 0 2px, #c8575d 2px 6px); }
+[data-spectra-finish="gloss"] .sg-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12.5px; color: var(--sg-muted); margin-top: 16px; }
+[data-spectra-finish="gloss"] .sg-legend span { display: inline-flex; gap: 6px; align-items: center; }
+[data-spectra-finish="gloss"] .sg-legend i { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
+@media (prefers-reduced-motion: reduce) { [data-spectra-finish="gloss"] .bar-fill { transition: none; } }
+
+[data-spectra-finish="gloss"] .sg-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: stretch; }
+[data-spectra-finish="gloss"] .sg-feed { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+[data-spectra-finish="gloss"] .sg-feed li { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 12px; border: 1px solid transparent;
+  transition: background-color var(--sg-time-fast) var(--sg-ease), border-color var(--sg-time-fast) var(--sg-ease); }
+[data-spectra-finish="gloss"] .sg-feed li:hover { background: #fff; border-color: #e5dcf3; }
+[data-spectra-finish="gloss"] .sg-feed .ico { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; background: var(--sg-surface-tinted); color: #4c1d95; }
+[data-spectra-finish="gloss"] .sg-panel-body { padding: 20px 24px 24px; }
+@media (max-width: 1180px) {
+  [data-spectra-finish="gloss"] .sg-two { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  [data-spectra-finish="gloss"] .sg-bar-row { grid-template-columns: minmax(0, 1fr) auto; }
+  [data-spectra-finish="gloss"] .sg-bar-row .bar-track { grid-column: 1 / -1; grid-row: 2; }
+  [data-spectra-finish="gloss"] .sg-feed li { grid-template-columns: 36px minmax(0, 1fr); }
+  [data-spectra-finish="gloss"] .sg-feed li > .sg-badge { display: none; }
+  [data-spectra-finish="gloss"] .sg-panel-body { padding-inline: 18px; }
 }

@@ -167,6 +167,13 @@ export async function uploadCourseThumbnail({ file }) {
   return apiClient("/api/admin/media/course-thumbnail", { method: "POST", body: fd });
 }
 
+/** Uploads one question image (multipart field `file`) and returns `{ url }`. */
+export async function uploadQuestionImage({ file }) {
+  const fd = new FormData();
+  fd.append("file", file);
+  return apiClient("/api/admin/media/question-image", { method: "POST", body: fd });
+}
+
 /**
  * The organization's logo, for the certificate.
  *

@@ -138,8 +138,19 @@
         "errMultiTwo": "A multiple-select question needs at least two correct options. Use Multiple choice for one.",
         "errOnlyOne": "Only one option can be correct for this type.",
         "errPairs": "Enter the pairs, one per line as `left = right`.",
-        "errAnswer": "Enter the answer the learner is expected to type."
-      }
+        "errAnswer": "Enter the answer the learner is expected to type.",
+        "explanation": "Explanation (shown after answering)",
+        "explanationPlaceholder": "Why is this the right answer? Learners see this after they submit.",
+        "optional": "(optional)",
+        "image": "Image",
+        "imageAlt": "Question image",
+        "imageAdd": "Add an image",
+        "imageReplace": "Replace",
+        "imageRemove": "Remove",
+        "imageUploading": "Uploading…",
+        "imageHint": "JPEG, PNG, WebP or GIF, up to {max}. Shown above the options."
+      },
+      "explanationShown": "Explanation (shown after answering)"
     },
     "paths": {
       "sorts": {

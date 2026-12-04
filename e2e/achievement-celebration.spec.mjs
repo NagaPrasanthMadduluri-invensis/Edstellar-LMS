@@ -5,7 +5,7 @@
  * on a refresh), several play one after another, an assignment is never
  * celebrated, and reduced motion gets the gold without the flight.
  */
-import { test, expect, fx, db, signIn } from './support.mjs';
+import { test, expect, fx, db, signIn, apiAs } from './support.mjs';
 import { newLearner } from './helpers-1.mjs';
 
 /** Sign-in lands on Home; navigating again would reload mid-celebration. */
@@ -44,6 +44,8 @@ test('an achievement celebrates once, flies to Achievements and leaves it gold f
   expect(n.celebrated_at).not.toBeNull();
   // View all still goes where it did.
   await expect(strip.getByRole('link', { name: /view all/i })).toHaveAttribute('href', '/achievements');
+  // No static strip sits above Do now: a new badge is a popup, never inline text.
+  await expect(page.getByText(/you earned the .* badge/i)).toHaveCount(0);
 
   // A refresh never replays it, and the gold stays for the rest of the day.
   await page.reload();
@@ -96,4 +98,25 @@ test('with reduced motion the strip turns gold without the flight', async ({ bro
   await expect(page.getByTestId('achievement-celebration')).toContainText('You reached the top 10', { timeout: 15_000 });
   await expect(page.locator('[data-achievement-tile="rank"]')).toHaveAttribute('data-gold', 'on', { timeout: 5_000 });
   await expect(page.locator('canvas[aria-hidden]').first()).toBeAttached();
+});
+
+test('a freshly earned badge is a popup only: Home has no "You earned the badge" strip above Do now', async ({ browser, request }) => {
+  const learner = await newLearner('A', 'Cel');
+  await db(
+    `INSERT INTO user_badges (organization_id, user_id, badge_key, earned_at) VALUES ($1, $2, 'first_steps', now())`,
+    [fx().A.id, learner.id],
+  );
+  // Precondition: the API still reports a recent badge, so the old strip would have rendered.
+  const api = await apiAs(request, learner);
+  const res = await api.get('/api/learner/dashboard');
+  expect(res.ok()).toBe(true);
+  const body = await res.json();
+  expect((body.data ?? body).latest_badge).toMatchObject({ label: 'First Steps' });
+
+  const page = await (await browser.newContext()).newPage();
+  await signIn(page, learner);
+  await home(page);
+  await expect(page.locator('#home-do-now')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText(/you earned the .* badge/i)).toHaveCount(0);
+  await expect(page.getByText('First Steps')).toHaveCount(0);
 });

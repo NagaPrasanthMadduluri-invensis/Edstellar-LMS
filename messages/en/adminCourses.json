@@ -65,7 +65,9 @@
       "enrolled": "{count} enrolled",
       "previewAsLearner": "Preview as learner",
       "editCourse": "Edit course",
-      "sessionLocked": "This course is generated from a live session and is kept in step with it. Editing its modules or lessons here is refused: change the session instead, in Sessions & Attendance."
+      "sessionLocked": "This course is generated from a live session and is kept in step with it. Editing its modules or lessons here is refused: change the session instead, in Sessions & Attendance.",
+      "noAssessment": "No assessment yet. Learners can complete this course without being checked.",
+      "addAssessment": "Add assessment"
     },
     "modulesTab": {
       "add": "Add module",
@@ -145,7 +147,9 @@
       "errVideoUpload": "The video could not be uploaded.",
       "errDocumentUpload": "The document could not be uploaded.",
       "errNotXapi": "This .zip is a SCORM package, not xAPI. Choose SCORM package as the content type, or upload a Tin Can or cmi5 package.",
-      "errNotScorm": "This .zip is an xAPI package (Tin Can or cmi5). Choose xAPI package as the content type."
+      "errNotScorm": "This .zip is an xAPI package (Tin Can or cmi5). Choose xAPI package as the content type.",
+      "sectionSupporting": "Supporting files",
+      "errNoIdResources": "The lesson was saved but its supporting files could not be attached. Open the lesson and add them again."
     },
     "outline": {
       "emptyTitle": "Nothing to outline yet",
