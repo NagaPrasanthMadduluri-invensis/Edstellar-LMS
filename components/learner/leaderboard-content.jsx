@@ -7,7 +7,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Trophy, Zap, Target, Star, Info, Sparkles, EyeOff, Medal, Award } from "lucide-react";
+import { Trophy, Zap, Target, Star, Info, Sparkles, EyeOff, Medal, Award, PauseCircle } from "lucide-react";
 import { fetchKudosLeaderboard } from "@/services/api/learner/community-api";
 import { rankAllTime } from "@/lib/leaderboard";
 import Text from "@/components/ui/text";
@@ -96,8 +96,25 @@ function LBSkeleton() {
  * the same call §10.3.1.21 makes for the webinar column. Every row that
  * does appear is paid by `LeaderboardRepository.pointEvents`.
  */
-function HowPointsWork({ rules = [], notes = [] }) {
+/* Points switched off by the L&D team: said once, plainly, wherever points
+   would otherwise show as 0 with no explanation. */
+function PausedNotice({ className }) {
+  const t = useTranslations("progress.leaderboard.how.paused");
+  return (
+    <Box role="status" className={cn("flex items-start gap-3 rounded-xl border border-line bg-surface-2 p-4", className)}>
+      <PauseCircle aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-navy" />
+      <Box className="min-w-0">
+        <Text as="p" className="text-sm font-semibold">{t("title")}</Text>
+        <Text as="p" className="text-xs text-text-2">{t("body")}</Text>
+      </Box>
+    </Box>
+  );
+}
+
+function HowPointsWork({ rules = [], notes = [], scoring = null }) {
   const t = useTranslations("progress.leaderboard.how");
+  if (scoring?.paused) return <PausedNotice />;
+  const allNotes = [...notes, scoring?.locked ? t("lockedNote") : t("unlockedNote")];
   return (
     <Card className="gap-0 overflow-hidden p-0">
       <Box className="border-b border-line px-4 py-3">
@@ -149,9 +166,9 @@ function HowPointsWork({ rules = [], notes = [] }) {
         </table>
       </Box>
 
-      {notes.length > 0 && (
+      {allNotes.length > 0 && (
         <Box className="space-y-1.5 border-t border-line bg-surface-2 px-4 py-3">
-          {notes.map((n) => (
+          {allNotes.map((n) => (
             <Box key={n} className="flex items-start gap-2">
               <Info className="mt-px h-3 w-3 shrink-0 text-text-3" />
               <Text as="p" className="text-[11px] text-text-2">{n}</Text>
@@ -380,7 +397,7 @@ export function LeaderboardContent() {
       </Box>
 
       {tab === "points" ? (
-        <HowPointsWork rules={data.pointRules} notes={data.pointNotes} />
+        <HowPointsWork rules={data.pointRules} notes={data.pointNotes} scoring={data.scoring} />
       ) : tab === "kudos" ? (
         <>
           <PrivacyStrip privacy={data.privacy} />
@@ -389,6 +406,7 @@ export function LeaderboardContent() {
       ) : (
       <>
       <PrivacyStrip privacy={data.privacy} />
+      {data.scoring?.paused && <PausedNotice />}
 
       {/* ── This Month's Recognition ── */}
       <Box>

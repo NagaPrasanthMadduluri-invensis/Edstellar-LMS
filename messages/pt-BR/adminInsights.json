@@ -473,7 +473,8 @@
         "allTime": "TODO O PERÍODO",
         "completion": "CONCLUSÃO",
         "score": "PONTUAÇÃO",
-        "badge": "SELO"
+        "badge": "SELO",
+        "actions": "AÇÕES"
       },
       "badge": {
         "Gold": "Ouro",
@@ -482,7 +483,18 @@
         "On Track": "No caminho",
         "Rising Star": "Estrela em ascensão",
         "Needs Push": "Precisa de impulso"
-      }
+      },
+      "tabs": {
+        "label": "Visualizações do ranking",
+        "rankings": "Classificação",
+        "scoring": "Regras de pontos"
+      },
+      "adjustAction": "Ajustar pontos de {name}",
+      "paused": {
+        "title": "Os pontos estão pausados",
+        "body": "A gamificação está desativada: os alunos veem 0 ponto e não aparecem no ranking. Os totais aqui mostram os pontos reais."
+      },
+      "adjustShort": "Ajustar"
     },
     "pages": {
       "dashboard": {
@@ -625,6 +637,124 @@
         "jobLevel": "Nível do cargo"
       },
       "noReport": "Essa seleção não gerou nenhum relatório. Amplie o período ou remova um filtro."
+    },
+    "scoring": {
+      "title": "Regras de pontos",
+      "sub": "Defina quantos pontos cada atividade vale. Os novos valores valem a partir de agora; os pontos já ganhos mantêm o valor de origem.",
+      "loadError": "Não foi possível carregar as regras de pontos",
+      "version": "Versão {n}",
+      "defaultsInForce": "Valores padrão em vigor, nada salvo ainda",
+      "gamification": {
+        "label": "Pontos e reconhecimento",
+        "on": "Ativado",
+        "off": "Desativado",
+        "hint": "Desativado, os alunos veem 0 ponto e nada novo é ganho. Selos e certificados não mudam."
+      },
+      "col": {
+        "action": "Ação",
+        "earns": "O que rende pontos",
+        "default": "Padrão",
+        "points": "Pontos",
+        "enabled": "Ativa"
+      },
+      "setPerPath": "definido por trilha",
+      "ruleOff": "Desativada",
+      "pointsAria": "Pontos de {activity}",
+      "enabledAria": "{activity} ativada",
+      "locked": {
+        "title": "As regras de pontos estão bloqueadas",
+        "body": "Bloqueadas por {name} em {date}. Desbloqueie para fazer alterações.",
+        "bodyNoName": "Bloqueadas em {date}. Desbloqueie para fazer alterações."
+      },
+      "btn": {
+        "reset": "Restaurar padrões",
+        "save": "Salvar",
+        "saveLock": "Salvar e bloquear",
+        "unlock": "Desbloquear para editar",
+        "saving": "Salvando",
+        "cancel": "Cancelar",
+        "confirm": "Confirmar"
+      },
+      "confirm": {
+        "saveTitle": "Salvar as regras de pontos?",
+        "saveBody": "Os pontos já ganhos não mudam. Os novos valores valem a partir de agora.",
+        "saveLockTitle": "Salvar e bloquear as regras?",
+        "saveLockBody": "Os pontos já ganhos não mudam. Os novos valores valem a partir de agora. Ninguém poderá editar as regras até você desbloquear.",
+        "resetTitle": "Restaurar os padrões?",
+        "resetBody": "Cada regra volta ao valor padrão e é ativada. Os pontos já ganhos não mudam.",
+        "unlockTitle": "Desbloquear as regras?",
+        "unlockBody": "Administradores com esta permissão poderão editar os valores novamente.",
+        "changes": "Alterações",
+        "from": "de {from} para {to}",
+        "switchOn": "ativada",
+        "switchOff": "desativada"
+      },
+      "toast": {
+        "saved": "Regras de pontos salvas",
+        "noChange": "Nada mudou, então nada foi salvo",
+        "reset": "Regras restauradas ao padrão",
+        "locked": "Regras salvas e bloqueadas",
+        "unlocked": "Regras desbloqueadas"
+      },
+      "error": {
+        "required": "Digite um número",
+        "whole": "Use um número inteiro",
+        "min": "Use 0 ou mais",
+        "max": "Use 1000 ou menos",
+        "invalid": "Corrija os pontos destacados antes de salvar",
+        "generic": "Não foi possível salvar. Tente novamente."
+      },
+      "unsaved": "Você tem alterações não salvas"
+    },
+    "adjust": {
+      "title": "Ajustar pontos",
+      "for": "Para {name}",
+      "current": "Total atual: {n} pontos",
+      "mode": {
+        "label": "Como",
+        "add": "Adicionar ou remover",
+        "set": "Definir total para"
+      },
+      "addLabel": "Pontos a adicionar ou remover",
+      "addHint": "Use o sinal de menos para remover, por exemplo -20.",
+      "setLabel": "Novo total",
+      "reasonLabel": "Motivo",
+      "reasonHint": "O aluno vê este motivo no histórico de pontos.",
+      "counter": "{n} de 200",
+      "preview": "Novo total: {n} pontos",
+      "submit": "Salvar ajuste",
+      "saving": "Salvando",
+      "cancel": "Cancelar",
+      "success": "Pontos ajustados. {name} agora tem {n} pontos.",
+      "error": {
+        "whole": "Use um número inteiro",
+        "zero": "Digite um número diferente de 0",
+        "tooBig": "Esse número é grande demais",
+        "negative": "O total não pode ser menor que 0",
+        "same": "O aluno já tem esse total",
+        "belowZero": "Isso deixaria o total abaixo de 0",
+        "reasonRequired": "Informe um motivo",
+        "reasonLong": "Mantenha o motivo em até 200 caracteres",
+        "generic": "Não foi possível ajustar os pontos. Tente novamente."
+      }
+    },
+    "adjustments": {
+      "title": "Ajustes recentes",
+      "sub": "Pontos adicionados ou removidos manualmente. Desfazer adiciona o ajuste oposto.",
+      "loadError": "Não foi possível carregar os ajustes",
+      "empty": "Ainda não há ajustes manuais.",
+      "by": "por {name} em {date}",
+      "undo": "Desfazer",
+      "undone": "Desfeito",
+      "undoLabel": "Desfazer este ajuste",
+      "undoRow": "Isto é um desfazer",
+      "undoTitle": "Desfazer este ajuste?",
+      "undoBody": "O total de {name} muda em {delta} pontos. O original continua no registro.",
+      "undoConfirm": "Desfazer ajuste",
+      "undoSuccess": "Ajuste desfeito",
+      "more": "Mostrar mais",
+      "total": "{count, plural, one {# ajuste} other {# ajustes}}",
+      "undoCancel": "Cancelar"
     }
   }
 }

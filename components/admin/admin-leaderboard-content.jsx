@@ -1,19 +1,24 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@/components/ui/button";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
-import { Trophy, Clock, TrendingUp, Users, Award } from "lucide-react";
+import { Trophy, Clock, TrendingUp, Users, Award, PauseCircle, SlidersHorizontal, ListOrdered } from "lucide-react";
 import Text from "@/components/ui/text";
 import Box from "@/components/ui/box";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
+import { usePermissions } from "@/hooks/use-permissions";
+import { ScoringRulesPanel } from "@/components/admin/scoring-rules-panel";
+import { AdjustPointsDialog } from "@/components/admin/adjust-points-dialog";
+import { PointAdjustmentsPanel } from "@/components/admin/point-adjustments-panel";
 import { apiClient } from "@/lib/api-client";
 import { rankAllTime } from "@/lib/leaderboard";
 
@@ -47,6 +52,10 @@ function getBadge(idx, score) {
   return "Needs Push";
 }
 
+// The Actions column is only there for admins who may adjust points.
+const ROW_GRID = "grid min-w-[56rem] grid-cols-[48px_1fr_130px_110px_110px_160px_100px_110px] gap-0";
+const ROW_GRID_ACTIONS = "grid min-w-[64rem] grid-cols-[48px_1fr_130px_110px_110px_160px_100px_110px_120px] gap-0";
+
 const initials = (name) => name.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
 
 function LoadingSkeleton() {
@@ -65,17 +74,51 @@ export function AdminLeaderboardContent() {
   const t = useTranslations("adminInsights.leaderboard");
   const tc = useTranslations("adminInsights.common");
   const { user } = useAuth();
+  const { can } = usePermissions();
+  const canScore = can("manage_scoring");
+  const [tab, setTab] = useState("rankings");
+  const tabsId = useId();
+  const tabRefs = useRef({});
+  const isRtl = useLocale() === "ar";
+  const [adjustTarget, setAdjustTarget] = useState(null);
+  const [adjustTick, setAdjustTick] = useState(0);
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   // "All Departments" is the filter's internal sentinel; it is shown translated.
   const [filterDept, setFilterDept] = useState("All Departments");
 
-  useEffect(() => {
-    if (!user) return;
-    apiClient("/api/admin/leaderboard")
+  const load = useCallback(() => {
+    return apiClient("/api/admin/leaderboard")
       .then(setData)
       .catch((e) => setError(e.message || t("loadError")));
-  }, [user, t]);
+  }, [t]);
+
+  useEffect(() => {
+    if (!user) return;
+    load();
+  }, [user, load]);
+
+  // Saving the rules can switch points on or off: keep the banner in step
+  // without waiting for a reload.
+  const onScoringSaved = useCallback((next) => {
+    setData((d) => (d ? { ...d, scoring: { ...(d.scoring ?? {}), paused: !next.gamificationEnabled, locked: next.locked, version: next.version } } : d));
+  }, []);
+
+  const TAB_KEYS = ["rankings", "scoring"];
+  function onTabKeyDown(e) {
+    const prev = isRtl ? "ArrowRight" : "ArrowLeft";
+    const next = isRtl ? "ArrowLeft" : "ArrowRight";
+    const i = TAB_KEYS.indexOf(tab);
+    let to = null;
+    if (e.key === next) to = TAB_KEYS[(i + 1) % TAB_KEYS.length];
+    else if (e.key === prev) to = TAB_KEYS[(i - 1 + TAB_KEYS.length) % TAB_KEYS.length];
+    else if (e.key === "Home") to = TAB_KEYS[0];
+    else if (e.key === "End") to = TAB_KEYS[TAB_KEYS.length - 1];
+    if (!to) return;
+    e.preventDefault();
+    setTab(to);
+    tabRefs.current[to]?.focus();
+  }
 
   if (error) return <Card className="p-8 text-center"><Text as="p" className="text-error text-sm">{error}</Text></Card>;
   if (!data) return <LoadingSkeleton />;
@@ -95,6 +138,56 @@ export function AdminLeaderboardContent() {
   return (
     <Box className="space-y-7">
 
+      {data.scoring?.paused && (
+        <Box role="status" className="flex items-start gap-3 rounded-xl border border-line bg-surface-2 p-4">
+          <PauseCircle aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-navy" />
+          <Box className="min-w-0">
+            <Text as="p" className="text-sm font-semibold">{t("paused.title")}</Text>
+            <Text as="p" className="text-xs text-text-2">{t("paused.body")}</Text>
+          </Box>
+        </Box>
+      )}
+
+      {/* Rankings / Scoring rules. The second tab is for admins who may edit points. */}
+      {canScore && (
+        <Box role="tablist" aria-label={t("tabs.label")} onKeyDown={onTabKeyDown} className="flex border-b border-line">
+          {[
+            { key: "rankings", icon: ListOrdered },
+            { key: "scoring", icon: SlidersHorizontal },
+          ].map(({ key, icon: Icon }) => (
+            <Button
+              key={key}
+              ref={(el) => { tabRefs.current[key] = el; }}
+              id={`${tabsId}-tab-${key}`}
+              role="tab"
+              aria-selected={tab === key}
+              aria-controls={`${tabsId}-panel`}
+              tabIndex={tab === key ? 0 : -1}
+              variant="ghost"
+              onClick={() => setTab(key)}
+              className={cn(
+                "-mb-px h-11 cursor-pointer gap-1.5 rounded-none border-b-2 px-4 text-sm font-medium md:h-10",
+                tab === key
+                  ? "border-accent-blue text-accent-blue hover:bg-transparent"
+                  : "border-transparent text-text-2 hover:bg-surface-2",
+              )}
+            >
+              <Icon aria-hidden className="h-4 w-4" />{t(`tabs.${key}`)}
+            </Button>
+          ))}
+        </Box>
+      )}
+
+      <Box
+        id={`${tabsId}-panel`}
+        role={canScore ? "tabpanel" : undefined}
+        aria-labelledby={canScore ? `${tabsId}-tab-${tab}` : undefined}
+        className="space-y-7"
+      >
+      {canScore && tab === "scoring" ? (
+        <ScoringRulesPanel onSaved={onScoringSaved} />
+      ) : (
+      <>
       {/* Filters */}
       <Box className="flex items-center gap-3 flex-wrap">
         <Select value={filterDept} onValueChange={setFilterDept}>
@@ -233,8 +326,8 @@ export function AdminLeaderboardContent() {
           <Text as="p" className="text-xs text-muted-foreground">{t("table.subtitle")}</Text>
         </Box>
 
-        <Box className="grid min-w-[56rem] grid-cols-[48px_1fr_130px_110px_110px_160px_100px_110px] gap-0 px-5 py-2.5 border-b bg-muted/30">
-          {["rank","learner","department","thisMonth","allTime","completion","score","badge"].map((h) => (
+        <Box className={cn(canScore ? ROW_GRID_ACTIONS : ROW_GRID, "px-5 py-2.5 border-b bg-muted/30")}>
+          {["rank","learner","department","thisMonth","allTime","completion","score","badge", ...(canScore ? ["actions"] : [])].map((h) => (
             <Text key={h} as="span" className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{t(`col.${h}`)}</Text>
           ))}
         </Box>
@@ -249,7 +342,8 @@ export function AdminLeaderboardContent() {
             <Box
               key={l.id}
               className={cn(
-                "grid min-w-[56rem] grid-cols-[48px_1fr_130px_110px_110px_160px_100px_110px] gap-0 items-center px-5 py-3.5 border-b last:border-b-0 hover:bg-muted/20 transition-colors",
+                canScore ? ROW_GRID_ACTIONS : ROW_GRID,
+                "items-center px-5 py-3.5 border-b last:border-b-0 hover:bg-muted/20 transition-colors",
                 idx < 3 && "bg-paper-cream"
               )}
             >
@@ -288,10 +382,37 @@ export function AdminLeaderboardContent() {
               <Badge className={cn("text-[10px] font-semibold border w-fit whitespace-nowrap", badgeCfg.cls)}>
                 {badgeCfg.prefix} {t(`badge.${badge}`)}
               </Badge>
+              {canScore && (
+                <Button
+                  variant="outline"
+                  className="h-11 w-fit gap-1.5 px-3 text-xs md:h-9"
+                  aria-label={t("adjustAction", { name: l.name })}
+                  onClick={() => setAdjustTarget(l)}
+                >
+                  <SlidersHorizontal aria-hidden className="h-3.5 w-3.5" />
+                  {t("adjustShort")}
+                </Button>
+              )}
             </Box>
           );
         })}
       </Card>
+
+      {canScore && (
+        <>
+          <PointAdjustmentsPanel refreshKey={adjustTick} onChanged={load} />
+          <AdjustPointsDialog
+            learner={adjustTarget ? { id: adjustTarget.id, name: adjustTarget.name } : null}
+            currentTotal={typeof adjustTarget?.allTimePoints === "number" ? adjustTarget.allTimePoints : null}
+            open={Boolean(adjustTarget)}
+            onClose={() => setAdjustTarget(null)}
+            onDone={() => { setAdjustTick((n) => n + 1); load(); }}
+          />
+        </>
+      )}
+      </>
+      )}
+      </Box>
     </Box>
   );
 }

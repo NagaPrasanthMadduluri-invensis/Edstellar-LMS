@@ -35,7 +35,7 @@ const TONE = {
 };
 
 export function DashboardAchievements({
-  points = 0, pointsThisMonth = 0, rank = null, rankOf = 0, boardOn = true,
+  points = 0, pointsThisMonth = 0, pointsPaused = false, rank = null, rankOf = 0, boardOn = true,
   badges = 0, streak = 0, certificates = null,
 }) {
   const t = useTranslations("dashboard.home.achievements");
@@ -60,7 +60,9 @@ export function DashboardAchievements({
     {
       key: "points", icon: Sparkles, tone: "accent", href: "/leaderboard",
       value: points, label: t("points"),
-      sub: pointsThisMonth > 0 ? t("thisMonth", { points: pointsThisMonth }) : tg("pointsSub"),
+      sub: pointsPaused
+        ? tg("pointsPaused")
+        : pointsThisMonth > 0 ? t("thisMonth", { points: pointsThisMonth }) : tg("pointsSub"),
     },
     {
       key: "rank", icon: Trophy, tone: "warning", href: "/leaderboard",

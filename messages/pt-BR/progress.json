@@ -198,7 +198,13 @@
         "earnedBy": "O que gera pontos",
         "points": "Pontos",
         "varies": "varia",
-        "unavailable": "As regras de pontos não estão disponíveis no momento."
+        "unavailable": "As regras de pontos não estão disponíveis no momento.",
+        "paused": {
+          "title": "Os pontos estão pausados",
+          "body": "O reconhecimento por pontos está desativado agora pela sua equipe de L&D."
+        },
+        "lockedNote": "Os valores de pontos são definidos e finalizados pelo seu administrador de L&D.",
+        "unlockedNote": "Estes são os valores de pontos atuais. Sua equipe de L&D ainda pode ajustá-los."
       },
       "kudos": {
         "emptyTitle": "Ainda não há kudos",
@@ -278,6 +284,12 @@
         "title": "Minhas",
         "emphasis": "medalhas e pontos",
         "summary": "Cada medalha que você conquistou, a próxima ao seu alcance e de onde vieram seus pontos."
+      },
+      "pausedTitle": "Os pontos estão pausados",
+      "pausedBody": "O reconhecimento por pontos está desativado agora pela sua equipe de L&D. Seus pontos anteriores estão listados abaixo.",
+      "manual": {
+        "awarded": "Concedidos pela L&D: {reason}",
+        "adjusted": "Ajustados pela L&D: {reason}"
       }
     },
     "certificates": {

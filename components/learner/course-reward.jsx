@@ -113,7 +113,7 @@ function badgeNudge(badge, t) {
  */
 export function CourseRewardStrip({ reward, isComplete = false, isSession = false, className }) {
   const t = useTranslations("courses.reward");
-  if (!reward || reward.totalPoints <= 0) return null;
+  if (!reward || (reward.totalPoints <= 0 && !(reward.earnedPoints > 0))) return null;
 
   // Just the headline — overall points gained / to be gained. The per-source
   // breakdown ("Course 100 · early +75 · …") is deliberately not shown here.
@@ -160,7 +160,7 @@ export function CourseRewardStrip({ reward, isComplete = false, isSession = fals
  */
 export function CourseRewardHeroLine({ reward, isComplete = false, isSession = false, className }) {
   const t = useTranslations("courses.reward");
-  if (!reward || reward.totalPoints <= 0) return null;
+  if (!reward || (reward.totalPoints <= 0 && !(reward.earnedPoints > 0))) return null;
 
   const { label, value, sub } = headline(reward, { isComplete, isSession }, t);
   const bold = (chunks) => <b className="font-semibold text-paper">{chunks}</b>;

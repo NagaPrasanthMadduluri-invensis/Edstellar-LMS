@@ -473,7 +473,8 @@
         "allTime": "ALL TIME",
         "completion": "COMPLETION",
         "score": "SCORE",
-        "badge": "BADGE"
+        "badge": "BADGE",
+        "actions": "ACTIONS"
       },
       "badge": {
         "Gold": "Gold",
@@ -482,7 +483,18 @@
         "On Track": "On Track",
         "Rising Star": "Rising Star",
         "Needs Push": "Needs Push"
-      }
+      },
+      "tabs": {
+        "label": "Leaderboard views",
+        "rankings": "Rankings",
+        "scoring": "Scoring rules"
+      },
+      "adjustAction": "Adjust points for {name}",
+      "paused": {
+        "title": "Points are paused",
+        "body": "Gamification is switched off, so learners see 0 points and are not ranked on their board. Totals here still show real points."
+      },
+      "adjustShort": "Adjust"
     },
     "pages": {
       "dashboard": {
@@ -625,6 +637,124 @@
         "jobLevel": "Job level"
       },
       "noReport": "That selection produced no report. Widen the time period or clear a filter."
+    },
+    "scoring": {
+      "title": "Scoring rules",
+      "sub": "Set how many points each activity earns. New values apply from now on; points already earned keep the value they were earned at.",
+      "loadError": "Failed to load the scoring rules",
+      "version": "Version {n}",
+      "defaultsInForce": "Defaults in force, nothing saved yet",
+      "gamification": {
+        "label": "Points and recognition",
+        "on": "On",
+        "off": "Off",
+        "hint": "When off, learners see 0 points and nothing new is earned. Badges and certificates are not affected."
+      },
+      "col": {
+        "action": "Action",
+        "earns": "What earns it",
+        "default": "Default",
+        "points": "Points",
+        "enabled": "Enabled"
+      },
+      "setPerPath": "set per path",
+      "ruleOff": "Off",
+      "pointsAria": "Points for {activity}",
+      "enabledAria": "{activity} enabled",
+      "locked": {
+        "title": "Scoring rules are locked",
+        "body": "Locked by {name} on {date}. Unlock them to make changes.",
+        "bodyNoName": "Locked on {date}. Unlock them to make changes."
+      },
+      "btn": {
+        "reset": "Reset to defaults",
+        "save": "Save",
+        "saveLock": "Save and lock",
+        "unlock": "Unlock to edit",
+        "saving": "Saving",
+        "cancel": "Cancel",
+        "confirm": "Confirm"
+      },
+      "confirm": {
+        "saveTitle": "Save scoring rules?",
+        "saveBody": "Points already earned are not changed. New values apply from now on.",
+        "saveLockTitle": "Save and lock the rules?",
+        "saveLockBody": "Points already earned are not changed. New values apply from now on. Nobody can edit the rules until you unlock them.",
+        "resetTitle": "Reset to defaults?",
+        "resetBody": "Every rule goes back to its default value and is switched on. Points already earned are not changed.",
+        "unlockTitle": "Unlock the rules?",
+        "unlockBody": "Admins with this permission will be able to edit the point values again.",
+        "changes": "Changes",
+        "from": "{from} to {to}",
+        "switchOn": "switched on",
+        "switchOff": "switched off"
+      },
+      "toast": {
+        "saved": "Scoring rules saved",
+        "noChange": "Nothing changed, so nothing was saved",
+        "reset": "Scoring rules reset to defaults",
+        "locked": "Scoring rules saved and locked",
+        "unlocked": "Scoring rules unlocked"
+      },
+      "error": {
+        "required": "Enter a number",
+        "whole": "Use a whole number",
+        "min": "Use 0 or more",
+        "max": "Use 1000 or less",
+        "invalid": "Fix the highlighted points before saving",
+        "generic": "Could not save. Please try again."
+      },
+      "unsaved": "You have unsaved changes"
+    },
+    "adjust": {
+      "title": "Adjust points",
+      "for": "For {name}",
+      "current": "Current total: {n} points",
+      "mode": {
+        "label": "How",
+        "add": "Add or remove",
+        "set": "Set total to"
+      },
+      "addLabel": "Points to add or remove",
+      "addHint": "Use a minus sign to remove, for example -20.",
+      "setLabel": "New total",
+      "reasonLabel": "Reason",
+      "reasonHint": "The learner sees this reason in their points history.",
+      "counter": "{n} of 200",
+      "preview": "New total: {n} points",
+      "submit": "Save adjustment",
+      "saving": "Saving",
+      "cancel": "Cancel",
+      "success": "Points adjusted. {name} now has {n} points.",
+      "error": {
+        "whole": "Use a whole number",
+        "zero": "Enter a number other than 0",
+        "tooBig": "That number is too large",
+        "negative": "The total cannot be below 0",
+        "same": "The learner already has that total",
+        "belowZero": "This would take the total below 0",
+        "reasonRequired": "Give a reason",
+        "reasonLong": "Keep the reason to 200 characters",
+        "generic": "Could not adjust the points. Please try again."
+      }
+    },
+    "adjustments": {
+      "title": "Recent adjustments",
+      "sub": "Points added or removed by hand. Undo adds the opposite adjustment.",
+      "loadError": "Failed to load adjustments",
+      "empty": "No manual adjustments yet.",
+      "by": "by {name} on {date}",
+      "undo": "Undo",
+      "undone": "Undone",
+      "undoLabel": "Undo this adjustment",
+      "undoRow": "This is an undo",
+      "undoTitle": "Undo this adjustment?",
+      "undoBody": "{name}'s total changes by {delta} points. The original stays in the record.",
+      "undoConfirm": "Undo adjustment",
+      "undoSuccess": "Adjustment undone",
+      "more": "Show more",
+      "total": "{count, plural, one {# adjustment} other {# adjustments}}",
+      "undoCancel": "Cancel"
     }
   }
 }

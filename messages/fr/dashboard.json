@@ -145,7 +145,8 @@
       "pointsSub": "Grâce à votre activité",
       "rankOf": "sur {count} apprenants",
       "rankNone": "Non classé",
-      "badgesSub": "Obtenus jusqu’ici"
+      "badgesSub": "Obtenus jusqu’ici",
+      "pointsPaused": "Points suspendus"
     },
     "community": {
       "title": "Communauté d'apprentissage",

@@ -6,6 +6,7 @@
  */
 import { test, expect, fx, signIn, db } from './support.mjs';
 import { choose, uniq } from './helpers-2.mjs';
+import { learnerIn } from './helpers-3.mjs';
 
 const SEAT_RE = /Seat Licence: (\d+) of (\d+) seats used/;
 
@@ -108,4 +109,29 @@ test('admin adds, re-roles, deactivates and reactivates a person; seats follow',
   for (const label of ['Admin', 'Manager', 'Learner', 'Trainer']) {
     await expect(page.getByRole('heading', { name: label, exact: true })).toBeVisible();
   }
+});
+
+test('admin adjusts a learner\'s points from the People row, and a removal below zero is refused', async ({ page }) => {
+  const f = fx();
+  const learner = await learnerIn('A', 'Engineering', 'Pa');
+  await signIn(page, f.A.admin);
+  await page.goto('/admin/users');
+  await page.getByPlaceholder('Search by name or email…').fill(learner.email);
+  const row = page.locator('tr', { hasText: learner.email });
+  await expect(row).toBeVisible();
+  await row.getByRole('button', { name: `Adjust points for ${learner.name}` }).click();
+
+  const dlg = page.getByRole('dialog');
+  const why = uniq('People award');
+  await dlg.getByLabel('Points to add or remove').fill('-5');
+  await dlg.getByLabel('Reason').fill('Too far');
+  await dlg.getByRole('button', { name: 'Save adjustment' }).click();
+  await expect(dlg.getByText(/below 0/)).toBeVisible();
+
+  await dlg.getByLabel('Points to add or remove').fill('30');
+  await dlg.getByLabel('Reason').fill(why);
+  await dlg.getByRole('button', { name: 'Save adjustment' }).click();
+  await expect(dlg).toBeHidden();
+  const rows = await db('SELECT delta, reason FROM point_adjustments WHERE user_id = $1', [learner.id]);
+  expect(rows).toEqual([{ delta: 30, reason: why }]);
 });

@@ -473,7 +473,8 @@
         "allTime": "DEPUIS LE DÉBUT",
         "completion": "ACHÈVEMENT",
         "score": "SCORE",
-        "badge": "BADGE"
+        "badge": "BADGE",
+        "actions": "ACTIONS"
       },
       "badge": {
         "Gold": "Or",
@@ -482,7 +483,18 @@
         "On Track": "Dans les temps",
         "Rising Star": "Étoile montante",
         "Needs Push": "À relancer"
-      }
+      },
+      "tabs": {
+        "label": "Vues du classement",
+        "rankings": "Classement",
+        "scoring": "Règles de points"
+      },
+      "adjustAction": "Ajuster les points de {name}",
+      "paused": {
+        "title": "Les points sont suspendus",
+        "body": "La gamification est désactivée : les apprenants voient 0 point et ne sont pas classés. Les totaux ici montrent les points réels."
+      },
+      "adjustShort": "Ajuster"
     },
     "pages": {
       "dashboard": {
@@ -625,6 +637,124 @@
         "jobLevel": "Niveau de poste"
       },
       "noReport": "Cette sélection n'a produit aucun rapport. Élargissez la période ou retirez un filtre."
+    },
+    "scoring": {
+      "title": "Règles de points",
+      "sub": "Définissez les points de chaque activité. Les nouvelles valeurs s'appliquent à partir de maintenant ; les points déjà gagnés gardent leur valeur d'origine.",
+      "loadError": "Impossible de charger les règles de points",
+      "version": "Version {n}",
+      "defaultsInForce": "Valeurs par défaut en vigueur, rien d'enregistré",
+      "gamification": {
+        "label": "Points et reconnaissance",
+        "on": "Activé",
+        "off": "Désactivé",
+        "hint": "Désactivé, les apprenants voient 0 point et rien de nouveau n'est gagné. Badges et certificats ne changent pas."
+      },
+      "col": {
+        "action": "Action",
+        "earns": "Ce qui la rapporte",
+        "default": "Par défaut",
+        "points": "Points",
+        "enabled": "Activée"
+      },
+      "setPerPath": "défini par parcours",
+      "ruleOff": "Désactivée",
+      "pointsAria": "Points pour {activity}",
+      "enabledAria": "{activity} activée",
+      "locked": {
+        "title": "Les règles de points sont verrouillées",
+        "body": "Verrouillées par {name} le {date}. Déverrouillez pour modifier.",
+        "bodyNoName": "Verrouillées le {date}. Déverrouillez pour modifier."
+      },
+      "btn": {
+        "reset": "Rétablir les valeurs par défaut",
+        "save": "Enregistrer",
+        "saveLock": "Enregistrer et verrouiller",
+        "unlock": "Déverrouiller pour modifier",
+        "saving": "Enregistrement",
+        "cancel": "Annuler",
+        "confirm": "Confirmer"
+      },
+      "confirm": {
+        "saveTitle": "Enregistrer les règles de points ?",
+        "saveBody": "Les points déjà gagnés ne changent pas. Les nouvelles valeurs s'appliquent à partir de maintenant.",
+        "saveLockTitle": "Enregistrer et verrouiller les règles ?",
+        "saveLockBody": "Les points déjà gagnés ne changent pas. Les nouvelles valeurs s'appliquent à partir de maintenant. Personne ne peut modifier les règles avant le déverrouillage.",
+        "resetTitle": "Rétablir les valeurs par défaut ?",
+        "resetBody": "Chaque règle retrouve sa valeur par défaut et est activée. Les points déjà gagnés ne changent pas.",
+        "unlockTitle": "Déverrouiller les règles ?",
+        "unlockBody": "Les administrateurs disposant de cette autorisation pourront de nouveau modifier les valeurs.",
+        "changes": "Modifications",
+        "from": "{from} à {to}",
+        "switchOn": "activée",
+        "switchOff": "désactivée"
+      },
+      "toast": {
+        "saved": "Règles de points enregistrées",
+        "noChange": "Rien n'a changé, rien n'a été enregistré",
+        "reset": "Règles rétablies par défaut",
+        "locked": "Règles enregistrées et verrouillées",
+        "unlocked": "Règles déverrouillées"
+      },
+      "error": {
+        "required": "Saisissez un nombre",
+        "whole": "Utilisez un nombre entier",
+        "min": "Utilisez 0 ou plus",
+        "max": "Utilisez 1000 ou moins",
+        "invalid": "Corrigez les points signalés avant d'enregistrer",
+        "generic": "Enregistrement impossible. Réessayez."
+      },
+      "unsaved": "Vous avez des modifications non enregistrées"
+    },
+    "adjust": {
+      "title": "Ajuster les points",
+      "for": "Pour {name}",
+      "current": "Total actuel : {n} points",
+      "mode": {
+        "label": "Comment",
+        "add": "Ajouter ou retirer",
+        "set": "Définir le total"
+      },
+      "addLabel": "Points à ajouter ou retirer",
+      "addHint": "Utilisez un signe moins pour retirer, par exemple -20.",
+      "setLabel": "Nouveau total",
+      "reasonLabel": "Motif",
+      "reasonHint": "L'apprenant voit ce motif dans son historique de points.",
+      "counter": "{n} sur 200",
+      "preview": "Nouveau total : {n} points",
+      "submit": "Enregistrer l'ajustement",
+      "saving": "Enregistrement",
+      "cancel": "Annuler",
+      "success": "Points ajustés. {name} a maintenant {n} points.",
+      "error": {
+        "whole": "Utilisez un nombre entier",
+        "zero": "Saisissez un nombre autre que 0",
+        "tooBig": "Ce nombre est trop grand",
+        "negative": "Le total ne peut pas être inférieur à 0",
+        "same": "L'apprenant a déjà ce total",
+        "belowZero": "Le total passerait sous 0",
+        "reasonRequired": "Indiquez un motif",
+        "reasonLong": "Limitez le motif à 200 caractères",
+        "generic": "Impossible d'ajuster les points. Réessayez."
+      }
+    },
+    "adjustments": {
+      "title": "Ajustements récents",
+      "sub": "Points ajoutés ou retirés à la main. Annuler ajoute l'ajustement inverse.",
+      "loadError": "Impossible de charger les ajustements",
+      "empty": "Aucun ajustement manuel pour l'instant.",
+      "by": "par {name} le {date}",
+      "undo": "Annuler",
+      "undone": "Annulé",
+      "undoLabel": "Annuler cet ajustement",
+      "undoRow": "Ceci est une annulation",
+      "undoTitle": "Annuler cet ajustement ?",
+      "undoBody": "Le total de {name} change de {delta} points. L'original reste dans l'historique.",
+      "undoConfirm": "Annuler l'ajustement",
+      "undoSuccess": "Ajustement annulé",
+      "more": "Afficher plus",
+      "total": "{count, plural, one {# ajustement} other {# ajustements}}",
+      "undoCancel": "Annuler"
     }
   }
 }

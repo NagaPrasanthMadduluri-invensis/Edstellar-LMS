@@ -145,7 +145,8 @@
       "pointsSub": "من نشاطك",
       "rankOf": "من أصل {count} متعلمين",
       "rankNone": "غير مصنف",
-      "badgesSub": "حصلت عليها حتى الآن"
+      "badgesSub": "حصلت عليها حتى الآن",
+      "pointsPaused": "النقاط متوقفة"
     },
     "community": {
       "title": "مجتمع التعلم",

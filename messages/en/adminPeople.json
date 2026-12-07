@@ -142,7 +142,8 @@
       "request_services": "Request Edstellar services",
       "manage_organization": "Edit organization settings",
       "moderate_community": "Moderate the learning community",
-      "manage_referrals": "Refer companies to Edstellar"
+      "manage_referrals": "Refer companies to Edstellar",
+      "manage_scoring": "Adjust points and edit scoring rules"
     },
     "users": {
       "header": {
@@ -361,7 +362,8 @@
         "badManagers": "{count, plural, one {# row will fail on the Manager column: the address is not an active user here, or it is the learner's own. Fix the address, add the manager first, or clear the column.} other {# rows will fail on the Manager column: the address is not an active user here, or it is the learner's own. Fix the address, add the manager first, or clear the column.}}",
         "uploading": "Uploading…",
         "upload": "Upload {count} Users"
-      }
+      },
+      "adjustPoints": "Adjust points for {name}"
     },
     "skills": {
       "title": "Skills held",

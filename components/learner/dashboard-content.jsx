@@ -193,6 +193,10 @@ export function DashboardContent() {
     streak = 0, certificates = null, points_this_month = 0,
   } = data;
 
+  // Contract names the flag `pointsPaused`; the dashboard payload is otherwise
+  // snake_case, so either spelling is read.
+  const pointsPaused = Boolean(data.pointsPaused ?? data.points_paused);
+
   const inProgressCount = stats.in_progress_courses ?? 0;
   const yetToStart = stats.yet_to_start ?? 0;
   const inProgressCourses = enrolled_courses.filter((c) => c.status === "in-progress");
@@ -246,6 +250,7 @@ export function DashboardContent() {
       <DashboardAchievements
         points={points}
         pointsThisMonth={points_this_month}
+        pointsPaused={pointsPaused}
         rank={rank}
         rankOf={rank_of}
         boardOn={cohort_leaderboard != null}

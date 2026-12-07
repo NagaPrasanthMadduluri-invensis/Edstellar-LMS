@@ -142,7 +142,8 @@
       "request_services": "Solicitar servicios de Edstellar",
       "manage_organization": "Editar la configuración de la organización",
       "moderate_community": "Moderar la comunidad de aprendizaje",
-      "manage_referrals": "Recomendar empresas a Edstellar"
+      "manage_referrals": "Recomendar empresas a Edstellar",
+      "manage_scoring": "Ajustar puntos y editar reglas de puntos"
     },
     "users": {
       "header": {
@@ -361,7 +362,8 @@
         "badManagers": "{count, plural, one {# fila fallará en la columna Responsable: la dirección no es de un usuario activo aquí, o es la del propio participante. Corrige la dirección, añade primero al responsable o vacía la columna.} other {# filas fallarán en la columna Responsable: la dirección no es de un usuario activo aquí, o es la del propio participante. Corrige la dirección, añade primero al responsable o vacía la columna.}}",
         "uploading": "Subiendo…",
         "upload": "Subir {count} usuarios"
-      }
+      },
+      "adjustPoints": "Ajustar puntos de {name}"
     },
     "skills": {
       "title": "Habilidades adquiridas",

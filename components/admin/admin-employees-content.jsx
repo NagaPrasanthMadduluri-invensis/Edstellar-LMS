@@ -37,8 +37,9 @@ import {
   CheckCircle2, XCircle, Clock, Trophy, TrendingUp,
   ChevronDown, ChevronUp, CalendarDays, FileArchive, MinusCircle,
   Eye, Pencil, Power, Trash2, ShieldCheck, GraduationCap, Presentation, UserX,
-  Mail, ChevronLeft, ChevronRight,
+  Mail, ChevronLeft, ChevronRight, Sparkles,
 } from "lucide-react";
+import { AdjustPointsDialog } from "@/components/admin/adjust-points-dialog";
 import Text from "@/components/ui/text";
 import Box from "@/components/ui/box";
 import { useAuth } from "@/hooks/use-auth";
@@ -727,7 +728,7 @@ function ManagerField({ value, onChange, people, excludeId }) {
   );
 }
 
-function IconAction({ icon: Icon, label, onClick, disabled = false, danger = false, active = false }) {
+function IconAction({ icon: Icon, label, onClick, disabled = false, danger = false, active = false, className }) {
   return (
     <button
       type="button"
@@ -737,6 +738,7 @@ function IconAction({ icon: Icon, label, onClick, disabled = false, danger = fal
       onClick={onClick}
       className={cn(
         "flex size-7 items-center justify-center border transition-colors",
+        className,
         disabled
           ? "cursor-not-allowed border-line bg-surface-2 text-text-3/50"
           : danger
@@ -796,6 +798,8 @@ export function AdminEmployeesContent() {
      ever gets an entry without shell access. */
   const [orgRoles, setOrgRoles]             = useState(null);
   const [roleTarget, setRoleTarget]         = useState(null);
+  const canScore = can("manage_scoring");
+  const [pointsTarget, setPointsTarget]     = useState(null);
   const [roleChoice, setRoleChoice]         = useState("");
   const [roleSaving, setRoleSaving]         = useState(false);
   const [roleError, setRoleError]           = useState(null);
@@ -1575,6 +1579,14 @@ export function AdminEmployeesContent() {
                               }}
                             />
                           )}
+                          {canScore && emp.role === "learner" && emp.is_active && (
+                            <IconAction
+                              icon={Sparkles}
+                              className="size-11 md:size-7"
+                              label={t("adjustPoints", { name: `${emp.first_name} ${emp.last_name}` })}
+                              onClick={() => setPointsTarget(emp)}
+                            />
+                          )}
                           {canCreate && (
                           <IconAction
                             icon={Trash2}
@@ -1629,6 +1641,15 @@ export function AdminEmployeesContent() {
           </Box>
         )}
       </Card>
+
+      {/* ── Adjust points (manage_scoring) ── */}
+      {canScore && (
+        <AdjustPointsDialog
+          learner={pointsTarget ? { id: pointsTarget.id, name: `${pointsTarget.first_name} ${pointsTarget.last_name}` } : null}
+          open={Boolean(pointsTarget)}
+          onClose={() => setPointsTarget(null)}
+        />
+      )}
 
       {/* ── Change role ── */}
       <Dialog open={!!roleTarget} onOpenChange={(o) => { if (!o) setRoleTarget(null); }}>

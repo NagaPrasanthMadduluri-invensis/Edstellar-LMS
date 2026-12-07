@@ -145,7 +145,8 @@
       "pointsSub": "From your activity",
       "rankOf": "of {count} learners",
       "rankNone": "Not ranked",
-      "badgesSub": "Earned so far"
+      "badgesSub": "Earned so far",
+      "pointsPaused": "Points are paused"
     },
     "community": {
       "title": "Learning community",

@@ -145,7 +145,8 @@
       "pointsSub": "Pela sua atividade",
       "rankOf": "de {count} participantes",
       "rankNone": "Sem posição",
-      "badgesSub": "Conquistadas até agora"
+      "badgesSub": "Conquistadas até agora",
+      "pointsPaused": "Pontos pausados"
     },
     "community": {
       "title": "Comunidade de aprendizagem",

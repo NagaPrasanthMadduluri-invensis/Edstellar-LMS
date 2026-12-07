@@ -198,7 +198,13 @@
         "earnedBy": "What earns it",
         "points": "Points",
         "varies": "varies",
-        "unavailable": "Point rules are unavailable right now."
+        "unavailable": "Point rules are unavailable right now.",
+        "paused": {
+          "title": "Points are currently paused",
+          "body": "Point-based recognition is turned off right now by your L&D team."
+        },
+        "lockedNote": "Point values are set and finalised by your L&D administrator.",
+        "unlockedNote": "These are the current point values. Your L&D team may still be fine-tuning them."
       },
       "kudos": {
         "emptyTitle": "No kudos yet",
@@ -278,6 +284,12 @@
         "title": "My",
         "emphasis": "badges and points",
         "summary": "Every badge you have earned, the next one in reach, and where your points came from."
+      },
+      "pausedTitle": "Points are currently paused",
+      "pausedBody": "Point-based recognition is turned off right now by your L&D team. Your earlier points are listed below.",
+      "manual": {
+        "awarded": "Awarded by L&D: {reason}",
+        "adjusted": "Adjusted by L&D: {reason}"
       }
     },
     "certificates": {

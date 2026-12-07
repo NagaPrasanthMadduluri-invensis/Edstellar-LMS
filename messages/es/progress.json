@@ -198,7 +198,13 @@
         "earnedBy": "Qué la otorga",
         "points": "Puntos",
         "varies": "varía",
-        "unavailable": "Las reglas de puntos no están disponibles ahora mismo."
+        "unavailable": "Las reglas de puntos no están disponibles ahora mismo.",
+        "paused": {
+          "title": "Los puntos están en pausa",
+          "body": "Tu equipo de L&D ha desactivado ahora el reconocimiento por puntos."
+        },
+        "lockedNote": "Los valores de puntos los fija y finaliza tu administrador de L&D.",
+        "unlockedNote": "Estos son los valores de puntos actuales. Tu equipo de L&D aún puede ajustarlos."
       },
       "kudos": {
         "emptyTitle": "Aún no hay kudos",
@@ -278,6 +284,12 @@
         "title": "Mis",
         "emphasis": "insignias y puntos",
         "summary": "Cada insignia que has ganado, la siguiente a tu alcance y de dónde vienen tus puntos."
+      },
+      "pausedTitle": "Los puntos están en pausa",
+      "pausedBody": "Tu equipo de L&D ha desactivado ahora el reconocimiento por puntos. Tus puntos anteriores aparecen abajo.",
+      "manual": {
+        "awarded": "Otorgados por L&D: {reason}",
+        "adjusted": "Ajustados por L&D: {reason}"
       }
     },
     "certificates": {

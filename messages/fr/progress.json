@@ -198,7 +198,13 @@
         "earnedBy": "Ce qui la rapporte",
         "points": "Points",
         "varies": "variable",
-        "unavailable": "Les règles de points ne sont pas disponibles pour le moment."
+        "unavailable": "Les règles de points ne sont pas disponibles pour le moment.",
+        "paused": {
+          "title": "Les points sont actuellement suspendus",
+          "body": "La reconnaissance par points est désactivée pour le moment par votre équipe L&D."
+        },
+        "lockedNote": "Les valeurs de points sont définies et arrêtées par votre administrateur L&D.",
+        "unlockedNote": "Ce sont les valeurs de points actuelles. Votre équipe L&D peut encore les ajuster."
       },
       "kudos": {
         "emptyTitle": "Aucun kudos pour l'instant",
@@ -278,6 +284,12 @@
         "title": "Mes",
         "emphasis": "badges et points",
         "summary": "Chaque badge obtenu, le prochain à portée de main et l'origine de vos points."
+      },
+      "pausedTitle": "Les points sont actuellement suspendus",
+      "pausedBody": "La reconnaissance par points est désactivée pour le moment par votre équipe L&D. Vos points précédents sont listés ci-dessous.",
+      "manual": {
+        "awarded": "Attribués par L&D : {reason}",
+        "adjusted": "Ajustés par L&D : {reason}"
       }
     },
     "certificates": {

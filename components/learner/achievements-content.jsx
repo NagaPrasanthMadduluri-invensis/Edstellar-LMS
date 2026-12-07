@@ -10,12 +10,13 @@ import { Skeleton } from "@/components/ui/skeleton";
 import {
   Target, Zap, Trophy, Hash, BookOpen,
   GraduationCap, MessageSquare, Rocket, Crown,
-  Lock, CheckCircle2,
+  Lock, CheckCircle2, PauseCircle,
 } from "lucide-react";
 import Text from "@/components/ui/text";
 import Box from "@/components/ui/box";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
+import { historyLabel, signedPoints } from "@/lib/scoring";
 
 /* ── Icon map ── */
 const ICONS = {
@@ -179,6 +180,17 @@ export function AchievementsContent() {
   return (
     <Box className="space-y-6">
 
+      {/* ── Points switched off by the L&D team: totals read 0, history stays. ── */}
+      {summary.pointsPaused && (
+        <Box role="status" className="flex items-start gap-3 rounded-xl border border-line bg-surface-2 p-4">
+          <PauseCircle aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-navy" />
+          <Box className="min-w-0">
+            <Text as="p" className="text-sm font-semibold">{t("pausedTitle")}</Text>
+            <Text as="p" className="text-xs text-text-2">{t("pausedBody")}</Text>
+          </Box>
+        </Box>
+      )}
+
       {/* ── Hero stats banner ── */}
       <Box className="rounded-xl bg-navy px-4 py-5 flex flex-wrap items-center gap-4 sm:px-6">
         {/* 3 stats */}
@@ -261,17 +273,22 @@ export function AchievementsContent() {
                 <tbody>
                   {pointsHistory.map((row, i) => {
                     const cfg = ACTIVITY_CFG[row.type] || {};
+                    // A manual adjustment reads "Awarded by L&D: <reason>" and may be negative.
+                    const manual = historyLabel(row);
+                    const pts = Number(row.points) || 0;
                     return (
                       <tr key={i} className="border-b last:border-0 hover:bg-muted/20 transition-colors">
                         <td className="py-3 px-5">
-                          <Text as="p" className={cn("font-semibold text-sm", cfg.color)}>{row.activity}</Text>
+                          <Text as="p" className={cn("font-semibold text-sm", cfg.color)}>
+                            {manual.kind === "plain" ? row.activity : t(`manual.${manual.kind}`, { reason: manual.reason })}
+                          </Text>
                         </td>
                         <td className="py-3 px-3 text-muted-foreground max-w-[200px]">
-                          <Text as="p" className="truncate text-sm">{row.detail}</Text>
+                          <Text as="p" className="truncate text-sm">{manual.kind === "plain" ? row.detail : ""}</Text>
                         </td>
                         <td className="py-3 px-3 text-muted-foreground text-sm whitespace-nowrap">{row.date}</td>
                         <td className="py-3 px-5 text-end">
-                          <Text as="span" className="text-sm font-bold text-navy">+{row.points}</Text>
+                          <Text as="span" className={cn("text-sm font-bold", pts < 0 ? "text-error" : "text-navy")}>{signedPoints(pts)}</Text>
                         </td>
                       </tr>
                     );

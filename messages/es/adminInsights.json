@@ -473,7 +473,8 @@
         "allTime": "HISTÓRICO",
         "completion": "FINALIZACIÓN",
         "score": "PUNTUACIÓN",
-        "badge": "INSIGNIA"
+        "badge": "INSIGNIA",
+        "actions": "ACCIONES"
       },
       "badge": {
         "Gold": "Oro",
@@ -482,7 +483,18 @@
         "On Track": "En camino",
         "Rising Star": "Estrella emergente",
         "Needs Push": "Necesita impulso"
-      }
+      },
+      "tabs": {
+        "label": "Vistas de la clasificación",
+        "rankings": "Clasificación",
+        "scoring": "Reglas de puntos"
+      },
+      "adjustAction": "Ajustar puntos de {name}",
+      "paused": {
+        "title": "Los puntos están en pausa",
+        "body": "La gamificación está desactivada: los alumnos ven 0 puntos y no aparecen en la clasificación. Los totales aquí muestran los puntos reales."
+      },
+      "adjustShort": "Ajustar"
     },
     "pages": {
       "dashboard": {
@@ -625,6 +637,124 @@
         "jobLevel": "Nivel laboral"
       },
       "noReport": "Esa selección no produjo ningún informe. Amplía el periodo o quita un filtro."
+    },
+    "scoring": {
+      "title": "Reglas de puntos",
+      "sub": "Define cuántos puntos da cada actividad. Los nuevos valores se aplican desde ahora; los puntos ya ganados conservan su valor original.",
+      "loadError": "No se pudieron cargar las reglas de puntos",
+      "version": "Versión {n}",
+      "defaultsInForce": "Valores predeterminados en vigor, nada guardado aún",
+      "gamification": {
+        "label": "Puntos y reconocimiento",
+        "on": "Activado",
+        "off": "Desactivado",
+        "hint": "Desactivado, los alumnos ven 0 puntos y no se gana nada nuevo. Las insignias y los certificados no cambian."
+      },
+      "col": {
+        "action": "Acción",
+        "earns": "Qué la otorga",
+        "default": "Predeterminado",
+        "points": "Puntos",
+        "enabled": "Activa"
+      },
+      "setPerPath": "se fija por ruta",
+      "ruleOff": "Desactivada",
+      "pointsAria": "Puntos de {activity}",
+      "enabledAria": "{activity} activada",
+      "locked": {
+        "title": "Las reglas de puntos están bloqueadas",
+        "body": "Bloqueadas por {name} el {date}. Desbloquéalas para hacer cambios.",
+        "bodyNoName": "Bloqueadas el {date}. Desbloquéalas para hacer cambios."
+      },
+      "btn": {
+        "reset": "Restablecer valores",
+        "save": "Guardar",
+        "saveLock": "Guardar y bloquear",
+        "unlock": "Desbloquear para editar",
+        "saving": "Guardando",
+        "cancel": "Cancelar",
+        "confirm": "Confirmar"
+      },
+      "confirm": {
+        "saveTitle": "¿Guardar las reglas de puntos?",
+        "saveBody": "Los puntos ya ganados no cambian. Los nuevos valores se aplican desde ahora.",
+        "saveLockTitle": "¿Guardar y bloquear las reglas?",
+        "saveLockBody": "Los puntos ya ganados no cambian. Los nuevos valores se aplican desde ahora. Nadie podrá editar las reglas hasta que las desbloquees.",
+        "resetTitle": "¿Restablecer los valores?",
+        "resetBody": "Cada regla vuelve a su valor predeterminado y se activa. Los puntos ya ganados no cambian.",
+        "unlockTitle": "¿Desbloquear las reglas?",
+        "unlockBody": "Los administradores con este permiso podrán volver a editar los valores.",
+        "changes": "Cambios",
+        "from": "de {from} a {to}",
+        "switchOn": "activada",
+        "switchOff": "desactivada"
+      },
+      "toast": {
+        "saved": "Reglas de puntos guardadas",
+        "noChange": "No hubo cambios, así que no se guardó nada",
+        "reset": "Reglas restablecidas",
+        "locked": "Reglas guardadas y bloqueadas",
+        "unlocked": "Reglas desbloqueadas"
+      },
+      "error": {
+        "required": "Introduce un número",
+        "whole": "Usa un número entero",
+        "min": "Usa 0 o más",
+        "max": "Usa 1000 o menos",
+        "invalid": "Corrige los puntos marcados antes de guardar",
+        "generic": "No se pudo guardar. Inténtalo de nuevo."
+      },
+      "unsaved": "Tienes cambios sin guardar"
+    },
+    "adjust": {
+      "title": "Ajustar puntos",
+      "for": "Para {name}",
+      "current": "Total actual: {n} puntos",
+      "mode": {
+        "label": "Cómo",
+        "add": "Sumar o restar",
+        "set": "Fijar total en"
+      },
+      "addLabel": "Puntos a sumar o restar",
+      "addHint": "Usa un signo menos para restar, por ejemplo -20.",
+      "setLabel": "Nuevo total",
+      "reasonLabel": "Motivo",
+      "reasonHint": "El alumno ve este motivo en su historial de puntos.",
+      "counter": "{n} de 200",
+      "preview": "Nuevo total: {n} puntos",
+      "submit": "Guardar ajuste",
+      "saving": "Guardando",
+      "cancel": "Cancelar",
+      "success": "Puntos ajustados. {name} tiene ahora {n} puntos.",
+      "error": {
+        "whole": "Usa un número entero",
+        "zero": "Introduce un número distinto de 0",
+        "tooBig": "Ese número es demasiado grande",
+        "negative": "El total no puede ser inferior a 0",
+        "same": "El alumno ya tiene ese total",
+        "belowZero": "Esto dejaría el total por debajo de 0",
+        "reasonRequired": "Indica un motivo",
+        "reasonLong": "Limita el motivo a 200 caracteres",
+        "generic": "No se pudieron ajustar los puntos. Inténtalo de nuevo."
+      }
+    },
+    "adjustments": {
+      "title": "Ajustes recientes",
+      "sub": "Puntos sumados o restados a mano. Deshacer añade el ajuste contrario.",
+      "loadError": "No se pudieron cargar los ajustes",
+      "empty": "Aún no hay ajustes manuales.",
+      "by": "por {name} el {date}",
+      "undo": "Deshacer",
+      "undone": "Deshecho",
+      "undoLabel": "Deshacer este ajuste",
+      "undoRow": "Esto es una reversión",
+      "undoTitle": "¿Deshacer este ajuste?",
+      "undoBody": "El total de {name} cambia en {delta} puntos. El original queda en el registro.",
+      "undoConfirm": "Deshacer ajuste",
+      "undoSuccess": "Ajuste deshecho",
+      "more": "Mostrar más",
+      "total": "{count, plural, one {# ajuste} other {# ajustes}}",
+      "undoCancel": "Cancelar"
     }
   }
 }
