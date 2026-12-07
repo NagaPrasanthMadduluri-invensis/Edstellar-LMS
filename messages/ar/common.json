@@ -58,5 +58,8 @@
     "changePassword": "تغيير كلمة المرور",
     "logout": "تسجيل الخروج",
     "integrations": "التكاملات"
+  },
+  "goal": {
+    "orgYearly": "هدف مؤسستك لعام {year}: {yearly} ساعة في السنة، {monthly} ساعة في الشهر."
   }
 }

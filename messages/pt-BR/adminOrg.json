@@ -226,8 +226,17 @@
         "linkedinLabel": "ID da página da empresa no LinkedIn",
         "linkedinHelp": "Opcional. Faz da sua organização a emissora, com o logotipo, quando os aprendizes adicionam um certificado ao LinkedIn. É o número no endereço de administração da página: linkedin.com/company/NÚMERO/admin.",
         "linkedinPh": "Por exemplo 1234567",
-        "linkedinInvalid": "Use apenas o número da página, só dígitos e sem espaços."
-      }
+        "linkedinInvalid": "Use apenas o número da página, só dígitos e sem espaços.",
+        "yearlyGoalLabel": "Meta de horas de aprendizagem da organização para {year}",
+        "yearlyGoalUnit": "horas neste ano, por colaborador",
+        "yearlyGoalHelp": "Deixe em branco para usar o padrão de {hours} horas por ano. Os alunos veem um doze avos como meta mensal.",
+        "yearlyGoalHelpSet": "Os alunos veem {monthly} horas por mês como meta.",
+        "yearlyGoalInvalid": "Informe horas inteiras de 1 a 2000."
+      },
+      "yearlyGoal": "Meta de horas de aprendizagem para {year}",
+      "yearlyGoalView": "Para cada colaborador. Meta mensal: {monthly} h.",
+      "yearlyGoalDefault": "Não definida, vale o padrão. Meta mensal: {monthly} h.",
+      "yearlyGoalHours": "{hours} h"
     },
     "emailTypes": {
       "course_assigned": "Curso atribuído",

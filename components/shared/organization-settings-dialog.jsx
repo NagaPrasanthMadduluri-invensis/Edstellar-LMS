@@ -4,7 +4,7 @@ import { useDates } from "@/lib/use-dates";
 import { useEffect, useState } from "react";
 import {
   AlertTriangle, BookOpen, Building2, CalendarCheck, CalendarClock,
-  CheckCircle2, Globe, Lock, MessageSquare, Trophy, Users,
+  CheckCircle2, Globe, Lock, MessageSquare, Target, Trophy, Users,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -265,6 +265,26 @@ function OrgView({ org: o, canEdit, onEdit }) {
               {LOCALE_NAMES[o.default_locale] ?? LOCALE_NAMES.en}
             </Text>
           </Box>
+          {/* Learning-hours goal for the year (0099). Every monthly goal
+              learners see is this divided by 12. */}
+          <Box className="mt-px flex items-center gap-3 border border-line bg-surface px-3.5 py-3" data-testid="org-yearly-goal">
+            <Box className="flex size-8 shrink-0 items-center justify-center bg-accent-tint text-accent-blue">
+              <Target className="size-4" />
+            </Box>
+            <Box className="min-w-0 flex-1">
+              <Text as="p" className="text-[13px] font-semibold text-ink">
+                {t("yearlyGoal", { year: o.goal_year ?? new Date().getFullYear() })}
+              </Text>
+              <Text as="p" className="text-[11px] text-text-3">
+                {o.yearly_hours_goal == null
+                  ? t("yearlyGoalDefault", { monthly: o.monthly_hours_goal ?? 10 })
+                  : t("yearlyGoalView", { monthly: o.monthly_hours_goal })}
+              </Text>
+            </Box>
+            <Text as="span" className="chip chip-complete shrink-0">
+              {t("yearlyGoalHours", { hours: o.effective_yearly_hours_goal ?? 120 })}
+            </Text>
+          </Box>
         </Box>
 
         <Box>
@@ -389,6 +409,7 @@ function OrgForm({ org: o, onCancel, onSaved }) {
     leaderboard_name_display: o.leaderboard_name_display ?? DEFAULT_LEADERBOARD_NAME_DISPLAY,
     default_locale: o.default_locale ?? "en",
     linkedin_page_id: o.linkedin_page_id ?? "",
+    yearly_hours_goal: o.yearly_hours_goal == null ? "" : String(o.yearly_hours_goal),
   });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
@@ -396,6 +417,11 @@ function OrgForm({ org: o, onCancel, onSaved }) {
   const set = (k, v) => setForm((p) => ({ ...p, [k]: v }));
   // Digits only, mirroring the API's check, so the admin hears it while typing.
   const linkedinInvalid = form.linkedin_page_id.trim() !== "" && !/^\d{1,20}$/.test(form.linkedin_page_id.trim());
+  // Whole hours, 1 to 2000, mirroring the API (common/hours-goal.ts). Empty = the default.
+  const goalText = form.yearly_hours_goal.trim();
+  const goalInvalid = goalText !== "" && (!/^\d{1,4}$/.test(goalText) || Number(goalText) < 1 || Number(goalText) > 2000);
+  const goalYear = o.goal_year ?? new Date().getFullYear();
+  const goalMonthly = goalText && !goalInvalid ? Math.round((Number(goalText) / 12) * 10) / 10 : null;
 
   async function save() {
     setSaving(true);
@@ -412,6 +438,7 @@ function OrgForm({ org: o, onCancel, onSaved }) {
           leaderboard_name_display: form.leaderboard_name_display,
           default_locale: form.default_locale,
           linkedin_page_id: form.linkedin_page_id.trim() || null,
+          yearly_hours_goal: goalText ? Number(goalText) : null,
         },
       });
       onSaved(organization);
@@ -585,6 +612,32 @@ function OrgForm({ org: o, onCancel, onSaved }) {
           </Text>
         </Box>
 
+        {/* Learning-hours goal for the year (0099). */}
+        <Box className="space-y-1.5">
+          <Label htmlFor="org-yearly-goal">{t("form.yearlyGoalLabel", { year: goalYear })}</Label>
+          <Box className="flex items-center gap-2">
+            <Input
+              id="org-yearly-goal"
+              inputMode="numeric"
+              value={form.yearly_hours_goal}
+              onChange={(e) => set("yearly_hours_goal", e.target.value)}
+              placeholder={String(o.default_yearly_hours_goal ?? 120)}
+              maxLength={4}
+              className="w-28"
+              aria-invalid={goalInvalid}
+              aria-describedby="org-yearly-goal-help"
+            />
+            <Text as="span" className="text-[12px] text-text-2">{t("form.yearlyGoalUnit")}</Text>
+          </Box>
+          <Text as="p" id="org-yearly-goal-help" className={goalInvalid ? "text-[10.5px] text-danger" : "text-[10.5px] text-text-3"}>
+            {goalInvalid
+              ? t("form.yearlyGoalInvalid")
+              : goalMonthly !== null
+                ? t("form.yearlyGoalHelpSet", { monthly: goalMonthly })
+                : t("form.yearlyGoalHelp", { hours: o.default_yearly_hours_goal ?? 120 })}
+          </Text>
+        </Box>
+
         <Box className="flex items-start gap-2 border border-line bg-surface-2 px-3 py-2">
           <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-text-3" />
           <Text as="p" className="text-[11.5px] leading-relaxed text-text-2">
@@ -603,7 +656,7 @@ function OrgForm({ org: o, onCancel, onSaved }) {
         <Button variant="outline" onClick={onCancel} disabled={saving}>{t("form.cancel")}</Button>
         <Button
           onClick={save}
-          disabled={saving || !form.name.trim() || linkedinInvalid}
+          disabled={saving || !form.name.trim() || linkedinInvalid || goalInvalid}
           className="cursor-pointer rounded-none bg-navy text-accent-soft hover:bg-accent-blue hover:text-white"
         >
           {saving ? t("form.saving") : t("form.save")}

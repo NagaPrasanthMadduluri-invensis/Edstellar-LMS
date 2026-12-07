@@ -226,8 +226,17 @@
         "linkedinLabel": "LinkedIn Company Page ID",
         "linkedinHelp": "Optional. Makes your organisation the issuer, with its logo, when learners add a certificate to LinkedIn. It is the number in your page's admin address: linkedin.com/company/NUMBER/admin.",
         "linkedinPh": "For example 1234567",
-        "linkedinInvalid": "Use the page's number only, digits with no spaces."
-      }
+        "linkedinInvalid": "Use the page's number only, digits with no spaces.",
+        "yearlyGoalLabel": "Learning hours goal of the organisation for {year}",
+        "yearlyGoalUnit": "hours this year, per employee",
+        "yearlyGoalHelp": "Leave empty to use the default of {hours} hours a year. Learners see one twelfth of it as their monthly goal.",
+        "yearlyGoalHelpSet": "Learners see {monthly} hours a month as their goal.",
+        "yearlyGoalInvalid": "Enter whole hours from 1 to 2000."
+      },
+      "yearlyGoal": "Learning hours goal for {year}",
+      "yearlyGoalView": "For every employee. Monthly goal: {monthly} h.",
+      "yearlyGoalDefault": "Not set, so the default applies. Monthly goal: {monthly} h.",
+      "yearlyGoalHours": "{hours} h"
     },
     "emailTypes": {
       "course_assigned": "Course assigned",

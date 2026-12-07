@@ -226,8 +226,17 @@
         "linkedinLabel": "رقم صفحة الشركة على LinkedIn",
         "linkedinHelp": "اختياري. يجعل مؤسستك الجهة المصدرة، مع شعارها، عندما يضيف المتعلمون شهادة إلى LinkedIn. هو الرقم في عنوان إدارة صفحتك: linkedin.com/company/الرقم/admin.",
         "linkedinPh": "مثال 1234567",
-        "linkedinInvalid": "استخدم رقم الصفحة فقط، أرقامًا دون مسافات."
-      }
+        "linkedinInvalid": "استخدم رقم الصفحة فقط، أرقامًا دون مسافات.",
+        "yearlyGoalLabel": "هدف ساعات التعلم للمؤسسة لعام {year}",
+        "yearlyGoalUnit": "ساعة هذا العام لكل موظف",
+        "yearlyGoalHelp": "اتركه فارغًا لاستخدام القيمة الافتراضية {hours} ساعة في السنة. يرى المتعلمون جزءًا من اثني عشر منها كهدف شهري.",
+        "yearlyGoalHelpSet": "يرى المتعلمون {monthly} ساعة شهريًا كهدف لهم.",
+        "yearlyGoalInvalid": "أدخل عدد ساعات صحيحًا من 1 إلى 2000."
+      },
+      "yearlyGoal": "هدف ساعات التعلم لعام {year}",
+      "yearlyGoalView": "لكل موظف. الهدف الشهري: {monthly} ساعة.",
+      "yearlyGoalDefault": "غير محدد، لذا تُطبق القيمة الافتراضية. الهدف الشهري: {monthly} ساعة.",
+      "yearlyGoalHours": "{hours} ساعة"
     },
     "emailTypes": {
       "course_assigned": "إسناد دورة",

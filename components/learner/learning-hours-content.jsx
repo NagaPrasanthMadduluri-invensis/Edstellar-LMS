@@ -1,5 +1,6 @@
 "use client";
 
+import { OrgGoalNote } from "@/components/shared/org-goal-note";
 import { apiClient } from "@/lib/api-client";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
@@ -204,6 +205,8 @@ export function LearningHoursContent() {
           options={GRANULARITIES.map((k) => ({ key: k, label: t(`granularity.${k}`) }))}
         />
       </Box>
+
+      <OrgGoalNote yearly={s.yearlyGoal} monthly={s.goal} year={s.goalYear} />
 
       {rows.length === 0 ? (
         <Card className="p-12 text-center">

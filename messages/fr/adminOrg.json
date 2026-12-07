@@ -226,8 +226,17 @@
         "linkedinLabel": "ID de la page entreprise LinkedIn",
         "linkedinHelp": "Facultatif. Fait de votre organisation l'émetteur, avec son logo, quand les apprenants ajoutent un certificat à LinkedIn. C'est le nombre dans l'adresse d'administration de votre page : linkedin.com/company/NOMBRE/admin.",
         "linkedinPh": "Par exemple 1234567",
-        "linkedinInvalid": "Indiquez uniquement le numéro de la page, en chiffres sans espaces."
-      }
+        "linkedinInvalid": "Indiquez uniquement le numéro de la page, en chiffres sans espaces.",
+        "yearlyGoalLabel": "Objectif d'heures de formation de l'organisation pour {year}",
+        "yearlyGoalUnit": "heures cette année, par employé",
+        "yearlyGoalHelp": "Laissez vide pour utiliser la valeur par défaut de {hours} heures par an. Les apprenants en voient un douzième comme objectif mensuel.",
+        "yearlyGoalHelpSet": "Les apprenants voient {monthly} heures par mois comme objectif.",
+        "yearlyGoalInvalid": "Saisissez un nombre entier d'heures entre 1 et 2000."
+      },
+      "yearlyGoal": "Objectif d'heures de formation pour {year}",
+      "yearlyGoalView": "Pour chaque employé. Objectif mensuel : {monthly} h.",
+      "yearlyGoalDefault": "Non défini, la valeur par défaut s'applique. Objectif mensuel : {monthly} h.",
+      "yearlyGoalHours": "{hours} h"
     },
     "emailTypes": {
       "course_assigned": "Cours assigné",

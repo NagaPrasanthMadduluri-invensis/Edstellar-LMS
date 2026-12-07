@@ -58,5 +58,8 @@
     "changePassword": "Cambiar contraseña",
     "logout": "Cerrar sesión",
     "integrations": "Integraciones"
+  },
+  "goal": {
+    "orgYearly": "Objetivo de su organización para {year}: {yearly} h al año, {monthly} h al mes."
   }
 }

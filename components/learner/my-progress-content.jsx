@@ -1,5 +1,6 @@
 "use client";
 
+import { OrgGoalNote } from "@/components/shared/org-goal-note";
 import { apiClient } from "@/lib/api-client";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -330,6 +331,7 @@ export function MyProgressContent() {
             </Box>
           </Box>
 
+          <OrgGoalNote yearly={learningHours.yearlyGoal} monthly={learningHours.goal} year={learningHours.goalYear} />
           <Box className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
             <HoursTile value={tc("hours", { n: learningHours.thisMonth })} label={t("hours.thisMonth")} tone="text-accent-blue"
               delta={<span className={cn("flex items-center justify-center gap-0.5", diffTone)}><DiffIcon className="size-3" />{t("hours.vsLast", { n: Math.abs(diff) })}</span>} />

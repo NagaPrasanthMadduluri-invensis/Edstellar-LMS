@@ -7,6 +7,7 @@ import { ChevronRight, Target, LayoutGrid } from "lucide-react";
 import Box from "@/components/ui/box";
 import Text from "@/components/ui/text";
 import { cn } from "@/lib/utils";
+import { OrgGoalNote } from "@/components/shared/org-goal-note";
 
 /**
  * Two informative Home tiles (2026-12-01, ui-ux-pro-max chart guidance).
@@ -104,6 +105,7 @@ export function DashboardMonth({ hours = 0, goal = 10, stats = {} }) {
               ? t("paceAhead", { hours: projected })
               : t("paceBehind", { hours: projected, perWeek })}
         </Text>
+        <OrgGoalNote className="mt-2" yearly={stats.yearly_hours_goal} monthly={goal} year={stats.goal_year} />
       </Box>
 
       {/* Your learning */}
