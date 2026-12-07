@@ -23,6 +23,9 @@ test('admin builds a live assessment; the learner fails, then passes, and earns 
   const notice = admin.getByTestId('no-assessment-notice');
   await expect(notice).toContainText('No assessment yet. Learners can complete this course without being checked.');
   await notice.getByRole('button', { name: 'Add assessment' }).click();
+  // Wait for the Assessments tab to draw: until it does, .last() is the
+  // notice's own button again, and clicking it twice opens no dialog (CI race).
+  await expect(admin.getByRole('heading', { name: 'No assessments yet' })).toBeVisible();
   await admin.getByRole('button', { name: 'Add assessment' }).last().click();
   const dlg = admin.getByRole('dialog');
   await dlg.getByPlaceholder('e.g. Module 1 knowledge check').fill(title);
