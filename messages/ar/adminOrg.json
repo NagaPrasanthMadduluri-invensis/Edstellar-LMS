@@ -54,6 +54,8 @@
         "pending": "قيد الانتظار",
         "in_discussion": "قيد النقاش",
         "proposal_sent": "أُرسل العرض",
+        "completed": "مكتمل",
+        "declined": "مرفوض",
         "closed": "مغلق"
       },
       "dialog": {
@@ -999,6 +1001,61 @@
       "50l_1fyot": "₹50L+",
       "anythingElseWeShould_5js9e": "هل هناك أي شيء آخر ينبغي أن نعرفه؟",
       "eGConstraintsPast_issfw": "مثال: القيود والتجارب السابقة وأصحاب المصلحة الداخليون والأنظمة المراد التكامل معها..."
+    },
+    "thread": {
+      "loading": "جارٍ التحميل…",
+      "loadFailed": "تعذّر تحميل هذا الطلب",
+      "courseTraining": "تدريب على دورات · {count, plural, one {# دورة} other {# دورات}}",
+      "readOnly": "للقراءة فقط",
+      "submitted": "تاريخ الإرسال",
+      "tenant": "المؤسسة",
+      "raisedBy": "مقدّم الطلب",
+      "timeline": "الجدول الزمني",
+      "budget": "الميزانية",
+      "courses": "الدورات",
+      "trainingDetails": "تفاصيل التدريب",
+      "participants": "المشاركون",
+      "level": "مستوى المشاركين",
+      "delivery": "طريقة التقديم",
+      "city": "المدينة",
+      "start": "البدء المفضّل",
+      "dates": "التواريخ",
+      "duration": "المدة",
+      "trainingContact": "جهة الاتصال",
+      "notes": "ملاحظات",
+      "levels": {
+        "new_hire": "موظف جديد",
+        "experienced": "ذو خبرة",
+        "manager": "مدير",
+        "senior_leader": "قيادي أول"
+      },
+      "modes": {
+        "onsite": "في الموقع",
+        "virtual": "افتراضي",
+        "hybrid": "مختلط"
+      },
+      "durations": {
+        "half_day": "نصف يوم",
+        "one_day": "يوم واحد",
+        "two_days": "يومان",
+        "custom": "مخصص"
+      },
+      "conversation": "المحادثة",
+      "empty": "لا توجد رسائل بعد. اكتب الرسالة الأولى أدناه.",
+      "edstellar": "إديستيلر",
+      "yourOrg": "مؤسستك",
+      "statusLine": "{author} غيّر الحالة إلى {to} · {date}",
+      "statusLineFrom": "{author} غيّر الحالة من {from} إلى {to} · {date}",
+      "closed": "هذا الطلب مغلق. أرسل طلبًا جديدًا للمتابعة.",
+      "replyLabel": "الرد",
+      "placeholder": "اكتب رسالة",
+      "send": "إرسال",
+      "sending": "جارٍ الإرسال…",
+      "sendFailed": "تعذّر إرسال الرسالة",
+      "counter": "{count} / {max}",
+      "open": "فتح المحادثة",
+      "unread": "{count} غير مقروءة",
+      "unreadLabel": "غير مقروءة"
     }
   }
 }

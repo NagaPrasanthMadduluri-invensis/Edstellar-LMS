@@ -21,6 +21,7 @@ import { InsightPanel } from "@/components/admin/insights/insight-panel";
 import { KpiStrip, StatTile } from "@/components/admin/insights/kpi-strip";
 import { AdminDashboardAiInsights } from "@/components/admin/dashboard-ai-insights";
 import { EngagementVsLearning } from "@/components/shared/engagement-vs-learning";
+import { MoreTimeRequestsPanel } from "@/components/admin/more-time-requests";
 import {
   fetchActionRequired,
   fetchAdminDashboard,
@@ -388,6 +389,9 @@ export function AdminDashboardContent() {
           </Box>
         )}
       </Panel>
+
+      {/* More time requests (0098): renders nothing unless some are waiting. */}
+      <MoreTimeRequestsPanel />
 
       <Box className="grid gap-4 lg:grid-cols-2">
         <Panel

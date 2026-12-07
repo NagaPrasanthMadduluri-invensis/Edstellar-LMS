@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import {
   ArrowRight, BarChart3, BookOpen, Building2, CheckCircle2, ClipboardList,
-  Crown, Handshake, Layers, Monitor, Paperclip, Search, Settings2, ShieldCheck,
+  Crown, Handshake, Layers, MessageSquare, Monitor, Paperclip, Search, Settings2, ShieldCheck,
   Sparkles, Target, TrendingUp, Trophy, Zap,
 } from "lucide-react";
 
@@ -22,14 +22,25 @@ import {
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
+import { ServiceRequestPanel } from "@/components/shared/service-request-thread";
 import { useAuth } from "@/hooks/use-auth";
 import {
-  createServiceRequest, fetchServiceRequests,
+  createServiceRequest, fetchServiceRequest, fetchServiceRequestMessages,
+  fetchServiceRequests, markServiceRequestRead, postServiceRequestMessage,
 } from "@/services/api/admin/admin-api";
 import {
-  BADGE_CHIP, SERVICE_GROUPS, catalogueKey, formFor, statusOf,
+  BADGE_CHIP, COURSE_TRAINING_KIND, SERVICE_GROUPS, catalogueKey, formFor,
+  parseRequestParam, statusOf, syncRequestParam,
 } from "@/lib/edstellar-services";
 import { cn } from "@/lib/utils";
+
+/** The organisation's side of the request conversation. */
+const THREAD_API = {
+  request: fetchServiceRequest,
+  messages: fetchServiceRequestMessages,
+  post: postServiceRequestMessage,
+  read: markServiceRequestRead,
+};
 
 /**
  * Icon name -> lucide component. The catalogue stores a NAME, not a component,
@@ -95,6 +106,7 @@ export function EdstellarServices() {
   const [mainTab, setMainTab] = useState(0);
   const [subTab, setSubTab] = useState(0);
   const [requesting, setRequesting] = useState(null);
+  const [openId, setOpenId] = useState(null);
 
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
@@ -113,6 +125,25 @@ export function EdstellarServices() {
   }, [user]);
 
   useEffect(() => { load(); }, [load]);
+
+  // A notification deep-links here with ?request=<id>.
+  useEffect(() => {
+    const id = parseRequestParam(window.location.search);
+    if (id) setOpenId(id);
+  }, []);
+
+  const openRequest = useCallback((id) => {
+    setOpenId(id);
+    syncRequestParam(id);
+  }, []);
+
+  // Opening a request clears its badge at once, before the round trip.
+  const clearUnread = useCallback((id) => {
+    setData((d) => d && ({
+      ...d,
+      requests: d.requests.map((r) => (r.id === id ? { ...r, unread_count: 0 } : r)),
+    }));
+  }, []);
 
   const group = SERVICE_GROUPS[mainTab];
   const sub = group.subGroups[Math.min(subTab, group.subGroups.length - 1)];
@@ -246,7 +277,18 @@ export function EdstellarServices() {
       </Box>
 
       {/* ── What this organization has already asked for ── */}
-      <RequestHistory data={data} error={error} />
+      <RequestHistory data={data} error={error} onOpen={openRequest} />
+
+      {openId && (
+        <ServiceRequestPanel
+          base="admin"
+          api={THREAD_API}
+          requestId={openId}
+          onClose={() => openRequest(null)}
+          onRead={clearUnread}
+          onChanged={load}
+        />
+      )}
 
       <RequestDialog
         service={requesting}
@@ -261,8 +303,9 @@ export function EdstellarServices() {
 
 /* ── Past requests ─────────────────────────────────────────────────────── */
 
-function RequestHistory({ data, error }) {
+function RequestHistory({ data, error, onOpen }) {
   const t = useTranslations("adminOrg.services");
+  const tt = useTranslations("adminOrg.thread");
   const tr = useCatalogueText();
   const format = useAppFormatter();
   if (error) {
@@ -284,15 +327,15 @@ function RequestHistory({ data, error }) {
       </Box>
 
       <Box className="overflow-x-auto border border-line bg-surface">
-        <table className="w-full min-w-[720px] border-collapse">
+        <table className="w-full min-w-[820px] border-collapse">
           <thead>
             <tr className="border-b border-line bg-surface-2">
-              {["refNo", "service", "submitted", "timeline", "budget", "status"].map((h) => (
+              {["refNo", "service", "submitted", "timeline", "budget", "status", "conversation"].map((h) => (
                 <th
                   key={h}
                   className="px-3.5 py-2.5 text-start font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-text-3"
                 >
-                  {t(`cols.${h}`)}
+                  {h === "conversation" ? tt("conversation") : t(`cols.${h}`)}
                 </th>
               ))}
             </tr>
@@ -306,12 +349,9 @@ function RequestHistory({ data, error }) {
                     {r.ref_no}
                   </td>
                   <td className="px-3.5 py-2.5 text-[12.5px] font-semibold text-ink">
-                    {tr(r.service)}
-                    {r.response_note && (
-                      <Text as="p" className="mt-0.5 text-[11px] font-normal text-text-2">
-                        {r.response_note}
-                      </Text>
-                    )}
+                    {r.kind === COURSE_TRAINING_KIND
+                      ? tt("courseTraining", { count: r.course_count })
+                      : tr(r.service)}
                   </td>
                   <td className="px-3.5 py-2.5 text-[11.5px] text-text-3">
                     {dateOnly(r.created_at, format)}
@@ -320,6 +360,25 @@ function RequestHistory({ data, error }) {
                   <td className="px-3.5 py-2.5 text-[11.5px] text-text-2">{r.budget ? tr(r.budget) : "—"}</td>
                   <td className="px-3.5 py-2.5">
                     <Text as="span" className={cn("chip", status.chip)}>{t(`status.${status.key}`)}</Text>
+                  </td>
+                  <td className="px-3.5 py-2.5">
+                    <Box className="flex items-center gap-2">
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        onClick={() => onOpen(r.id)}
+                        title={tt("open")}
+                        aria-label={`${tt("open")}: ${r.ref_no}`}
+                        className="size-11 cursor-pointer rounded-none sm:size-8"
+                      >
+                        <MessageSquare className="size-3.5" aria-hidden="true" />
+                      </Button>
+                      {r.unread_count > 0 && (
+                        <Text as="span" className="chip chip-progress">
+                          {tt("unread", { count: r.unread_count })}
+                        </Text>
+                      )}
+                    </Box>
                   </td>
                 </tr>
               );

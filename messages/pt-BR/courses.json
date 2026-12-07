@@ -476,6 +476,33 @@
       "earnedSoFar": "Ganhos até agora",
       "ofUpTo": "{earned} de até {max}",
       "earlyEarned": "Concluído antecipadamente"
+    },
+    "lock": {
+      "askCta": "Pedir mais tempo",
+      "pendingCta": "Mais tempo solicitado",
+      "exhaustedCta": "Ver curso",
+      "lineAsk": "Este curso passou do prazo, por isso está bloqueado. Peça mais tempo à sua equipe de L&D para continuar.",
+      "linePending": "Solicitação enviada. Sua equipe de L&D vai escolher um novo prazo.",
+      "lineExhausted": "Você usou as duas solicitações. Fale com sua equipe de L&D.",
+      "lineDeclined": "Sua última solicitação foi recusada: {note}",
+      "lineDeclinedNoNote": "Sua última solicitação foi recusada.",
+      "granted": "Mais tempo concedido até {date}",
+      "lessonLocked": "Bloqueada até você ganhar mais tempo",
+      "assessmentsLocked": "Bloqueada até você ganhar mais tempo",
+      "dialog": {
+        "title": "Pedir mais tempo",
+        "intro": "Conte à sua equipe de L&D por que você precisa de mais tempo em {course}. Ela vai escolher um novo prazo.",
+        "left": "{count, plural, one {Resta # solicitação para este curso.} other {Restam # solicitações para este curso.}}",
+        "reasonLabel": "Por que você precisa de mais tempo?",
+        "placeholder": "Por exemplo: fiquei de licença por duas semanas e preciso me atualizar.",
+        "counter": "{count} de {max} caracteres",
+        "tooShort": "Escreva pelo menos {min} caracteres.",
+        "send": "Enviar solicitação",
+        "sending": "Enviando",
+        "cancel": "Cancelar",
+        "failed": "Não foi possível enviar sua solicitação. Tente novamente.",
+        "sent": "Solicitação enviada. Sua equipe de L&D vai escolher um novo prazo."
+      }
     }
   }
 }

@@ -363,6 +363,20 @@
         "uploading": "Uploading…",
         "upload": "Upload {count} Users"
       },
+      "fromHr": "From HR",
+      "fromHrNote": "This person comes from the HR system. Fields you change here stop updating from HR.",
+      "lockedTitle": "Changed in LMS, HR updates paused",
+      "useHrValue": "Use HR value again",
+      "hrFields": {
+        "first_name": "First name",
+        "last_name": "Last name",
+        "email": "Email",
+        "department": "Department",
+        "location": "Location",
+        "job_role": "Job role",
+        "employee_id": "Employee ID",
+        "manager": "Manager"
+      },
       "adjustPoints": "Adjust points for {name}"
     },
     "skills": {

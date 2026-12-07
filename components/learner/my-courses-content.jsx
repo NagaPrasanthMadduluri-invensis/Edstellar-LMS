@@ -27,12 +27,14 @@ import { BRAND } from "@/lib/brand";
 import { categoryColor, categoryTint } from "@/lib/course-taxonomy";
 import { courseState, byUrgency, minutesLabel, earlyBonus } from "@/lib/course-state";
 import { useTranslations } from "next-intl";
+import { lockAction } from "@/lib/due-date-extensions";
 
 /* ── Course card (grid, vertical) ──
    Everything on the card comes from the API row and `courseState`, the one
    state mapping shared with the course page and Home (lib/course-state.js). */
 function CourseCard({ c }) {
   const t = useTranslations("courses.myCourses");
+  const tLock = useTranslations("courses.lock");
   const tState = useTranslations("courses.state");
   const dates = useDates();
   const { state, chip, days, assessmentDue } = courseState({ ...c, progress: c.progressPct });
@@ -99,7 +101,13 @@ function CourseCard({ c }) {
   // One action, named for the state (audit: CTA wording by state).
   let primary;
   let secondary = null;
-  if (isComplete) {
+  const lockAct = lockAction(c);
+  if (lockAct) {
+    // Due-date lock (0098): the one action is asking for more time.
+    primary = lockAct === "ask"
+      ? { label: tLock("askCta"), href: `${href}#more-time` }
+      : { label: tLock(lockAct === "pending" ? "pendingCta" : "exhaustedCta"), href };
+  } else if (isComplete) {
     primary = c.certificateId
       ? { label: tState("cta.certificate"), href: `/certifications?certificate=${c.certificatePublicId ?? c.certificateId}`, icon: "certificate" }
       : { label: tState("cta.review"), href };

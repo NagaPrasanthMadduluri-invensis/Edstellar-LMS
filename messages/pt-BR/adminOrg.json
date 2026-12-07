@@ -54,6 +54,8 @@
         "pending": "Pendente",
         "in_discussion": "Em conversa",
         "proposal_sent": "Proposta enviada",
+        "completed": "Concluída",
+        "declined": "Recusada",
         "closed": "Encerrada"
       },
       "dialog": {
@@ -999,6 +1001,61 @@
       "50l_1fyot": "₹50L+",
       "anythingElseWeShould_5js9e": "Mais alguma coisa que devemos saber?",
       "eGConstraintsPast_issfw": "ex.: restrições, experiências anteriores, stakeholders internos, sistemas para integrar..."
+    },
+    "thread": {
+      "loading": "Carregando…",
+      "loadFailed": "Não foi possível carregar esta solicitação",
+      "courseTraining": "Treinamento em cursos · {count, plural, one {# curso} other {# cursos}}",
+      "readOnly": "Somente leitura",
+      "submitted": "Enviada em",
+      "tenant": "Organização",
+      "raisedBy": "Solicitante",
+      "timeline": "Prazo",
+      "budget": "Orçamento",
+      "courses": "Cursos",
+      "trainingDetails": "Detalhes do treinamento",
+      "participants": "Participantes",
+      "level": "Nível dos participantes",
+      "delivery": "Modalidade",
+      "city": "Cidade",
+      "start": "Início preferido",
+      "dates": "Datas",
+      "duration": "Duração",
+      "trainingContact": "Contato",
+      "notes": "Observações",
+      "levels": {
+        "new_hire": "Recém-contratado",
+        "experienced": "Experiente",
+        "manager": "Gestor",
+        "senior_leader": "Líder sênior"
+      },
+      "modes": {
+        "onsite": "Presencial",
+        "virtual": "Virtual",
+        "hybrid": "Híbrido"
+      },
+      "durations": {
+        "half_day": "Meio período",
+        "one_day": "1 dia",
+        "two_days": "2 dias",
+        "custom": "Personalizada"
+      },
+      "conversation": "Conversa",
+      "empty": "Ainda não há mensagens. Escreva a primeira abaixo.",
+      "edstellar": "Edstellar",
+      "yourOrg": "Sua organização",
+      "statusLine": "{author} alterou o status para {to} · {date}",
+      "statusLineFrom": "{author} alterou o status de {from} para {to} · {date}",
+      "closed": "Esta solicitação está encerrada. Envie uma nova solicitação para continuar.",
+      "replyLabel": "Resposta",
+      "placeholder": "Escreva uma mensagem",
+      "send": "Enviar",
+      "sending": "Enviando…",
+      "sendFailed": "Não foi possível enviar a mensagem",
+      "counter": "{count} / {max}",
+      "open": "Abrir conversa",
+      "unread": "{count} não lidas",
+      "unreadLabel": "não lidas"
     }
   }
 }

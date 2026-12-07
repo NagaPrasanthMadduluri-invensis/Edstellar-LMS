@@ -32,6 +32,27 @@ export async function respondToServiceRequest({ requestId, data }) {
   });
 }
 
+/** The request conversation, oldest first; `closed` says whether replies are refused. */
+export async function fetchPlatformServiceRequestMessages({ requestId, limit, offset } = {}) {
+  const query = new URLSearchParams();
+  if (limit !== undefined) query.set("limit", String(limit));
+  if (offset !== undefined) query.set("offset", String(offset));
+  const qs = query.toString();
+  return apiClient(`/api/platform/service-requests/${requestId}/messages${qs ? `?${qs}` : ""}`);
+}
+
+export async function postPlatformServiceRequestMessage({ requestId, body }) {
+  return apiClient(`/api/platform/service-requests/${requestId}/messages`, {
+    method: "POST",
+    body: { body },
+  });
+}
+
+/** Clears Edstellar's unread count on one request. */
+export async function markPlatformServiceRequestRead({ requestId }) {
+  return apiClient(`/api/platform/service-requests/${requestId}/read`, { method: "POST" });
+}
+
 /* ── Referrals, across every tenant ── */
 
 export async function fetchPlatformReferrals({ status, organizationId } = {}) {
@@ -264,4 +285,29 @@ export async function notifyIncidentClients({ incidentId, message }) {
     method: "POST",
     body: { message },
   });
+}
+
+/* ── HR sync from the HRIS Hub (0092) ─────────────────────────────────── */
+
+export async function getOrgHris(organizationId) {
+  return apiClient(`/api/platform/organizations/${organizationId}/hris`);
+}
+
+/** `api_key` may be omitted to keep the saved key. It is never returned. */
+export async function saveOrgHris(organizationId, { hub_company_id, api_key }) {
+  return apiClient(`/api/platform/organizations/${organizationId}/hris`, {
+    method: "PUT", body: { hub_company_id, ...(api_key ? { api_key } : {}) },
+  });
+}
+
+export async function disconnectOrgHris(organizationId) {
+  return apiClient(`/api/platform/organizations/${organizationId}/hris`, { method: "DELETE" });
+}
+
+export async function previewOrgHris(organizationId) {
+  return apiClient(`/api/platform/organizations/${organizationId}/hris/preview`, { method: "POST" });
+}
+
+export async function syncOrgHris(organizationId) {
+  return apiClient(`/api/platform/organizations/${organizationId}/hris/sync`, { method: "POST" });
 }

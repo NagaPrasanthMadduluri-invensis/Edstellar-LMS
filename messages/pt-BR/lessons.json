@@ -235,6 +235,12 @@
       "title": "Cursos",
       "emphasis": "interativos",
       "summary": "E-learning no seu ritmo atribuído a você."
+    },
+    "lock": {
+      "title": "Este curso está bloqueado",
+      "body": "Ele passou do prazo, então as aulas e avaliações estão somente para leitura. Peça mais tempo à sua equipe de L&D pela página do curso.",
+      "cta": "Pedir mais tempo",
+      "back": "Voltar ao curso"
     }
   }
 }

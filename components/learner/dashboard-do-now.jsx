@@ -3,6 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
+import { lockAction } from "@/lib/due-date-extensions";
 import { AlertTriangle, ArrowRight, CalendarClock, CheckCircle2, Clock } from "lucide-react";
 
 import Box from "@/components/ui/box";
@@ -36,6 +37,7 @@ function dayLabel(iso, locale) {
 export function DashboardDoNow({ courses = [] }) {
   const t = useTranslations("dashboard.doNow");
   const tm = useTranslations("courses.state");
+  const tLock = useTranslations("courses.lock");
   const locale = useLocale();
 
   const rows = courses
@@ -99,6 +101,12 @@ export function DashboardDoNow({ courses = [] }) {
           const href = `/my-courses/${c.course?.public_id ?? c.course?.id}`;
           const isOverdue = c.st.state === "overdue";
           const started = c.status === "in-progress";
+          // Due-date lock (0098): ask for more time instead of Resume.
+          const lockAct = lockAction(c);
+          const ctaHref = lockAct === "ask" ? `${href}#more-time` : lockAct ? href : c.st.assessmentDue ? `${href}#assessments` : href;
+          const ctaLabel = lockAct
+            ? tLock(lockAct === "ask" ? "askCta" : lockAct === "pending" ? "pendingCta" : "exhaustedCta")
+            : c.st.assessmentDue ? tm("cta.takeAssessment") : started ? t("resume") : t("start");
           return (
             <Box as="li" key={c.enrollment_id ?? c.course?.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3 sm:flex-nowrap">
               {/* The course is the thing to act on, so it leads the row: its
@@ -141,13 +149,13 @@ export function DashboardDoNow({ courses = [] }) {
                 </Box>
               </Box>
               <Link
-                href={c.st.assessmentDue ? `${href}#assessments` : href}
+                href={ctaHref}
                 className={cn(
                   "inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg px-3.5 text-[13px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue focus-visible:ring-offset-2",
                   isOverdue ? "bg-accent-blue text-white hover:brightness-110" : "border border-line bg-surface text-ink hover:bg-surface-2",
                 )}
               >
-                {c.st.assessmentDue ? tm("cta.takeAssessment") : started ? t("resume") : t("start")}
+                {ctaLabel}
                 <ArrowRight aria-hidden className="h-3.5 w-3.5 rtl:-scale-x-100" />
               </Link>
             </Box>

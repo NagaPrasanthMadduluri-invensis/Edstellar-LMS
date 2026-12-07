@@ -363,6 +363,20 @@
         "uploading": "Enviando…",
         "upload": "Enviar {count} usuários"
       },
+      "fromHr": "Do RH",
+      "fromHrNote": "Esta pessoa vem do sistema de RH. Os campos que você alterar aqui deixam de ser atualizados pelo RH.",
+      "lockedTitle": "Alterado no LMS, atualizações do RH pausadas",
+      "useHrValue": "Usar o valor do RH novamente",
+      "hrFields": {
+        "first_name": "Nome",
+        "last_name": "Sobrenome",
+        "email": "E-mail",
+        "department": "Departamento",
+        "location": "Local",
+        "job_role": "Cargo",
+        "employee_id": "ID do funcionário",
+        "manager": "Gestor"
+      },
       "adjustPoints": "Ajustar pontos de {name}"
     },
     "skills": {

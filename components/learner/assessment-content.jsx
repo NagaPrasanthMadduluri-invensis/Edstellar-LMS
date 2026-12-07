@@ -1,5 +1,7 @@
 "use client";
 
+import { isLockedError } from "@/lib/due-date-extensions";
+import { CourseLockedNotice } from "@/components/learner/more-time-dialog";
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -410,6 +412,8 @@ export function AssessmentContent({ courseId, assessmentId, preview = false }) {
   // to drop straight into attempt #4 with all questions open). Nothing is
   // recorded until submit, so this gate is the page's, not the API's.
   const [started, setStarted] = useState(false);
+  // Due-date lock (0098): the API answers 403 COURSE_LOCKED_OVERDUE.
+  const [dueLocked, setDueLocked] = useState(false);
 
   const loadData = () => {
     if (!user) return;
@@ -427,7 +431,10 @@ export function AssessmentContent({ courseId, assessmentId, preview = false }) {
         d.questions.forEach((q) => q.options.forEach((o) => { map[o.id] = o; }));
         setOptionMap(map);
       })
-      .catch((e) => setError(e.message));
+      .catch((e) => {
+        if (isLockedError(e)) setDueLocked(true);
+        setError(e.message);
+      });
     if (preview) {
       setAttempts([]);
     } else {
@@ -466,6 +473,8 @@ export function AssessmentContent({ courseId, assessmentId, preview = false }) {
   };
 
   if (!data && !error) return <LoadingSkeleton />;
+
+  if (dueLocked && !data) return <CourseLockedNotice courseHref={`/my-courses/${courseId}`} />;
 
   if (error && !data) {
     return (

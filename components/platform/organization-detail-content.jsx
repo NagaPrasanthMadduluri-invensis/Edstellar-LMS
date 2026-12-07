@@ -1,6 +1,7 @@
 "use client";
 
 import { OrganizationDataDeletion } from "@/components/platform/organization-data-deletion";
+import { OrganizationHrisSync } from "@/components/platform/organization-hris-sync";
 import { useCallback, useEffect, useState } from "react";
 import {
   BookOpen,
@@ -400,6 +401,8 @@ export function OrganizationDetailContent({ organizationId }) {
           </Card>
         ))}
       </Box>
+
+      {!organization.isPlatform && <OrganizationHrisSync organizationId={organizationId} />}
 
       {!organization.isPlatform && (
         <OrganizationDataDeletion

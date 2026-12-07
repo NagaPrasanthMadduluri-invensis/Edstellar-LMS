@@ -18,7 +18,7 @@ import {
 import {
   PlayCircle, CheckCircle2, ArrowLeft, BookOpen, ClipboardList,
   ChevronRight, Clock, Award, RotateCcw, Lock, FileArchive, Package,
-  Play, FileText, Users, Star, GraduationCap,
+  Play, FileText, Users, Star, GraduationCap, CalendarClock,
 } from "lucide-react";
 import Text from "@/components/ui/text";
 import Box from "@/components/ui/box";
@@ -31,6 +31,8 @@ import { CoursePointsPanel } from "@/components/learner/course-points-panel";
 import { courseState, minutesLabel, earlyBonus } from "@/lib/course-state";
 import { CourseFeedbackCard } from "@/components/learner/course-feedback-card";
 import { apiClient } from "@/lib/api-client";
+import { lockAction } from "@/lib/due-date-extensions";
+import { MoreTimeDialog } from "@/components/learner/more-time-dialog";
 import {
   assessmentPath,
   backToCoursePath,
@@ -92,6 +94,8 @@ export function CourseDetailContent({ courseId, preview = false }) {
   const t = useTranslations("courses.courseDetail");
   const tc = useTranslations("courses");
   const tState = useTranslations("courses.state");
+  const tLock = useTranslations("courses.lock");
+  const [moreTimeOpen, setMoreTimeOpen] = useState(false);
   const dates = useDates();
   const { user } = useAuth();
   const router = useRouter();
@@ -104,6 +108,15 @@ export function CourseDetailContent({ courseId, preview = false }) {
   // Self-enrol courses + sessions for the "Recommended" side panel. A failed
   // fetch leaves it absent, like reviews.
   const [catalogue, setCatalogue] = useState(null);
+
+  // A "#more-time" link (My Courses card, Home, the lock notice) opens the ask
+  // dialog straight away when the course can still ask.
+  useEffect(() => {
+    if (!data || preview || typeof window === "undefined") return;
+    if (window.location.hash !== "#more-time") return;
+    const e = data.enrollment;
+    if (e?.locked && lockAction({ locked: true, extension: e.extension }) === "ask") setMoreTimeOpen(true);
+  }, [data, preview]);
 
   useEffect(() => {
     if (!user) return;
@@ -140,7 +153,12 @@ export function CourseDetailContent({ courseId, preview = false }) {
 
   if (!data) return <DetailSkeleton />;
 
-  const { course, enrollment, modules = [], assessments = [], assessmentsUnlocked = false, pathLock = null, reward = null, skills: skillTags = [] } = data;
+  const { course, enrollment, modules = [], assessments = [], assessmentsUnlocked: gateUnlocked = false, pathLock = null, reward = null, skills: skillTags = [] } = data;
+  // Due-date lock (0098): past its stored due date and unfinished, the course
+  // is read-only until L&D gives more time. The API enforces it; this says so.
+  const overdueLocked = !preview && Boolean(enrollment?.locked);
+  const lockAct = overdueLocked ? lockAction({ locked: true, extension: enrollment?.extension }) : null;
+  const assessmentsUnlocked = gateUnlocked && !overdueLocked;
   const totalLessons     = modules.reduce((s, m) => s + (m.total_count || 0), 0);
   const completedLessons = modules.reduce((s, m) => s + (m.completed_count || 0), 0);
   const progress         = enrollment?.progress_percentage ?? 0;
@@ -239,7 +257,16 @@ export function CourseDetailContent({ courseId, preview = false }) {
   let primary = null;
   let secondary = null;
   let nextLine = null;
-  if (!preview && pathLock) {
+  if (overdueLocked) {
+    // Locked by its due date: the one action is asking for more time.
+    const lastDeclined = enrollment?.extension?.latestStatus === "declined"
+      ? enrollment.extension.requests?.[0] : null;
+    nextLine = lockAct === "ask"
+      ? (lastDeclined
+          ? (lastDeclined.note ? tLock("lineDeclined", { note: lastDeclined.note }) : tLock("lineDeclinedNoNote")) + " " + tLock("lineAsk")
+          : tLock("lineAsk"))
+      : lockAct === "pending" ? tLock("linePending") : tLock("lineExhausted");
+  } else if (!preview && pathLock) {
     // A learning-path step whose earlier course is unfinished. Point at the
     // course that unlocks it rather than offering a Start that would 403.
     primary = {
@@ -278,6 +305,18 @@ export function CourseDetailContent({ courseId, preview = false }) {
 
   return (
     <Box className="space-y-5">
+      {overdueLocked && (
+        <MoreTimeDialog
+          courseId={courseId}
+          courseName={course.name}
+          extension={enrollment?.extension}
+          open={moreTimeOpen}
+          onOpenChange={setMoreTimeOpen}
+          onSent={(extension) =>
+            setData((d) => ({ ...d, enrollment: { ...d.enrollment, extension: extension ?? d.enrollment.extension } }))
+          }
+        />
+      )}
       {/* ── Back ── */}
       <Button variant="ghost" size="sm" onClick={() => router.push(backTo)} className="w-fit -ms-1 text-muted-foreground">
         <ArrowLeft className="h-4 w-4 me-1.5 rtl:-scale-x-100" />
@@ -337,7 +376,28 @@ export function CourseDetailContent({ courseId, preview = false }) {
                 </Box>
               </>
             )}
-            {primary && (
+            {lockAct === "ask" && (
+              <Button
+                type="button"
+                onClick={() => setMoreTimeOpen(true)}
+                className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-accent-blue px-4 text-[14px] font-semibold text-white hover:brightness-110"
+              >
+                <CalendarClock aria-hidden className="h-4 w-4 shrink-0" />
+                {tLock("askCta")}
+              </Button>
+            )}
+            {(lockAct === "pending" || lockAct === "exhausted") && (
+              <Text as="p" className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg bg-white/10 px-4 text-[14px] font-semibold text-paper" data-testid="lock-state">
+                <Lock aria-hidden className="h-4 w-4 shrink-0" />
+                {lockAct === "pending" ? tLock("pendingCta") : tLock("exhaustedCta")}
+              </Text>
+            )}
+            {!overdueLocked && !preview && enrollment?.extension?.latestStatus === "approved" && enrollment?.stored_due_date && (
+              <Text as="p" className="mb-2 text-center text-[12px] font-semibold text-accent-soft" data-testid="more-time-granted">
+                {tLock("granted", { date: dayFmt(enrollment.stored_due_date) })}
+              </Text>
+            )}
+            {primary && !overdueLocked && (
               <Link
                 href={primary.href}
                 className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg bg-accent-blue px-4 text-[14px] font-semibold text-white transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft focus-visible:ring-offset-2 focus-visible:ring-offset-navy"
@@ -357,7 +417,7 @@ export function CourseDetailContent({ courseId, preview = false }) {
             )}
             {nextLine && (
               <Text as="p" className="mt-2 flex items-start justify-center gap-1.5 text-center text-[11.5px] text-paper/75">
-                {pathLock && <Lock aria-hidden className="mt-0.5 h-3.5 w-3.5 shrink-0" />}
+                {(pathLock || overdueLocked) && <Lock aria-hidden className="mt-0.5 h-3.5 w-3.5 shrink-0" />}
                 {nextLine}
               </Text>
             )}
@@ -495,7 +555,7 @@ export function CourseDetailContent({ courseId, preview = false }) {
                     <Box className="border-t divide-y divide-border/40">
                       {module.lessons.map((lesson, lIdx) => {
                         const done    = lesson.progress_status === "completed";
-                        const locked  = lesson.is_locked || Boolean(pathLock);
+                        const locked  = lesson.is_locked || Boolean(pathLock) || overdueLocked;
                         const isScorm = lesson.content_type === "scorm";
                         const type    = lessonTypeOf(lesson.content_type);
                         const TypeIcon = type.icon;
@@ -639,7 +699,7 @@ export function CourseDetailContent({ courseId, preview = false }) {
             {!assessmentsUnlocked && (
               <Badge variant="secondary" className="text-[10px] bg-paper-cream text-ink/70 flex items-center gap-1">
                 <Lock className="h-2.5 w-2.5" />
-                {t("assessments.unlockHint")}
+                {overdueLocked ? tLock("assessmentsLocked") : t("assessments.unlockHint")}
               </Badge>
             )}
           </Box>
@@ -651,9 +711,9 @@ export function CourseDetailContent({ courseId, preview = false }) {
                   <Lock className="h-4 w-4 text-ink/70" />
                 </Box>
                 <Box>
-                  <Text as="p" className="text-sm font-semibold text-ink/70">{t("assessments.lockedTitle")}</Text>
+                  <Text as="p" className="text-sm font-semibold text-ink/70">{overdueLocked ? tLock("assessmentsLocked") : t("assessments.lockedTitle")}</Text>
                   <Text as="p" className="text-xs text-ink/70 mt-0.5">
-                    {t("assessments.lockedBody", { total: totalLessons, done: completedLessons })}
+                    {overdueLocked ? tLock("lineAsk") : t("assessments.lockedBody", { total: totalLessons, done: completedLessons })}
                   </Text>
                 </Box>
               </Box>

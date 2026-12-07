@@ -476,6 +476,33 @@
       "earnedSoFar": "Gagnés jusqu'ici",
       "ofUpTo": "{earned} sur {max} max.",
       "earlyEarned": "Terminé en avance"
+    },
+    "lock": {
+      "askCta": "Demander plus de temps",
+      "pendingCta": "Délai supplémentaire demandé",
+      "exhaustedCta": "Voir le cours",
+      "lineAsk": "Ce cours a dépassé sa date limite, il est donc verrouillé. Demandez plus de temps à votre équipe L&D pour continuer.",
+      "linePending": "Demande envoyée. Votre équipe L&D choisira une nouvelle date limite.",
+      "lineExhausted": "Vous avez utilisé vos deux demandes. Contactez votre équipe L&D.",
+      "lineDeclined": "Votre dernière demande a été refusée : {note}",
+      "lineDeclinedNoNote": "Votre dernière demande a été refusée.",
+      "granted": "Délai supplémentaire accordé jusqu'au {date}",
+      "lessonLocked": "Verrouillée jusqu'à l'octroi d'un délai",
+      "assessmentsLocked": "Verrouillée jusqu'à l'octroi d'un délai",
+      "dialog": {
+        "title": "Demander plus de temps",
+        "intro": "Expliquez à votre équipe L&D pourquoi vous avez besoin de plus de temps pour {course}. Elle choisira une nouvelle date limite.",
+        "left": "{count, plural, one {Il vous reste # demande pour ce cours.} other {Il vous reste # demandes pour ce cours.}}",
+        "reasonLabel": "Pourquoi avez-vous besoin de plus de temps ?",
+        "placeholder": "Par exemple : j'étais en congé deux semaines et je dois rattraper mon retard.",
+        "counter": "{count} sur {max} caractères",
+        "tooShort": "Écrivez au moins {min} caractères.",
+        "send": "Envoyer la demande",
+        "sending": "Envoi",
+        "cancel": "Annuler",
+        "failed": "Votre demande n'a pas pu être envoyée. Réessayez.",
+        "sent": "Demande envoyée. Votre équipe L&D choisira une nouvelle date limite."
+      }
     }
   }
 }

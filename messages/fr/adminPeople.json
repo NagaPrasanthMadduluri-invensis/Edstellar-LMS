@@ -363,6 +363,20 @@
         "uploading": "Téléversement…",
         "upload": "Téléverser {count} utilisateurs"
       },
+      "fromHr": "Depuis les RH",
+      "fromHrNote": "Cette personne vient du système RH. Les champs que vous modifiez ici ne sont plus mis à jour depuis les RH.",
+      "lockedTitle": "Modifié dans le LMS, mises à jour RH suspendues",
+      "useHrValue": "Reprendre la valeur RH",
+      "hrFields": {
+        "first_name": "Prénom",
+        "last_name": "Nom",
+        "email": "E-mail",
+        "department": "Département",
+        "location": "Site",
+        "job_role": "Poste",
+        "employee_id": "Matricule",
+        "manager": "Responsable"
+      },
       "adjustPoints": "Ajuster les points de {name}"
     },
     "skills": {

@@ -737,6 +737,31 @@ export async function createServiceRequest(data) {
   return apiClient("/api/admin/services/requests", { method: "POST", body: data });
 }
 
+export async function fetchServiceRequest({ requestId }) {
+  return apiClient(`/api/admin/services/requests/${requestId}`);
+}
+
+/** The request conversation, oldest first; `closed` says whether replies are refused. */
+export async function fetchServiceRequestMessages({ requestId, limit, offset } = {}) {
+  const query = new URLSearchParams();
+  if (limit !== undefined) query.set("limit", String(limit));
+  if (offset !== undefined) query.set("offset", String(offset));
+  const qs = query.toString();
+  return apiClient(`/api/admin/services/requests/${requestId}/messages${qs ? `?${qs}` : ""}`);
+}
+
+export async function postServiceRequestMessage({ requestId, body }) {
+  return apiClient(`/api/admin/services/requests/${requestId}/messages`, {
+    method: "POST",
+    body: { body },
+  });
+}
+
+/** Clears this organization's unread count on one request. */
+export async function markServiceRequestRead({ requestId }) {
+  return apiClient(`/api/admin/services/requests/${requestId}/read`, { method: "POST" });
+}
+
 /* ── Learning Paths ── */
 
 /**
@@ -933,4 +958,9 @@ export async function assignUserRole({ userId, roleId }) {
     method: "PATCH",
     body: { roleId },
   });
+}
+
+/** "Use HR value again": the field follows the HRIS Hub from the next sync (0092). */
+export async function clearHrisLock({ userId, field }) {
+  return apiClient(`/api/admin/users/${userId}/hris-locks/${encodeURIComponent(field)}`, { method: "DELETE" });
 }

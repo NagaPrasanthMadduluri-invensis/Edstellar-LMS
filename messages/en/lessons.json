@@ -235,6 +235,12 @@
       "title": "Interactive",
       "emphasis": "courses",
       "summary": "Self-paced e-learning assigned to you."
+    },
+    "lock": {
+      "title": "This course is locked",
+      "body": "It passed its due date, so lessons and assessments are read-only. Ask your L&D team for more time from the course page.",
+      "cta": "Ask for more time",
+      "back": "Back to the course"
     }
   }
 }

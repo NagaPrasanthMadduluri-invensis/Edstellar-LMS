@@ -45,7 +45,7 @@ import Box from "@/components/ui/box";
 import { useAuth } from "@/hooks/use-auth";
 import { apiClient } from "@/lib/api-client";
 import { usePermissions } from "@/hooks/use-permissions";
-import { createUser, updateUser, bulkCreateUsers, toggleUserStatus, deleteUser, fetchSeatState, fetchOrgRoles, assignUserRole, ensureTrainerRole } from "@/services/api/admin/admin-api";
+import { createUser, updateUser, bulkCreateUsers, toggleUserStatus, deleteUser, fetchSeatState, fetchOrgRoles, assignUserRole, ensureTrainerRole, clearHrisLock } from "@/services/api/admin/admin-api";
 import { SeatUsagePanel } from "@/components/admin/seat-usage-panel";
 import { useRoleText } from "@/components/shared/role-editor";
 // The lists are per-tenant data now, curated by Edstellar at onboarding
@@ -1827,6 +1827,36 @@ export function AdminEmployeesContent() {
                   {editUser.is_active ? t("active") : t("inactive")}
                 </Badge>
               </Box>
+              {/* HR sync (0092): a person from the HRIS Hub says so, and each
+                  field an Admin changed is listed with a way back to HR. */}
+              {editUser.from_hr && (
+                <Box className="rounded-lg border border-line bg-surface-2 p-3 space-y-2" data-testid="hr-sync-note">
+                  <Box className="flex items-center gap-2">
+                    <Badge variant="secondary" className="text-xs bg-paper-cream text-navy">{t("fromHr")}</Badge>
+                    <Text as="span" className="text-xs text-text-2">{t("fromHrNote")}</Text>
+                  </Box>
+                  {(editUser.hris_locked_fields || []).length > 0 && (
+                    <Box className="space-y-1">
+                      <Text as="p" className="text-xs font-semibold text-ink">{t("lockedTitle")}</Text>
+                      {editUser.hris_locked_fields.map((field) => (
+                        <Box key={field} className="flex items-center justify-between gap-2">
+                          <Text as="span" className="text-xs text-ink">{t(`hrFields.${field}`)}</Text>
+                          <Button type="button" variant="link" size="sm" className="h-auto p-0 text-xs"
+                            onClick={async () => {
+                              try {
+                                const r = await clearHrisLock({ userId: editUser.id, field });
+                                setEditUser((u) => (u ? { ...u, hris_locked_fields: r.hris_locked_fields } : u));
+                                load();
+                              } catch (e) { setEditError(e.message); }
+                            }}>
+                            {t("useHrValue")}
+                          </Button>
+                        </Box>
+                      ))}
+                    </Box>
+                  )}
+                </Box>
+              )}
               <Box className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Box className="space-y-1.5">
                   <Label>{t("edit_firstName")} <Text as="span" className="text-error">*</Text></Label>

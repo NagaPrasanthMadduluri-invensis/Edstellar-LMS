@@ -235,6 +235,12 @@
       "title": "Cursos",
       "emphasis": "interactivos",
       "summary": "Aprendizaje en línea a tu ritmo que se te ha asignado."
+    },
+    "lock": {
+      "title": "Este curso está bloqueado",
+      "body": "Superó su fecha límite, así que las lecciones y evaluaciones son de solo lectura. Pide más tiempo a tu equipo de L&D desde la página del curso.",
+      "cta": "Pedir más tiempo",
+      "back": "Volver al curso"
     }
   }
 }

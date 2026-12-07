@@ -1,5 +1,7 @@
 "use client";
 
+import { isLockedError } from "@/lib/due-date-extensions";
+import { CourseLockedNotice } from "@/components/learner/more-time-dialog";
 import { apiClient, SERVER_URL } from "@/lib/api-client";
 import { useEffect, useState, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
@@ -659,6 +661,8 @@ function ScormLessonView({ lesson, courseId, nextLessonId, progressStatus, onSta
  * nothing is written (no completion, no watch progress, no SCORM tracking).
  */
 export function LessonContent({ courseId, lessonId, preview = false }) {
+  // Due-date lock (0098): the API answers 403 COURSE_LOCKED_OVERDUE.
+  const [dueLocked, setDueLocked] = useState(false);
   const t = useTranslations("lessons.player");
   const { user } = useAuth();
   const router = useRouter();
@@ -723,6 +727,7 @@ export function LessonContent({ courseId, lessonId, preview = false }) {
       setData(res);
       setStatus(res.progress_status);
     } catch (e) {
+      if (isLockedError(e)) setDueLocked(true);
       setError(e.message);
     }
   }, [user, user, lessonId, preview]);
@@ -825,6 +830,8 @@ export function LessonContent({ courseId, lessonId, preview = false }) {
     return () => clearInterval(iv);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [videoEnded, autoplay, data?.next_lesson_id]);
+
+  if (dueLocked) return <CourseLockedNotice courseHref={`/my-courses/${courseId}`} />;
 
   if (error) {
     const isLocked = error.toLowerCase().includes("locked");

@@ -476,6 +476,33 @@
       "earnedSoFar": "Earned so far",
       "ofUpTo": "{earned} of up to {max}",
       "earlyEarned": "Finished early"
+    },
+    "lock": {
+      "askCta": "Ask for more time",
+      "pendingCta": "More time requested",
+      "exhaustedCta": "View course",
+      "lineAsk": "This course passed its due date, so it is locked. Ask your L&D team for more time to continue.",
+      "linePending": "Request sent. Your L&D team will choose a new due date.",
+      "lineExhausted": "You have used both requests. Contact your L&D team.",
+      "lineDeclined": "Your last request was declined: {note}",
+      "lineDeclinedNoNote": "Your last request was declined.",
+      "granted": "More time granted until {date}",
+      "lessonLocked": "Locked until you get more time",
+      "assessmentsLocked": "Locked until you get more time",
+      "dialog": {
+        "title": "Ask for more time",
+        "intro": "Tell your L&D team why you need more time on {course}. They will choose a new due date.",
+        "left": "{count, plural, one {You have # request left for this course.} other {You have # requests left for this course.}}",
+        "reasonLabel": "Why do you need more time?",
+        "placeholder": "For example: I was on leave for two weeks and need to catch up.",
+        "counter": "{count} of {max} characters",
+        "tooShort": "Write at least {min} characters.",
+        "send": "Send request",
+        "sending": "Sending",
+        "cancel": "Cancel",
+        "failed": "Could not send your request. Try again.",
+        "sent": "Request sent. Your L&D team will choose a new due date."
+      }
     }
   }
 }

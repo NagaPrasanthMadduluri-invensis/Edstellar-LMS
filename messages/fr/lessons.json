@@ -235,6 +235,12 @@
       "title": "Cours",
       "emphasis": "interactifs",
       "summary": "Formations en ligne à votre rythme qui vous sont assignées."
+    },
+    "lock": {
+      "title": "Ce cours est verrouillé",
+      "body": "Il a dépassé sa date limite, les leçons et évaluations sont donc en lecture seule. Demandez plus de temps à votre équipe L&D depuis la page du cours.",
+      "cta": "Demander plus de temps",
+      "back": "Retour au cours"
     }
   }
 }

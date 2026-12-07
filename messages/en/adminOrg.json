@@ -54,6 +54,8 @@
         "pending": "Pending",
         "in_discussion": "In discussion",
         "proposal_sent": "Proposal sent",
+        "completed": "Completed",
+        "declined": "Declined",
         "closed": "Closed"
       },
       "dialog": {
@@ -999,6 +1001,61 @@
       "50l_1fyot": "₹50L+",
       "anythingElseWeShould_5js9e": "Anything else we should know?",
       "eGConstraintsPast_issfw": "e.g. constraints, past experiences, internal stakeholders, systems to integrate with..."
+    },
+    "thread": {
+      "loading": "Loading…",
+      "loadFailed": "Could not load this request",
+      "courseTraining": "Course training · {count, plural, one {# course} other {# courses}}",
+      "readOnly": "Read-only",
+      "submitted": "Submitted",
+      "tenant": "Organisation",
+      "raisedBy": "Raised by",
+      "timeline": "Timeline",
+      "budget": "Budget",
+      "courses": "Courses",
+      "trainingDetails": "Training details",
+      "participants": "Participants",
+      "level": "Participant level",
+      "delivery": "Delivery",
+      "city": "City",
+      "start": "Preferred start",
+      "dates": "Dates",
+      "duration": "Duration",
+      "trainingContact": "Contact",
+      "notes": "Notes",
+      "levels": {
+        "new_hire": "New hire",
+        "experienced": "Experienced",
+        "manager": "Manager",
+        "senior_leader": "Senior leader"
+      },
+      "modes": {
+        "onsite": "On-site",
+        "virtual": "Virtual",
+        "hybrid": "Hybrid"
+      },
+      "durations": {
+        "half_day": "Half day",
+        "one_day": "1 day",
+        "two_days": "2 days",
+        "custom": "Custom"
+      },
+      "conversation": "Conversation",
+      "empty": "No messages yet. Write the first one below.",
+      "edstellar": "Edstellar",
+      "yourOrg": "Your organisation",
+      "statusLine": "{author} changed the status to {to} · {date}",
+      "statusLineFrom": "{author} changed the status from {from} to {to} · {date}",
+      "closed": "This request is closed. Send a new request to continue.",
+      "replyLabel": "Reply",
+      "placeholder": "Write a message",
+      "send": "Send",
+      "sending": "Sending…",
+      "sendFailed": "Could not send that message",
+      "counter": "{count} / {max}",
+      "open": "Open conversation",
+      "unread": "{count} unread",
+      "unreadLabel": "unread"
     }
   }
 }

@@ -363,6 +363,20 @@
         "uploading": "Subiendo…",
         "upload": "Subir {count} usuarios"
       },
+      "fromHr": "Desde RR. HH.",
+      "fromHrNote": "Esta persona viene del sistema de RR. HH. Los campos que cambies aquí dejarán de actualizarse desde RR. HH.",
+      "lockedTitle": "Cambiado en el LMS, actualizaciones de RR. HH. en pausa",
+      "useHrValue": "Volver a usar el valor de RR. HH.",
+      "hrFields": {
+        "first_name": "Nombre",
+        "last_name": "Apellido",
+        "email": "Correo electrónico",
+        "department": "Departamento",
+        "location": "Ubicación",
+        "job_role": "Puesto",
+        "employee_id": "ID de empleado",
+        "manager": "Responsable"
+      },
       "adjustPoints": "Ajustar puntos de {name}"
     },
     "skills": {
