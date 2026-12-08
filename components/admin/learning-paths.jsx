@@ -266,7 +266,7 @@ export function LearningPaths() {
           variant="outline"
           onClick={() => setShowArchived((v) => !v)}
           className={cn(
-            "h-9 cursor-pointer gap-1.5 rounded-none text-[12.5px] font-semibold",
+            "h-9 cursor-pointer gap-1.5 text-[12.5px] font-semibold",
             showArchived && "border-navy bg-navy text-accent-soft hover:bg-navy-soft hover:text-accent-soft",
           )}
         >
@@ -278,7 +278,7 @@ export function LearningPaths() {
           <Button
             onClick={openCreate}
             disabled={showArchived}
-            className="h-9 cursor-pointer gap-1.5 rounded-none bg-navy px-3.5 text-[12.5px] font-bold text-accent-soft hover:bg-accent-blue hover:text-white"
+            className="h-9 cursor-pointer gap-1.5 bg-navy px-3.5 text-[12.5px] font-bold text-accent-soft hover:bg-accent-blue hover:text-white"
           >
             <Plus className="size-3.5" />{t("createPath")}
           </Button>
@@ -579,7 +579,7 @@ function EmptyState({ showArchived, filtered, canManage = false, onCreate }) {
       {canManage && !showArchived && !filtered && (
         <Button
           onClick={onCreate}
-          className="mt-4 cursor-pointer gap-1.5 rounded-none bg-navy text-accent-soft hover:bg-accent-blue hover:text-white"
+          className="mt-4 cursor-pointer gap-1.5 bg-navy text-accent-soft hover:bg-accent-blue hover:text-white"
         >
           <Plus className="size-3.5" />{t("createPath")}
         </Button>
@@ -792,7 +792,7 @@ function CoursesDialog({ path, onClose, onSaved }) {
                   setSteps((prev) => [...prev, { course_id: course.id, name: course.name, is_required: true }]);
                   setPicker("");
                 }}
-                className="cursor-pointer gap-1.5 rounded-none"
+                className="cursor-pointer gap-1.5 "
               >
                 <Plus className="size-3.5" />{t("add")}
               </Button>

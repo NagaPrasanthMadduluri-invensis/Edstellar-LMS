@@ -35,7 +35,7 @@ export function CoursePreviewBanner({ courseId }) {
       className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-navy/20 bg-surface-3 px-4 py-2.5"
     >
       <Eye className="size-4 shrink-0 text-navy" />
-      <Text as="p" className="min-w-0 flex-1 text-[13px] text-ink">
+      <Text as="p" className="min-w-[12rem] flex-1 text-[13px] text-ink">
         <Text as="span" className="text-[length:inherit] font-semibold text-ink">{t("label")}</Text>{" "}
         {t("body")}
       </Text>

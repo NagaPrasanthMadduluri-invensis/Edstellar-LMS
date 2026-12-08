@@ -250,7 +250,7 @@ function ScormBlock({ scorm }) {
             </Text>
           </Box>
         </Box>
-        <Box className="flex items-center gap-3 shrink-0">
+        <Box className="flex flex-wrap items-center gap-2 sm:shrink-0 sm:gap-3">
           {attempted ? (
             <Badge variant="secondary" className={`text-xs font-semibold px-2.5 py-1 ${
               has_passed === false ? "bg-error/10 text-error" : "bg-paper-cream text-navy"
@@ -349,7 +349,7 @@ function AssessmentBlock({ assessment }) {
             </Text>
           </Box>
         </Box>
-        <Box className="flex items-center gap-3 shrink-0">
+        <Box className="flex flex-wrap items-center gap-2 sm:shrink-0 sm:gap-3">
           {attempt_count > 0 ? (
             <Badge variant="secondary" className={`text-xs font-semibold px-2.5 py-1 ${
               has_passed ? "bg-paper-cream text-navy" : "bg-error/10 text-error"
@@ -1240,7 +1240,7 @@ export function AdminEmployeesContent() {
                 : `${t("showing", { from: offset + 1, to: Math.min(offset + PAGE, total), total })}${pageLoading ? ` · ${t("loading")}` : ""}`}
             </Text>
           </Box>
-          <Box className="flex items-center gap-2">
+          <Box className="flex flex-wrap items-center gap-2">
             {canCreate && (
             <Button
               variant="outline"

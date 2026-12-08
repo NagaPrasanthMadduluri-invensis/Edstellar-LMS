@@ -421,7 +421,7 @@ export function CourseLibrary() {
           type="button"
           variant="outline"
           onClick={() => setShowArchived((v) => !v)}
-          className={cn("h-9 gap-1.5 rounded-none text-[12.5px] font-semibold",
+          className={cn("h-9 gap-1.5 text-[12.5px] font-semibold",
             showArchived && "bg-navy text-accent-soft hover:bg-navy hover:text-accent-soft")}
         >
           <Archive className="size-3.5" />
@@ -437,7 +437,7 @@ export function CourseLibrary() {
             onClick={openCreate}
             disabled={showArchived}
             title={showArchived ? t("library.addDisabled") : undefined}
-            className="h-9 gap-1.5 rounded-none bg-navy px-4 text-[12.5px] font-bold text-accent-soft hover:bg-accent-blue hover:text-white"
+            className="h-9 gap-1.5 bg-navy px-4 text-[12.5px] font-bold text-accent-soft hover:bg-accent-blue hover:text-white"
           >
             <Plus className="size-3.5" />
             {t("library.addCourse")}

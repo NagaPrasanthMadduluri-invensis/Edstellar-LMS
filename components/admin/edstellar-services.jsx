@@ -265,7 +265,7 @@ export function EdstellarServices() {
             <Button
               onClick={() => setRequesting(item)}
               className={cn(
-                "mt-0.5 h-7 shrink-0 cursor-pointer gap-1 rounded-none px-3 text-[11px] font-bold text-white",
+                "mt-0.5 h-7 shrink-0 cursor-pointer gap-1 px-3 text-[11px] font-bold text-white",
                 tone.bg, "hover:bg-navy",
               )}
             >
@@ -369,7 +369,7 @@ function RequestHistory({ data, error, onOpen }) {
                         onClick={() => onOpen(r.id)}
                         title={tt("open")}
                         aria-label={`${tt("open")}: ${r.ref_no}`}
-                        className="size-11 cursor-pointer rounded-none sm:size-8"
+                        className="size-11 cursor-pointer sm:size-8"
                       >
                         <MessageSquare className="size-3.5" aria-hidden="true" />
                       </Button>
@@ -476,7 +476,7 @@ function RequestDialog({ service, tone, user, onOpenChange, onSubmitted }) {
             </Box>
             <Button
               onClick={() => onOpenChange(false)}
-              className="rounded-none bg-navy text-accent-soft hover:bg-accent-blue hover:text-white"
+              className="bg-navy text-accent-soft hover:bg-accent-blue hover:text-white"
             >
               {t("done")}
             </Button>
@@ -548,7 +548,7 @@ function RequestDialog({ service, tone, user, onOpenChange, onSubmitted }) {
                 <Button
                   onClick={submit}
                   disabled={saving}
-                  className={cn("rounded-none text-white hover:bg-navy", tone?.bg)}
+                  className={cn("text-white hover:bg-navy", tone?.bg)}
                 >
                   {saving ? t("submitting") : t("submit")}
                 </Button>

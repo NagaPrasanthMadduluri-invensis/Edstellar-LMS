@@ -172,12 +172,14 @@ export function AdminLearningHoursContent() {
       <Box className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {statCards.map((s) => (
           <Card key={s.label} className="relative overflow-hidden p-5">
-            <Box className="relative z-10 flex items-start gap-3">
-              <Box className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${s.iconBg}`}>
+            {/* Phones: icon above the figure, so the label gets the card's full width
+                instead of wrapping one word per line beside the icon. */}
+            <Box className="relative z-10 flex flex-col items-start gap-2 sm:flex-row sm:gap-3">
+              <Box className={`size-9 rounded-xl flex items-center justify-center shrink-0 sm:size-11 ${s.iconBg}`}>
                 <s.icon className={`h-5 w-5 ${s.iconColor}`} />
               </Box>
-              <Box>
-                <Text as="h2" className="text-3xl font-bold leading-tight">{s.value}</Text>
+              <Box className="min-w-0">
+                <Text as="h2" className="text-2xl font-bold leading-tight sm:text-3xl">{s.value}</Text>
                 <Text as="p" className="text-sm text-muted-foreground">{s.label}</Text>
                 <Text as="p" className={`text-xs font-medium mt-0.5 ${s.subColor}`}>{s.sub}</Text>
               </Box>
@@ -197,9 +199,9 @@ export function AdminLearningHoursContent() {
             return (
               <Card key={d.dept} className={`border-l-4 ${cfg.border}`}>
                 <CardContent className="p-4 space-y-2">
-                  <Box className="flex items-center justify-between">
-                    <Text as="p" className={`text-sm font-bold ${cfg.text}`}>{d.dept}</Text>
-                    <Text as="span" className="text-xs text-muted-foreground">{t("learnersCount", { count: d.learners })}</Text>
+                  <Box className="flex flex-wrap items-baseline justify-between gap-x-2">
+                    <Text as="p" className={`min-w-0 text-sm font-bold ${cfg.text}`}>{d.dept}</Text>
+                    <Text as="span" className="whitespace-nowrap text-xs text-muted-foreground">{t("learnersCount", { count: d.learners })}</Text>
                   </Box>
                   <Text as="h3" className="text-2xl font-extrabold leading-none">{tc("hoursUnit", { n: d.totalHours })}</Text>
                   <Text as="p" className="text-xs text-muted-foreground">

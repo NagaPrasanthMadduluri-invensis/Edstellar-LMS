@@ -7,6 +7,9 @@ import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { XIcon } from "lucide-react"
 
+// True when the popup is flush (p-0) and its header and footer bring their own padding.
+const FlushContext = React.createContext(false)
+
 function Dialog({
   ...props
 }) {
@@ -56,6 +59,12 @@ function DialogOverlay({
  * Capping height here fixes all of them at once, and a call site that sets its
  * own max-h still wins through `cn`. `dvh` rather than `vh` because mobile
  * browser chrome makes `vh` taller than the space actually visible.
+ *
+ * Phones (2026-12-08): the grid track is `minmax(0,1fr)`, because a grid
+ * column otherwise grows to its widest child and one long line pushed every
+ * Add course field past the right edge. The header and footer are sticky and
+ * the close button is `fixed` (pinned to this translated box, not the page),
+ * so the title, Close and Save stay on screen while a long form scrolls.
  */
 function DialogContent({
   className,
@@ -63,13 +72,15 @@ function DialogContent({
   showCloseButton = true,
   ...props
 }) {
+  const flush = /(^|\s)p-0(\s|$)/.test(className || "")
   return (
     <DialogPortal>
       <DialogOverlay />
+      <FlushContext.Provider value={flush}>
       <DialogPrimitive.Popup
         data-slot="dialog-content"
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 grid max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+          "fixed top-1/2 left-1/2 z-50 grid grid-cols-[minmax(0,1fr)] max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
           className
         )}
         {...props}>
@@ -78,13 +89,14 @@ function DialogContent({
           <DialogPrimitive.Close
             data-slot="dialog-close"
             render={
-              <Button variant="ghost" className="absolute top-2 end-2" size="icon-sm" />
+              <Button variant="ghost" className="fixed top-2 end-2 z-20 rounded-full bg-popover/90 shadow-xs backdrop-blur-sm" size="icon-sm" />
             }>
             <XIcon />
             <span className="sr-only">Close</span>
           </DialogPrimitive.Close>
         )}
       </DialogPrimitive.Popup>
+      </FlushContext.Provider>
     </DialogPortal>
   );
 }
@@ -93,10 +105,20 @@ function DialogHeader({
   className,
   ...props
 }) {
+  const flush = React.useContext(FlushContext)
   return (
     <div
       data-slot="dialog-header"
-      className={cn("flex flex-col gap-2", className)}
+      className={cn(
+        // Sticky into the popup's 1rem padding (top 0 when the popup is flush,
+        // p-0), so scrolled text never shows above the title.
+        "sticky z-10 flex flex-col gap-2",
+        flush ? "top-0" : "-top-4 -mt-4 pt-4",
+        // A plain header gets the popup's own fill so scrolled text does not
+        // show through. A header that brings its own surface keeps it.
+        !/surface-dark|\bbg-/.test(className || "") && "bg-popover pe-8 backdrop-blur-md",
+        className
+      )}
       {...props} />
   );
 }
@@ -107,11 +129,13 @@ function DialogFooter({
   children,
   ...props
 }) {
+  const flush = React.useContext(FlushContext)
   return (
     <div
       data-slot="dialog-footer"
       className={cn(
-        "-mx-4 -mb-4 flex flex-col-reverse gap-2 rounded-b-xl border-t bg-muted/50 p-4 sm:flex-row sm:justify-end",
+        "sticky z-10 -mx-4 -mb-4 flex flex-col-reverse gap-2 rounded-b-xl border-t bg-muted p-4 sm:flex-row sm:justify-end",
+        flush ? "bottom-0" : "-bottom-4",
         className
       )}
       {...props}>

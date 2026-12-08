@@ -379,14 +379,15 @@ export function AdminReportsContent() {
 
   return (
     <Box className="space-y-4">
-      <Box className="flex flex-wrap border border-line">
+      {/* Phones: three equal tabs (hairline grid) instead of a ragged wrap. */}
+      <Box className="grid grid-cols-3 gap-px border border-line bg-line sm:flex sm:w-fit sm:flex-wrap sm:gap-0 sm:bg-transparent">
         {SCOPES.map((s) => (
           <button
             key={s.key}
             type="button"
             onClick={() => { setScope(s.key); setResult(null); setError(null); }}
             className={cn(
-              "flex items-center gap-1.5 border-r border-line px-3.5 py-2 text-[12.5px] font-semibold transition-colors last:border-r-0",
+              "flex min-w-0 flex-col items-center justify-center gap-1 px-1.5 py-2 text-center text-[12px] font-semibold leading-tight transition-colors sm:flex-row sm:gap-1.5 sm:border-r sm:border-line sm:px-3.5 sm:text-[12.5px] sm:last:border-r-0",
               scope === s.key
                 ? "bg-navy text-accent-soft"
                 : "bg-surface text-text-2 hover:bg-surface-2 hover:text-ink",
@@ -485,7 +486,7 @@ export function AdminReportsContent() {
             type="button"
             onClick={run}
             disabled={!canRun || running}
-            className="h-9 rounded-none bg-navy px-5 text-[13px] font-bold text-accent-soft hover:bg-accent-blue hover:text-white"
+            className="h-9 bg-navy px-5 text-[13px] font-bold text-accent-soft hover:bg-accent-blue hover:text-white"
           >
             {running ? t("building") : t("create")}
           </Button>
@@ -521,7 +522,7 @@ export function AdminReportsContent() {
               <Button
                 onClick={download}
                 disabled={downloading}
-                className="h-9 shrink-0 cursor-pointer gap-1.5 rounded-none bg-navy px-3.5 text-[12.5px] font-bold text-accent-soft hover:bg-accent-blue hover:text-white"
+                className="h-9 shrink-0 cursor-pointer gap-1.5 bg-navy px-3.5 text-[12.5px] font-bold text-accent-soft hover:bg-accent-blue hover:text-white"
               >
                 <Download className="size-3.5" />
                 {downloading ? t("preparing") : t("download")}

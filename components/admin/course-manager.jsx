@@ -208,12 +208,12 @@ export function CourseManager({ courseId }) {
 
         {/* Edits go back to the library's editor rather than a second copy of
             the same form — see the `?edit=` handler in course-library.jsx. */}
-        <Box className="flex shrink-0 flex-wrap items-center gap-2">
+        <Box className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:shrink-0">
           {/* The learner's view of this course, draft or published, with
               nothing recorded: see components/learner `preview` props. */}
           <Link
             href={previewEntryPath(courseId)}
-            className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 border border-line-strong bg-surface px-3.5 py-2 text-[12.5px] font-semibold text-ink transition-colors hover:bg-accent-blue hover:text-white"
+            className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap border border-line-strong sm:flex-none bg-surface px-3.5 py-2 text-[12.5px] font-semibold text-ink transition-colors hover:bg-accent-blue hover:text-white"
           >
             <Eye className="size-3.5" />
             {t("previewAsLearner")}
@@ -221,7 +221,7 @@ export function CourseManager({ courseId }) {
           {canManage && (
             <Link
               href={`/admin/courses?edit=${courseId}`}
-              className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 border border-line-strong bg-surface px-3.5 py-2 text-[12.5px] font-semibold text-ink transition-colors hover:bg-accent-blue hover:text-white"
+              className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap border border-line-strong sm:flex-none bg-surface px-3.5 py-2 text-[12.5px] font-semibold text-ink transition-colors hover:bg-accent-blue hover:text-white"
             >
               <Pencil className="size-3.5" />
               {t("editCourse")}
@@ -237,7 +237,7 @@ export function CourseManager({ courseId }) {
           className="flex flex-wrap items-center gap-3 border border-warning/30 bg-warning/10 px-4 py-3"
         >
           <AlertTriangle className="size-4 shrink-0 text-warning" />
-          <Text as="p" className="min-w-0 flex-1 text-[12.5px] leading-relaxed text-ink">
+          <Text as="p" className="min-w-[12rem] flex-1 text-[12.5px] leading-relaxed text-ink">
             {t("noAssessment")}
           </Text>
           {canManage && (
@@ -262,15 +262,17 @@ export function CourseManager({ courseId }) {
         </Box>
       )}
 
-      {/* ── Tabs ── */}
-      <Box className="flex border border-line bg-surface-2">
+      {/* ── Tabs ── On a phone five tabs do not fit, so the bar scrolls
+          inside itself (the page never scrolls sideways); from sm they share
+          the width again. */}
+      <Box className="flex overflow-x-auto overscroll-x-contain border border-line bg-surface-2 [scrollbar-width:none]">
         {TABS.filter((key) => canManage || key !== "skills").map((key) => (
           <button
             key={key}
             type="button"
             onClick={() => setTab(key)}
             className={cn(
-              "flex-1 cursor-pointer border-b-2 px-3 py-2.5 text-[13px] transition-colors",
+              "shrink-0 cursor-pointer whitespace-nowrap border-b-2 px-3 py-2.5 text-[13px] transition-colors sm:flex-1",
               tab === key
                 ? "border-navy bg-surface font-bold text-ink"
                 : "border-transparent font-semibold text-text-3 hover:bg-surface hover:text-ink",
@@ -403,7 +405,7 @@ function ModulesTab({ courseId, modules, lessons, locked, canManage, onChanged }
           <Button
             onClick={openCreate}
             disabled={locked}
-            className="h-8 gap-1.5 rounded-none bg-navy px-3 text-[12.5px] font-bold text-accent-soft hover:bg-accent-blue hover:text-white"
+            className="h-8 gap-1.5 bg-navy px-3 text-[12.5px] font-bold text-accent-soft hover:bg-accent-blue hover:text-white"
           >
             <Plus className="size-3.5" />{t("add")}
           </Button>
@@ -656,7 +658,7 @@ function LessonsTab({ courseId, modules, lessons, locked, canManage, onChanged }
           <Button
             onClick={() => { setEditing(null); setOpen(true); }}
             disabled={locked}
-            className="h-8 gap-1.5 rounded-none bg-navy px-3 text-[12.5px] font-bold text-accent-soft hover:bg-accent-blue hover:text-white"
+            className="h-8 gap-1.5 bg-navy px-3 text-[12.5px] font-bold text-accent-soft hover:bg-accent-blue hover:text-white"
           >
             <Plus className="size-3.5" />{t("add")}
           </Button>

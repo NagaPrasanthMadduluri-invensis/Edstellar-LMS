@@ -1041,3 +1041,40 @@
   100% { box-shadow: 0 0 24px -4px rgba(245, 183, 0, 0.6); }
 }
 [data-achievement-tile][data-glow="on"]::after { animation: celebrate-glow 2.2s ease-out 1 both; }
+
+/* ── Admin portal: one corner language (owner, 2026-12-08) ─────────────────
+   The flat-Spectra era left bordered boxes with square corners beside the
+   rounded glass panels, so one page mixed two shapes. In the admin portal a
+   bordered box that does not choose its own radius takes the theme radius;
+   anything with an explicit `rounded-*` class keeps it (the selector skips
+   it, and `:where` keeps this at zero specificity, below every utility).
+   Hairline grids (`gap-px` over `bg-line`) also clip, so their square cells
+   do not poke out of the rounded frame. `body:has(...)` reaches the popups
+   too, which render outside the shell. The certificate document is not a
+   page of the portal and does not use these classes. */
+@layer base {
+  :where(body:has([data-portal="admin"])) :where(.border:not([class*="rounded"])) {
+    border-radius: var(--radius);
+  }
+  :where(body:has([data-portal="admin"])) :where(.gap-px.border:not([class*="rounded"])) {
+    overflow: hidden;
+  }
+}
+/* A two-up tile grid on a phone with an odd number of tiles left an empty
+   cell showing the hairline grid's grey background. The lone last tile
+   spans both columns instead. */
+@media (max-width: 639.98px) {
+  :where(body:has([data-portal="admin"])) :where(.grid-cols-2.gap-px > :last-child:nth-child(odd)) {
+    grid-column: span 2 / span 2;
+  }
+  /* A wide table scrolls inside its card on a phone; its first column (the
+     person, the course, the date) stays put so a row is still identifiable
+     while the rest slides under it. Solid fill so nothing shows through. */
+  :where(body:has([data-portal="admin"])) :where(.overflow-x-auto > table) :where(thead th:first-child, tbody td:first-child) {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+    background-color: var(--spectra-surface);
+    box-shadow: 1px 0 0 var(--spectra-line, #D8D8D4);
+  }
+}

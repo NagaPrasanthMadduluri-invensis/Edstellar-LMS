@@ -218,7 +218,7 @@ function ProfileView({ profile: p, onEdit, onClose }) {
       <DialogFooter className="mx-0 mb-0 flex-row flex-wrap items-center gap-2 border-t border-line px-5 py-3">
         <Button
           onClick={onEdit}
-          className="cursor-pointer gap-1.5 rounded-none bg-navy text-accent-soft hover:bg-accent-blue hover:text-white"
+          className="cursor-pointer gap-1.5 bg-navy text-accent-soft hover:bg-accent-blue hover:text-white"
         >
           <Pencil className="size-3.5" />{t("editProfile")}
         </Button>
@@ -803,7 +803,7 @@ function ProfileForm({ profile: p, onCancel, onSaved }) {
         <Button
           onClick={save}
           disabled={saving || uploading || !ready}
-          className="cursor-pointer rounded-none bg-navy text-accent-soft hover:bg-accent-blue hover:text-white"
+          className="cursor-pointer bg-navy text-accent-soft hover:bg-accent-blue hover:text-white"
         >
           {saving ? t("saving") : t("save")}
         </Button>

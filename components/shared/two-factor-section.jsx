@@ -292,7 +292,7 @@ export function TwoFactorSection({ onComplete, variant = "panel" } = {}) {
             <Button
               size="sm"
               onClick={() => { setCodes([]); reset(); onComplete?.(); }}
-              className="rounded-none bg-navy text-accent-soft hover:bg-accent-blue hover:text-white"
+              className="bg-navy text-accent-soft hover:bg-accent-blue hover:text-white"
             >
               {t("savedThem")}
             </Button>
@@ -346,7 +346,7 @@ export function TwoFactorSection({ onComplete, variant = "panel" } = {}) {
               size="sm"
               onClick={enable}
               disabled={busy || code.trim().length < 6}
-              className="rounded-none bg-navy text-accent-soft hover:bg-accent-blue hover:text-white"
+              className="bg-navy text-accent-soft hover:bg-accent-blue hover:text-white"
             >
               {busy ? t("confirming") : status.enabled ? t("switch") : t("enable")}
             </Button>

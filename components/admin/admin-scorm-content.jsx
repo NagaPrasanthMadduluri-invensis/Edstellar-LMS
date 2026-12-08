@@ -272,12 +272,12 @@ export function AdminScormContent() {
           return (
             <Card key={pkg.id} className="p-4">
               <Box className="flex items-start justify-between gap-4 flex-wrap">
-                <Box className="flex-1 min-w-0 space-y-1.5">
+                <Box className="flex-1 min-w-[12rem] space-y-1.5">
                   <Box className="flex items-center gap-2 flex-wrap">
                     <Badge className={`text-[11px] font-medium ${vCfg.cls}`}>{vCfg.label}</Badge>
                     {pkg.course_name && (
-                      <Badge className="text-[11px] border-0 bg-paper-cream text-navy gap-1">
-                        <BookOpen className="h-3 w-3" />{pkg.course_name}
+                      <Badge title={pkg.course_name} className="text-[11px] border-0 bg-paper-cream text-navy gap-1 max-w-full min-w-0">
+                        <BookOpen className="h-3 w-3 shrink-0" /><span className="truncate">{pkg.course_name}</span>
                       </Badge>
                     )}
                     {!pkg.is_active && (

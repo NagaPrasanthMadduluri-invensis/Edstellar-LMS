@@ -129,7 +129,7 @@ export function CourseAssessmentsContent({ courseId, modules = [], lessons = [],
         {canBuild && (
           <Button
             onClick={() => { setEditing(null); setDialogOpen(true); }}
-            className="h-8 gap-1.5 rounded-none bg-navy px-3 text-[12.5px] font-bold text-accent-soft hover:bg-accent-blue hover:text-white"
+            className="h-8 gap-1.5 bg-navy px-3 text-[12.5px] font-bold text-accent-soft hover:bg-accent-blue hover:text-white"
           >
             <Plus className="size-3.5" />{t("add")}
           </Button>
@@ -236,7 +236,7 @@ export function CourseAssessmentsContent({ courseId, modules = [], lessons = [],
                           <Button
                             variant="outline"
                             onClick={() => { setQEditing(null); setQOpen(true); }}
-                            className="h-8 w-full gap-1.5 rounded-none border-dashed text-[12.5px]"
+                            className="h-8 w-full gap-1.5 border-dashed text-[12.5px]"
                           >
                             <Plus className="size-3.5" />{t("addQuestion")}
                           </Button>
@@ -922,7 +922,7 @@ function QuestionDialog({ open, onOpenChange, assessmentId, editing, onSaved }) 
                   onClick={() => { setOptionsError(null); setForm((p) => ({
                     ...p, options: [...p.options, { option_text: "", is_correct: false }],
                   })); }}
-                  className="h-7 w-full gap-1.5 rounded-none border-dashed text-[11.5px]"
+                  className="h-7 w-full gap-1.5 border-dashed text-[11.5px]"
                 >
                   <Plus className="size-3" />{t("addOption")}
                 </Button>

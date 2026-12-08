@@ -365,7 +365,7 @@ function Composer({ post, requestId, closed, onPosted, onClosedRefusal }) {
         <Button
           onClick={send}
           disabled={!trimmed || sending}
-          className="h-11 cursor-pointer gap-1.5 rounded-none bg-navy px-4 text-accent-soft hover:bg-accent-blue hover:text-white sm:h-9"
+          className="h-11 cursor-pointer gap-1.5 bg-navy px-4 text-accent-soft hover:bg-accent-blue hover:text-white sm:h-9"
         >
           <Send className="size-3.5" aria-hidden="true" />
           {sending ? t("sending") : t("send")}

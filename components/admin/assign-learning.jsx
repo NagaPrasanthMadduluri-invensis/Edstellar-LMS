@@ -241,8 +241,10 @@ export function AssignLearning() {
     );
   }
 
+  // Below xl the step 1 + 3 row dissolves (`contents`) so the steps read
+  // 1, 2, 3 on a phone; the order classes put the due date after "who".
   return (
-    <Box className="space-y-4">
+    <Box className="flex flex-col gap-4">
       {loadError && (
         <Box className="border border-danger/30 bg-danger/10 px-3 py-2">
           <Text as="p" className="text-[12.5px] text-danger">{loadError}</Text>
@@ -262,7 +264,7 @@ export function AssignLearning() {
         </Box>
       )}
 
-      <Box className="grid gap-4 xl:grid-cols-[1.1fr_1fr]">
+      <Box className="contents xl:grid xl:grid-cols-[1.1fr_1fr] xl:gap-4">
         {/* ── 1 · What ── */}
         <Box className="border border-line bg-surface p-4">
           <StepLabel n={1}>{t("step1")}</StepLabel>
@@ -305,7 +307,7 @@ export function AssignLearning() {
               variant="outline"
               onClick={addItem}
               disabled={!picker}
-              className="h-9 cursor-pointer gap-1.5 rounded-none text-[12.5px]"
+              className="h-9 cursor-pointer gap-1.5 text-[12.5px]"
             >
               <Plus className="size-3.5" />{t("add")}
             </Button>
@@ -351,7 +353,7 @@ export function AssignLearning() {
 
         {/* ── 3 · Due date (beside step 1, as in the reference — it is the
                 smallest step and pairs with the running totals) ── */}
-        <Box className="border border-line bg-surface p-4">
+        <Box className="border border-line bg-surface p-4 max-xl:order-1">
           <StepLabel n={3}>{t("step3")}</StepLabel>
 
           <Box className="mt-3 space-y-1.5">
@@ -399,14 +401,14 @@ export function AssignLearning() {
       <Box className="border border-line bg-surface">
         <Box className="border-b border-line px-4 py-3.5">
           <StepLabel n={2}>{t("step2")}</StepLabel>
-          <Box className="mt-2.5 inline-flex border border-line-strong">
+          <Box className="mt-2.5 grid grid-cols-3 overflow-hidden border border-line-strong sm:inline-flex">
             {MODES.map((m, i) => (
               <button
                 key={m.key}
                 type="button"
                 onClick={() => setMode(m.key)}
                 className={cn(
-                  "flex cursor-pointer items-center gap-1.5 px-4 py-2 text-[12.5px] font-bold transition-colors",
+                  "flex min-w-0 cursor-pointer flex-col items-center justify-center gap-1 px-1.5 py-2 text-center text-[12px] font-bold leading-tight transition-colors sm:flex-row sm:gap-1.5 sm:px-4 sm:text-[12.5px]",
                   i < MODES.length - 1 && "border-r border-line-strong",
                   mode === m.key
                     ? "bg-navy text-accent-soft"
@@ -530,7 +532,7 @@ export function AssignLearning() {
                       prev.size === visiblePeople.length && visiblePeople.every((e) => prev.has(e.id))
                         ? new Set()
                         : new Set(visiblePeople.map((e) => e.id)))}
-                  className="h-9 cursor-pointer rounded-none text-[12px]"
+                  className="h-9 cursor-pointer text-[12px]"
                 >
                   {visiblePeople.length > 0 && visiblePeople.every((e) => people.has(e.id))
                     ? t("clearAll")
@@ -594,13 +596,13 @@ export function AssignLearning() {
       </Box>
 
       {error && (
-        <Box className="border border-danger/30 bg-danger/10 px-3 py-2">
+        <Box className="border border-danger/30 bg-danger/10 px-3 py-2 max-xl:order-2">
           <Text as="p" className="text-[12.5px] text-danger">{error}</Text>
         </Box>
       )}
 
       {/* ── The sentence, said back before anything is sent ── */}
-      <Box className="flex flex-wrap items-center justify-between gap-3 border border-line bg-surface px-4 py-3">
+      <Box className="flex flex-wrap items-center justify-between gap-3 border border-line bg-surface px-4 py-3 max-xl:order-2">
         <Text as="p" className="text-[12.5px] text-text-2">
           {t.rich(summaryKey, {
             learners: audience.length,
@@ -611,13 +613,13 @@ export function AssignLearning() {
           })}
         </Text>
         <Box className="flex gap-2">
-          <Button variant="outline" onClick={reset} className="cursor-pointer rounded-none">
+          <Button variant="outline" onClick={reset} className="cursor-pointer ">
             {t("reset")}
           </Button>
           <Button
             onClick={() => setConfirmOpen(true)}
             disabled={!canSend || sending}
-            className="cursor-pointer gap-1.5 rounded-none bg-navy text-accent-soft hover:bg-accent-blue hover:text-white"
+            className="cursor-pointer gap-1.5 bg-navy text-accent-soft hover:bg-accent-blue hover:text-white"
           >
             <Send className="size-3.5" />
             {sending ? t("assigning") : t("assign")}

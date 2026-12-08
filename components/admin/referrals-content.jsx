@@ -77,7 +77,7 @@ export function ReferralsContent() {
         </Text>
         <Button
           onClick={() => setOpen(true)}
-          className="cursor-pointer gap-1.5 rounded-none bg-navy text-accent-soft hover:bg-accent-blue hover:text-white"
+          className="cursor-pointer gap-1.5 bg-navy text-accent-soft hover:bg-accent-blue hover:text-white"
         >
           <Plus className="size-4" />
           {t("refer")}
@@ -391,7 +391,7 @@ function ReferDialog({ onClose, onSaved }) {
           <Button
             onClick={save}
             disabled={saving || !canSave}
-            className="cursor-pointer gap-1.5 rounded-none bg-navy text-accent-soft hover:bg-accent-blue hover:text-white"
+            className="cursor-pointer gap-1.5 bg-navy text-accent-soft hover:bg-accent-blue hover:text-white"
           >
             <Send className="size-3.5" />
             {saving ? td("sending") : td("send")}

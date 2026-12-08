@@ -178,14 +178,15 @@ export function AdminAnalyticsContent() {
             b: (chunks) => <Text as="span" className="font-bold text-ink">{chunks}</Text>,
           })}
         </Text>
-        <Box className="flex flex-wrap border border-line">
+        {/* Phones: two even rows of three (hairline grid) instead of 5 + 1. */}
+        <Box className="grid grid-cols-3 gap-px border border-line bg-line sm:flex sm:flex-wrap sm:gap-0 sm:bg-transparent">
           {GRANULARITIES.map((g) => (
             <button
               key={g.key}
               type="button"
               onClick={() => setGranularity(g.key)}
               className={cn(
-                "border-r border-line px-3 py-1.5 text-[12px] font-semibold transition-colors last:border-r-0",
+                "px-2 py-1.5 text-[12px] font-semibold transition-colors sm:border-r sm:border-line sm:px-3 sm:last:border-r-0",
                 granularity === g.key
                   ? "bg-navy text-accent-soft"
                   : "bg-surface text-text-2 hover:bg-surface-2 hover:text-ink",

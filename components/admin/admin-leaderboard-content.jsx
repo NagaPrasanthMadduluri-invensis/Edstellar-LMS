@@ -218,8 +218,10 @@ export function AdminLeaderboardContent() {
           { icon: Award,     value: stats.topName?.split(" ")[0] || "—", label: t("stat.topPerformer"), sub: stats.topDept || "", iconBg: "bg-paper-cream",   iconColor: "text-ink/70",   circle: "bg-paper-cream"   },
         ].map((s) => (
           <Card key={s.label} className="relative overflow-hidden p-4 sm:p-5">
-            <Box className="relative z-10 flex items-start gap-3">
-              <Box className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${s.iconBg}`}>
+            {/* Phones: icon above the figure, so the label gets the card's full width
+                instead of wrapping one word per line beside the icon. */}
+            <Box className="relative z-10 flex flex-col items-start gap-2 sm:flex-row sm:gap-3">
+              <Box className={`size-9 rounded-xl flex items-center justify-center shrink-0 sm:size-11 ${s.iconBg}`}>
                 <s.icon className={`h-5 w-5 ${s.iconColor}`} />
               </Box>
               <Box className="min-w-0">

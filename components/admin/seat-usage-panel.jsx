@@ -289,7 +289,7 @@ function RequestSeatsDialog({ seats, onClose, onSaved }) {
           <Button
             onClick={save}
             disabled={saving || tooLow || !n}
-            className="cursor-pointer rounded-none bg-navy text-accent-soft hover:bg-accent-blue hover:text-white"
+            className="cursor-pointer bg-navy text-accent-soft hover:bg-accent-blue hover:text-white"
           >
             {saving ? t("sending") : t("send")}
           </Button>

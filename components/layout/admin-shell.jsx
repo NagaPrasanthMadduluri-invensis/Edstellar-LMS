@@ -7,7 +7,11 @@ import { AdminPageGate } from "@/components/layout/admin-page-gate";
 export function AdminShell({ user, children }) {
   return (
     <PortalShell user={user} sidebar={<AdminSidebar />}>
-      <AdminPageGate>{children}</AdminPageGate>
+      {/* Marks the admin portal for the shared corner rule in globals.css
+          (admin mobile pass, 2026-12-08). `contents` adds no box. */}
+      <div data-portal="admin" className="contents">
+        <AdminPageGate>{children}</AdminPageGate>
+      </div>
     </PortalShell>
   );
 }

@@ -147,16 +147,16 @@ export function AdminCalendarContent() {
       {/* ── Calendar grid ── */}
       <Card className="overflow-x-auto">
         {/* Weekday headers */}
-        <Box className="grid min-w-[44rem] grid-cols-7 border-b bg-muted/30">
+        <Box className="grid grid-cols-7 border-b bg-muted/30 sm:min-w-[44rem]">
           {weekdays().map((d) => (
-            <Box key={d} className="py-3 text-center">
-              <Text as="span" className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{d}</Text>
+            <Box key={d} className="py-2 text-center sm:py-3">
+              <Text as="span" className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide sm:text-xs">{d}</Text>
             </Box>
           ))}
         </Box>
 
         {/* Day cells */}
-        <Box className="grid min-w-[44rem] grid-cols-7 divide-x divide-y">
+        <Box className="grid grid-cols-7 divide-x divide-y sm:min-w-[44rem]">
           {cells.map((day, idx) => {
             const events = day ? sessionsForDay(day) : [];
             const todayCell = day ? isToday(day) : false;
@@ -164,7 +164,8 @@ export function AdminCalendarContent() {
               <Box
                 key={idx}
                 className={cn(
-                  "min-h-[110px] p-2 relative",
+                  // Phones: all seven days fit (2026-12-08); an entry truncates and a tap opens it.
+                  "relative min-h-[72px] min-w-0 p-1 sm:min-h-[110px] sm:p-2",
                   !day && "bg-muted/10",
                   todayCell && "ring-2 ring-navy ring-inset"
                 )}
@@ -178,7 +179,7 @@ export function AdminCalendarContent() {
                         todayCell ? "text-navy font-bold" : "text-muted-foreground"
                       )}
                     >
-                      {day}{todayCell && <Text as="span" className="ms-1 text-xs text-navy font-semibold">{t("todayMark")}</Text>}
+                      {day}{todayCell && <Text as="span" className="ms-1 text-xs text-navy font-semibold max-sm:sr-only">{t("todayMark")}</Text>}
                     </Text>
                     <Box className="space-y-1">
                       {events.map((ev) => (

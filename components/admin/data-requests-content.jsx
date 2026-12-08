@@ -278,7 +278,7 @@ function RespondDialog({ request, onClose, onSaved }) {
           <Button
             onClick={save}
             disabled={saving}
-            className="cursor-pointer gap-1.5 rounded-none bg-navy text-accent-soft hover:bg-accent-blue hover:text-white"
+            className="cursor-pointer gap-1.5 bg-navy text-accent-soft hover:bg-accent-blue hover:text-white"
           >
             {saving ? t("saving") : t("saveResponse")}
           </Button>

@@ -341,7 +341,7 @@ function OrgView({ org: o, canEdit, onEdit }) {
         {canEdit ? (
           <Button
             onClick={onEdit}
-            className="cursor-pointer gap-1.5 rounded-none bg-navy text-accent-soft hover:bg-accent-blue hover:text-white"
+            className="cursor-pointer gap-1.5 bg-navy text-accent-soft hover:bg-accent-blue hover:text-white"
           >
             <Building2 className="size-3.5" />{t("editDetails")}
           </Button>
@@ -657,7 +657,7 @@ function OrgForm({ org: o, onCancel, onSaved }) {
         <Button
           onClick={save}
           disabled={saving || !form.name.trim() || linkedinInvalid || goalInvalid}
-          className="cursor-pointer rounded-none bg-navy text-accent-soft hover:bg-accent-blue hover:text-white"
+          className="cursor-pointer bg-navy text-accent-soft hover:bg-accent-blue hover:text-white"
         >
           {saving ? t("form.saving") : t("form.save")}
         </Button>
