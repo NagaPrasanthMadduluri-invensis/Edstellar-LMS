@@ -61,5 +61,30 @@
   },
   "goal": {
     "orgYearly": "Meta da sua organização para {year}: {yearly} h por ano, {monthly} h por mês."
+  },
+  "search": {
+    "placeholder": "Busque cursos, trilhas, sessões, pessoas e páginas",
+    "open": "Abrir busca",
+    "title": "Buscar no Spectra",
+    "typeMore": "Digite duas letras ou mais para buscar tudo o que você pode abrir.",
+    "searching": "Buscando",
+    "noResults": "Nada encontrado para \"{q}\". Tente o nome de um curso, de um colega ou uma página como Ranking.",
+    "hint": "Setas para mover, Enter para abrir, Esc para fechar",
+    "close": "Fechar busca",
+    "groups": {
+      "pages": "Páginas",
+      "courses": "Cursos",
+      "paths": "Trilhas de aprendizagem",
+      "sessions": "Sessões",
+      "posts": "Comunidade",
+      "people": "Pessoas",
+      "certificates": "Certificados"
+    },
+    "assigned": "Atribuído a você",
+    "joinable": "Aberto para participar",
+    "message": "Mensagem",
+    "completed": "Concluído",
+    "certificateCode": "ID {code}",
+    "postBy": "por {name}"
   }
 }

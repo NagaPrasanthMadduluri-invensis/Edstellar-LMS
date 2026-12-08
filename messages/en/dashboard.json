@@ -432,6 +432,28 @@
       "more": "{count, plural, one {+# more achievement} other {+# more achievements}}",
       "moreBody": "Every one is in your bell.",
       "announce": "Achievement unlocked: {title}. Added to your achievements."
+    },
+    "courseMap": {
+      "playNext": "Play next lesson",
+      "playLesson": "Play {lesson}",
+      "upNext": "Up next: {lesson}",
+      "showLessons": "Show lessons",
+      "hideLessons": "Hide lessons",
+      "loading": "Loading lessons",
+      "failed": "The lessons could not be loaded.",
+      "retry": "Try again",
+      "lessons": "{done} of {total} lessons",
+      "current": "Up next",
+      "lockedPrev": "Finish the lesson before this one to unlock it",
+      "lockedPath": "Unlocks when you finish {course}",
+      "noLessons": "This course has no lessons yet.",
+      "allDone": "All lessons done",
+      "openCourse": "Open course",
+      "filterBy": "Show my courses in {tag}",
+      "moduleProgress": "{done}/{total}",
+      "courseMap": "Lessons in {course}",
+      "nothingDue": "Nothing due this week.",
+      "liveSession": "Live session"
     }
   }
 }

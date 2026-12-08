@@ -100,9 +100,89 @@ test('Home: achievements on top, the course in progress, quick actions and the f
   await expect(reopen).toBeVisible();
   await page.evaluate(() => window.scrollTo(0, 0));
 
-  // Continue goes into the course.
-  await current.getByRole('link', { name: 'Resume course' }).click();
-  await expect(page).toHaveURL(new RegExp(`/my-courses/${course.publicId}`));
+  // The featured card's play goes straight into the next lesson (lesson 2),
+  // not the course page (next_lesson, 2026-12-08).
+  const [l2] = await db('SELECT public_id FROM lessons WHERE id = $1', [course.lessonIds[1]]);
+  await current.getByRole('link', { name: 'Play next lesson' }).click();
+  await expect(page).toHaveURL(new RegExp(`/my-courses/${course.publicId}/lessons/${l2.public_id}`));
+});
+
+test('Home course cards: play, the lessons map in place, a tag that filters, and Do now', async ({ browser }) => {
+  const learner = await newLearner('A', 'Cards');
+  // Featured: in progress, touched last. Its map is open by default.
+  const lead = await setupCourse('A', { name: uniq('Cards lead'), lessons: 3, assignTo: [learner.id] });
+  // A second course in progress, shown as a row whose map opens on demand.
+  const other = await setupCourse('A', { name: uniq('Cards other'), lessons: 2, assignTo: [learner.id] });
+  // Due soon (Do now), not started.
+  const soon = await setupCourse('A', { name: uniq('Cards soon'), lessons: 1, assignTo: [learner.id] });
+  // Overdue and therefore locked (Do now offers "Ask for more time").
+  const late = await setupCourse('A', { name: uniq('Cards late'), lessons: 1, assignTo: [learner.id] });
+
+  const me = await api(learner);
+  const pid = async (id) => (await db('SELECT public_id FROM lessons WHERE id = $1', [id]))[0].public_id;
+  await me.post(`/api/learner/lessons/${await pid(other.lessonIds[0])}/complete`, {});
+  await me.post(`/api/learner/lessons/${await pid(lead.lessonIds[0])}/complete`, {});
+  await me.ctx.dispose();
+  // Due dates last: an overdue course refuses lesson completion.
+  await db("UPDATE user_course_assignments SET due_date = to_char(CURRENT_DATE + 3, 'YYYY-MM-DD') WHERE user_id = $1 AND course_id = $2", [learner.id, soon.id]);
+  await db("UPDATE user_course_assignments SET due_date = to_char(CURRENT_DATE - 2, 'YYYY-MM-DD') WHERE user_id = $1 AND course_id = $2", [learner.id, late.id]);
+
+  const page = await pageAs(browser, learner);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/dashboard');
+
+  // Do now: both clocked courses, soonest problem first, each a card-row.
+  const doNow = page.locator('section[aria-labelledby="home-do-now"]');
+  await expect(doNow.getByRole('heading', { name: 'Do now' })).toBeVisible();
+  // Overdue first, then due soon (byUrgency).
+  await expect(doNow.getByTestId('home-course-row').first()).toContainText(late.name);
+  const lateRow = doNow.getByTestId('home-course-row').filter({ hasText: late.name });
+  await expect(lateRow.getByText(/^Overdue \d+ days?$/)).toBeVisible();
+  await expect(lateRow.getByRole('link', { name: 'Ask for more time' }).first()).toHaveAttribute('href', `/my-courses/${late.publicId}#more-time`);
+  const soonRow = doNow.getByTestId('home-course-row').filter({ hasText: soon.name });
+  await expect(soonRow.getByText('Due in 3 days')).toBeVisible();
+  await expect(soonRow.getByRole('link', { name: 'Play next lesson' }).first())
+    .toHaveAttribute('href', `/my-courses/${soon.publicId}/lessons/${await pid(soon.lessonIds[0])}`);
+
+  // Continue learning: the featured card with its course map open; lesson 1
+  // done, lesson 2 current with play, lesson 3 locked with the reason.
+  const current = page.locator('section[aria-labelledby="home-current"]');
+  const featured = current.getByTestId('home-featured-course');
+  await expect(featured.getByRole('heading', { name: lead.name })).toBeVisible();
+  const map = featured.getByTestId('course-map');
+  await expect(map.getByRole('button', { name: /Module 1/ })).toHaveAttribute('aria-expanded', 'true');
+  await expect(map.locator('[data-lesson-state="done"]')).toContainText('Lesson 1');
+  await expect(map.locator('[data-lesson-state="current"]')).toContainText('Lesson 2');
+  await expect(map.locator('[data-lesson-state="locked"]')).toContainText('Finish the lesson before this one');
+  // Modules collapse.
+  await map.getByRole('button', { name: /Module 1/ }).click();
+  await expect(map.locator('[data-lesson-state]')).toHaveCount(0);
+  await map.getByRole('button', { name: /Module 1/ }).click();
+
+  // The other course is a row; its lessons load only when opened.
+  const otherRow = current.getByTestId('home-course-row').filter({ hasText: other.name });
+  await expect(otherRow.getByTestId('course-map')).toHaveCount(0);
+  await otherRow.getByRole('button', { name: 'Show lessons' }).first().click();
+  const otherMap = otherRow.getByTestId('course-map');
+  await expect(otherMap.locator('[data-lesson-state="current"]')).toContainText('Lesson 2');
+  // A lesson in the list plays.
+  await otherMap.getByRole('link', { name: 'Play Lesson 2' }).click();
+  await expect(page).toHaveURL(new RegExp(`/my-courses/${other.publicId}/lessons/${await pid(other.lessonIds[1])}`));
+
+  // A category tag opens My Courses filtered to it.
+  await page.goto('/dashboard');
+  await page.locator('section[aria-labelledby="home-current"]').getByTestId('home-featured-course')
+    .getByRole('link', { name: 'Show my courses in Technical' }).click();
+  await expect(page).toHaveURL(/\/my-courses\?q=Technical/);
+  await expect(page.getByRole('searchbox').or(page.getByPlaceholder(/search/i)).first()).toHaveValue('Technical');
+});
+
+test('Do now with nothing due is one green line', async ({ browser }) => {
+  const learner = await newLearner('A', 'Clear');
+  await setupCourse('A', { name: uniq('Clear course'), lessons: 1, assignTo: [learner.id] });
+  const page = await pageAs(browser, learner);
+  await page.goto('/dashboard');
+  await expect(page.locator('#home-do-now')).toHaveText('Nothing due this week.');
 });
 
 test('Home on a phone: quick actions ride under the greeting as chips', async ({ browser }) => {
@@ -153,7 +233,7 @@ test('Home recommends only courses the learner does not have yet, and says what 
   const skillName = `Analysis ${stamp}`;
   const { skill } = await admin.post('/api/admin/skills', { name: skillName, domain: 'Technical' });
   await admin.put(`/api/admin/skills/course/${open.id}`, { skills: [{ skillId: skill.id, level: 'beginner' }] });
-  await admin.ctx.dispose();
+  // Not disposed: api() caches the admin session for every later test.
 
   const page = await pageAs(browser, learner);
   await page.setViewportSize({ width: 1440, height: 900 });

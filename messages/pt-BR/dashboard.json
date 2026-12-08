@@ -432,6 +432,28 @@
       "more": "{count, plural, one {+# conquista} other {+# conquistas}}",
       "moreBody": "Todas estão nas suas notificações.",
       "announce": "Conquista desbloqueada: {title}. Adicionada às suas conquistas."
+    },
+    "courseMap": {
+      "playNext": "Reproduzir a próxima aula",
+      "playLesson": "Reproduzir {lesson}",
+      "upNext": "A seguir: {lesson}",
+      "showLessons": "Ver aulas",
+      "hideLessons": "Ocultar aulas",
+      "loading": "Carregando aulas",
+      "failed": "Não foi possível carregar as aulas.",
+      "retry": "Tentar de novo",
+      "lessons": "{done} de {total} aulas",
+      "current": "A seguir",
+      "lockedPrev": "Conclua a aula anterior para desbloquear",
+      "lockedPath": "Desbloqueia quando você concluir {course}",
+      "noLessons": "Este curso ainda não tem aulas.",
+      "allDone": "Todas as aulas concluídas",
+      "openCourse": "Abrir curso",
+      "filterBy": "Ver meus cursos em {tag}",
+      "moduleProgress": "{done}/{total}",
+      "courseMap": "Aulas de {course}",
+      "nothingDue": "Nada para entregar esta semana.",
+      "liveSession": "Sessão ao vivo"
     }
   }
 }

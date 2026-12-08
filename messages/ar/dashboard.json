@@ -432,6 +432,28 @@
       "more": "{count, plural, one {+إنجاز آخر} two {+إنجازان آخران} few {+# إنجازات أخرى} many {+# إنجازًا آخر} other {+# إنجاز آخر}}",
       "moreBody": "تجدها كلها في الإشعارات.",
       "announce": "إنجاز جديد: {title}. أُضيف إلى إنجازاتك."
+    },
+    "courseMap": {
+      "playNext": "تشغيل الدرس التالي",
+      "playLesson": "تشغيل {lesson}",
+      "upNext": "التالي: {lesson}",
+      "showLessons": "عرض الدروس",
+      "hideLessons": "إخفاء الدروس",
+      "loading": "جارٍ تحميل الدروس",
+      "failed": "تعذّر تحميل الدروس.",
+      "retry": "حاول مرة أخرى",
+      "lessons": "{done} من {total} دروس",
+      "current": "التالي",
+      "lockedPrev": "أكمل الدرس السابق لفتح هذا الدرس",
+      "lockedPath": "يُفتح عند إكمال {course}",
+      "noLessons": "لا توجد دروس في هذه الدورة بعد.",
+      "allDone": "اكتملت كل الدروس",
+      "openCourse": "فتح الدورة",
+      "filterBy": "عرض دوراتي في {tag}",
+      "moduleProgress": "{done}/{total}",
+      "courseMap": "دروس {course}",
+      "nothingDue": "لا شيء مستحق هذا الأسبوع.",
+      "liveSession": "جلسة مباشرة"
     }
   }
 }

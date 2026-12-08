@@ -61,5 +61,30 @@
   },
   "goal": {
     "orgYearly": "Your organisation's goal for {year}: {yearly} h a year, {monthly} h a month."
+  },
+  "search": {
+    "placeholder": "Search courses, paths, sessions, people and pages",
+    "open": "Open search",
+    "title": "Search Spectra",
+    "typeMore": "Type two letters or more to search everything you can open.",
+    "searching": "Searching",
+    "noResults": "Nothing found for \"{q}\". Try a course name, a colleague, or a page such as Leaderboard.",
+    "hint": "Arrow keys to move, Enter to open, Esc to close",
+    "close": "Close search",
+    "groups": {
+      "pages": "Pages",
+      "courses": "Courses",
+      "paths": "Learning paths",
+      "sessions": "Sessions",
+      "posts": "Community",
+      "people": "People",
+      "certificates": "Certificates"
+    },
+    "assigned": "Assigned to you",
+    "joinable": "Open to join",
+    "message": "Message",
+    "completed": "Completed",
+    "certificateCode": "ID {code}",
+    "postBy": "by {name}"
   }
 }

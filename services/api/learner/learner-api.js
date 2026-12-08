@@ -58,3 +58,8 @@ export async function fetchAssessmentAttempts({ assessmentId }) {
 export async function fetchMyCompetencies() {
   return apiClient("/api/learner/competencies");
 }
+
+/** The top bar's search: courses, paths, sessions, posts, people, certificates. */
+export async function searchLearner(q, { signal } = {}) {
+  return apiClient(`/api/learner/search?q=${encodeURIComponent(q)}`, { signal });
+}

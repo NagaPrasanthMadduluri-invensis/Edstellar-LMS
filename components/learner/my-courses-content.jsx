@@ -209,6 +209,13 @@ export function MyCoursesContent() {
   const [statusFilter, setStatus] = useState("all");
   const [search, setSearch]       = useState("");
 
+  // `?q=` seeds the search: Home's category tags link here filtered
+  // (`/my-courses?q=Compliance`). Read once on mount; typing takes over.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get("q");
+    if (q) setSearch(q);
+  }, []);
+
   useEffect(() => {
     if (!user) return;
     apiClient("/api/learner/courses")

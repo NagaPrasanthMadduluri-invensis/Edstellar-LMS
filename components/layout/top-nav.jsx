@@ -22,6 +22,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { NotificationBell } from "@/components/layout/notification-bell";
 import { ThemeSwitcher } from "@/components/layout/theme-switcher";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { LearnerSearch } from "@/components/layout/learner-search";
 import { LanguageMenu } from "@/components/layout/language-menu";
 import { MyProfileDialog } from "@/components/shared/my-profile-dialog";
 // In `shared/`, not `admin/`: this shell is rendered by all four portals, and
@@ -37,7 +38,8 @@ import { OrganizationSettingsDialog } from "@/components/shared/organization-set
  * is a light scene), unlike the dark chrome of the sidebar.
  *
  * Left: the live date (and, below lg, the sidebar trigger — the only way to
- * reach the off-canvas nav on a phone). Right: the THEME on/off toggle, the
+ * reach the off-canvas nav on a phone). Right: the learner search (learners
+ * only, 2026-12-08), the THEME on/off toggle, the
  * language menu ("EN ▾", 2026-12-01; it left My profile), the bell, and the
  * account menu (which still carries the fuller colour + scene
  * picker; the sidebar strip is the quick hue switch).
@@ -103,6 +105,9 @@ export function TopNav({ showLanguage = true }) {
       </Box>
 
       <Box className="flex shrink-0 items-center gap-1 sm:gap-3">
+        {/* Search, before THEME (owner, 2026-12-08). Learners only: the
+            endpoint behind it answers learners only. */}
+        {user?.role === "learner" && <LearnerSearch />}
         <ThemeToggle />
         {showLanguage && <LanguageMenu />}
         <NotificationBell />

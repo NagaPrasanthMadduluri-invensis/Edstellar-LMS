@@ -432,6 +432,28 @@
       "more": "{count, plural, one {+# logro más} other {+# logros más}}",
       "moreBody": "Todos están en tus notificaciones.",
       "announce": "Logro desbloqueado: {title}. Añadido a tus logros."
+    },
+    "courseMap": {
+      "playNext": "Reproducir la siguiente lección",
+      "playLesson": "Reproducir {lesson}",
+      "upNext": "A continuación: {lesson}",
+      "showLessons": "Ver lecciones",
+      "hideLessons": "Ocultar lecciones",
+      "loading": "Cargando lecciones",
+      "failed": "No se pudieron cargar las lecciones.",
+      "retry": "Reintentar",
+      "lessons": "{done} de {total} lecciones",
+      "current": "A continuación",
+      "lockedPrev": "Termina la lección anterior para desbloquearla",
+      "lockedPath": "Se desbloquea al terminar {course}",
+      "noLessons": "Este curso aún no tiene lecciones.",
+      "allDone": "Todas las lecciones terminadas",
+      "openCourse": "Abrir curso",
+      "filterBy": "Ver mis cursos de {tag}",
+      "moduleProgress": "{done}/{total}",
+      "courseMap": "Lecciones de {course}",
+      "nothingDue": "Nada pendiente esta semana.",
+      "liveSession": "Sesión en vivo"
     }
   }
 }
