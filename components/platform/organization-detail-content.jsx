@@ -55,6 +55,7 @@ import {
 import { useAuth } from "@/hooks/use-auth";
 import { apiClient } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
+import { APP_TIME_ZONE, toInstant } from "@/lib/dates";
 
 /**
  * One organization, as the super-admin sees it — `specs/rbac.md` §3.9.
@@ -91,11 +92,12 @@ const EMPTY_USER_FORM = {
   jobRole: "",
 };
 
+/** A contract day ("2026-12-10") stays as written; a timestamp shows its India day. */
 function formatDate(iso) {
   if (!iso) return "—";
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "—";
-  return d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+  const d = toInstant(iso);
+  if (!d) return "—";
+  return d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: APP_TIME_ZONE });
 }
 
 function DetailSkeleton() {

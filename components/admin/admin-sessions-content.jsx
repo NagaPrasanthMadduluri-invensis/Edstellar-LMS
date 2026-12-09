@@ -56,6 +56,7 @@ import {
   SessionReportButtons,
   SessionSchedulePanel,
 } from "@/components/admin/session-details-panels";
+import { todayIndia } from "@/lib/dates";
 
 /* ── constants ── */
 
@@ -1574,7 +1575,7 @@ function MarkAttendanceTab({ sessions, initialSessionId }) {
 
   const pickDate = (ds, recs) => {
     if (ds.length === 0) return null;
-    const today = new Date().toISOString().slice(0, 10);
+    const today = todayIndia();
     const hit = ds.find((d) => d.date === today)
       || ds.find((d) => recs.some((r) => !(r.days || []).find((x) => x.session_date_id === d.id)?.status))
       || ds[0];

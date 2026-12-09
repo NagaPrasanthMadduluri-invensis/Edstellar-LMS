@@ -10,6 +10,7 @@
     "lint": "eslint",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:tz": "TZ=Asia/Tokyo vitest run lib/dates.test.js && TZ=America/Los_Angeles vitest run lib/dates.test.js",
     "test:cov": "vitest run --coverage",
     "test:e2e": "playwright test && node e2e/journey-presence.mjs",
     "test:e2e:ci": "playwright test && node e2e/journey-presence.mjs --strict"

@@ -14,7 +14,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import Text from "@/components/ui/text";
 import Box from "@/components/ui/box";
 import { cn } from "@/lib/utils";
-import { formatDay } from "@/lib/dates";
+import { addDaysIso, formatDay, indiaDayOf, todayIndia, toInstant } from "@/lib/dates";
 import { useAuth } from "@/hooks/use-auth";
 import { UserAvatar } from "@/components/shared/user-avatar";
 import { EmojiPicker, insertEmoji } from "@/components/shared/emoji-picker";
@@ -29,10 +29,9 @@ import {
   sendMessage,
 } from "@/services/api/learner/messages-api";
 
-/* Postgres timestamps are not ISO — repair the offset before Date sees it. */
+/* ISO or Postgres timestamp text to a Date (lib/dates reads both). */
 function toDate(value) {
-  const d = new Date(String(value || "").trim().replace(" ", "T").replace(/([+-]\d{2})$/, "$1:00"));
-  return Number.isNaN(d.getTime()) ? null : d;
+  return toInstant(value);
 }
 /* "3h ago" in the reader's language, from a raw API timestamp. */
 function useWhen() {
@@ -42,20 +41,17 @@ function useWhen() {
     return d ? timeAgo(d) : "";
   };
 }
-/* A local (not UTC) day key, so a separator falls on the reader's midnight. */
+/* An India day key, so a separator falls on India midnight. */
 function dayKey(value) {
-  const d = toDate(value);
-  return d ? `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}` : "";
+  return indiaDayOf(value) ?? "";
 }
 function dayLabel(value, t, locale) {
-  const d = toDate(value);
-  if (!d) return "";
-  const today = new Date();
-  const yesterday = new Date();
-  yesterday.setDate(today.getDate() - 1);
-  if (d.toDateString() === today.toDateString()) return t("today");
-  if (d.toDateString() === yesterday.toDateString()) return t("yesterday");
-  return formatDay(d, locale);
+  const day = indiaDayOf(value);
+  if (!day) return "";
+  const today = todayIndia();
+  if (day === today) return t("today");
+  if (day === addDaysIso(today, -1)) return t("yesterday");
+  return formatDay(day, locale);
 }
 
 /* ── Presence (0055): green "Available" when online, else "Active … ago" ── */

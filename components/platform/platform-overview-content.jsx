@@ -29,6 +29,7 @@ import {
   CONTRACT_STATE, INVOICE_STATE, PAYMENT_METHODS, formatMoney,
 } from "@/lib/tenant-account";
 import { cn } from "@/lib/utils";
+import { todayIndia } from "@/lib/dates";
 
 /**
  * Platform Overview — what needs attention, then the money, then the accounts.
@@ -430,7 +431,7 @@ function Panel({ title, sub, action, children }) {
 
 function PaymentDialog({ invoice, onClose, onSaved }) {
   const [amount, setAmount] = useState(String(invoice.outstanding));
-  const [paidOn, setPaidOn] = useState(new Date().toISOString().slice(0, 10));
+  const [paidOn, setPaidOn] = useState(todayIndia());
   const [method, setMethod] = useState("bank_transfer");
   const [reference, setReference] = useState("");
   const [saving, setSaving] = useState(false);
@@ -542,7 +543,7 @@ function Mini({ label, value }) {
 /* ── Raise an invoice ────────────────────────────────────────────────────── */
 
 function InvoiceDialog({ tenants, onClose, onSaved }) {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayIndia();
   const [form, setForm] = useState({
     organization_id: String(tenants[0]?.id ?? ""),
     issue_date: today,

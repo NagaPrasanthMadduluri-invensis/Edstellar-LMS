@@ -26,6 +26,7 @@ import { cn } from "@/lib/utils";
 import { useSessionFormat } from "@/lib/use-session-format";
 import { DateChangeChip, SessionDateList } from "@/components/shared/session-dates";
 import { usePermissions } from "@/hooks/use-permissions";
+import { todayIndia } from "@/lib/dates";
 
 /**
  * One session, its participants, and attendance — `specs/rbac.md` §3.6.1.
@@ -56,10 +57,7 @@ const SESSION_STATUS_CFG = {
 };
 
 function todayIso() {
-  const n = new Date();
-  const mm = String(n.getMonth() + 1).padStart(2, "0");
-  const dd = String(n.getDate()).padStart(2, "0");
-  return `${n.getFullYear()}-${mm}-${dd}`;
+  return todayIndia();
 }
 
 /** The status a participant holds on one date (the overall one if days are absent). */

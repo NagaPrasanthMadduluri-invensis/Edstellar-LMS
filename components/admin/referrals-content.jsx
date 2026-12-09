@@ -28,6 +28,7 @@ import {
   createReferral,
   fetchReferrals,
 } from "@/services/api/admin/referrals-api";
+import { toInstant } from "@/lib/dates";
 
 export function ReferralsContent() {
   const t = useTranslations("adminOrg.referrals");
@@ -228,9 +229,10 @@ function ReferralRow({ referral: r }) {
 
 /** A stored timestamp shows as a date only, written in the reader's locale. */
 function createdOn(value, format) {
-  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(value ?? "");
-  if (!m) return "";
-  return format.dateTime(new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])), {
+  // A timestamp shows its India day; a bare YYYY-MM-DD stays as written.
+  const d = toInstant(value);
+  if (!d) return "";
+  return format.dateTime(d, {
     day: "numeric", month: "short", year: "numeric",
   });
 }

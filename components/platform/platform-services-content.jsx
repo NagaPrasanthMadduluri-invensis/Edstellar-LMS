@@ -27,6 +27,7 @@ import {
   parseRequestParam, selectableStatuses, statusOf, syncRequestParam,
 } from "@/lib/edstellar-services";
 import { cn } from "@/lib/utils";
+import { indiaDayOf } from "@/lib/dates";
 
 /** Edstellar's side of the request conversation. */
 const THREAD_API = {
@@ -256,7 +257,7 @@ export function PlatformServicesContent() {
                           <Text as="p" className="text-[11px] text-text-3">{r.contact_email}</Text>
                         </td>
                         <td className="px-3.5 py-2.5 text-[11.5px] text-text-3">
-                          {r.created_at?.slice(0, 10)}
+                          {indiaDayOf(r.created_at)}
                         </td>
                         <td className="px-3.5 py-2.5 text-[11.5px] text-text-2">{r.timeline ?? "—"}</td>
                         <td className="px-3.5 py-2.5 text-[11.5px] text-text-2">{r.budget ?? "—"}</td>

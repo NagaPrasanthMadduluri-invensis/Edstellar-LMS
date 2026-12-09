@@ -13,7 +13,7 @@ import {
 import Text from "@/components/ui/text";
 import Box from "@/components/ui/box";
 import { cn } from "@/lib/utils";
-import { toDate, formatDay } from "@/lib/dates";
+import { daysBetween, formatDay, indiaDayOf, indiaParts, todayIndia } from "@/lib/dates";
 import { showPopup } from "@/lib/popup-notifications";
 import { useAuth } from "@/hooks/use-auth";
 import { UserAvatar } from "@/components/shared/user-avatar";
@@ -58,7 +58,7 @@ import { DashboardCommunity } from "@/components/learner/dashboard-community";
  */
 
 function greeting() {
-  const h = new Date().getHours();
+  const h = indiaParts(new Date()).hour;
   if (h >= 5 && h < 12) return "morning";
   if (h >= 12 && h < 17) return "afternoon";
   return "evening";
@@ -67,21 +67,20 @@ function greeting() {
 /** A `due_date` is a bare YYYY-MM-DD; build it from its parts (§10.3.1.15). */
 function dueParts(iso, locale) {
   if (!iso) return null;
-  const date = toDate(iso);
-  if (!date) return null;
+  const day = indiaDayOf(iso);
+  const p = indiaParts(day);
+  if (!p) return null;
   return {
-    day: date.getDate(),
-    month: new Intl.DateTimeFormat(locale === "en" ? "en-GB" : locale, { month: "short" }).format(date),
-    full: formatDay(date, locale),
+    day: p.day,
+    month: new Intl.DateTimeFormat(locale === "en" ? "en-GB" : locale, { month: "short", timeZone: "UTC" })
+      .format(new Date(Date.UTC(p.year, p.month - 1, 1))),
+    full: formatDay(day, locale),
   };
 }
 
-/** Whole days from today (local) to a bare YYYY-MM-DD; negative = past. */
+/** Whole days from today (India) to a bare YYYY-MM-DD; negative = past. */
 function daysUntil(iso) {
-  const [y, m, d] = String(iso || "").slice(0, 10).split("-").map(Number);
-  if (!y || !m || !d) return null;
-  const now = new Date();
-  return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+  return daysBetween(todayIndia(), indiaDayOf(iso));
 }
 
 /** "in 3 days", "tomorrow", "2 days ago", in the page's language. */

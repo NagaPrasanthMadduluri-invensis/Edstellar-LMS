@@ -12,6 +12,7 @@ import {
   Dialog, DialogContent, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
 import { fetchScormAttempts } from "@/services/api/admin/admin-api";
+import { APP_TIME_ZONE, toInstant } from "@/lib/dates";
 
 /**
  * One learner's SCORM attempt history, shown the way assessment attempts are:
@@ -28,11 +29,11 @@ function verdictChip(isPassed) {
 
 function formatSubmitted(iso, locale) {
   if (!iso) return "";
-  // Postgres renders timestamptz as "2026-08-17 12:39:20.53+00"; the raw string
-  // parses correctly, whereas rewriting the space to a "T" does not.
-  const d = new Date(iso);
-  if (isNaN(d)) return iso;
+  // ISO ("...Z") or Postgres text ("2026-08-17 12:39:20.53+00"); lib/dates reads both.
+  const d = toInstant(iso);
+  if (!d) return iso;
   return d.toLocaleString(locale === "en" ? "en-GB" : locale, {
+    timeZone: APP_TIME_ZONE,
     day: "numeric", month: "short", year: "numeric",
     hour: "2-digit", minute: "2-digit",
   });

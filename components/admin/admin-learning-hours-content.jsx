@@ -21,6 +21,7 @@ import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
 import { apiClient } from "@/lib/api-client";
 import { seriesColor, HAIRLINE } from "@/lib/brand";
+import { todayIndia } from "@/lib/dates";
 
 /* Department styling: one shared shape, colour by series position. */
 const DEPT_STYLE = { bar: "bg-navy", text: "text-navy", border: "border-navy/20" };
@@ -102,10 +103,7 @@ export function learningHoursCsv(rows) {
 }
 
 export function learningHoursFilename(now = new Date()) {
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, "0");
-  const d = String(now.getDate()).padStart(2, "0");
-  return `learning-hours-${y}-${m}-${d}.csv`;
+  return `learning-hours-${todayIndia(now)}.csv`;
 }
 
 /** Hand the CSV to the browser as a save. A BOM so Excel reads it as UTF-8. */

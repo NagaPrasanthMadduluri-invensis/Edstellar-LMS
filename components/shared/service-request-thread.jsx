@@ -18,11 +18,12 @@ import {
 } from "@/lib/edstellar-services";
 import { useAppFormatter } from "@/lib/use-app-formatter";
 import { cn } from "@/lib/utils";
+import { toInstant } from "@/lib/dates";
 
 /** "2026-12-07" to a local date without the timezone shifting it a day. */
+/** A calendar day ("2026-12-10") as the instant that starts that India day, so it never shifts. */
 function parseDay(value) {
-  const [y, m, d] = String(value).split("-").map(Number);
-  return new Date(y, (m || 1) - 1, d || 1);
+  return toInstant(String(value).slice(0, 10)) ?? new Date(NaN);
 }
 
 /**
@@ -147,7 +148,7 @@ function Summary({ request, base }) {
   const day = (v) => format.dateTime(parseDay(v), { day: "numeric", month: "short", year: "numeric" });
 
   const facts = [
-    [t("submitted"), format.dateTime(new Date(request.created_at), { day: "numeric", month: "short", year: "numeric" })],
+    [t("submitted"), format.dateTime(toInstant(request.created_at) ?? new Date(NaN), { day: "numeric", month: "short", year: "numeric" })],
     base === "platform" && request.organization_name ? [t("tenant"), request.organization_name] : null,
     [t("raisedBy"), [request.contact_name, request.contact_email].filter(Boolean).join(" · ")],
     request.timeline ? [t("timeline"), request.timeline] : null,
@@ -242,7 +243,7 @@ function Conversation({ request, messages, base }) {
   const ts = useTranslations("adminOrg.services.status");
   const format = useAppFormatter();
   const endRef = useRef(null);
-  const when = (v) => format.dateTime(new Date(v), {
+  const when = (v) => format.dateTime(toInstant(v) ?? new Date(NaN), {
     day: "numeric", month: "short", hour: "2-digit", minute: "2-digit",
   });
 

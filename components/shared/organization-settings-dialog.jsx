@@ -29,6 +29,7 @@ import {
   DEFAULT_LEADERBOARD_NAME_DISPLAY, LEADERBOARD_NAME_DISPLAYS,
 } from "@/lib/leaderboard-privacy";
 import { cn } from "@/lib/utils";
+import { indiaParts } from "@/lib/dates";
 
 /**
  * Organization settings, as the TENANT's admin sees them.
@@ -273,7 +274,7 @@ function OrgView({ org: o, canEdit, onEdit }) {
             </Box>
             <Box className="min-w-0 flex-1">
               <Text as="p" className="text-[13px] font-semibold text-ink">
-                {t("yearlyGoal", { year: o.goal_year ?? new Date().getFullYear() })}
+                {t("yearlyGoal", { year: o.goal_year ?? indiaParts(new Date()).year })}
               </Text>
               <Text as="p" className="text-[11px] text-text-3">
                 {o.yearly_hours_goal == null
@@ -420,7 +421,7 @@ function OrgForm({ org: o, onCancel, onSaved }) {
   // Whole hours, 1 to 2000, mirroring the API (common/hours-goal.ts). Empty = the default.
   const goalText = form.yearly_hours_goal.trim();
   const goalInvalid = goalText !== "" && (!/^\d{1,4}$/.test(goalText) || Number(goalText) < 1 || Number(goalText) > 2000);
-  const goalYear = o.goal_year ?? new Date().getFullYear();
+  const goalYear = o.goal_year ?? indiaParts(new Date()).year;
   const goalMonthly = goalText && !goalInvalid ? Math.round((Number(goalText) / 12) * 10) / 10 : null;
 
   async function save() {

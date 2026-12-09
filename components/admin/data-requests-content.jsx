@@ -35,6 +35,7 @@ import {
   fetchDataRequests,
   respondToDataRequest,
 } from "@/services/api/admin/data-requests-api";
+import { indiaDayOf } from "@/lib/dates";
 
 const PAGE_SIZE = 50;
 
@@ -172,11 +173,11 @@ function RequestRow({ request: r, canDecide, onRespond, t }) {
           <Box className="text-right">
             <Text as="p" className="inline-flex items-center gap-1 text-[11px] text-ink/40">
               <Clock className="size-3" />
-              {t("filed", { date: r.created_at?.slice(0, 10) })}
+              {t("filed", { date: indiaDayOf(r.created_at) ?? "" })}
             </Text>
             {r.handled_at && (
               <Text as="p" className="text-[11px] text-ink/40">
-                {t("handled", { date: r.handled_at.slice(0, 10) })}
+                {t("handled", { date: indiaDayOf(r.handled_at) ?? "" })}
               </Text>
             )}
           </Box>

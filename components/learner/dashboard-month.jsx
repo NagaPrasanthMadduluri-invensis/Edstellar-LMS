@@ -8,6 +8,7 @@ import Box from "@/components/ui/box";
 import Text from "@/components/ui/text";
 import { cn } from "@/lib/utils";
 import { OrgGoalNote } from "@/components/shared/org-goal-note";
+import { indiaParts } from "@/lib/dates";
 
 /**
  * Two informative Home tiles (2026-12-01, ui-ux-pro-max chart guidance).
@@ -26,8 +27,9 @@ import { OrgGoalNote } from "@/components/shared/org-goal-note";
  */
 const MAX_SQUARES = 60;
 
-function daysInMonth(d) {
-  return new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+/** Days in the India month `p` ({ year, month 1-12 }). */
+function daysInMonth(p) {
+  return new Date(Date.UTC(p.year, p.month, 0)).getUTCDate();
 }
 
 export function DashboardMonth({ hours = 0, goal = 10, stats = {} }) {
@@ -35,8 +37,8 @@ export function DashboardMonth({ hours = 0, goal = 10, stats = {} }) {
   const tu = useTranslations("dashboard.units");
 
   // Pace: hours per elapsed day, carried to the month's end.
-  const now = new Date();
-  const day = now.getDate();
+  const now = indiaParts(new Date());
+  const day = now.day;
   const total = daysInMonth(now);
   const projected = Math.round(((hours / Math.max(day, 1)) * total) * 10) / 10;
   const weeksLeft = Math.max((total - day) / 7, 1 / 7);

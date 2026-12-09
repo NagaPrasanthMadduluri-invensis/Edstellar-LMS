@@ -45,10 +45,13 @@ import Box from "@/components/ui/box";
 import { useAuth } from "@/hooks/use-auth";
 import { apiClient } from "@/lib/api-client";
 import { usePermissions } from "@/hooks/use-permissions";
+import { APP_TIME_ZONE, toInstant } from "@/lib/dates";
 
 function formatDate(iso, locale) {
   if (!iso) return "—";
-  return new Date(iso).toLocaleDateString(locale === "en" ? "en-IN" : locale, { day: "numeric", month: "short", year: "numeric" });
+  const d = toInstant(iso);
+  if (!d) return "—";
+  return d.toLocaleDateString(locale === "en" ? "en-IN" : locale, { day: "numeric", month: "short", year: "numeric", timeZone: APP_TIME_ZONE });
 }
 
 export function CertificatesTable() {

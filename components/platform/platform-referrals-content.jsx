@@ -25,6 +25,7 @@ import {
 } from "@/services/api/platform/platform-api";
 import { REFERRAL_STATUSES, statusOf } from "@/lib/referrals";
 import { cn } from "@/lib/utils";
+import { indiaDayOf } from "@/lib/dates";
 
 /**
  * Edstellar's own queue — every tenant's customer referral in one place.
@@ -174,7 +175,7 @@ export function PlatformReferralsContent() {
                       <Text as="p" className="text-[11px] text-text-3">{r.contact_email}</Text>
                     </td>
                     <td className="px-3.5 py-2.5 text-[11.5px] text-text-3">
-                      {r.created_at?.slice(0, 10)}
+                      {indiaDayOf(r.created_at)}
                     </td>
                     <td className="px-3.5 py-2.5">
                       <Text as="span" className={cn("chip", status.chip)}>{status.label}</Text>
@@ -303,7 +304,7 @@ function ReferralDialog({ referralId, onClose, onSaved }) {
               <Field label="Reference" value={referral.ref_no} mono />
               <Field label="Referred by" value={referral.organization_name} />
               <Field label="Referrer" value={`${referral.referrer_name} · ${referral.referrer_email}`} />
-              <Field label="Submitted" value={referral.created_at?.slice(0, 10)} />
+              <Field label="Submitted" value={indiaDayOf(referral.created_at)} />
               <Field label="Contact" value={`${referral.contact_name} · ${referral.contact_email}`} />
               <Field label="Phone" value={referral.contact_phone ?? "—"} />
               <Field label="Industry" value={referral.industry ?? "—"} />

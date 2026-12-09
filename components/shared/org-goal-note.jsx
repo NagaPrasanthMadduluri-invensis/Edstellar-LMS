@@ -5,6 +5,7 @@ import { Building2 } from "lucide-react";
 
 import Text from "@/components/ui/text";
 import { cn } from "@/lib/utils";
+import { indiaParts } from "@/lib/dates";
 
 /**
  * One line naming the organisation's learning-hours goal for the year (0099):
@@ -23,7 +24,7 @@ export function OrgGoalNote({ yearly, monthly, year, className }) {
       className={cn("flex items-center gap-1.5 text-[11px] text-text-3", className)}
     >
       <Building2 className="size-3 shrink-0" aria-hidden />
-      {t("orgYearly", { year: year ?? new Date().getFullYear(), yearly, monthly })}
+      {t("orgYearly", { year: year ?? indiaParts(new Date()).year, yearly, monthly })}
     </Text>
   );
 }

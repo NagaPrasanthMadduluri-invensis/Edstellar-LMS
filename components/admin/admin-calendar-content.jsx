@@ -21,6 +21,7 @@ import {
 import { useSessionFormat } from "@/lib/use-session-format";
 import { useAuth } from "@/hooks/use-auth";
 import { apiClient } from "@/lib/api-client";
+import { indiaParts } from "@/lib/dates";
 
 /* ── Session type display config ── */
 const SESSION_TYPES = {
@@ -61,8 +62,10 @@ export function AdminCalendarContent() {
     return new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(y, m - 1, d)));
   };
   const { user } = useAuth();
-  const today = new Date();
-  const [viewDate, setViewDate] = useState({ year: today.getFullYear(), month: today.getMonth() });
+  // Today's India date as { year, month (0-11), day }, whatever the browser zone.
+  const todayParts = indiaParts(new Date());
+  const today = { year: todayParts.year, month: todayParts.month - 1, day: todayParts.day };
+  const [viewDate, setViewDate] = useState({ year: today.year, month: today.month });
   const [sessions, setSessions] = useState(null);
   const [selected, setSelected] = useState(null);
 
@@ -91,10 +94,10 @@ export function AdminCalendarContent() {
   const nextMonth = () => setViewDate(({ year: y, month: m }) =>
     m === 11 ? { year: y + 1, month: 0 } : { year: y, month: m + 1 }
   );
-  const goToday = () => setViewDate({ year: today.getFullYear(), month: today.getMonth() });
+  const goToday = () => setViewDate({ year: today.year, month: today.month });
 
   const isToday = (day) =>
-    day === today.getDate() && month === today.getMonth() && year === today.getFullYear();
+    day === today.day && month === today.month && year === today.year;
 
   const sessionsForDay = (day) => sessionsThisMonth.filter((e) => e.d === day);
 

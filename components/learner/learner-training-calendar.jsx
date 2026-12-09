@@ -30,6 +30,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { apiClient } from "@/lib/api-client";
 import { SessionFeedbackDialog } from "@/components/learner/session-feedback-dialog";
 import { fetchLearnerFeedbackSessions } from "@/services/api/feedback-api";
+import { indiaParts } from "@/lib/dates";
 
 const SESSION_TYPES = {
   ILT:     { dot: "bg-navy", chip: "border-s-2 border-navy/20 bg-paper-cream text-navy" },
@@ -73,9 +74,11 @@ export function LearnerTrainingCalendar() {
   const { dateRange, timeRange, seats: seatsOf, monthLabel, weekdays } = useSessionFormat();
   const statusLabel = (st) => tStatus(STATUS_CFG[st] ? (st === "in_progress" ? "inProgress" : st) : "upcoming");
   const { user } = useAuth();
-  const today = new Date();
+  // Today's India date as { year, month (0-11), day }, whatever the browser zone.
+  const todayParts = indiaParts(new Date());
+  const today = { year: todayParts.year, month: todayParts.month - 1, day: todayParts.day };
 
-  const [viewDate, setViewDate] = useState({ year: today.getFullYear(), month: today.getMonth() });
+  const [viewDate, setViewDate] = useState({ year: today.year, month: today.month });
   const [sessions, setSessions]   = useState(null);
   const [selected, setSelected]   = useState(null);
   const [view,     setView]       = useState("calendar"); // "calendar" | "list"
@@ -167,10 +170,10 @@ export function LearnerTrainingCalendar() {
   const nextMonth = () => setViewDate(({ year: y, month: m }) =>
     m === 11 ? { year: y + 1, month: 0 } : { year: y, month: m + 1 }
   );
-  const goToday = () => setViewDate({ year: today.getFullYear(), month: today.getMonth() });
+  const goToday = () => setViewDate({ year: today.year, month: today.month });
 
   const isToday = (day) =>
-    day === today.getDate() && month === today.getMonth() && year === today.getFullYear();
+    day === today.day && month === today.month && year === today.year;
 
   const sessionsForDay = (day) => thisMonth.filter((e) => e.d === day);
 

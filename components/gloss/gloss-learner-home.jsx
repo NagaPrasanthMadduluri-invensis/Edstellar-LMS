@@ -13,7 +13,7 @@ import Box from "@/components/ui/box";
 import Text from "@/components/ui/text";
 import { cn } from "@/lib/utils";
 import { apiClient } from "@/lib/api-client";
-import { toDate, formatDay } from "@/lib/dates";
+import { daysBetween, formatDay, indiaDayOf, indiaParts, todayIndia } from "@/lib/dates";
 import { courseState } from "@/lib/course-state";
 import { useAuth } from "@/hooks/use-auth";
 import { fetchDashboard } from "@/services/api/learner/learner-api";
@@ -49,23 +49,19 @@ import "@/components/gloss/gloss-pro-home.css";
 /* ── helpers ─────────────────────────────────────────────────────────────── */
 
 function greeting() {
-  const h = new Date().getHours();
+  const h = indiaParts(new Date()).hour;
   if (h >= 5 && h < 12) return "Good morning";
   if (h >= 12 && h < 17) return "Good afternoon";
   return "Good evening";
 }
 
 function todayIso() {
-  const n = new Date();
-  return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`;
+  return todayIndia();
 }
 
-/** Whole days from today to a bare YYYY-MM-DD; negative = past. */
+/** Whole days from today (India) to a bare YYYY-MM-DD; negative = past. */
 function daysUntil(iso) {
-  const [y, m, d] = String(iso || "").slice(0, 10).split("-").map(Number);
-  if (!y || !m || !d) return null;
-  const now = new Date();
-  return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+  return daysBetween(todayIndia(), indiaDayOf(iso));
 }
 
 function relDays(days, locale) {
@@ -77,11 +73,12 @@ function relDays(days, locale) {
 }
 
 function dayMonth(iso, locale) {
-  const date = toDate(iso);
-  if (!date) return null;
+  const p = indiaParts(iso);
+  if (!p) return null;
   return {
-    day: date.getDate(),
-    month: new Intl.DateTimeFormat(locale === "en" ? "en-GB" : locale, { month: "short" }).format(date),
+    day: p.day,
+    month: new Intl.DateTimeFormat(locale === "en" ? "en-GB" : locale, { month: "short", timeZone: "UTC" })
+      .format(new Date(Date.UTC(p.year, p.month - 1, 1))),
   };
 }
 

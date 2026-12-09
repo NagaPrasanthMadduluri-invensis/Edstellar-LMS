@@ -39,6 +39,7 @@ import {
 import { ThumbnailField } from "@/components/admin/thumbnail-field";
 import { DescriptionField } from "@/components/shared/description-field";
 import { CourseArt } from "@/components/shared/course-art";
+import { toInstant } from "@/lib/dates";
 
 function formatDuration(minutes, t) {
   if (!minutes) return null;
@@ -51,7 +52,7 @@ function formatDuration(minutes, t) {
 
 function formatDate(iso, format) {
   if (!iso) return "—";
-  return format.dateTime(new Date(iso), { day: "numeric", month: "short", year: "numeric" });
+  return format.dateTime(toInstant(iso) ?? new Date(NaN), { day: "numeric", month: "short", year: "numeric" });
 }
 
 export function CourseSelector() {

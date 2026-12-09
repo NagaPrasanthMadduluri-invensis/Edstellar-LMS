@@ -55,6 +55,7 @@ import { fetchMyOrgOptions } from "@/services/api/profile-api";
 import { cn } from "@/lib/utils";
 import { progressFill } from "@/lib/brand";
 import { PersonSkillsSection, SkillCountCell, useSkillCounts } from "@/components/admin/person-skills";
+import { APP_TIME_ZONE, toInstant } from "@/lib/dates";
 
 /** The locale dates are written in. English keeps the en-IN day-month-year order it always had. */
 function useDateLocale() {
@@ -198,18 +199,19 @@ function triggerBlobDownload(blob, filename) {
 }
 
 function formatDate(iso, locale) {
-  if (!iso) return "—";
-  return new Date(iso).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" });
+  const d = toInstant(iso);
+  if (!d) return "—";
+  return d.toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric", timeZone: APP_TIME_ZONE });
 }
 
 /** Date plus time — a SCORM retake often happens the same day as the first go. */
 function formatDateTime(iso, locale) {
   if (!iso) return "—";
-  const d = new Date(iso);
-  if (isNaN(d)) return "—";
+  const d = toInstant(iso);
+  if (!d) return "—";
   return d.toLocaleString(locale, {
     day: "numeric", month: "short", year: "numeric",
-    hour: "2-digit", minute: "2-digit",
+    hour: "2-digit", minute: "2-digit", timeZone: APP_TIME_ZONE,
   });
 }
 
@@ -610,9 +612,9 @@ const ROLE_BADGE = {
 
 /** `2026-09-15T…` -> `15 Sept 2026`. */
 function formatDay(value, locale) {
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return "—";
-  return d.toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" });
+  const d = toInstant(value);
+  if (!d) return "—";
+  return d.toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric", timeZone: APP_TIME_ZONE });
 }
 
 /**

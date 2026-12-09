@@ -13,6 +13,7 @@ import {
 import { useAuth } from "@/hooks/use-auth";
 import { fetchPrivilegedAccounts } from "@/services/api/platform/platform-api";
 import { cn } from "@/lib/utils";
+import { indiaDayOf } from "@/lib/dates";
 
 /**
  * TWO levels, not the reference's four.
@@ -207,10 +208,10 @@ export function AccessControlContent() {
                       manages courses without completing any has no activity of
                       this kind, which is not the same as being dormant. */}
                   <td className="px-3.5 py-2.5 text-[11.5px] text-text-3">
-                    {a.last_active ? String(a.last_active).slice(0, 10) : "—"}
+                    {a.last_active ? indiaDayOf(a.last_active) ?? "—" : "—"}
                   </td>
                   <td className="px-3.5 py-2.5 text-[11.5px] text-text-3">
-                    {String(a.granted_at).slice(0, 10)}
+                    {indiaDayOf(a.granted_at) ?? "—"}
                   </td>
                 </tr>
               );

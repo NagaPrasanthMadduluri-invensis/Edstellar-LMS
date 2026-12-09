@@ -19,6 +19,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { fetchSeatRequests, respondToSeatRequest } from "@/services/api/platform/platform-api";
 import { SEAT_REQUEST_STATUS } from "@/lib/tenant-account";
 import { cn } from "@/lib/utils";
+import { APP_TIME_ZONE, toInstant } from "@/lib/dates";
 
 const FILTERS = [
   { key: "pending", label: "Pending" },
@@ -162,9 +163,9 @@ function RequestCard({ request: r, onRespond }) {
         </Text>
         <Text as="span" className={cn("chip shrink-0", s.chip)}>{s.label}</Text>
         <Text as="span" className="shrink-0 text-[11px] text-text-3">
-          {new Date(r.created_at).toLocaleDateString("en-IN", {
-            day: "numeric", month: "short", year: "numeric",
-          })}
+          {toInstant(r.created_at)?.toLocaleDateString("en-IN", {
+            day: "numeric", month: "short", year: "numeric", timeZone: APP_TIME_ZONE,
+          }) ?? "—"}
         </Text>
       </Box>
 

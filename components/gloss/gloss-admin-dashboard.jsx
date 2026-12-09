@@ -23,6 +23,7 @@ import { EngagementVsLearning } from "@/components/shared/engagement-vs-learning
 import { Checklist, HeroArt } from "@/components/gloss/gloss-parts";
 import { AccentTile, BigNumber, Donut, GradientBar, PageHero, Ring, Section } from "@/components/gloss/gloss-pro-parts";
 import "@/components/gloss/gloss-pro-admin.css";
+import { addDaysIso, APP_TIME_ZONE, indiaDayOf, todayIndia, toInstant } from "@/lib/dates";
 
 /**
  * Admin Dashboard in the Spectra Gloss finish: the /admintest preview (owner,
@@ -36,14 +37,9 @@ import "@/components/gloss/gloss-pro-admin.css";
 
 /* ── helpers ─────────────────────────────────────────────────────────────── */
 
-function isoDay(d) {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
-
-/** A YYYY-MM-DD from a date string or Date, or null. Never String(object). */
+/** A YYYY-MM-DD (India day for a timestamp) from a date string or Date, or null. Never String(object). */
 function dayOf(v) {
-  if (typeof v === "string") return /^\d{4}-\d{2}-\d{2}/.test(v) ? v.slice(0, 10) : null;
-  if (v instanceof Date && !Number.isNaN(v.getTime())) return isoDay(v);
+  if (typeof v === "string" || v instanceof Date) return indiaDayOf(v);
   return null;
 }
 
@@ -62,11 +58,8 @@ function sessionDays(s) {
 
 /** Sessions with a sitting today or in the next 7 days, not cancelled or finished. */
 function sessionsThisWeek(sessions) {
-  const from = new Date();
-  const to = new Date();
-  to.setDate(to.getDate() + 7);
-  const lo = isoDay(from);
-  const hi = isoDay(to);
+  const lo = todayIndia();
+  const hi = addDaysIso(lo, 7);
   return sessions.filter((s) => {
     if (s.status === "cancelled" || s.display_status === "cancelled" || s.display_status === "completed") return false;
     return sessionDays(s).some((d) => d >= lo && d <= hi);
@@ -75,9 +68,9 @@ function sessionsThisWeek(sessions) {
 
 function formatWhen(iso, locale) {
   if (!iso) return "";
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "";
-  return d.toLocaleString(locale, { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+  const d = toInstant(iso);
+  if (!d) return "";
+  return d.toLocaleString(locale, { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZone: APP_TIME_ZONE });
 }
 
 const ACTIVITY_ICON = { users: UserPlus, content: FileText, assign: Send, sessions: CalendarCheck, recognition: Award };

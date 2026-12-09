@@ -31,6 +31,7 @@ import {
 import { BRAND, HAIRLINE, metricTone, NEUTRAL_TONE } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 import { usePermissions } from "@/hooks/use-permissions";
+import { APP_TIME_ZONE, toInstant } from "@/lib/dates";
 
 const STATUS_COLOR = {
   Completed: BRAND.success,
@@ -539,9 +540,10 @@ export function AdminDashboardContent() {
 /** `28 Apr 2026, 09:14` — the reference's format, in the user's locale. */
 function formatWhen(iso, locale) {
   if (!iso) return "—";
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "—";
+  const d = toInstant(iso);
+  if (!d) return "—";
   return d.toLocaleString(locale, {
+    timeZone: APP_TIME_ZONE,
     day: "2-digit",
     month: "short",
     year: "numeric",

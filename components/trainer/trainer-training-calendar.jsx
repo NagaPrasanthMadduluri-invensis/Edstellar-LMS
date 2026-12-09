@@ -21,6 +21,7 @@ import { calendarEntries, pendingEntries, sittingsOf } from "@/lib/sittings";
 import { useSessionFormat } from "@/lib/use-session-format";
 import { apiClient } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
+import { indiaParts } from "@/lib/dates";
 
 /**
  * The trainer's Training calendar.
@@ -67,13 +68,15 @@ export function TrainerTrainingCalendar() {
     const w = weekdays();
     return [...w.slice(1), w[0]];
   })();
-  const today = new Date();
+  // Today's India date as { year, month (0-11), day }, whatever the browser zone.
+  const todayParts = indiaParts(new Date());
+  const today = { year: todayParts.year, month: todayParts.month - 1, day: todayParts.day };
   const [sessions, setSessions] = useState(null);
   const [error, setError] = useState(null);
   const [selected, setSelected] = useState(null);
   const [view, setView] = useState({
-    year: today.getFullYear(),
-    month: today.getMonth(),
+    year: today.year,
+    month: today.month,
   });
 
   useEffect(() => {
@@ -101,9 +104,9 @@ export function TrainerTrainingCalendar() {
   );
 
   const isToday = (day) =>
-    day === today.getDate() &&
-    month === today.getMonth() &&
-    year === today.getFullYear();
+    day === today.day &&
+    month === today.month &&
+    year === today.year;
 
   const step = (delta) =>
     setView(({ year: y, month: m }) => {
@@ -178,7 +181,7 @@ export function TrainerTrainingCalendar() {
           </button>
           <button
             type="button"
-            onClick={() => setView({ year: today.getFullYear(), month: today.getMonth() })}
+            onClick={() => setView({ year: today.year, month: today.month })}
             className="h-8 cursor-pointer border-y border-line bg-surface px-3 text-[11.5px] font-semibold text-text-2 transition-colors hover:bg-accent-blue hover:text-white"
           >
             {t("today")}

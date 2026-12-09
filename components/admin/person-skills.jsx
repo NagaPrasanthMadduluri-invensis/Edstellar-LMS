@@ -9,6 +9,7 @@ import Text from "@/components/ui/text";
 import { Skeleton } from "@/components/ui/skeleton";
 import { apiClient } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
+import { indiaDayOf } from "@/lib/dates";
 
 /**
  * Skills per person, for admins (2026-12-01, owner request): the Users list's
@@ -53,10 +54,11 @@ const LEVEL_TONE = {
 
 /** Same rule as elsewhere: a stored YYYY-MM-DD or timestamp, shown as a date. */
 function day(value, locale) {
-  const s = String(value ?? "").slice(0, 10);
+  // A timestamp (`earned_at`) counts on its India day; a bare day stays as written.
+  const s = indiaDayOf(value);
+  if (!s) return "";
   const [y, m, d] = s.split("-").map(Number);
-  if (!y || !m || !d) return "";
-  return new Date(y, m - 1, d).toLocaleDateString(locale || "en-GB", { day: "numeric", month: "short", year: "numeric" });
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(locale || "en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 }
 
 /** The detail popup's Skills section: each skill with level, area, source course and date. */

@@ -18,7 +18,7 @@ import {
 import Text from "@/components/ui/text";
 import Box from "@/components/ui/box";
 import { cn } from "@/lib/utils";
-import { formatDay } from "@/lib/dates";
+import { daysBetween, formatDay, indiaDayOf, todayIndia } from "@/lib/dates";
 import { useAuth } from "@/hooks/use-auth";
 import { LEARNING_TYPES } from "@/lib/brand";
 import { sessionFormatLabel } from "@/lib/session-types";
@@ -152,16 +152,13 @@ export function MyProgressContent() {
 
   const atRisk = useMemo(() => {
     if (!courseHistory) return [];
-    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const today = todayIndia();
     return courseHistory
       // Courses only: a missed SESSION is not an overdue course, and counting
       // it made this panel say "2 overdue" beside Home's 1 (audit X1).
       .filter((c) => c.kind !== "session" && c.status !== "completed" && c.status !== "failed" && c.dueDate)
       .map((c) => {
-        const day = String(c.dueDate).slice(0, 10);
-        const [y, m, d] = day.split("-").map(Number);
-        const due = y ? new Date(y, m - 1, d) : null;
-        const days = due ? Math.round((due - today) / 86400000) : null;
+        const days = daysBetween(today, indiaDayOf(c.dueDate));
         return { ...c, days };
       })
       .filter((c) => c.days !== null && c.days <= 14)

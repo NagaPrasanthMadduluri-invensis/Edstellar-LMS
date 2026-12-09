@@ -21,27 +21,26 @@ import {
 } from "@/components/ui/alert-dialog";
 import { apiClient } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
+import { addDaysIso, APP_TIME_ZONE, todayIndia, toInstant } from "@/lib/dates";
 
 const DEFAULT_GRACE_DAYS = 30;
 
-/** A date in local time, "18 Dec 2026". Postgres "+00" offsets are repaired. */
+/** A date in India time, "18 Dec 2026". ISO and Postgres text both read. */
 function formatDay(value) {
   if (!value) return "—";
-  const t = Date.parse(String(value).replace(" ", "T").replace(/([+-]\d{2})$/, "$1:00"));
-  if (Number.isNaN(t)) return String(value);
-  return new Date(t).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+  const t = toInstant(value);
+  if (!t) return String(value);
+  return t.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric", timeZone: APP_TIME_ZONE });
 }
 
 function daysFromNow(value) {
-  const t = Date.parse(String(value).replace(" ", "T").replace(/([+-]\d{2})$/, "$1:00"));
+  const t = toInstant(value)?.getTime() ?? NaN;
   return Math.ceil((t - Date.now()) / 86_400_000);
 }
 
-/** yyyy-mm-dd for a date input, `days` from today. */
+/** yyyy-mm-dd for a date input, `days` from today (India). */
 function inputDate(days) {
-  const d = new Date(Date.now() + days * 86_400_000);
-  const pad = (n) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  return addDaysIso(todayIndia(), days);
 }
 
 /**
@@ -81,7 +80,7 @@ export function OrganizationDataDeletion({ organizationId, organizationName, acc
         ? await apiClient(`/api/platform/organizations/${organizationId}/data-deletion`, {
             method: "PUT",
             // End of the chosen local day, so "the 18th" means the whole 18th.
-            body: { due_at: new Date(`${date}T23:59:00`).toISOString() },
+            body: { due_at: new Date(`${date}T23:59:00+05:30`).toISOString() }, // 23:59 India time
           })
         : await apiClient(`/api/platform/organizations/${organizationId}/data-deletion`, {
             method: "DELETE",
@@ -208,7 +207,7 @@ export function OrganizationDataDeletion({ organizationId, organizationName, acc
               <Box className="space-y-2 text-sm text-text-2">
                 {confirm === "schedule" ? (
                   <>
-                    <Text as="p">On the night of {formatDay(new Date(`${date}T23:59:00`).toISOString())}, permanently:</Text>
+                    <Text as="p">On the night of {formatDay(date)}, permanently:</Text>
                     <Box as="ul" className="list-disc space-y-1 pl-5">
                       <Text as="li">every person in the organization is anonymised: names, emails, photos, phone numbers and IP addresses are removed everywhere they appear</Text>
                       <Text as="li">direct messages, community posts and their files are deleted</Text>

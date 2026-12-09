@@ -10,6 +10,7 @@ import Text from "@/components/ui/text";
 import { cn } from "@/lib/utils";
 import { CELEBRATION_TYPES, onPopup, playCelebration } from "@/lib/popup-notifications";
 import { fetchCelebrations, markCelebrated } from "@/services/api/learner/celebrations-api";
+import { addDaysIso, indiaDayOf, todayIndia, toInstant } from "@/lib/dates";
 
 /**
  * The achievement celebration on Learner Home (owner request 2026-12-03).
@@ -63,23 +64,16 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const reducedMotion = () =>
   typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
-/** `2026-12-03 09:12:00+00` (Postgres) or ISO, as a Date. */
-function toDate(value) {
-  if (!value) return null;
-  const s = String(value).replace(" ", "T").replace(/([+-]\d{2})$/, "$1:00");
-  const d = new Date(s);
-  return Number.isNaN(d.getTime()) ? null : d;
-}
+/** True when a timestamp (ISO or Postgres text) falls on today's India day. */
 function isToday(value) {
-  const d = toDate(value);
-  if (!d) return false;
-  const now = new Date();
-  return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+  const day = indiaDayOf(value);
+  return day !== null && day === todayIndia();
 }
+/** Milliseconds to just past the next India midnight. */
 function msToMidnight() {
   const now = new Date();
-  const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 1);
-  return next.getTime() - now.getTime();
+  const next = toInstant(addDaysIso(todayIndia(now), 1)).getTime() + 1000;
+  return next - now.getTime();
 }
 function waitVisible() {
   if (typeof document === "undefined" || !document.hidden) return Promise.resolve();

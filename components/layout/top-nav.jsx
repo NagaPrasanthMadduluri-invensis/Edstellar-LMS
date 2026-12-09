@@ -29,6 +29,7 @@ import { MyProfileDialog } from "@/components/shared/my-profile-dialog";
 // TASTE §1.2 forbids portal-specific imports reaching across. Only a tenant
 // admin ever OPENS it — that is `showOrgSettings` below, not the file's home.
 import { OrganizationSettingsDialog } from "@/components/shared/organization-settings-dialog";
+import { APP_TIME_ZONE } from "@/lib/dates";
 
 /**
  * The top bar — transparent, sitting in the content column to the RIGHT of the
@@ -61,6 +62,7 @@ export function TopNav({ showLanguage = true }) {
         day: "numeric",
         month: "long",
         year: "numeric",
+        timeZone: APP_TIME_ZONE,
       }),
     );
   }, [locale]);

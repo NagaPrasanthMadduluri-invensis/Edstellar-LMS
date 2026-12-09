@@ -44,6 +44,7 @@ import {
 import { BRAND, progressFill } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 import { previewEntryPath } from "@/lib/course-preview";
+import { toInstant } from "@/lib/dates";
 
 const EMPTY_FORM = {
   name: "", description: "", is_active: false,
@@ -62,8 +63,8 @@ function formatDuration(minutes, t) {
 
 function formatDate(iso, format) {
   if (!iso) return "—";
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "—";
+  const d = toInstant(iso);
+  if (!d) return "—";
   return format.dateTime(d, { day: "numeric", month: "short", year: "numeric" });
 }
 

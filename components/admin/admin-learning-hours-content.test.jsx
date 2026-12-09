@@ -33,6 +33,6 @@ describe('learningHoursCsv', () => {
 
 describe('learningHoursFilename', () => {
   it('is a dated .csv name', () => {
-    expect(learningHoursFilename(new Date(2026, 0, 5))).toBe('learning-hours-2026-01-05.csv');
+    expect(learningHoursFilename(new Date('2026-01-05T06:30:00Z'))).toBe('learning-hours-2026-01-05.csv');
   });
 });

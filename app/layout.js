@@ -3,6 +3,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
 import { dirFor } from "@/i18n/config";
 import { PRODUCT_FULL } from "@/lib/brand";
+import { APP_TIME_ZONE } from "@/lib/dates";
 import { ThemeProvider } from "@/components/layout/theme-provider";
 import "./globals.css";
 
@@ -94,7 +95,7 @@ export default async function RootLayout({ children }) {
         }}
       />
       <body className="h-full">
-        <NextIntlClientProvider locale={locale} messages={messages}>
+        <NextIntlClientProvider locale={locale} messages={messages} timeZone={APP_TIME_ZONE}>
           <ThemeProvider>{children}</ThemeProvider>
         </NextIntlClientProvider>
       </body>

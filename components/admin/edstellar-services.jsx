@@ -33,6 +33,7 @@ import {
   parseRequestParam, statusOf, syncRequestParam,
 } from "@/lib/edstellar-services";
 import { cn } from "@/lib/utils";
+import { toInstant } from "@/lib/dates";
 
 /** The organisation's side of the request conversation. */
 const THREAD_API = {
@@ -392,9 +393,10 @@ function RequestHistory({ data, error, onOpen }) {
 
 /** A stored timestamp shows as a date only, written in the reader's locale. */
 function dateOnly(value, format) {
-  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(value ?? "");
-  if (!m) return "—";
-  return format.dateTime(new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])), {
+  // A timestamp shows its India day; a bare YYYY-MM-DD stays as written.
+  const d = toInstant(value);
+  if (!d) return "—";
+  return format.dateTime(d, {
     day: "numeric", month: "short", year: "numeric",
   });
 }

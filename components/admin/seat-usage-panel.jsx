@@ -16,6 +16,7 @@ import {
 import { requestMoreSeats } from "@/services/api/admin/admin-api";
 import { cn } from "@/lib/utils";
 import { usePermissions } from "@/hooks/use-permissions";
+import { APP_TIME_ZONE, toInstant } from "@/lib/dates";
 
 /**
  * The Seat Licence panel, at the top of Manage Users.
@@ -198,10 +199,10 @@ function Roster({ breakdown, muted = false }) {
 
 /** "12 Jan 2024", the reference's format. */
 function formatOnboarded(value, locale) {
-  const d = new Date(value);
-  return Number.isNaN(d.getTime())
+  const d = toInstant(value);
+  return !d
     ? null
-    : d.toLocaleDateString(locale === "en" ? "en-GB" : locale, { day: "numeric", month: "short", year: "numeric" });
+    : d.toLocaleDateString(locale === "en" ? "en-GB" : locale, { day: "numeric", month: "short", year: "numeric", timeZone: APP_TIME_ZONE });
 }
 
 function RequestSeatsDialog({ seats, onClose, onSaved }) {

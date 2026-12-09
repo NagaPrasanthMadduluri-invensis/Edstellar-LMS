@@ -10,6 +10,7 @@ import Text from "@/components/ui/text";
 import { apiClient } from "@/lib/api-client";
 import { GradientBar, Section } from "@/components/gloss/gloss-pro-parts";
 import { StepFrame, StepMessage, StepSkeleton } from "@/components/gloss/onboarding-step-frame";
+import { formatDay, indiaDayOf } from "@/lib/dates";
 
 const ref = (c) => c.public_id ?? c.id;
 
@@ -102,7 +103,7 @@ export function OnboardingReviewAssign() {
                           <Text as="span" className="sgo-ava" aria-hidden>{`${a.first_name?.[0] ?? ""}${a.last_name?.[0] ?? ""}`.toUpperCase()}</Text>
                           <Box className="sgo-person grow">
                             <Box as="b">{a.first_name} {a.last_name}</Box>
-                            <Box as="span">{a.due_date ? `Due ${String(a.due_date).slice(0, 10)}` : "No due date"}</Box>
+                            <Box as="span">{a.due_date ? `Due ${formatDay(indiaDayOf(a.due_date), "en")}` : "No due date"}</Box>
                           </Box>
                           <Box className="w-24 shrink-0"><GradientBar value={pct} accent="green" size="sm" label={`${a.first_name} ${a.last_name}: ${pct}% of lessons complete`} /></Box>
                         </Box>

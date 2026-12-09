@@ -26,6 +26,7 @@ import Text from "@/components/ui/text";
 import Box from "@/components/ui/box";
 import { apiClient } from "@/lib/api-client";
 import { PRODUCT_BY } from "@/lib/brand";
+import { formatDay, formatDayLong } from "@/lib/dates";
 
 /**
  * THE CERTIFICATE DOCUMENT — three designs, one per kind of certificate.
@@ -105,35 +106,18 @@ const FAINT = "#94A3B8";
 const PAGE_W = 1123;
 const PAGE_H = 794;
 
+
 /**
- * Postgres hands back `2026-06-06 02:54:34.739+00`, which is not ISO, and a
- * session's `date` is a bare `2026-05-31`. Both are normalised before `Date`
- * sees them — Safari rejects the first, and the offset repair would read the
- * "-31" of the second as an offset.
+ * "12 Jun 2026" — the course and session designs. An issue timestamp (ISO or
+ * Postgres text) is its India day; a session's bare `2026-05-31` stays as written.
  */
-function toDate(value) {
-  if (!value) return null;
-  const raw = String(value).trim();
-  const iso = /^\d{4}-\d{2}-\d{2}$/.test(raw)
-    ? `${raw}T00:00:00`
-    : raw.replace(" ", "T").replace(/([+-]\d{2})$/, "$1:00");
-  const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? null : d;
-}
-
-/** English keeps its day-first en-GB form; every other language uses its own locale. */
-const docLocale = (locale) => (locale === "en" ? "en-GB" : locale);
-
-/** "12 Jun 2026" — the course and session designs. */
 function shortDate(value, locale) {
-  const d = toDate(value);
-  return d ? d.toLocaleDateString(docLocale(locale), { day: "numeric", month: "short", year: "numeric" }) : null;
+  return formatDay(value, locale);
 }
 
 /** "6 October 2026" — the learning path design. */
 function longDate(value, locale) {
-  const d = toDate(value);
-  return d ? d.toLocaleDateString(docLocale(locale), { day: "numeric", month: "long", year: "numeric" }) : null;
+  return formatDayLong(value, locale);
 }
 
 /** "45 min" under the hour, "3h 30m" over it. Null when nothing is declared. */

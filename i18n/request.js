@@ -10,6 +10,7 @@ import {
 } from "./config";
 import { withEnglishFallback } from "./messages";
 import { MESSAGE_FILES } from "./namespaces";
+import { APP_TIME_ZONE } from "@/lib/dates";
 
 /**
  * The language for this request (next-intl without i18n routing: URLs never
@@ -43,5 +44,6 @@ export default getRequestConfig(async () => {
   const english = await loadMessages(DEFAULT_LOCALE);
   const own = locale === DEFAULT_LOCALE ? english : await loadMessages(locale);
   // A string not yet translated shows in English rather than as a key.
-  return { locale, messages: withEnglishFallback(english, own) };
+  // Dates are India time on the server render and in the browser alike.
+  return { locale, timeZone: APP_TIME_ZONE, messages: withEnglishFallback(english, own) };
 });

@@ -20,6 +20,7 @@ import {
 import { usePermissions } from "@/hooks/use-permissions";
 import { fetchEmailOutbox, resendEmail } from "@/services/api/email-delivery-api";
 import { cn } from "@/lib/utils";
+import { toInstant } from "@/lib/dates";
 
 /**
  * What happened to this organization's email.
@@ -46,8 +47,8 @@ const PAGE = 50;
 
 function timeOf(iso, format) {
   if (!iso) return "—";
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "—";
+  const d = toInstant(iso);
+  if (!d) return "—";
   return format.dateTime(d, {
     day: "numeric", month: "short", hour: "2-digit", minute: "2-digit",
   });

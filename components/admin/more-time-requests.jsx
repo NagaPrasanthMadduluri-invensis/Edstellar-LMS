@@ -28,6 +28,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { indiaDayOf } from "@/lib/dates";
 
 const PAGE = 20;
 const STATUSES = ["pending", "approved", "declined"];
@@ -35,7 +36,8 @@ const CHIP = { pending: "chip-warning", approved: "chip-complete", declined: "ch
 
 function fmtDay(iso, locale) {
   if (!iso) return "";
-  const day = String(iso).slice(0, 10);
+  // `requested_at` is a timestamp: its India day. A bare YYYY-MM-DD stays as written.
+  const day = indiaDayOf(iso) ?? String(iso).slice(0, 10);
   const d = new Date(`${day}T00:00:00Z`);
   if (Number.isNaN(d.getTime())) return day;
   return d.toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });

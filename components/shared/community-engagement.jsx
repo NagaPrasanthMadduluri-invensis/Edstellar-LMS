@@ -38,7 +38,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import Text from "@/components/ui/text";
 import Box from "@/components/ui/box";
 import { cn } from "@/lib/utils";
-import { formatDayShort } from "@/lib/dates";
+import { formatDayShort, toInstant } from "@/lib/dates";
 import { COMMUNITY_BODY_MAX } from "@/lib/content-limits";
 import {
   applyReaction,
@@ -63,8 +63,8 @@ export function useTimeAgo() {
   const locale = useLocale();
   return (value) => {
     if (!value) return "";
-    const then = new Date(value);
-    if (Number.isNaN(then.getTime())) return "";
+    const then = toInstant(value);
+    if (!then) return "";
     const seconds = Math.floor((Date.now() - then.getTime()) / 1000);
     if (seconds < 60) return t("justNow");
     const minutes = Math.floor(seconds / 60);

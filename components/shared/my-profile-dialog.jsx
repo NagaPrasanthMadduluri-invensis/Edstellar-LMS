@@ -35,7 +35,7 @@ import {
 // trainer both open this dialog, and both see their OWN organization's list.
 import { fetchMyOrgOptions } from "@/services/api/profile-api";
 import { cn } from "@/lib/utils";
-import { formatDay, toDate } from "@/lib/dates";
+import { APP_TIME_ZONE, formatDay, toInstant } from "@/lib/dates";
 
 /**
  * Where "Change password" lives differs per portal, and there is no shared
@@ -820,8 +820,8 @@ function dateLocale(locale) {
 
 function formatMonth(value, locale) {
   if (!value) return null;
-  const d = toDate(value);
-  return d ? d.toLocaleDateString(dateLocale(locale), { month: "short", year: "numeric" }) : null;
+  const d = toInstant(value);
+  return d ? d.toLocaleDateString(dateLocale(locale), { month: "short", year: "numeric", timeZone: APP_TIME_ZONE }) : null;
 }
 
 function formatDate(value, locale) {

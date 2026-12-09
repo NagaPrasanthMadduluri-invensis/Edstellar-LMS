@@ -68,6 +68,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { DescriptionField } from "@/components/shared/description-field";
+import { APP_TIME_ZONE, toInstant } from "@/lib/dates";
 
 /**
  * Surveys & Feedback.
@@ -1105,13 +1106,13 @@ function RatingValue({ value }) {
   );
 }
 
-/** The API sends real ISO here, so `new Date()` is safe — unlike a raw
- *  Postgres timestamp, which carries a space and a `+00` it rejects. */
+/** An ISO or Postgres timestamp as its India date. */
 function formatDate(iso, locale) {
   if (!iso) return "—";
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "—";
+  const d = toInstant(iso);
+  if (!d) return "—";
   return d.toLocaleDateString(locale === "en" ? undefined : locale, {
+    timeZone: APP_TIME_ZONE,
     day: "numeric",
     month: "short",
     year: "numeric",

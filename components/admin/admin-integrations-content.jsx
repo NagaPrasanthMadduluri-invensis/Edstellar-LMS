@@ -16,6 +16,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { apiClient, SERVER_URL } from "@/lib/api-client";
 import { useAppFormatter } from "@/lib/use-app-formatter";
 import { cn } from "@/lib/utils";
+import { toInstant } from "@/lib/dates";
 
 /**
  * Admin > Integrations (xAPI receive, 0090). Three tabs: the connections
@@ -283,7 +284,7 @@ function StatementsTable({ rows, unmatched, onMatch, onDiscard, onView }) {
         <tbody>
           {rows.map((s) => (
             <tr key={s.id} data-testid="xapi-statement-row" className="border-t border-line align-top">
-              <td className="whitespace-nowrap px-3 py-2 text-text-2">{format.dateTime(new Date(s.receivedAt), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</td>
+              <td className="whitespace-nowrap px-3 py-2 text-text-2">{format.dateTime(toInstant(s.receivedAt) ?? new Date(NaN), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</td>
               <td className="px-3 py-2">{s.connection}</td>
               <td className="px-3 py-2 font-mono text-xs">{s.verb}</td>
               <td className="max-w-[18rem] px-3 py-2"><span className="line-clamp-2">{s.activityName ?? s.activityId}</span></td>
@@ -397,7 +398,7 @@ export function AdminIntegrationsContent() {
                         <td className="px-3 py-2 font-mono text-xs">{c.clientId}</td>
                         <td className="px-3 py-2">{c.defaultHours ?? "-"}</td>
                         <td className="px-3 py-2 font-mono">{c.statements}</td>
-                        <td className="whitespace-nowrap px-3 py-2 text-text-2">{c.lastUsedAt ? format.dateTime(new Date(c.lastUsedAt), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : t("never")}</td>
+                        <td className="whitespace-nowrap px-3 py-2 text-text-2">{c.lastUsedAt ? format.dateTime(toInstant(c.lastUsedAt) ?? new Date(NaN), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : t("never")}</td>
                         <td className="px-3 py-2"><span className={cn("chip", c.revokedAt ? "chip-idle" : "chip-complete")}>{c.revokedAt ? t("revoked") : t("active")}</span></td>
                         <td className="px-3 py-2 text-text-2">{c.createdBy ?? "-"}</td>
                         <td className="px-3 py-2 text-end">
