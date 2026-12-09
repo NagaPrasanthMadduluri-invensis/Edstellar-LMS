@@ -23,6 +23,8 @@ const require = createRequire(import.meta.url);
 const SERVER_DIR = path.join(RUNTIME_DIR, '..', '..');
 export const PASSWORD = 'E2e-Passw0rd!';
 
+/** A due date `days` from today, YYYY-MM-DD: every assignment needs one (owner, 2026-12-08). */
+export const dueDateIn = (days = 30) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
 export const uniq = (p) => `${p} ${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
 
 function apiBase() {
@@ -128,7 +130,7 @@ export async function setupCourse(orgKey, { name = uniq('Setup course'), lessons
     });
     lessonIds.push(l.lesson.id);
   }
-  if (assignTo.length) await admin.post(`/api/admin/courses/${id}/assignments/bulk`, { user_ids: assignTo });
+  if (assignTo.length) await admin.post(`/api/admin/courses/${id}/assignments/bulk`, { user_ids: assignTo, due_date: dueDateIn() });
   const [row] = await db('SELECT public_id FROM courses WHERE id = $1', [id]);
   return { id, publicId: row.public_id, moduleId: m.module.id, lessonIds, name };
 }

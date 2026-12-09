@@ -5,7 +5,7 @@
  * completes the lesson, sees the course Completed and holds a certificate.
  */
 import { test, expect, fx, db } from './support.mjs';
-import { api, choose, dbUntil, newLearner, pageAs, setSwitch, uniq } from './helpers-1.mjs';
+import { api, choose, dbUntil, newLearner, pageAs, setSwitch, dueDateIn, uniq } from './helpers-1.mjs';
 
 test('admin builds, publishes and assigns a course; the learner completes it and holds a certificate', async ({ browser }) => {
   const A = fx().A;
@@ -77,6 +77,7 @@ test('admin builds, publishes and assigns a course; the learner completes it and
   await admin.goto('/admin/assign-learning');
   await choose(admin, admin.getByRole('combobox').nth(1), courseName);
   await admin.getByRole('button', { name: 'Add', exact: true }).click();
+  await admin.locator('input[type="date"][aria-required="true"]').fill(dueDateIn());
   await admin.getByRole('button', { name: 'Specific people' }).click();
   await admin.getByPlaceholder('Search name, email, department…').fill(learner.firstName);
   await admin.getByRole('checkbox', { name: `Select ${learner.firstName} ${learner.lastName}` }).check();

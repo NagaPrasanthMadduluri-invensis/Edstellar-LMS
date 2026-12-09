@@ -237,7 +237,7 @@ export function CourseDetailContent({ courseId, preview = false }) {
   // rule as the server's course-status.ts (completion waits for the pass).
   const untried = isComplete && pendingAssessment && !failed;
   const apiStatus = failed ? "failed" : isComplete && !untried ? "completed" : progress > 0 ? "in-progress" : "assigned";
-  const state = courseState({ status: apiStatus, dueDate: enrollment?.due_date, progress });
+  const state = courseState({ status: apiStatus, dueDate: enrollment?.due_date, progress: enrollment?.lessons_percentage ?? progress });
   const stateLabel = {
     overdue: tState("overdue", { days: Math.abs(state.days ?? 0) }),
     failed: tState("failed"),

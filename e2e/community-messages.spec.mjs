@@ -6,6 +6,7 @@
  */
 import { test, expect, fx, db } from './support.mjs';
 import { as, apiFrom, expectInBell, uniq } from './helpers-2.mjs';
+import { dueDateIn } from './helpers-1.mjs';
 
 test('question with a hashtag, a contribution and a like, the author is told', async ({ browser }) => {
   const f = fx();
@@ -164,7 +165,7 @@ test('"Say hi" from Home starts a message that arrives unread', async ({ browser
   expect(res.status()).toBeLessThan(300);
   const body = await res.json();
   const courseId = body.course?.id ?? body.id;
-  const assign = await adminApi.post(`/api/admin/courses/${courseId}/assignments/bulk`, { user_ids: [f.A.learner.id, f.A.learner2.id] });
+  const assign = await adminApi.post(`/api/admin/courses/${courseId}/assignments/bulk`, { user_ids: [f.A.learner.id, f.A.learner2.id] , due_date: dueDateIn() });
   expect(assign.status()).toBeLessThan(300);
 
   const sender = await as(browser, f.A.learner2);

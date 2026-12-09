@@ -5,7 +5,7 @@
  * until then.
  */
 import { test, expect, fx, db } from './support.mjs';
-import { choose, dbUntil, newLearner, pageAs, setupCourse, uniq } from './helpers-1.mjs';
+import { choose, dbUntil, newLearner, pageAs, setupCourse, dueDateIn, uniq } from './helpers-1.mjs';
 
 test('a two-step path holds step 2 until step 1 is complete', async ({ browser }) => {
   const A = fx().A;
@@ -48,6 +48,7 @@ test('a two-step path holds step 2 until step 1 is complete', async ({ browser }
   await choose(admin, admin.getByRole('combobox').nth(0), 'Learning path');
   await choose(admin, admin.getByRole('combobox').nth(1), pathTitle);
   await admin.getByRole('button', { name: 'Add', exact: true }).click();
+  await admin.locator('input[type="date"][aria-required="true"]').fill(dueDateIn());
   await admin.getByRole('button', { name: 'Specific people' }).click();
   await admin.getByPlaceholder('Search name, email, department…').fill(learner.firstName);
   await admin.getByRole('checkbox', { name: `Select ${learner.firstName} ${learner.lastName}` }).check();

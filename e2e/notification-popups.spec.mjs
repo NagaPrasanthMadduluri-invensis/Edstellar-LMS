@@ -20,9 +20,9 @@ test('a newly assigned course pops up green at the top; overdue work pops up red
   const popup = page.getByRole('status').filter({ hasText: `New course: ${course.name}` });
   await expect(popup).toBeVisible({ timeout: 25_000 });
 
-  // Overdue: Home's displayed due date is the assignment date + 44 days, so
-  // back-date the assignment. The strip is gone; a red popup says the same.
-  await db("UPDATE user_course_assignments SET assigned_at = NOW() - INTERVAL '60 days' WHERE user_id = $1", [learner.id]);
+  // Overdue: Home shows the stored (L&D) due date, so set it to yesterday.
+  // The strip is gone; a red popup says the same.
+  await db("UPDATE user_course_assignments SET due_date = to_char(CURRENT_DATE - 1, 'YYYY-MM-DD') WHERE user_id = $1", [learner.id]);
   // Signing in lands on Home, which is where the overdue popup shows (once
   // per browser session, so the test must not reload first).
   const fresh = await pageAs(browser, learner);

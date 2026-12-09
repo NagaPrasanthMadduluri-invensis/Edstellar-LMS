@@ -12,7 +12,7 @@
  *     with their name, and an unknown code as not found.
  */
 import { test, expect, db, fx } from './support.mjs';
-import { api, dbUntil, newLearner, pageAs, uniq } from './helpers-1.mjs';
+import { api, dbUntil, newLearner, pageAs, dueDateIn, uniq } from './helpers-1.mjs';
 
 async function technicalCourse(orgKey, learnerId, minutes) {
   const admin = await api(fx()[orgKey].admin);
@@ -22,7 +22,7 @@ async function technicalCourse(orgKey, learnerId, minutes) {
   const l = await admin.post(`/api/admin/modules/${m.module.id}/lessons`, {
     title: 'The long lesson', content_type: 'link', content_url: 'https://example.test/long', duration_minutes: minutes,
   });
-  await admin.post(`/api/admin/courses/${c.course.id}/assignments/bulk`, { user_ids: [learnerId] });
+  await admin.post(`/api/admin/courses/${c.course.id}/assignments/bulk`, { user_ids: [learnerId] , due_date: dueDateIn() });
   const [row] = await db('SELECT public_id, is_active FROM courses WHERE id = $1', [c.course.id]);
   if (!row.is_active) await admin.patch(`/api/admin/courses/${c.course.id}`, { is_active: true });
   return { id: c.course.id, publicId: row.public_id, name, lessonId: l.lesson.id };
