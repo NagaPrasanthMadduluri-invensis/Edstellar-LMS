@@ -46,7 +46,7 @@ export function useCourseAction() {
         icon: Lock,
       };
     }
-    const st = courseState({ status: c.status, dueDate: c.due_date, progress: c.progress_percentage });
+    const st = courseState({ status: c.status, dueDate: c.due_date, progress: c.lessons_percentage ?? c.progress_percentage });
     if (st.assessmentDue) return { kind: "assessment", href: `${path}#assessments`, label: tState("cta.takeAssessment"), icon: ClipboardCheck };
     if (c.next_lesson?.id) {
       return {
@@ -65,7 +65,7 @@ export function useCourseAction() {
 export function useStateChip() {
   const tState = useTranslations("courses.state");
   return (c) => {
-    const { state, chip, days } = courseState({ status: c.status, dueDate: c.due_date, progress: c.progress_percentage });
+    const { state, chip, days } = courseState({ status: c.status, dueDate: c.due_date, progress: c.lessons_percentage ?? c.progress_percentage });
     const label = {
       overdue: tState("overdue", { days: Math.abs(days ?? 0) }),
       failed: tState("failed"),
@@ -115,7 +115,7 @@ export function useDueWords() {
   const locale = useLocale();
   return (c) => {
     if (!c.due_date) return null;
-    const { state, days } = courseState({ status: c.status, dueDate: c.due_date, progress: c.progress_percentage });
+    const { state, days } = courseState({ status: c.status, dueDate: c.due_date, progress: c.lessons_percentage ?? c.progress_percentage });
     const date = formatDayShort(c.due_date, locale) ?? "";
     if (state === "completed") return null;
     if (state === "overdue") return t("overdueSince", { date, days: Math.abs(days ?? 0) });

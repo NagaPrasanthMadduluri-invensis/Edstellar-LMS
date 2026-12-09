@@ -37,7 +37,7 @@ function CourseCard({ c }) {
   const tLock = useTranslations("courses.lock");
   const tState = useTranslations("courses.state");
   const dates = useDates();
-  const { state, chip, days, assessmentDue } = courseState({ ...c, progress: c.progressPct });
+  const { state, chip, days, assessmentDue } = courseState({ ...c, progress: c.lessonsPct ?? c.progressPct });
   const href = `/my-courses/${c.course.public_id ?? c.course.id}`;
   const reward = c.reward;
   const isComplete = state === "completed";

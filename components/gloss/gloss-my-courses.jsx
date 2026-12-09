@@ -59,7 +59,7 @@ function GlossCourseCard({ c, i, featured }) {
   const tc = useTranslations("courses");
   const tState = useTranslations("courses.state");
   const dates = useDates();
-  const { state, days, assessmentDue } = courseState({ ...c, progress: c.progressPct });
+  const { state, days, assessmentDue } = courseState({ ...c, progress: c.lessonsPct ?? c.progressPct });
   const href = `/my-courses/${c.course.public_id ?? c.course.id}`;
   const reward = c.reward;
   const isComplete = state === "completed";
@@ -340,7 +340,7 @@ export function GlossMyCourses() {
         ) : (
           <Box className="sgc-grid">
             {filtered.map((c, i) => (
-              <GlossCourseCard key={c.enrollmentId} c={c} i={i} featured={i === 0 && courseState({ ...c, progress: c.progressPct }).state !== "completed"} />
+              <GlossCourseCard key={c.enrollmentId} c={c} i={i} featured={i === 0 && courseState({ ...c, progress: c.lessonsPct ?? c.progressPct }).state !== "completed"} />
             ))}
           </Box>
         )}

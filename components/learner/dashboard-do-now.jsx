@@ -38,7 +38,7 @@ export function DashboardDoNow({ courses = [] }) {
   const rows = courses
     .filter((c) => !c.session && c.status !== "completed")
     // `dueDate` and `progress` are the names byUrgency reads.
-    .map((c) => ({ ...c, dueDate: c.due_date, progress: c.progress_percentage }))
+    .map((c) => ({ ...c, dueDate: c.due_date, progress: c.lessons_percentage ?? c.progress_percentage }))
     .map((c) => ({ ...c, st: courseState(c) }))
     .filter((c) => c.st.state === "overdue" || c.st.state === "due-soon")
     .sort(byUrgency);

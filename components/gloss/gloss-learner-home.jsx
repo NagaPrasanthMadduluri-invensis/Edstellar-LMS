@@ -101,7 +101,7 @@ function statusOf(c) {
   const days = daysUntil(c.due_date);
   if (c.status === "completed") return { tone: "sg-b-success", label: "Completed", Icon: CheckCircle2, accent: "green" };
   if (days != null && days < 0) return { tone: "sg-b-overdue", label: "Overdue", Icon: AlertTriangle, accent: "orange" };
-  if (courseState({ status: c.status, progress: c.progress_percentage }).assessmentDue) {
+  if (courseState({ status: c.status, progress: c.lessons_percentage ?? c.progress_percentage }).assessmentDue) {
     return { tone: "sg-b-progress", label: "Assessment to take", Icon: ClipboardList, accent: "blue" };
   }
   if (c.status === "in-progress") return { tone: "sg-b-progress", label: "In progress", Icon: Play, accent: "violet" };

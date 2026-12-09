@@ -162,7 +162,8 @@ export function CourseDetailContent({ courseId, preview = false }) {
   const totalLessons     = modules.reduce((s, m) => s + (m.total_count || 0), 0);
   const completedLessons = modules.reduce((s, m) => s + (m.completed_count || 0), 0);
   const progress         = enrollment?.progress_percentage ?? 0;
-  const isComplete       = progress === 100;
+  // Lessons done (the assessment is a separate step in the shown figure).
+  const isComplete       = (enrollment?.lessons_percentage ?? progress) === 100;
 
   // The first lesson the learner can actually open, so the hero button goes
   // somewhere real instead of the page having no primary action at all.

@@ -161,7 +161,7 @@ export function DashboardContent() {
   const tState = useTranslations("courses.state");
   // Lessons done, assessment untried (lib/course-state.js): not done yet,
   // so it never reads as a bare "100%" (audit X2).
-  const assessmentDue = (c) => courseState({ status: c.status, progress: c.progress_percentage }).assessmentDue;
+  const assessmentDue = (c) => courseState({ status: c.status, progress: c.lessons_percentage ?? c.progress_percentage }).assessmentDue;
   const locale = useLocale();
   const { user } = useAuth();
   const [data, setData] = useState(null);

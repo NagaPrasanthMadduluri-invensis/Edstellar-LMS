@@ -804,10 +804,10 @@ export async function fetchLearningPathLearners({ pathId }) {
   return apiClient(`/api/admin/journeys/${pathId}/learners`);
 }
 
-export async function assignLearningPath({ pathId, userIds }) {
+export async function assignLearningPath({ pathId, userIds, dueDate }) {
   return apiClient(`/api/admin/journeys/${pathId}/assign`, {
     method: "POST",
-    body: { user_ids: userIds },
+    body: { user_ids: userIds, due_date: dueDate },
   });
 }
 

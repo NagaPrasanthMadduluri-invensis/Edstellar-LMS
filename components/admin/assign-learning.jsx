@@ -204,7 +204,7 @@ export function AssignLearning() {
             });
           }
         } else {
-          await assignLearningPath({ pathId: item.id, userIds: audience });
+          await assignLearningPath({ pathId: item.id, userIds: audience, dueDate });
         }
         done.push(item.name);
       } catch (e) {
@@ -220,7 +220,12 @@ export function AssignLearning() {
     }
   }
 
-  const canSend = items.length > 0 && audience.length > 0;
+  // Every assignment carries L&D's due date (owner 2026-12-08): each learner
+  // needs one (the main date or their own), and a path takes the main date.
+  const datesSet =
+    audience.every((id) => personDue[id] || dueDate) &&
+    (!items.some((i) => i.type === "path") || !!dueDate);
+  const canSend = items.length > 0 && audience.length > 0 && datesSet;
 
   // The sentence said back before sending. Saying one date when several apply
   // would be wrong for most of them, so the count is reported instead.
@@ -360,6 +365,8 @@ export function AssignLearning() {
             <Label>{t("appliesToAll")}</Label>
             <Input
               type="date"
+              required
+              aria-required="true"
               value={dueDate}
               onChange={(e) => {
                 setDueDate(e.target.value);

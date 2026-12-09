@@ -214,7 +214,7 @@ function CertificationProgress({ counts, certRate, courses }) {
                       <Text as="p" className="text-[11px] text-text-3">
                         {t("due", { date: formatDate(lc.dueDate, locale) })}
                         {/* 100% with the assessment untried is not done (audit X2). */}
-                        {courseState({ status: lc.status, progress: lc.progressPct }).assessmentDue ? ` · ${tState("assessmentToTake")}` : ""}
+                        {courseState({ status: lc.status, progress: lc.lessonsPct ?? lc.progressPct }).assessmentDue ? ` · ${tState("assessmentToTake")}` : ""}
                       </Text>
                     </Box>
                     {lc.bestScore != null && (
