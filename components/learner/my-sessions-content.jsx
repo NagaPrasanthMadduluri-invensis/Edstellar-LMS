@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import {
-  CalendarCheck, CalendarDays, CheckCircle2, Clock, Layers, MapPin,
+  CalendarCheck, CalendarDays, CheckCircle2, ChevronDown, Clock, Layers, MapPin,
   MessageSquare, TrendingUp, UserCircle, Video,
 } from "lucide-react";
 
@@ -25,7 +25,7 @@ import { useSessionFormat } from "@/lib/use-session-format";
 import { cn } from "@/lib/utils";
 import { isMyBatch, scheduleOf, sittingsOf } from "@/lib/sittings";
 import { isAhead, joinOpensLabel, timingOf } from "@/lib/session-timing";
-import { SessionDateList } from "@/components/shared/session-dates";
+import { DateChangeChip } from "@/components/shared/session-dates";
 
 /**
  * My Sessions — every live and in-person session this learner is booked on,
@@ -117,9 +117,22 @@ function SessionCard({ session: s, mode, eligible, onGiveFeedback }) {
     sitting: sittings.find((x) => isMyBatch(s, x) && (x.session_date_id != null && d.id != null
       ? x.session_date_id === d.id : (x.dates || []).includes(d.date))) ?? null,
   }));
+  /* The card's one time row. Without batches: the session's own time. With
+     batches: one time only when the learner is placed on EVERY day at the
+     same time; placed on none says "Batch to be confirmed" (nothing on a past
+     card, where it can no longer be confirmed); anything else varies. */
+  const placed = myByDate.filter((x) => x.sitting);
+  const placedTimes = [...new Set(placed.filter((x) => x.sitting.start_time).map((x) => timeRange(x.sitting.start_time, x.sitting.end_time)))];
+  const timeText = !batched
+    ? mine?.start_time ? tFmt("eachDay", { time: timeRange(mine.start_time, mine.end_time) }) : ""
+    : placed.length === 0
+      ? mode === "past" ? "" : t("batchToBeConfirmed")
+      : placed.length === myByDate.length && placedTimes.length === 1
+        ? tFmt("eachDay", { time: placedTimes[0] })
+        : t("timesVary");
 
   return (
-    <Card className="flex flex-col gap-0 overflow-hidden p-0">
+    <Card className="flex h-full flex-col gap-0 overflow-hidden p-0">
       {/* A session's art IS its training course's (§10.10) — no second
           column, no separate upload. */}
       <Box className="relative h-[100px] shrink-0">
@@ -155,47 +168,54 @@ function SessionCard({ session: s, mode, eligible, onGiveFeedback }) {
           )}
         </Box>
 
-        <Text as="h3" className="mb-2 line-clamp-2 min-h-[2.25rem] text-[13.5px] font-bold leading-snug text-ink">
+        <Text as="h3" className="mb-2 line-clamp-2 min-h-[2lh] text-[13.5px] font-bold leading-snug text-ink">
           {s.title}
         </Text>
 
         <Box className="flex-1 space-y-1">
           {s.trainer && <Row icon={UserCircle} text={s.trainer} />}
           {multiDate ? (
-            <Box data-testid={`my-dates-${s.id}`} className="space-y-1.5">
+            /* Several dates read like every other card (owner, 2026-12-09):
+               one date row, one time row, and each day's batch behind a
+               "See all N days" link, never a second large list. */
+            <Box data-testid={`my-dates-${s.id}`} className="space-y-1">
               {s.rescheduled && (
-                <Box className="rounded-md border border-warning/40 bg-warning/12 px-2 py-1.5">
-                  <Text as="p" className="text-[11.5px] font-semibold text-warning">
-                    {tDates("changed")}
-                  </Text>
-                </Box>
+                <Box><Text as="span" className="chip chip-warning text-[10px]">{tDates("changed")}</Text></Box>
               )}
-              <SessionDateList session={s} />
-              {batched && (
-                <Box className="space-y-0.5 border-t border-line pt-1.5">
-                  <Text as="p" className="font-mono text-[10px] font-semibold uppercase tracking-wide text-text-3">
-                    {t("yourBatchOnEachDate")}
-                  </Text>
+              <Row
+                icon={CalendarDays}
+                text={`${t("daysCount", { count: schedule.length })} · ${dateRange(schedule[0]?.date, schedule[schedule.length - 1]?.date)}`}
+              />
+              {timeText && <Row icon={Clock} text={timeText} />}
+              <Box as="details" className="group text-[11.5px]">
+                <Box
+                  as="summary"
+                  className="ms-5 inline-flex min-h-6 cursor-pointer list-none items-center gap-1 rounded-sm text-[11.5px] font-semibold text-accent-blue hover:underline focus-visible:outline-2 focus-visible:outline-accent-blue [&::-webkit-details-marker]:hidden"
+                >
+                  <ChevronDown className="size-3.5 transition-transform group-open:rotate-180" />
+                  <Text as="span" className="text-[length:inherit] text-inherit group-open:hidden">{t("seeAllDays", { count: schedule.length })}</Text>
+                  <Text as="span" className="hidden text-[length:inherit] text-inherit group-open:inline">{t("hideDays")}</Text>
+                </Box>
+                <Box as="ul" className="ms-5 mt-1 space-y-0.5">
                   {myByDate.map(({ d, sitting }) => (
-                    <Text as="p" key={d.id ?? d.date} className="text-[11.5px] text-text-2">
-                      {dayDate(d.date)}
-                      {" · "}
-                      {sitting
-                        ? `${sitting.name}${sitting.start_time ? `, ${timeRange(sitting.start_time, sitting.end_time)}` : ""}`
-                        : t("batchToBeConfirmed")}
-                    </Text>
+                    <Box as="li" key={d.id ?? d.date} className="flex flex-wrap items-center gap-1.5">
+                      <Text as="span" className="text-[11.5px] text-text-2">
+                        {dayDate(d.date)}
+                        {sitting
+                          ? ` · ${sitting.name}${sitting.start_time ? ` · ${timeRange(sitting.start_time, sitting.end_time)}` : ""}`
+                          : batched && mode !== "past" ? ` · ${t("batchToBeConfirmed")}` : ""}
+                      </Text>
+                      <DateChangeChip change={d.change} />
+                    </Box>
                   ))}
                 </Box>
-              )}
-              {!batched && mine?.start_time && (
-                <Row icon={Clock} text={tFmt("eachDay", { time: timeRange(mine.start_time, mine.end_time) })} />
-              )}
+              </Box>
             </Box>
           ) : (
             <>
               {batched && mine && <Row icon={Layers} text={mine.name} />}
               {batched && !mine ? (
-                <Row icon={CalendarDays} text={t("batchToBeConfirmed")} />
+                <Row icon={CalendarDays} text={mode === "past" ? dateRange(schedule[0]?.date ?? s.date, s.end_date) : t("batchToBeConfirmed")} />
               ) : (
                 <Row
                   icon={CalendarDays}

@@ -114,6 +114,19 @@ test('dates and day batches: a batch per date from the picker, a postponed date 
   await expect(mine).toContainText(dayLabel(d3));
   await expect(mine).toContainText('Postponed');
   await expect(mine).toContainText('Batch 1 · Morning');
+  // One date row and one time row like every other card; each day behind a link (owner, 2026-12-09).
+  await expect(mine).toContainText('2 days ·');
+  await expect(mine).toContainText('09:00');
+  await expect(mine.getByText(dayLabel(d3), { exact: false })).toBeHidden();
+  await mine.getByText('See all 2 days').click();
+  await expect(mine.getByText(new RegExp(`${dayLabel(d3)} · Batch 1 · Morning`))).toBeVisible();
+  await expect(p1.getByText('Your batch on each date')).toHaveCount(0);
+  if (process.env.E2E_SHOT_DIR) {
+    await p1.setViewportSize({ width: 1280, height: 900 });
+    await mine.locator('xpath=ancestor::*[@data-slot="card"][1]').screenshot({ path: `${process.env.E2E_SHOT_DIR}/my-sessions-card-1280.png` }).catch(() => p1.screenshot({ path: `${process.env.E2E_SHOT_DIR}/my-sessions-1280.png`, fullPage: true }));
+    await p1.setViewportSize({ width: 390, height: 844 });
+    await p1.screenshot({ path: `${process.env.E2E_SHOT_DIR}/my-sessions-390.png`, fullPage: true });
+  }
   await p1.context().close();
 
   // ── So does the trainer ──

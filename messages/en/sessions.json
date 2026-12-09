@@ -106,7 +106,11 @@
       "ended": "Ended",
       "liveNow": "Live now",
       "joinFrom": "Join opens at {time}",
-      "joinLater": "Join opens 10 minutes before the start"
+      "joinLater": "Join opens 10 minutes before the start",
+      "daysCount": "{count, plural, one {# day} other {# days}}",
+      "timesVary": "Times vary by day",
+      "seeAllDays": "See all {count} days",
+      "hideDays": "Hide the days"
     },
     "calendar": {
       "calendar": "Calendar",

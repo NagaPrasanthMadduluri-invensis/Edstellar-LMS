@@ -106,7 +106,11 @@
       "ended": "انتهت",
       "liveNow": "مباشر الآن",
       "joinFrom": "يفتح الانضمام عند {time}",
-      "joinLater": "يفتح الانضمام قبل البدء بـ 10 دقائق"
+      "joinLater": "يفتح الانضمام قبل البدء بـ 10 دقائق",
+      "daysCount": "{count, plural, one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}",
+      "timesVary": "تختلف الأوقات حسب اليوم",
+      "seeAllDays": "عرض الأيام ({count})",
+      "hideDays": "إخفاء الأيام"
     },
     "calendar": {
       "calendar": "التقويم",

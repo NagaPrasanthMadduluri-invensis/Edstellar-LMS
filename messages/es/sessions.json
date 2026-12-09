@@ -106,7 +106,11 @@
       "ended": "Finalizada",
       "liveNow": "En directo",
       "joinFrom": "El acceso se abre a las {time}",
-      "joinLater": "El acceso se abre 10 minutos antes del inicio"
+      "joinLater": "El acceso se abre 10 minutos antes del inicio",
+      "daysCount": "{count, plural, one {# día} other {# días}}",
+      "timesVary": "El horario cambia según el día",
+      "seeAllDays": "Ver los {count} días",
+      "hideDays": "Ocultar los días"
     },
     "calendar": {
       "calendar": "Calendario",
