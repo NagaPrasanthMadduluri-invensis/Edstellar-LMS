@@ -27,6 +27,7 @@ import {
   saveOrgHris,
   syncOrgHris,
 } from "@/services/api/platform/platform-api";
+import { APP_TIME_ZONE, toInstant } from "@/lib/dates";
 
 /** Field names as the plan reports them, in words. */
 const FIELD_LABELS = {
@@ -42,9 +43,9 @@ const FIELD_LABELS = {
 
 function formatWhen(value) {
   if (!value) return "Never";
-  const t = Date.parse(String(value).replace(" ", "T").replace(/([+-]\d{2})$/, "$1:00"));
-  if (Number.isNaN(t)) return String(value);
-  return new Date(t).toLocaleString(undefined, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  const t = toInstant(value);
+  if (!t) return String(value);
+  return t.toLocaleString(undefined, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: APP_TIME_ZONE });
 }
 
 /** One labelled list in the preview, collapsed past a few rows. */
