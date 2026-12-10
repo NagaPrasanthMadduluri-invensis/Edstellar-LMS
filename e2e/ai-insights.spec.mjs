@@ -82,12 +82,10 @@ test('admin sees the AI briefing and Learning Intelligence figures', async ({ br
   await admin.getByRole('link', { name: 'AI Insights' }).click();
   await expect(admin).toHaveURL(/\/admin\/ai-insights$/);
 
-  // Learning Intelligence: real figures, the same the API computes.
-  const intel = await (await apiFrom(admin).get('/api/admin/ai/intelligence')).json();
-  await expect(admin.getByRole('heading', { name: 'Learning Intelligence' })).toBeVisible();
-  const learnersTile = admin.locator('div.rounded-lg', { has: admin.getByText('Learners', { exact: true }) }).first();
-  await expect(learnersTile).toContainText(String(intel.headline?.totalLearners ?? 0));
-  await expect(admin.getByRole('heading', { name: 'Learning Health Score' })).toBeVisible();
+  // Charts moved to Analytics (2026-12-10): AI Insights holds only AI-written content.
+  await expect(admin.getByRole('heading', { name: 'Learning Health Score' })).toHaveCount(0);
+  await expect(admin.locator('.recharts-wrapper')).toHaveCount(0);
+  await expect(admin.getByRole('link', { name: 'The charts behind this briefing are on Analytics' })).toHaveAttribute('href', '/admin/analytics#health-and-risk');
 
   // The organisation briefing, generated on request.
   await expect(admin.getByRole('heading', { name: 'Organisation briefing' })).toBeVisible();
@@ -98,6 +96,19 @@ test('admin sees the AI briefing and Learning Intelligence figures', async ({ br
     [f.A.id],
   );
   expect(rows.length).toBe(1);
+  // The briefing carries a health line, not a gauge, and links to Analytics.
+  await expect(admin.getByText(/^Learning health \d+, /)).toBeVisible();
+  await expect(admin.locator('.recharts-wrapper')).toHaveCount(0);
+
+  // Analytics: the real-data figures, the same the API computes, under "Health and risk".
+  const intel = await (await apiFrom(admin).get('/api/admin/ai/intelligence')).json();
+  await admin.getByRole('link', { name: 'See Analytics' }).click();
+  await expect(admin).toHaveURL(/\/admin\/analytics#health-and-risk$/);
+  await expect(admin.getByRole('heading', { name: 'Health and risk' })).toBeInViewport({ timeout: 30_000 });
+  await expect(admin.getByText('As of today. The period picker does not change these.')).toBeVisible();
+  const learnersTile = admin.locator('div.rounded-lg', { has: admin.getByText('Learners', { exact: true }) }).first();
+  await expect(learnersTile).toContainText(String(intel.headline?.totalLearners ?? 0));
+  await expect(admin.getByRole('heading', { name: 'Learning Health Score' })).toBeVisible();
 });
 
 test('a report written from older figures says so beside the live ones (audit AI1)', async ({ browser }) => {

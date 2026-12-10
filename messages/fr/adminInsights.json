@@ -122,7 +122,6 @@
       "write": "Rédaction de votre synthèse"
     },
     "aiBriefing": {
-      "healthScore": "Indice de santé",
       "title": "Synthèse AI",
       "badge": "AI",
       "subtitle": "Où en est votre organisation et que faire ensuite, analysé par l'AI à partir de vos données d'apprentissage",
@@ -143,7 +142,13 @@
       "revealTitle": "Synthèse de l'organisation",
       "revealDescription": "Une lecture claire de l'état de l'apprentissage de vos équipes, de ce qui fonctionne et de ce sur quoi agir ensuite, rédigée pour vous par l'AI.",
       "ctaView": "Voir la synthèse",
-      "ctaAnalyze": "Analyser mon organisation"
+      "ctaAnalyze": "Analyser mon organisation",
+      "healthLine": "Santé de l'apprentissage {score}, {word}",
+      "healthLink": "Voir Analyses",
+      "healthy": "bonne",
+      "fair": "moyenne",
+      "needsAttentionWord": "à surveiller",
+      "healthLinkHere": "Voir les chiffres"
     },
     "analytics": {
       "gran": {
@@ -345,8 +350,6 @@
       "unitHours": "h"
     },
     "intel": {
-      "title": "Learning Intelligence",
-      "intro": "Calculé directement à partir des données réelles de votre organisation, non rédigé par l'AI. La synthèse AI ci-dessus lit ces chiffres et vous indique quoi en faire.",
       "kpi": {
         "learners": "Apprenants",
         "activeSub": "{count} actifs",
@@ -432,7 +435,9 @@
         "title": "Achèvement par département",
         "desc": "Achèvement moyen des cours par département (les petits départements sont regroupés pour protéger la vie privée).",
         "completion": "Achèvement"
-      }
+      },
+      "asOf": "À ce jour. Le sélecteur de période ne modifie pas ces données.",
+      "loadError": "Impossible de charger les chiffres de santé et de risques. Réessayez dans un instant."
     },
     "leaderboard": {
       "loadError": "Impossible de charger le classement",
@@ -513,7 +518,8 @@
         "eyebrow": "Admin · Analyses",
         "title": "Performance",
         "emphasis": "historique",
-        "summary": "Apprenants, cours, heures et engagement dans le temps, par mode et type d'apprentissage."
+        "summary": "Apprenants, cours, heures et engagement dans le temps, par mode et type d'apprentissage.",
+        "healthTitle": "Santé et risques"
       },
       "learningHours": {
         "eyebrow": "Admin · Analyses",
@@ -537,7 +543,8 @@
         "eyebrow": "Admin · AI",
         "title": "Votre organisation,",
         "emphasis": "lue par l'AI",
-        "summary": "Une lecture claire et professionnelle de l'état de l'apprentissage de vos équipes : ce qui fonctionne, ce qui demande de l'attention et où agir ensuite."
+        "summary": "Une lecture claire et professionnelle de l'état de l'apprentissage de vos équipes : ce qui fonctionne, ce qui demande de l'attention et où agir ensuite.",
+        "chartsLink": "Les graphiques de cette synthèse sont dans Analyses"
       }
     },
     "reports": {

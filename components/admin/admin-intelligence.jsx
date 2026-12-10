@@ -24,8 +24,8 @@ import { usePermissions } from "@/hooks/use-permissions";
  * The real-data Learning Intelligence sections (BACKEND_STRUCTURE §10.56):
  * headline KPIs, a Learning Health gauge, course-status split, completion and
  * assessment gauges, Risk Radar, inactivity, Course Effectiveness (table +
- * scatter) and Organisational Skill Intelligence. Deterministic and accurate —
- * the AI briefing above narrates these; this is the numbers. Each section has an
+ * scatter) and Organisational Skill Intelligence. Deterministic and accurate;
+ * rendered on Analytics under "Health and risk". Each section has an
  * honest empty state, and each says in one line what it shows.
  */
 function riskColor(v) {
@@ -101,7 +101,10 @@ export function AdminIntelligence() {
     return () => { cancelled = true; };
   }, [canView]);
 
-  if (!canView || failed) return null;
+  if (!canView) return null;
+  if (failed) {
+    return <Text as="p" className="text-sm text-text-2">{t("loadError")}</Text>;
+  }
   if (!data) return <Box className="h-72 animate-pulse rounded-xl bg-surface-2" />;
 
   const radar = data.riskRadar ?? { score: 0, dimensions: [] };
@@ -118,20 +121,7 @@ export function AdminIntelligence() {
 
   return (
     <Box className="space-y-4">
-      {/* What this whole section is */}
-      <Box className="ai-border overflow-hidden rounded-xl glass">
-        <Box className="flex items-center gap-2.5 p-4">
-          <Box className="ai-soft flex h-8 w-8 shrink-0 items-center justify-center rounded-lg">
-            <Target className="h-4 w-4 text-white" />
-          </Box>
-          <Box>
-            <Text as="h2" className="text-[15px] font-semibold text-ink">{t("title")}</Text>
-            <Text as="p" className="text-xs text-text-2">
-              {t("intro")}
-            </Text>
-          </Box>
-        </Box>
-      </Box>
+      <Text as="p" className="text-xs text-text-2">{t("asOf")}</Text>
 
       {/* Headline KPIs */}
       <Box className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">

@@ -5,17 +5,14 @@ import { useTranslations } from "next-intl";
 import {
   Sparkles, RefreshCw, TrendingUp, AlertTriangle, Lightbulb, PartyPopper,
 } from "lucide-react";
-import {
-  PolarAngleAxis, PolarGrid, Radar, RadarChart,
-  RadialBar, RadialBarChart, ResponsiveContainer,
-} from "recharts";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 import Box from "@/components/ui/box";
 import Text from "@/components/ui/text";
 import { AiReveal } from "@/components/shared/ai-reveal";
 import { AiSections, RichText } from "@/components/shared/ai-sections";
 import { ApiError } from "@/lib/api-client";
-import { BRAND } from "@/lib/brand";
 import { ADMIN_STAGE_KEYS } from "@/lib/ai-visuals";
 import {
   fetchAdminInsights,
@@ -50,61 +47,26 @@ function relativeTime(iso, t) {
   return t("daysAgo", { count: Math.round(hrs / 24) });
 }
 
-function scoreColor(score) {
-  if (score >= 75) return BRAND.success;
-  if (score >= 50) return BRAND.warning;
-  return BRAND.danger;
-}
-
 /**
- * Learning Health Score — a radial gauge + a 4-axis radar, both from REAL data
- * (the org's completion, assessment, participation and certification rates). The
- * model narrates it; it does not invent these coordinates (BACKEND_STRUCTURE §10.54).
+ * Learning health, as one line of text from REAL data (the org's completion,
+ * assessment, participation and certification rates). The charts behind it live
+ * on Analytics under "Health and risk" (BACKEND_STRUCTURE §10.54).
  */
-function HealthScore({ health }) {
+export function HealthLine({ health }) {
   const t = useTranslations("adminInsights.aiBriefing");
-  const colour = scoreColor(health.score);
+  const onAnalytics = usePathname() === "/admin/analytics";
+  const word = health.score >= 75 ? t("healthy") : health.score >= 50 ? t("fair") : t("needsAttentionWord");
   return (
-    <Box className="mb-4 grid gap-3 rounded-lg ai-soft-tint p-3 sm:grid-cols-[180px_1fr]">
-      <Box className="relative flex flex-col items-center justify-center">
-        <Box className="h-[150px] w-full">
-          <ResponsiveContainer width="100%" height="100%">
-            <RadialBarChart
-              innerRadius="72%"
-              outerRadius="100%"
-              data={[{ value: health.score, fill: colour }]}
-              startAngle={90}
-              endAngle={-270}
-            >
-              <PolarAngleAxis type="number" domain={[0, 100]} tick={false} />
-              <RadialBar dataKey="value" cornerRadius={8} background isAnimationActive={false} />
-            </RadialBarChart>
-          </ResponsiveContainer>
-        </Box>
-        <Box className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-          <Text as="p" className="font-mono text-3xl font-extrabold leading-none" style={{ color: colour }}>
-            {health.score}
-          </Text>
-          <Text as="p" className="font-mono text-[9px] uppercase tracking-[0.12em] text-text-3">
-            {t("healthScore")}
-          </Text>
-        </Box>
-      </Box>
-      <Box className="h-[180px] w-full">
-        <ResponsiveContainer width="100%" height="100%">
-          <RadarChart data={health.dimensions} outerRadius="72%">
-            <PolarGrid stroke={BRAND.line} />
-            <PolarAngleAxis dataKey="axis" tick={{ fontSize: 11, fill: BRAND.text2 }} />
-            <Radar
-              dataKey="value"
-              stroke={BRAND.accent}
-              fill={BRAND.accent}
-              fillOpacity={0.3}
-              isAnimationActive={false}
-            />
-          </RadarChart>
-        </ResponsiveContainer>
-      </Box>
+    <Box className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg ai-soft-tint p-3">
+      <Text as="p" className="text-[13px] font-semibold text-ink">
+        {t("healthLine", { score: health.score, word })}
+      </Text>
+      <Link
+        href="/admin/analytics#health-and-risk"
+        className="inline-flex min-h-11 items-center text-xs font-medium text-accent-blue underline-offset-2 hover:underline focus-visible:underline"
+      >
+        {onAnalytics ? t("healthLinkHere") : t("healthLink")}
+      </Link>
     </Box>
   );
 }
@@ -182,7 +144,7 @@ function BriefingView({ data, onRegenerate }) {
       </Box>
 
       <Box className="p-4">
-        {health && <HealthScore health={health} />}
+        {health && <HealthLine health={health} />}
 
         {!payload ? (
           <Text as="p" className="py-2 text-sm text-text-2">

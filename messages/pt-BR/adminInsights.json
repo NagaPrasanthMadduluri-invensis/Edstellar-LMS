@@ -122,7 +122,6 @@
       "write": "Escrevendo seu resumo"
     },
     "aiBriefing": {
-      "healthScore": "Índice de saúde",
       "title": "Resumo de IA",
       "badge": "IA",
       "subtitle": "Onde sua organização está e o que fazer a seguir, lido pela IA a partir dos seus dados de aprendizagem",
@@ -143,7 +142,13 @@
       "revealTitle": "Resumo da organização",
       "revealDescription": "Uma leitura clara de como está a aprendizagem das suas pessoas, o que está funcionando e onde agir a seguir, escrita para você pela IA.",
       "ctaView": "Ver o resumo",
-      "ctaAnalyze": "Analisar minha organização"
+      "ctaAnalyze": "Analisar minha organização",
+      "healthLine": "Saúde da aprendizagem {score}, {word}",
+      "healthLink": "Ver Análises",
+      "healthy": "boa",
+      "fair": "razoável",
+      "needsAttentionWord": "requer atenção",
+      "healthLinkHere": "Ver os números"
     },
     "analytics": {
       "gran": {
@@ -345,8 +350,6 @@
       "unitHours": "h"
     },
     "intel": {
-      "title": "Inteligência de aprendizagem",
-      "intro": "Calculado diretamente a partir dos dados reais da sua organização, não escrito por IA. O resumo de IA acima lê esses números e diz o que fazer a respeito.",
       "kpi": {
         "learners": "Colaboradores",
         "activeSub": "{count} ativos",
@@ -432,7 +435,9 @@
         "title": "Conclusão por departamento",
         "desc": "Conclusão média de cursos por departamento (departamentos pequenos são agrupados para proteger a privacidade).",
         "completion": "Conclusão"
-      }
+      },
+      "asOf": "Até hoje. O seletor de período não altera estes dados.",
+      "loadError": "Não foi possível carregar os números de saúde e risco. Tente novamente em instantes."
     },
     "leaderboard": {
       "loadError": "Falha ao carregar o ranking",
@@ -513,7 +518,8 @@
         "eyebrow": "Admin · Análises",
         "title": "Desempenho",
         "emphasis": "histórico",
-        "summary": "Colaboradores, cursos, horas e engajamento ao longo do tempo, por modalidade e tipo de aprendizagem."
+        "summary": "Colaboradores, cursos, horas e engajamento ao longo do tempo, por modalidade e tipo de aprendizagem.",
+        "healthTitle": "Saúde e risco"
       },
       "learningHours": {
         "eyebrow": "Admin · Análises",
@@ -537,7 +543,8 @@
         "eyebrow": "Admin · IA",
         "title": "Sua organização,",
         "emphasis": "lida pela IA",
-        "summary": "Uma leitura clara e profissional de como está a aprendizagem das suas pessoas: o que está funcionando, o que requer atenção e onde agir a seguir."
+        "summary": "Uma leitura clara e profissional de como está a aprendizagem das suas pessoas: o que está funcionando, o que requer atenção e onde agir a seguir.",
+        "chartsLink": "Os gráficos deste resumo estão em Análises"
       }
     },
     "reports": {

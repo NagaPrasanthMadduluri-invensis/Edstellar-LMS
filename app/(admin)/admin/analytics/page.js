@@ -4,6 +4,9 @@ import Box from "@/components/ui/box";
 import { PageHeader } from "@/components/shared/page-header";
 import { AdminAnalyticsContent } from "@/components/admin/admin-analytics-content";
 import { AdminDashboardAiInsights } from "@/components/admin/dashboard-ai-insights";
+import { AdminIntelligence } from "@/components/admin/admin-intelligence";
+import { EngagementVsLearning } from "@/components/shared/engagement-vs-learning";
+import Text from "@/components/ui/text";
 
 /**
  * Server Component — a static shell (TASTE §2.3). The granularity switcher and
@@ -23,6 +26,11 @@ export default async function AdminAnalyticsPage() {
       />
       <AdminDashboardAiInsights />
       <AdminAnalyticsContent />
+      <Box as="section" id="health-and-risk" className="scroll-mt-20 space-y-4">
+        <Text as="h2" className="text-lg font-semibold text-ink">{t("healthTitle")}</Text>
+        <AdminIntelligence />
+        <EngagementVsLearning scope="admin" />
+      </Box>
     </Box>
   );
 }

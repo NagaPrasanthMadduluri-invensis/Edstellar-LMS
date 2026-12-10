@@ -122,7 +122,6 @@
       "write": "Redactando tu informe"
     },
     "aiBriefing": {
-      "healthScore": "Índice de salud",
       "title": "Informe de AI",
       "badge": "AI",
       "subtitle": "Dónde está tu organización y qué hacer a continuación, interpretado por AI a partir de tus datos de aprendizaje",
@@ -143,7 +142,13 @@
       "revealTitle": "Informe de la organización",
       "revealDescription": "Una lectura clara de cómo va el aprendizaje de tu gente, qué funciona y dónde actuar a continuación, redactada para ti por AI.",
       "ctaView": "Ver el informe",
-      "ctaAnalyze": "Analizar mi organización"
+      "ctaAnalyze": "Analizar mi organización",
+      "healthLine": "Salud del aprendizaje {score}, {word}",
+      "healthLink": "Ver Analíticas",
+      "healthy": "buena",
+      "fair": "regular",
+      "needsAttentionWord": "requiere atención",
+      "healthLinkHere": "Ver las cifras"
     },
     "analytics": {
       "gran": {
@@ -345,8 +350,6 @@
       "unitHours": "h"
     },
     "intel": {
-      "title": "Learning Intelligence",
-      "intro": "Calculado directamente a partir de los datos reales de tu organización, no redactado por AI. El informe de AI de arriba lee estas cifras y te dice qué hacer con ellas.",
       "kpi": {
         "learners": "Participantes",
         "activeSub": "{count} activos",
@@ -432,7 +435,9 @@
         "title": "Finalización por departamento",
         "desc": "Finalización media de cursos por departamento (los departamentos pequeños se agrupan para proteger la privacidad).",
         "completion": "Finalización"
-      }
+      },
+      "asOf": "A fecha de hoy. El selector de periodo no cambia estos datos.",
+      "loadError": "No se pudieron cargar las cifras de salud y riesgo. Inténtalo de nuevo en un momento."
     },
     "leaderboard": {
       "loadError": "No se pudo cargar la clasificación",
@@ -513,7 +518,8 @@
         "eyebrow": "Admin · Analíticas",
         "title": "Rendimiento",
         "emphasis": "histórico",
-        "summary": "Participantes, cursos, horas e interacción a lo largo del tiempo, por modalidad y tipo de aprendizaje."
+        "summary": "Participantes, cursos, horas e interacción a lo largo del tiempo, por modalidad y tipo de aprendizaje.",
+        "healthTitle": "Salud y riesgo"
       },
       "learningHours": {
         "eyebrow": "Admin · Analíticas",
@@ -537,7 +543,8 @@
         "eyebrow": "Admin · AI",
         "title": "Tu organización,",
         "emphasis": "leída por AI",
-        "summary": "Una lectura clara y profesional de cómo va el aprendizaje de tu gente: qué funciona, qué requiere atención y dónde actuar a continuación."
+        "summary": "Una lectura clara y profesional de cómo va el aprendizaje de tu gente: qué funciona, qué requiere atención y dónde actuar a continuación.",
+        "chartsLink": "Los gráficos de este informe están en Analíticas"
       }
     },
     "reports": {

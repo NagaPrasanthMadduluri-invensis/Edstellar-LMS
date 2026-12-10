@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import {
   Area, AreaChart, Bar, BarChart, CartesianGrid, Legend, Line, LineChart,
@@ -122,6 +122,7 @@ export function AdminAnalyticsContent() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [query, setQuery] = useState("");
+  const anchored = useRef(false);
 
   useEffect(() => {
     let alive = true;
@@ -133,6 +134,16 @@ export function AdminAnalyticsContent() {
       .finally(() => alive && setLoading(false));
     return () => { alive = false; };
   }, [granularity]);
+
+  // The anchor link (#health-and-risk) lands before this content has grown to
+  // its full height, so scroll to the section once, after the first data lands.
+  useEffect(() => {
+    if (loading || anchored.current) return;
+    anchored.current = true;
+    if (window.location.hash === "#health-and-risk") {
+      document.getElementById("health-and-risk")?.scrollIntoView();
+    }
+  }, [loading]);
 
   /** Recharts wants one row per period with every series as a key. */
   const rows = useMemo(() => {
@@ -179,7 +190,7 @@ export function AdminAnalyticsContent() {
           })}
         </Text>
         {/* Phones: two even rows of three (hairline grid) instead of 5 + 1. */}
-        <Box className="grid grid-cols-3 gap-px border border-line bg-line sm:flex sm:flex-wrap sm:gap-0 sm:bg-transparent">
+        <Box data-testid="analytics-period" className="grid grid-cols-3 gap-px border border-line bg-line sm:flex sm:flex-wrap sm:gap-0 sm:bg-transparent">
           {GRANULARITIES.map((g) => (
             <button
               key={g.key}
